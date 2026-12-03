@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>clodemap</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=localStorage.getItem("theme")||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
 /* VOICE: field briefing, calm and exact
    IDEA: a survey map with a legend margin, like a club landout chart
@@ -567,10 +567,12 @@ function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStri
  <button class="lbtn" id="l_near">Zoom to ${esc(CFG.name)}<span>›</span></button>
  <button class="lbtn" id="l_all">Zoom to all flights<span>›</span></button>
  <button class="lbtn" id="l_srv">Track server<span>${SRV?(SERR?'Not reachable':'Connected'):'Not set'}</span></button>
+ <div class="lsec">Display</div><div class="lrow"><span>Theme</span><div class="sg3" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${(document.documentElement.dataset.theme||'auto')===k}">${t}</button>`).join('')}</div></div>
  <button class="lbtn" id="l_about">About this map<span>›</span></button>`;
  $('lshx').onclick=()=>lshOpen(false);
  for(const b of lsh.querySelectorAll('[data-t]'))b.onclick=()=>{const k=b.dataset.t;
   if(k==='live')$('liveb').click();else if(k==='keep'){LKEEPON=!LKEEPON;ls.set('lvkeepon',LKEEPON);liveFetch()}else if(k==='rings'){L.rings=!L.rings;draw()}else document.querySelector(`[data-l="${k}"]`).click();lshRender()};
+ for(const b of lsh.querySelectorAll('[data-thm]'))b.onclick=()=>{const k=b.dataset.thm;try{localStorage.setItem('theme',k)}catch(e){}if(k==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=k;draw();lshRender()};
  for(const b of lsh.querySelectorAll('[data-trk]'))b.onclick=()=>{LTRK=b.dataset.trk;ls.set('lvtrk',LTRK);draw();srvSync();lshRender()};
  for(const b of lsh.querySelectorAll('[data-sat]'))b.onclick=async()=>{await satSet(+b.dataset.sat);lshRender()};
  $('l_igc').onclick=()=>{lshOpen(false);$('igcb').click()};
