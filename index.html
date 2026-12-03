@@ -114,7 +114,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .lsheet{z-index:40}.lsheet h2{font-size:18px;margin:0}
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px}
 .lrow small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
-.lsec{font:700 12px Overpass,sans-serif;color:var(--mute);text-transform:none;margin:14px 0 0;letter-spacing:.02em}
+.lrow.lcol{flex-direction:column;align-items:stretch;padding:8px 0;gap:6px}.lrow.lcol .sg3 button{flex:1}.sg3 button{white-space:nowrap}.lnote{font-size:12px;color:var(--mute);margin:2px 0 0}.lsec{font:700 12px Overpass,sans-serif;color:var(--mute);text-transform:none;margin:14px 0 0;letter-spacing:.02em}
 .tg{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:light-dark(#c9d0d3,#3b4d55);position:relative;cursor:pointer;padding:0}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .tg[aria-pressed=true]{background:#0b7285}.tg[aria-pressed=true]::after{left:21px}
@@ -352,6 +352,7 @@ const LVC={1:'#0b7285',2:'#e67700',6:'#5c940d',7:'#5c940d'},FAVC='#d6336c',VERC=
 const VERO=CFG.vero;
 const vKey=o=>(o.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),isVer=o=>vKey(o) in VERO,lcol=o=>LFAV.has(o.id)?FAVC:isVer(o)?VERC:(LVC[o.ty]||'#495057');
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let LTRK=ls.get('lvtrk','10');
 let LH=ls.get('lvtr',{}),LFAV=new Set(ls.get('lvfav',[])),LDEF=new Set(ls.get('lvdef',[]));
 const DEFREG=['KMDB','KMBD','KBRG'],DEFCN=['DTS'];
 const isDef=o=>{const r=(o.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),c=(o.cn||'').toUpperCase();return DEFREG.some(x=>r.endsWith(x))||DEFCN.includes(c)};
@@ -379,7 +380,7 @@ async function liveFetch(){if(!LV||!vb)return;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/
  liveBtn();draw();if(LSEL)lvCard();srvSync()}
 function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v=>v.toFixed(3),pl=a=>{const q=a.map(p=>P(p[1],p[2]));let d='M'+f(q[0][0])+','+f(q[0][1]);for(let i=0;i<q.length-1;i++){const p0=q[i-1]||q[i],p1=q[i],p2=q[i+1],p3=q[i+2]||p2;d+=` C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])},${f(p2[1])}`}return d};
  for(const o of LD){const h=TH(o.id);if(!h||h.length<2)continue;const sel=o.id===LSEL,fav=LFAV.has(o.id);
-  const pts=sel?h:h.filter(p=>p[0]>now-600e3);if(pts.length<2)continue;
+  let pts=sel||LTRK==='all'?h:LTRK==='off'?[]:h.filter(p=>p[0]>now-600e3);if(!sel&&pts.length>400){const k=Math.ceil(pts.length/400);pts=pts.filter((p,i)=>i%k===0||i===pts.length-1)}if(pts.length<2)continue;
   if(sel)gg.appendChild(el('path',{d:pl(pts),fill:'none',stroke:'#fff','stroke-width':5,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}));
   gg.appendChild(el('path',{d:pl(pts),fill:'none',stroke:lcol(o),'stroke-width':sel?2.6:1.6,opacity:sel?1:.55,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}))
   if(sel&&LXP){const w=wgGet(o.id);if(w&&w.r&&w.d>=5){const q=w.r.map(p=>P(p[1],p[2]));gg.appendChild(el('path',{d:'M'+q.map(a=>a[0].toFixed(3)+','+a[1].toFixed(3)).join('L'),fill:'none',stroke:'#212529','stroke-width':1.8,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke'}));
@@ -437,6 +438,7 @@ function srvPut(ac,from){for(const id in ac){const p=ac[id].p.map(q=>[q[0],q[1],
 async function srvSync(){if(!SRV||SBUSY)return;SBUSY=true;const now=Date.now(),hex=id=>/^[0-9A-F]{6}$/i.test(id);let ch=false;
  try{const need=LD.map(o=>o.id).filter(id=>hex(id)&&SFROM[id]===undefined).slice(0,100);
   if(need.length){const f=now-11*60e3,ac=await srvGet(`/api/tracks?ids=${need.join(',')}&from=${f}`);for(const id of need){SFROM[id]=f;if(!ac[id])SH[id]=SH[id]||[]}srvPut(ac,undefined);ch=true}
+  if(LTRK==='all'){const mid=tzMid(),full=LD.map(o=>o.id).filter(id=>hex(id)&&!(SFROM[id]<=mid)).slice(0,60);if(full.length){const ac=await srvGet(`/api/tracks?ids=${full.join(',')}&from=${mid}&step=10`);for(const id of full){SFROM[id]=mid;if(ac[id]){SH[id]=ac[id].p.map(q=>[q[0],q[1],q[2],q[3]]);SLAST[id]=SH[id].length?SH[id][SH[id].length-1][0]:mid}}ch=true}}
   if(LSEL&&hex(LSEL)){const mid=tzMid();if(!(SFROM[LSEL]<=mid)){srvPut(await srvGet(`/api/track/${LSEL}?from=${mid}`),mid);if(!SH[LSEL])SH[LSEL]=[];SFROM[LSEL]=mid;SSEL=now;ch=true}
    else if(now-SSEL>30e3){SSEL=now;srvPut(await srvGet(`/api/track/${LSEL}?from=${mid}&since=${SLAST[LSEL]||mid}`));ch=true}}
   if(SERR){SERR=false;asInfo('Track server reachable again.')}}
@@ -546,13 +548,13 @@ fabL.onclick=()=>lshOpen(lsh.hidden);
 const tgl=(id,on,label,sub)=>`<div class="lrow"><span>${label}${sub?`<small>${sub}</small>`:''}</span><button class="tg" data-t="${id}" aria-pressed="${!!on}" aria-label="${label}"></button></div>`;
 function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';
  lsh.innerHTML=`<div class="shh"><h2>Layers</h2><button id="lshx" aria-label="Close">✕</button></div>
- <div class="lsec">Live</div>`+
- tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.filter(o=>!o.gone).length} in range · every 5 s`):'')+tgl('keep',LKEEPON,'Keep lost planes',`Show the last position for ${KEEPH} h after the signal is lost`)+
+ <div class="lsec">Live today</div>`+
+ tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.filter(o=>!o.gone).length} in range · every 5 s`):'')+`<div class="lrow lcol"><span>Today's tracks<small>${LTRK==='all'?(SRV?'Whole day, from your track server':'Since this device started logging'):LTRK==='10'?'Last 10 minutes behind each plane':'Hidden'}. The plane you tap always shows its full track.</small></span><div class="sg3" role="group" aria-label="Today's tracks">${[['off','Off'],['10','10 min'],['all','Today']].map(([k,t])=>`<button data-trk="${k}" aria-pressed="${LTRK===k}">${t}</button>`).join('')}</div></div>`+tgl('keep',LKEEPON,'Keep lost planes',`Show the last position for ${KEEPH} h after the signal is lost`)+
  `<div class="lrow"><span>Satellite${CL&&ct?`<small>${CM==2?'500 m black and white':'True colour'} · ${ct} local · about 1 h old</small>`:''}</span><div class="sg3" role="group" aria-label="Satellite">${['Off','Colour','HD'].map((t,i)=>`<button data-sat="${i}" aria-pressed="${CM===i}">${t}</button>`).join('')}</div></div>`+
- `<div class="lsec">Thermals</div>`+
+ `<div class="lsec">Statistics from past flights</div><div class="lnote">Built from ${D?D.n:''} logged ${esc(CFG.name)} flights. Not live.</div>`+
  tgl('heat',L.heat,'Heatmap','Where good climbs are found more often than average')+
  tgl('dots',L.dots,'Climbs','Every climb in the data, size = climb rate')+
- tgl('tracks',L.tracks,'Flight tracks')+
+ tgl('tracks',L.tracks,'Past flight tracks','Every logged flight in the statistics')+
   `<div class="lsec">Map</div>`+
  (RF.as?tgl('as',L.as,'Airspace'):'')+(RF.af?tgl('af',L.af,'Airfields'):'')+(RF.roads?tgl('roads',L.roads,'Roads and towns'):'')+(CFG.rings?tgl('rings',L.rings,'Distance rings',`Around ${CFG.marker}`):'')+
  `<div class="lsec">Tools</div>
@@ -564,6 +566,7 @@ function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStri
  $('lshx').onclick=()=>lshOpen(false);
  for(const b of lsh.querySelectorAll('[data-t]'))b.onclick=()=>{const k=b.dataset.t;
   if(k==='live')$('liveb').click();else if(k==='keep'){LKEEPON=!LKEEPON;ls.set('lvkeepon',LKEEPON);liveFetch()}else if(k==='rings'){L.rings=!L.rings;draw()}else document.querySelector(`[data-l="${k}"]`).click();lshRender()};
+ for(const b of lsh.querySelectorAll('[data-trk]'))b.onclick=()=>{LTRK=b.dataset.trk;ls.set('lvtrk',LTRK);draw();srvSync();lshRender()};
  for(const b of lsh.querySelectorAll('[data-sat]'))b.onclick=async()=>{await satSet(+b.dataset.sat);lshRender()};
  $('l_igc').onclick=()=>{lshOpen(false);$('igcb').click()};
  $('l_near').onclick=()=>{lshOpen(false);near()};$('l_all').onclick=()=>{lshOpen(false);full()};
