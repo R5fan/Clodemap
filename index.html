@@ -108,7 +108,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .fbar{display:flex;gap:8px;align-items:center;background:var(--land);border:1px solid var(--line);border-radius:14px;padding:6px 8px;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:auto;max-width:560px}
 .segc{display:flex;flex:none;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .segc button{border:0;background:none;color:var(--ink);font:700 12.5px Overpass,sans-serif;padding:0 10px;min-height:34px;cursor:pointer}.segc button[aria-pressed=true]{background:var(--ink);color:var(--land)}
-.tsl{flex:1;display:flex;flex-direction:column;gap:0;font:700 12px Overpass,sans-serif;color:var(--ink);min-width:0}.tsl input{width:100%;margin:2px 0 0;accent-color:#13242e;height:22px}
+.fbar{flex-wrap:wrap}.ssel{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--land);color:var(--ink);font:700 12.5px Overpass,sans-serif;padding:0 8px}.tsl{flex:1 1 100%;display:flex;flex-direction:column;gap:0;font:700 12px Overpass,sans-serif;color:var(--ink);min-width:0}.tsl input{width:100%;margin:2px 0 0;accent-color:#13242e;height:22px}
 .gpsinfo{top:calc(86px + env(safe-area-inset-top))!important;left:8px!important;right:70px;width:max-content;max-width:calc(100% - 86px)}
 .asinfo{top:calc(122px + env(safe-area-inset-top))!important;left:8px!important}
 .lsheet{z-index:40}.lsheet h2{font-size:18px;margin:0}
@@ -152,7 +152,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 <button data-l="roads" aria-pressed="true" hidden>Roads</button>
 <button data-l="af" aria-pressed="true" hidden>Airfields</button>
 <button data-l="as" aria-pressed="true" id="asb" hidden>Airspace</button><button id="vNear">Zoom: Veronica</button><button id="vAll">Zoom: all</button></div>
-<div class="fbar"><div class="segc" role="group" aria-label="Thermal view"><button data-v="alt" aria-pressed="true">At height</button><button data-v="src" aria-pressed="false">Ground</button></div><label class="tsl"><span id="tsv">All day</span><input type="range" id="tsl" min="0" max="3" step="1" value="0" aria-label="Time of day"></label></div><div hidden><button data-p="all" aria-pressed="true">All day</button><button data-p="morning" aria-pressed="false">&lt;12:30</button><button data-p="midday" aria-pressed="false">12:30–15:00</button><button data-p="afternoon" aria-pressed="false">&gt;15:00</button><button id="lyb"></button></div>
+<div class="fbar"><div class="segc" role="group" aria-label="Thermal view"><button data-v="alt" aria-pressed="true">At height</button><button data-v="src" aria-pressed="false">Ground</button></div><select id="ssel" class="ssel" aria-label="Season" hidden></select><label class="tsl"><span id="tsv">All day</span><input type="range" id="tsl" min="0" max="3" step="1" value="0" aria-label="Time of day"></label></div><div hidden><button data-p="all" aria-pressed="true">All day</button><button data-p="morning" aria-pressed="false">&lt;12:30</button><button data-p="midday" aria-pressed="false">12:30–15:00</button><button data-p="afternoon" aria-pressed="false">&gt;15:00</button><button id="lyb"></button></div>
 </div></div></div>
 <div id="lsh" class="sheet lsheet" hidden role="dialog" aria-label="Layers"></div>
 <div id="sheet" class="sheet" hidden>
@@ -192,7 +192,7 @@ const SITES={
 const SITE=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('site');if(q&&SITES[q])localStorage.setItem('site',q);else q=localStorage.getItem('site')}catch(e){}return SITES[q]?q:'veronica'})(),CFG=SITES[SITE];
 const HOME=CFG.home,K=Math.cos(HOME[0]*Math.PI/180),S=111.2; // km per deg
 const P=(la,lo)=>[(lo-HOME[1])*K*S,-(la-HOME[0])*S];
-const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='alt',PR='all',L={heat:true,hs:false,dots:false,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
+const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='alt',PR='all',SE='y',L={heat:true,hs:false,dots:false,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setVB(x,y,w,h){if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);const r=svg.clientWidth/svg.clientHeight||1;if(w/h<r)w=h*r;else h=w/r;const MW=2;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
@@ -201,7 +201,7 @@ const near=()=>CFG.near();
 function full(){let a=[1e9,1e9,-1e9,-1e9];for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
 let g;
 const HU={},HP={};
-const HS=()=>VW==='alt'?D.hs:D.hss,inP=x=>PR==='all'||x===PR;
+const HS=()=>VW==='alt'?D.hs:D.hss,inP=x=>PR==='all'||x===PR,TB={t0:[0,12],t12:[12,14],t14:[14,16],t16:[16,24]},SM={spr:[1,2,3,4,5],esu:[6,7],lsu:[8,9,10,11,12]},thIn=t=>{if(!D.heat.T)return inP(t.per);if(PR!=='all'){const b=TB[PR];if(!b||t.h==null||t.h<b[0]||t.h>=b[1])return false}if(SE!=='y'){if(!SM[SE]||!SM[SE].includes(t.mo))return false}return true};
 async function heatLoad(k){const h=D.heat,raw=Uint8Array.from(atob(h.maps[k]),c=>c.charCodeAt(0));
  const st=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));const b=new Uint8Array(await new Response(st).arrayBuffer());
  const c=document.createElement('canvas');c.width=h.nx;c.height=h.ny;const x=c.getContext('2d'),im=x.createImageData(h.nx,h.ny);
@@ -209,7 +209,7 @@ async function heatLoad(k){const h=D.heat,raw=Uint8Array.from(atob(h.maps[k]),c=
   if(t<0){const u=-t;r=127-84*u;g=166-71*u;bl=240-23*u;a=u}else{const u=t;r=247-21*u;g=181-129*u;bl=0+29*u;a=u}
   if(Math.abs(t)<.08)continue;im.data.set([r,g,bl,Math.round(40+190*Math.min(1,a*1.2))],i*4)}
  x.putImageData(im,0,0);HU[k]=c.toDataURL();draw()}
-function heatURL(){const k=VW+'_'+PR;if(HU[k])return HU[k];if(!HP[k]){HP[k]=1;heatLoad(k).catch(()=>{})}return null}
+function heatURL(){const k=D.heat.T?VW+'_'+PR+'_'+SE:VW+'_'+PR;if(HU[k])return HU[k];if(!HP[k]){HP[k]=1;heatLoad(k).catch(()=>{})}return null}
 function draw(){
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.hidden=!(L.heat||L.dots);const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
  svg.innerHTML='';g=el('g',{});svg.appendChild(g);
@@ -223,14 +223,14 @@ function draw(){
   for(const t of RF.towns){const sq=el('circle',{cx:t[2],cy:t[3],'data-r':t[0]===1?4:t[0]===2?3:2,fill:'#4a3a2a',class:'dot','data-minw':[0,1e9,180,70][t[0]]});g.appendChild(sq);const tx=el('text',{x:t[2],y:t[3],class:'reflab sc','data-dx':6,'data-dy':4,'data-minw':[0,1e9,180,70][t[0]]});tx.textContent=t[1];g.appendChild(tx)}}
  if(L.af&&RF.af)for(const f of RF.af){g.appendChild(el('circle',{cx:f[1],cy:f[2],'data-r':5,fill:'#0b57d0',stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke',class:'dot'}));const tx=el('text',{x:f[1],y:f[2],class:'aflab sc','data-dx':8,'data-dy':-6,'data-minw':CFG.afMinw});tx.textContent=f[0]+(f[4]?' '+f[4]:'');g.appendChild(tx)}
  if(L.tracks)for(const f of D.fl){const pts=f.tr.map(p=>P(p[0],p[1]).map(v=>v.toFixed(2)).join(',')).join(' ');g.appendChild(el('polyline',{points:pts,fill:'none',stroke:f.home?'#55666d':'#3f8f5a','stroke-width':1,'vector-effect':'non-scaling-stroke',opacity:.35}))}
- if(L.hs)for(const h of HS()){const[x,y]=P(h.lat,h.lon),act=PR==='all'||h.per[PR]>0;
+ if(L.hs)for(const h of HS()){const[x,y]=P(h.lat,h.lon),act=PR==='all'||!h.per||h.per[PR]===undefined||h.per[PR]>0;
   const c=el('circle',{cx:x,cy:y,r:2.5,fill:'#d6127e','fill-opacity':sel===h.id?.25:.06,stroke:'#d6127e','stroke-width':sel===h.id?3:2,'vector-effect':'non-scaling-stroke',style:'cursor:pointer',opacity:act?1:.25});
   c.addEventListener('click',e=>{e.stopPropagation();pick(h.id)});g.appendChild(c)}
- if(L.dots)for(const t of D.th){if(!inP(t.per))continue;const q=VW==='alt'?[t.la,t.lo]:t.s;if(!q)continue;const[x,y]=P(q[0],q[1]);g.appendChild(el('circle',{cx:x,cy:y,'data-r':1.5+Math.min(t.r,5)*1.1,fill:'#1d6fa5',stroke:'#fff','stroke-width':.6,'vector-effect':'non-scaling-stroke',opacity:.8,class:'dot'}))}
+ if(L.dots)for(const t of D.th){if(!thIn(t))continue;const q=VW==='alt'?[t.la,t.lo]:t.s;if(!q)continue;const[x,y]=P(q[0],q[1]);g.appendChild(el('circle',{cx:x,cy:y,'data-r':1.5+Math.min(t.r,5)*1.1,fill:'#1d6fa5',stroke:'#fff','stroke-width':.6,'vector-effect':'non-scaling-stroke',opacity:.8,class:'dot'}))}
  if(L.rel)for(const f of D.fl){const[x,y]=P(f.rel[0],f.rel[1]);g.appendChild(el('circle',{cx:x,cy:y,'data-r':4,fill:'#f2a900',stroke:'#13242e','stroke-width':1.5,'vector-effect':'non-scaling-stroke',class:'dot'}))}
  if(CFG.marker){const ap=el('g',{class:'ap'});ap.appendChild(el('rect',{x:-1,y:-1,width:2,height:2,fill:'#13242e',class:'apr'}));g.appendChild(ap);
  const at=el('text',{x:0,y:0,class:'lab sc ','data-dx':10,'data-dy':-8});at.textContent=CFG.marker;g.appendChild(at)}
- if(L.hs)for(const h of HS()){if(PR!=='all'&&!h.per[PR])continue;const[x,y]=P(h.lat,h.lon);const t=el('text',{x,y,class:'lab sc','data-dx':-8,'data-dy':5});t.textContent=h.id;g.appendChild(t)}
+ if(L.hs)for(const h of HS()){if(PR!=='all'&&h.per&&h.per[PR]===0)continue;const[x,y]=P(h.lat,h.lon);const t=el('text',{x,y,class:'lab sc','data-dx':-8,'data-dy':5});t.textContent=h.id;g.appendChild(t)}
  drawIGC();drawLive();drawGPS();scaleMarks()}
 function scaleMarks(){if(!vb||!g)return;const u=vb.w/svg.clientWidth;for(const e of g.querySelectorAll('[data-minw]'))e.style.display=vb.w<+e.dataset.minw?'':'none';placeGl();
  for(const d of g.querySelectorAll('.dot'))d.setAttribute('r',d.dataset.r*u);
@@ -292,7 +292,7 @@ svg.addEventListener('pointerdown',()=>{if(follow&&wid!==null){follow=false;fb.s
 document.getElementById('info').onclick=()=>{const sh=document.getElementById('sheet');sh.hidden=!sh.hidden};document.getElementById('shx').onclick=()=>document.getElementById('sheet').hidden=true;
 const lyb=document.getElementById('lyb');lyb.onclick=()=>{const l=document.getElementById('lyr');l.hidden=!l.hidden;lyb.setAttribute('aria-pressed',!l.hidden)};
 const ro=new ResizeObserver(()=>{if(vb)setVB(vb.x,vb.y,vb.w,vb.h)});ro.observe(svg);
-fetch(CFG.data).then(r=>r.json()).then(d=>{D=d;const h=D.hs[0],ds=D.fl.map(f=>f.d).sort(),ps=[...new Set(D.fl.map(f=>f.p))],mo=x=>new Date(x+'T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+fetch(CFG.data).then(r=>r.json()).then(d=>{D=d;setTimeout(()=>typeof filtUI==='function'&&filtUI());const h=D.hs[0],ds=D.fl.map(f=>f.d).sort(),ps=[...new Set(D.fl.map(f=>f.p))],mo=x=>new Date(x+'T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
 const top=[...D.hs].sort((a,b)=>b.rate-a.rate).slice(0,2).map(x=>`${x.id} (${x.d_home} km ${C16[Math.round(x.brg/22.5)%16]}, ${x.rate} m/s)`);
 document.getElementById('lede').textContent=CFG.lede(D,ds,ps,mo);document.getElementById('hl').textContent=CFG.hl;document.getElementById('heatnote').textContent=CFG.heat;document.getElementById('hownote').textContent=CFG.how;if(D.rule)document.getElementById('rule').textContent=`Hotspot (H = where you climb, S = ground source): ${D.rule[0]}+ flights, ${D.rule[1]}+ pilots, ${D.rule[2]}+ days within 2.5 km`;if(D.ref&&D.ref.af)document.querySelector('[data-l=af]').hidden=false;if(D.ref&&D.ref.roads)document.querySelector('[data-l=roads]').hidden=false;if(D.ref&&D.ref.as){document.getElementById('asb').hidden=false;for(const e of document.querySelectorAll('.asleg'))e.hidden=false}near();draw();table();draw();table()}).catch(()=>{document.getElementById('det').textContent='Could not load the flight data.'});
 
@@ -544,8 +544,11 @@ fabG.onclick=()=>{if(wid===null){follow=true;fb.setAttribute('aria-pressed','tru
  else{gb.click();info.hidden=true;trk=[];draw()}gpsUpd()};
 svg.addEventListener('pointerdown',()=>setTimeout(gpsUpd,0));
 // time-of-day slider
-const TP=['all','morning','midday','afternoon'],TL=['All day','Before 12:30','12:30–15:00','After 15:00'];
-$('tsl').oninput=e=>{const i=+e.target.value;$('tsv').textContent=TL[i];document.querySelector(`[data-p="${TP[i]}"]`).click()};
+let TP=['all','morning','midday','afternoon'],TL=['All day','Before 12:30','12:30–15:00','After 15:00'];
+function filtUI(){if(!D)return;const T=D.heat.T,S=D.heat.S;if(T){TP=T.map(x=>x[0]);TL=T.map(x=>x[1])}const sl=$('tsl');sl.max=TP.length-1;if(!TP.includes(PR))PR='all';sl.value=TP.indexOf(PR);$('tsv').textContent=TL[TP.indexOf(PR)];
+ const ss=$('ssel');if(S){ss.hidden=false;ss.innerHTML=S.map(([k,l])=>`<option value="${k}"${k===SE?' selected':''}>${l}</option>`).join('')}else ss.hidden=true}
+$('tsl').oninput=e=>{const i=+e.target.value;PR=TP[i];$('tsv').textContent=TL[i];draw()};
+$('ssel').onchange=e=>{SE=e.target.value;draw()};
 // layers sheet
 const lsh=$('lsh'),fabL=$('fabL');
 function lshOpen(v){lsh.hidden=!v;fabL.setAttribute('aria-expanded',v);if(v){menuOpen(false);lshRender()}}
