@@ -135,7 +135,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .cmini{display:flex;gap:8px;align-items:stretch;margin:8px 0 2px}.dbox{background:light-dark(#eef2ec,#1b2c34);border-radius:9px;padding:4px 10px;display:flex;flex-direction:column;justify-content:center}
 .dbox span{font-size:11px;color:var(--mute);line-height:1.2}.dbox b{font-size:17px;font-weight:800;line-height:1.2}
 .altb{border:1px solid var(--line);background:none;color:var(--ink);border-radius:9px;padding:0 12px;font:700 13px Overpass,sans-serif;min-height:40px;cursor:pointer}.altb[aria-pressed=true]{background:var(--ink);color:var(--land)}
-.baro{margin:8px 0 0}.mapbox .baro svg,.baro svg{position:static;display:block;width:100%;height:84px;background:light-dark(#f3f6f4,#16262e);border-radius:8px}
+.baro{margin:8px 0 0}.bwrap{position:relative;touch-action:none;color:var(--ink);cursor:crosshair}.bwrap span{position:absolute;left:4px;transform:translateY(-50%);font-size:10.5px;line-height:1.2;color:var(--mute);pointer-events:none;background:light-dark(#f3f6f4,#16262e);padding:0 3px;border-radius:3px}.bmax{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#0b7285;border:1.5px solid #fff;pointer-events:none}.brd{color:var(--ink);font-weight:600}.mapbox .baro svg,.baro svg{position:static;display:block;width:100%;height:120px;background:light-dark(#f3f6f4,#16262e);border-radius:8px}
 .bl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:2px}
 #det h2{margin-top:0!important}#det .x{top:24px!important}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
@@ -443,27 +443,50 @@ async function srvSync(){if(!SRV||SBUSY)return;SBUSY=true;const now=Date.now(),h
  catch(e){if(!SERR)asInfo('Could not reach your track server ('+SRV.replace(/^https?:\/\//,'')+'). Showing tracks logged on this device only.');SERR=true}
  SBUSY=false;if(ch){draw();if(LSEL)lvCard()}}
 
-let LALT=ls.get('lvalt',false);
-function baro(h){const n=h.length,st=Math.max(1,Math.floor(n/300)),q=[];for(let i=0;i<n;i+=st)q.push(h[i]);if(q[q.length-1]!==h[n-1])q.push(h[n-1]);
- const t0=q[0][0],t1=q[q.length-1][0]||t0+1,a=q.map(p=>p[3]),lo=Math.min(...a),hi=Math.max(...a),r=Math.max(hi-lo,100),W=300,H=84,
-  X=t=>((t-t0)/(t1-t0||1)*W).toFixed(1),Y=v=>(H-4-(v-lo)/r*(H-12)).toFixed(1),d=q.map((p,i)=>(i?'L':'M')+X(p[0])+','+Y(p[3])).join(''),
+let LALT=ls.get('lvalt',false);const GRD={};
+async function grdGet(id,h){const g=GRD[id],last=h[h.length-1][0];if(g&&(g.busy||g.fail>Date.now()-6e5||(g.t1>=last-6e5&&g.t0<=h[0][0]+6e4)))return;
+ GRD[id]=Object.assign(g||{},{busy:true});const n=Math.min(100,h.length),pts=[];for(let k=0;k<n;k++)pts.push(h[Math.round(k*(h.length-1)/(n-1||1))]);
+ try{const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${pts.map(p=>p[1].toFixed(4)).join(',')}&longitude=${pts.map(p=>p[2].toFixed(4)).join(',')}`);const j=await r.json();if(!j.elevation)throw 0;
+  GRD[id]={t0:pts[0][0],t1:pts[pts.length-1][0],g:pts.map((p,k)=>[p[0],j.elevation[k]])};if(LSEL===id&&LALT)lvCard()}
+ catch(e){GRD[id]={fail:Date.now(),g:g&&g.g}}}
+const gAt=(G,t)=>{if(!G||!G.length)return null;if(t<=G[0][0])return G[0][1];for(let k=1;k<G.length;k++)if(t<=G[k][0]){const a=G[k-1],b=G[k],f=(t-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*f}return G[G.length-1][1]};
+function baro(h,id){const n=h.length,st=Math.max(1,Math.floor(n/300)),q=[];for(let i=0;i<n;i+=st)q.push(h[i]);if(q[q.length-1]!==h[n-1])q.push(h[n-1]);
+ grdGet(id,h);const G=GRD[id]&&GRD[id].g;
+ const t0=q[0][0],t1=q[q.length-1][0]||t0+1,a=q.map(p=>p[3]),gv=G?G.map(x=>x[1]):[],mx=Math.max(...a),mi=a.indexOf(mx),
+  lo=Math.floor(Math.min(...a,...gv)/1000)*1000,hi=Math.max(lo+1000,Math.ceil((mx+100)/1000)*1000),W=300,H=120,
+  X=t=>((t-t0)/(t1-t0||1)*W),Y=v=>(H-(v-lo)/(hi-lo)*H),d=q.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[3]).toFixed(1)).join(''),
   tm=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'});
- return `<div class="baro"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Altitude from ${Math.round(lo)} to ${Math.round(hi)} m">
- <path d="${d}L${W},${H}L0,${H}Z" fill="#0b7285" fill-opacity=".14"/><path d="${d}" fill="none" stroke="#0b7285" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
- <div class="bl"><span>${tm(t0)}</span><span>${Math.round(lo).toLocaleString('en')}–${Math.round(hi).toLocaleString('en')} m</span><span>${tm(t1)}</span></div></div>`}
+ let grid='',labs='';for(let v=lo;v<=hi;v+=1000){grid+=`<path d="M0,${Y(v).toFixed(1)}H${W}" stroke="currentColor" stroke-opacity=".18" stroke-width="1" vector-effect="non-scaling-stroke"/>`;if(v>lo&&v<hi)labs+=`<span style="top:${(Y(v)/H*100).toFixed(1)}%">${(v/1000)}k</span>`}
+ const gp=G?G.filter(x=>x[0]>=t0-6e4&&x[0]<=t1+6e4).map((x,k)=>(k?'L':'M')+Math.max(0,Math.min(W,X(x[0]))).toFixed(1)+','+Y(x[1]).toFixed(1)).join(''):'';
+ return `<div class="baro" data-id="${esc(id)}"><div class="bwrap"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Barogram, highest ${Math.round(mx)} m">${grid}
+ <path d="${d}L${W},${H}L0,${H}Z" fill="#0b7285" fill-opacity=".13"/>${gp?`<path d="${gp}L${W},${H}L0,${H}Z" fill="#8a6a4a" fill-opacity=".55"/><path d="${gp}" fill="none" stroke="#6b4f33" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`:''}
+ <path d="${d}" fill="none" stroke="#0b7285" stroke-width="1.7" vector-effect="non-scaling-stroke"/><path class="bcur" d="M-10,0V${H}" stroke="#d6336c" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+ <i class="bmax" style="left:${(X(q[mi][0])/W*100).toFixed(1)}%;top:${(Y(mx)/H*100).toFixed(1)}%"></i>${labs}</div>
+ <div class="bl"><span>${tm(t0)}</span><span class="brd">Max ${Math.round(mx).toLocaleString('en')} m at ${tm(q[mi][0])}${G?'':' · loading ground…'}</span><span>${tm(t1)}</span></div></div>`}
+function baroWire(c,h,id){const b=c.querySelector('.baro');if(!b)return;const w=b.querySelector('.bwrap'),cur=b.querySelector('.bcur'),rd=b.querySelector('.brd'),def=rd.textContent,
+  t0=h[0][0],t1=h[h.length-1][0],G=GRD[id]&&GRD[id].g,tm=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'});
+ const show=e=>{const r=w.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),t=t0+f*(t1-t0);let lo=0,hi2=h.length-1;while(hi2-lo>1){const m=(lo+hi2)>>1;if(h[m][0]<t)lo=m;else hi2=m}
+  const p=Math.abs(h[lo][0]-t)<Math.abs(h[hi2][0]-t)?h[lo]:h[hi2],gr=gAt(G,p[0]);cur.setAttribute('d',`M${(f*300).toFixed(1)},0V120`);
+  rd.textContent=`${tm(p[0])} · ${Math.round(p[3]).toLocaleString('en')} m${gr!=null?` · ${Math.round(p[3]-gr).toLocaleString('en')} m above ground`:''}`;
+  let dot=svg.querySelector('#barodot');if(!dot){dot=el('circle',{id:'barodot',fill:'#d6336c',stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke'});svg.appendChild(dot)}
+  const q=P(p[1],p[2]);dot.setAttribute('cx',q[0]);dot.setAttribute('cy',q[1]);dot.setAttribute('r',6*vb.w/svg.clientWidth)};
+ const hide=()=>{cur.setAttribute('d','M-10,0V120');rd.textContent=def;const dot=svg.querySelector('#barodot');if(dot)dot.remove()};
+ w.addEventListener('pointerdown',e=>{w.setPointerCapture(e.pointerId);show(e)});w.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)show(e)});
+ w.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(hide,1500)});w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()})}
 function lvCard(){const c=document.getElementById('lvc'),o=LD.find(x=>x.id===LSEL);if(!LSEL){c.hidden=true;return}
  const h=TH(LSEL)||[],fav=LFAV.has(LSEL),mins=h.length>1?Math.round((h[h.length-1][0]-h[0][0])/60000):0,w=wgGet(LSEL),srv=SFROM[LSEL]<=tzMid(),hasW=w&&w.d>=5;c.hidden=false;
  const dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  c.innerHTML=`<button class="grab" aria-label="${LXP?'Show less':'Show route and details'}" aria-expanded="${LXP}"></button>
  <div class="lvh"><b>${esc(o?lname(o):'Out of view')}</b><span><button class="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button class="x" aria-label="Close">✕</button></span></div>`+
  (o&&o.gone?`<div class="l1"><b>Signal lost ${agoTxt(o.age)} ago</b> · last seen at ${Math.round(o.alt).toLocaleString('en')} m, ${Math.round(o.sp)} km/h</div>`:'')+(o&&!o.gone?`<div class="l1"><b>${Math.round(o.alt).toLocaleString('en')} m</b> · <b>${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</b> · ${Math.round(o.sp)} km/h · ${o.age<90?o.age+' s':Math.round(o.age/60)+' min'} ago</div>`:'')+
- (hasW||h.length>2?`<div class="cmini">${hasW?`<div class="dbox"><span>Free distance</span><b>${Math.round(w.d)} km</b></div>`:''}${h.length>2?`<button class="altb" aria-pressed="${LALT}">${LALT?'Hide altitude':'Altitude chart'}</button>`:''}</div>`:'')+(LALT&&h.length>2?baro(h):'')+
+ (hasW||h.length>2?`<div class="cmini">${hasW?`<div class="dbox"><span>Free distance</span><b>${Math.round(w.d)} km</b></div>`:''}${h.length>2?`<button class="altb" aria-pressed="${LALT}">Baro</button>`:''}</div>`:'')+(LALT&&h.length>2?baro(h,LSEL):'')+
  `<div class="lvmore"${LXP?'':' hidden'}>`+
  (hasW?`<div class="lvs">Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), 5 turnpoints, finish (red). ${srv?'Based on today\'s track from your track server.':'Based only on the part of the track this device logged.'}</div>`:'')+
  `<div class="lvs">${h.length>1?`Track ${srv?'today (track server)':'logged'}: ${dur}, ${h.length} points`:'No track logged yet'}${o&&o.rx?' · via '+esc(o.rx):''}${o&&isVer(o)?`<br>${CFG.name} glider: ${VERO[vKey(o)]} logged flights from here`:''}</div></div>`+
  (LXP?'':`<div class="hint">Swipe up for the route and details</div>`);
  const tog=v=>{LXP=v;lvCard();draw()};
  c.querySelector('.grab').onclick=()=>tog(!LXP);
+ if(LALT&&h.length>2)baroWire(c,h,LSEL);
  const ab=c.querySelector('.altb');if(ab)ab.onclick=()=>{LALT=!LALT;ls.set('lvalt',LALT);lvCard()};
  c.querySelector('.x').onclick=()=>{LSEL=null;c.hidden=true;draw()};
  c.querySelector('.fav').onclick=()=>{fav?LFAV.delete(LSEL):LFAV.add(LSEL);ls.set('lvfav',[...LFAV]);draw();lvCard()};
