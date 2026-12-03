@@ -198,7 +198,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function setVB(x,y,w,h){if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);const r=svg.clientWidth/svg.clientHeight||1;if(w/h<r)w=h*r;else h=w/r;const MW=2;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
 function fit(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,r=svg.clientWidth/svg.clientHeight||1;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB(cx-w/2,cy-h/2,w,h)}
 const near=()=>CFG.near();
-function full(){let a=[1e9,1e9,-1e9,-1e9];for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
+function full(){let a=[1e9,1e9,-1e9,-1e9];if(D.bb){const p1=P(D.bb[0],D.bb[1]),p2=P(D.bb[2],D.bb[3]);a=[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])]}else for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
+const XL={};
+async function extra(k){if(XL[k])return XL[k];XL[k]=(async()=>{try{const r=await fetch(CFG.data.replace(/\.json$/,'-'+k+'.json'));const j=await r.json();
+ if(k==='tracks')j.forEach((x,i)=>{if(D.fl[i]){D.fl[i].tr=x[0];D.fl[i].rel=x[1]}});else D.th=j;draw()}catch(e){XL[k]=null;asInfo('Could not load '+(k==='tracks'?'past flight tracks':'climbs')+'. Check your connection.')}})();return XL[k]}
+let TRK=null;
+function trkImg(){if(TRK)return TRK;if(!D.fl.length||!D.fl[0].tr)return null;let a=[1e9,1e9,-1e9,-1e9];const PP=D.fl.map(f=>f.tr.map(p=>{const q=P(p[0],p[1]);a[0]=Math.min(a[0],q[0]);a[1]=Math.min(a[1],q[1]);a[2]=Math.max(a[2],q[0]);a[3]=Math.max(a[3],q[1]);return q}));
+ const w=a[2]-a[0]+2,h=a[3]-a[1]+2,sc=Math.min(5,2600/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.ceil(w*sc);cv.height=Math.ceil(h*sc);const x=cv.getContext('2d');x.lineWidth=1.1;x.lineJoin='round';
+ D.fl.forEach((f,i)=>{const q=PP[i];if(q.length<2)return;x.strokeStyle=f.home?'rgba(85,102,109,.28)':'rgba(63,143,90,.3)';x.beginPath();q.forEach((p,j)=>{const X=(p[0]-a[0]+1)*sc,Y=(p[1]-a[1]+1)*sc;j?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()});
+ TRK={href:cv.toDataURL('image/png'),x:a[0]-1,y:a[1]-1,w,h};return TRK}
+
 let g;
 const HU={},HP={};
 const HS=()=>VW==='alt'?D.hs:D.hss,inP=x=>PR==='all'||x===PR,TB={t0:[0,12],t12:[12,14],t14:[14,16],t16:[16,24]},SM={spr:[1,2,3,4,5],esu:[6,7],lsu:[8,9,10,11,12]},thIn=t=>{if(!D.heat.T)return inP(t.per);if(PR!=='all'){const b=TB[PR];if(!b||t.h==null||t.h<b[0]||t.h>=b[1])return false}if(SE!=='y'){if(!SM[SE]||!SM[SE].includes(t.mo))return false}return true};
@@ -222,12 +231,13 @@ function draw(){
  if(L.roads&&RF.roads){for(const r of RF.roads)g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:'#8a6a4a','stroke-width':r[0]===1?2.2:1.1,'vector-effect':'non-scaling-stroke',opacity:.75,'stroke-linecap':'round'}));
   for(const t of RF.towns){const sq=el('circle',{cx:t[2],cy:t[3],'data-r':t[0]===1?4:t[0]===2?3:2,fill:'#4a3a2a',class:'dot','data-minw':[0,1e9,180,70][t[0]]});g.appendChild(sq);const tx=el('text',{x:t[2],y:t[3],class:'reflab sc','data-dx':6,'data-dy':4,'data-minw':[0,1e9,180,70][t[0]]});tx.textContent=t[1];g.appendChild(tx)}}
  if(L.af&&RF.af)for(const f of RF.af){g.appendChild(el('circle',{cx:f[1],cy:f[2],'data-r':5,fill:'#0b57d0',stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke',class:'dot'}));const tx=el('text',{x:f[1],y:f[2],class:'aflab sc','data-dx':8,'data-dy':-6,'data-minw':CFG.afMinw});tx.textContent=f[0]+(f[4]?' '+f[4]:'');g.appendChild(tx)}
- if(L.tracks)for(const f of D.fl){const pts=f.tr.map(p=>P(p[0],p[1]).map(v=>v.toFixed(2)).join(',')).join(' ');g.appendChild(el('polyline',{points:pts,fill:'none',stroke:f.home?'#55666d':'#3f8f5a','stroke-width':1,'vector-effect':'non-scaling-stroke',opacity:.35}))}
+ if(L.tracks){const T=trkImg();if(T)g.appendChild(el('image',{href:T.href,x:T.x,y:T.y,width:T.w,height:T.h,preserveAspectRatio:'none'}));else extra('tracks')}
  if(L.hs)for(const h of HS()){const[x,y]=P(h.lat,h.lon),act=PR==='all'||!h.per||h.per[PR]===undefined||h.per[PR]>0;
   const c=el('circle',{cx:x,cy:y,r:2.5,fill:'#d6127e','fill-opacity':sel===h.id?.25:.06,stroke:'#d6127e','stroke-width':sel===h.id?3:2,'vector-effect':'non-scaling-stroke',style:'cursor:pointer',opacity:act?1:.25});
   c.addEventListener('click',e=>{e.stopPropagation();pick(h.id)});g.appendChild(c)}
- if(L.dots)for(const t of D.th){if(!thIn(t))continue;const q=VW==='alt'?[t.la,t.lo]:t.s;if(!q)continue;const[x,y]=P(q[0],q[1]);g.appendChild(el('circle',{cx:x,cy:y,'data-r':1.5+Math.min(t.r,5)*1.1,fill:'#1d6fa5',stroke:'#fff','stroke-width':.6,'vector-effect':'non-scaling-stroke',opacity:.8,class:'dot'}))}
- if(L.rel)for(const f of D.fl){const[x,y]=P(f.rel[0],f.rel[1]);g.appendChild(el('circle',{cx:x,cy:y,'data-r':4,fill:'#f2a900',stroke:'#13242e','stroke-width':1.5,'vector-effect':'non-scaling-stroke',class:'dot'}))}
+ if(L.dots&&!D.th)extra('climbs');if(L.dots&&D.th){const vis=[];for(const t of D.th){if(!thIn(t))continue;const q=VW==='alt'?[t.la,t.lo]:t.s;if(!q)continue;const[x,y]=P(q[0],q[1]);if(vb&&(x<vb.x||x>vb.x+vb.w||y<vb.y||y>vb.y+vb.h))continue;vis.push([t,x,y])}
+ const stp=Math.max(1,Math.ceil(vis.length/2500));for(let k=0;k<vis.length;k+=stp){const[t,x,y]=vis[k];g.appendChild(el('circle',{cx:x,cy:y,'data-r':1.5+Math.min(t.r,5)*1.1,fill:'#1d6fa5',stroke:'#fff','stroke-width':.6,'vector-effect':'non-scaling-stroke',opacity:.8,class:'dot'}))}}
+ if(L.rel&&D.fl[0]&&D.fl[0].rel)for(const f of D.fl){const[x,y]=P(f.rel[0],f.rel[1]);g.appendChild(el('circle',{cx:x,cy:y,'data-r':4,fill:'#f2a900',stroke:'#13242e','stroke-width':1.5,'vector-effect':'non-scaling-stroke',class:'dot'}))}
  if(CFG.marker){const ap=el('g',{class:'ap'});ap.appendChild(el('rect',{x:-1,y:-1,width:2,height:2,fill:'#13242e',class:'apr'}));g.appendChild(ap);
  const at=el('text',{x:0,y:0,class:'lab sc ','data-dx':10,'data-dy':-8});at.textContent=CFG.marker;g.appendChild(at)}
  if(L.hs)for(const h of HS()){if(PR!=='all'&&h.per&&h.per[PR]===0)continue;const[x,y]=P(h.lat,h.lon);const t=el('text',{x,y,class:'lab sc','data-dx':-8,'data-dy':5});t.textContent=h.id;g.appendChild(t)}
