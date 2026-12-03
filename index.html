@@ -132,6 +132,11 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.tiles div{background:light-dark(#eef2ec,#1b2c34);border-radius:10px;padding:8px 10px}
 .tiles span{display:block;font-size:12px;color:var(--mute)}.tiles b{font-size:22px;font-weight:800;line-height:1.15}
 #lvc .lvs{color:var(--mute)!important;font-size:13px!important;margin:8px 0 0!important}#lvc .hint{color:var(--mute);font-size:12px;margin-top:6px;text-align:center}
+.cmini{display:flex;gap:8px;align-items:stretch;margin:8px 0 2px}.dbox{background:light-dark(#eef2ec,#1b2c34);border-radius:9px;padding:4px 10px;display:flex;flex-direction:column;justify-content:center}
+.dbox span{font-size:11px;color:var(--mute);line-height:1.2}.dbox b{font-size:17px;font-weight:800;line-height:1.2}
+.altb{border:1px solid var(--line);background:none;color:var(--ink);border-radius:9px;padding:0 12px;font:700 13px Overpass,sans-serif;min-height:40px;cursor:pointer}.altb[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.baro{margin:8px 0 0}.mapbox .baro svg,.baro svg{position:static;display:block;width:100%;height:84px;background:light-dark(#f3f6f4,#16262e);border-radius:8px}
+.bl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:2px}
 #det h2{margin-top:0!important}#det .x{top:24px!important}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -378,7 +383,6 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
   if(sel)gg.appendChild(el('path',{d:pl(pts),fill:'none',stroke:'#fff','stroke-width':5,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}));
   gg.appendChild(el('path',{d:pl(pts),fill:'none',stroke:lcol(o),'stroke-width':sel?2.6:1.6,opacity:sel?1:.55,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}))
   if(sel&&LXP){const w=wgGet(o.id);if(w&&w.r&&w.d>=5){const q=w.r.map(p=>P(p[1],p[2]));gg.appendChild(el('path',{d:'M'+q.map(a=>a[0].toFixed(3)+','+a[1].toFixed(3)).join('L'),fill:'none',stroke:'#212529','stroke-width':1.8,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke'}));
-   if(w.bt==='FAI'&&w.fr){const z=w.fr.map(p=>P(p[1],p[2]));gg.appendChild(el('path',{d:'M'+z.map(a=>a[0].toFixed(3)+','+a[1].toFixed(3)).join('L')+'Z',fill:'none',stroke:'#e67700','stroke-width':1.4,'stroke-dasharray':'2 4','vector-effect':'non-scaling-stroke'}))}
    q.forEach((a,i)=>gg.appendChild(el('circle',{cx:a[0],cy:a[1],r:1,'data-r':i==0||i==q.length-1?4:3,class:'dot',fill:i==0?'#2b8a3e':i==q.length-1?'#c92a2a':'#212529',stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke'})))}}}
  for(const o of [...LD].sort((a,b)=>(LFAV.has(a.id)||a.id===LSEL)-(LFAV.has(b.id)||b.id===LSEL))){const[x,y]=P(o.la,o.lo),fav=LFAV.has(o.id),sel=o.id===LSEL,c=lcol(o),gnd=o.sp<30,old=o.gone||((o.age>60||gnd)&&!fav&&!sel);
   const ic=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':o.trk,'data-s':sel?1.25:fav?1.3:1,opacity:old?.45:1,style:'cursor:pointer'});
@@ -438,19 +442,29 @@ async function srvSync(){if(!SRV||SBUSY)return;SBUSY=true;const now=Date.now(),h
   if(SERR){SERR=false;asInfo('Track server reachable again.')}}
  catch(e){if(!SERR)asInfo('Could not reach your track server ('+SRV.replace(/^https?:\/\//,'')+'). Showing tracks logged on this device only.');SERR=true}
  SBUSY=false;if(ch){draw();if(LSEL)lvCard()}}
+
+let LALT=ls.get('lvalt',false);
+function baro(h){const n=h.length,st=Math.max(1,Math.floor(n/300)),q=[];for(let i=0;i<n;i+=st)q.push(h[i]);if(q[q.length-1]!==h[n-1])q.push(h[n-1]);
+ const t0=q[0][0],t1=q[q.length-1][0]||t0+1,a=q.map(p=>p[3]),lo=Math.min(...a),hi=Math.max(...a),r=Math.max(hi-lo,100),W=300,H=84,
+  X=t=>((t-t0)/(t1-t0||1)*W).toFixed(1),Y=v=>(H-4-(v-lo)/r*(H-12)).toFixed(1),d=q.map((p,i)=>(i?'L':'M')+X(p[0])+','+Y(p[3])).join(''),
+  tm=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'});
+ return `<div class="baro"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Altitude from ${Math.round(lo)} to ${Math.round(hi)} m">
+ <path d="${d}L${W},${H}L0,${H}Z" fill="#0b7285" fill-opacity=".14"/><path d="${d}" fill="none" stroke="#0b7285" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+ <div class="bl"><span>${tm(t0)}</span><span>${Math.round(lo).toLocaleString('en')}–${Math.round(hi).toLocaleString('en')} m</span><span>${tm(t1)}</span></div></div>`}
 function lvCard(){const c=document.getElementById('lvc'),o=LD.find(x=>x.id===LSEL);if(!LSEL){c.hidden=true;return}
  const h=TH(LSEL)||[],fav=LFAV.has(LSEL),mins=h.length>1?Math.round((h[h.length-1][0]-h[0][0])/60000):0,w=wgGet(LSEL),srv=SFROM[LSEL]<=tzMid(),hasW=w&&w.d>=5;c.hidden=false;
  const dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  c.innerHTML=`<button class="grab" aria-label="${LXP?'Show less':'Show route and details'}" aria-expanded="${LXP}"></button>
  <div class="lvh"><b>${esc(o?lname(o):'Out of view')}</b><span><button class="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button class="x" aria-label="Close">✕</button></span></div>`+
  (o&&o.gone?`<div class="l1"><b>Signal lost ${agoTxt(o.age)} ago</b> · last seen at ${Math.round(o.alt).toLocaleString('en')} m, ${Math.round(o.sp)} km/h</div>`:'')+(o&&!o.gone?`<div class="l1"><b>${Math.round(o.alt).toLocaleString('en')} m</b> · <b>${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</b> · ${Math.round(o.sp)} km/h · ${o.age<90?o.age+' s':Math.round(o.age/60)+' min'} ago</div>`:'')+
- (hasW?`<div class="tiles"><div><span>Free distance (est.)</span><b>${Math.round(w.d)} km</b></div><div><span>WeGlide raw points</span><b>${Math.round(w.raw)}</b></div></div>`:'')+
+ (hasW||h.length>2?`<div class="cmini">${hasW?`<div class="dbox"><span>Free distance</span><b>${Math.round(w.d)} km</b></div>`:''}${h.length>2?`<button class="altb" aria-pressed="${LALT}">${LALT?'Hide altitude':'Altitude chart'}</button>`:''}</div>`:'')+(LALT&&h.length>2?baro(h):'')+
  `<div class="lvmore"${LXP?'':' hidden'}>`+
- (hasW?`<div class="lvs">${Math.round(w.d)} km distance${w.bonus>=1?` + ${w.bt} bonus (${Math.round(w.bt==='FAI'?w.fai:w.or)} km ${w.bt==='FAI'?'triangle':'out and return'})`:''}. Dashed line on the map: start (green), 5 turnpoints, finish (red). ${srv?'Based on today\'s track from your track server.':'Based only on the part of the track this device logged.'}</div>`:'')+
+ (hasW?`<div class="lvs">Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), 5 turnpoints, finish (red). ${srv?'Based on today\'s track from your track server.':'Based only on the part of the track this device logged.'}</div>`:'')+
  `<div class="lvs">${h.length>1?`Track ${srv?'today (track server)':'logged'}: ${dur}, ${h.length} points`:'No track logged yet'}${o&&o.rx?' · via '+esc(o.rx):''}${o&&isVer(o)?`<br>${CFG.name} glider: ${VERO[vKey(o)]} logged flights from here`:''}</div></div>`+
  (LXP?'':`<div class="hint">Swipe up for the route and details</div>`);
  const tog=v=>{LXP=v;lvCard();draw()};
  c.querySelector('.grab').onclick=()=>tog(!LXP);
+ const ab=c.querySelector('.altb');if(ab)ab.onclick=()=>{LALT=!LALT;ls.set('lvalt',LALT);lvCard()};
  c.querySelector('.x').onclick=()=>{LSEL=null;c.hidden=true;draw()};
  c.querySelector('.fav').onclick=()=>{fav?LFAV.delete(LSEL):LFAV.add(LSEL);ls.set('lvfav',[...LFAV]);draw();lvCard()};
  if(!c.dataset.sw){c.dataset.sw=1;let y0=null;c.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
