@@ -352,7 +352,16 @@ const DEFREG=['KMDB','KMBD','KBRG'],DEFCN=['DTS'];
 const isDef=o=>{const r=(o.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),c=(o.cn||'').toUpperCase();return DEFREG.some(x=>r.endsWith(x))||DEFCN.includes(c)};
 (()=>{const cut=Date.now()-12*3600e3;for(const k in LH){LH[k]=LH[k].filter(p=>p[0]>cut);if(!LH[k].length)delete LH[k]}})();
 const lname=o=>{const cn=o.cn&&!o.cn.startsWith('_')?o.cn:'',rg=o.reg&&!/^[0-9a-f]{6,8}$/i.test(o.reg)?o.reg:'';return[cn,rg].filter(Boolean).join(' · ')||'Unknown'};
-const liveBtn=()=>{const b=document.getElementById('liveb');b.setAttribute('aria-pressed',LV);typeof statUpd==='function'&&setTimeout(statUpd);b.textContent=LV?(LERR?'Live !':'Live '+(vb?LD.filter(o=>{const q=P(o.la,o.lo);return q[0]>=vb.x&&q[0]<=vb.x+vb.w&&q[1]>=vb.y&&q[1]<=vb.y+vb.h}).length:LD.length)):'Live'};
+const liveBtn=()=>{const b=document.getElementById('liveb');b.setAttribute('aria-pressed',LV);typeof statUpd==='function'&&setTimeout(statUpd);b.textContent=LV?(LERR?'Live !':'Live '+(vb?LD.filter(o=>{if(o.gone)return false;const q=P(o.la,o.lo);return q[0]>=vb.x&&q[0]<=vb.x+vb.w&&q[1]>=vb.y&&q[1]<=vb.y+vb.h}).length:LD.length)):'Live'};
+
+// ---- keep planes on the map after OGN loses them ----
+const KEEPH=3;let LKP=ls.get('lvkeep',{}),LKEEPON=ls.get('lvkeepon',true);
+function keepMerge(out,now){for(const o of out)LKP[o.id]=Object.assign({},o,{seen:now-o.age*1000});
+ const cut=now-KEEPH*3600e3,have=new Set(out.map(o=>o.id)),res=out.slice();
+ for(const id in LKP){const k=LKP[id];if(k.seen<cut){delete LKP[id];continue}if(have.has(id)||!LKEEPON)continue;
+  res.push(Object.assign({},k,{age:Math.round((now-k.seen)/1000),vz:0,gone:true}))}
+ ls.set('lvkeep',LKP);return res}
+const agoTxt=s=>s<90?s+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
 async function liveFetch(){if(!LV||!vb)return;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,hw=Math.max(vb.w/2,100),hh=Math.max(vb.h/2,100),a=unP(cx-hw,cy-hh),b=unP(cx+hw,cy+hh);
  const url=`https://live.glidernet.org/lxml.php?a=0&b=${a[0].toFixed(4)}&c=${b[0].toFixed(4)}&d=${b[1].toFixed(4)}&e=${a[1].toFixed(4)}&z=9`;
  try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const doc=new DOMParser().parseFromString(await r.text(),'text/xml');const out=[],now=Date.now();
@@ -361,7 +370,7 @@ async function liveFetch(){if(!LV||!vb)return;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/
    o.id=(f[12]&&f[12]!=='0')?f[12]:f[13];
    if(!(o.age<=900)||o.sp>350||o.alt>7000||isNaN(o.la))continue;out.push(o);if(isDef(o)&&!LDEF.has(o.id)){LDEF.add(o.id);LFAV.add(o.id);ls.set('lvdef',[...LDEF]);ls.set('lvfav',[...LFAV])}
    if(o.sp>=30){const t=now-o.age*1000,h=LH[o.id]||(LH[o.id]=[]),l=h[h.length-1];if(!l||(t-l[0]>1500&&(l[1]!==+o.la.toFixed(5)||l[2]!==+o.lo.toFixed(5))))h.push([t,+o.la.toFixed(5),+o.lo.toFixed(5),Math.round(o.alt)]);if(h.length>2500)LH[o.id]=h.filter((q,i)=>i>=h.length-1000||i%2===0)}}
-  LD=out;LERR=false;LTS=now;ls.set('lvtr',LH);const mn=out.length?Math.min(...out.map(o=>o.age)):0;if(mn>120&&!LDEL){asInfo(`OGN data is running ${Math.round(mn/60)} min behind right now.`);LDEL=true}else if(mn<=120)LDEL=false}catch(e){if(!LERR)asInfo(location.hostname.endsWith('github.io')?'Could not reach live.glidernet.org; will keep retrying.':'Live traffic is blocked in this preview. Open the GitHub page to see it.');LERR=true}
+  LD=keepMerge(out,now);LERR=false;LTS=now;ls.set('lvtr',LH);const mn=out.length?Math.min(...out.map(o=>o.age)):0;if(mn>120&&!LDEL){asInfo(`OGN data is running ${Math.round(mn/60)} min behind right now.`);LDEL=true}else if(mn<=120)LDEL=false}catch(e){if(!LERR)asInfo(location.hostname.endsWith('github.io')?'Could not reach live.glidernet.org; will keep retrying.':'Live traffic is blocked in this preview. Open the GitHub page to see it.');LERR=true}
  liveBtn();draw();if(LSEL)lvCard();srvSync()}
 function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v=>v.toFixed(3),pl=a=>{const q=a.map(p=>P(p[1],p[2]));let d='M'+f(q[0][0])+','+f(q[0][1]);for(let i=0;i<q.length-1;i++){const p0=q[i-1]||q[i],p1=q[i],p2=q[i+1],p3=q[i+2]||p2;d+=` C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])},${f(p2[1])}`}return d};
  for(const o of LD){const h=TH(o.id);if(!h||h.length<2)continue;const sel=o.id===LSEL,fav=LFAV.has(o.id);
@@ -371,7 +380,7 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
   if(sel&&LXP){const w=wgGet(o.id);if(w&&w.r&&w.d>=5){const q=w.r.map(p=>P(p[1],p[2]));gg.appendChild(el('path',{d:'M'+q.map(a=>a[0].toFixed(3)+','+a[1].toFixed(3)).join('L'),fill:'none',stroke:'#212529','stroke-width':1.8,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke'}));
    if(w.bt==='FAI'&&w.fr){const z=w.fr.map(p=>P(p[1],p[2]));gg.appendChild(el('path',{d:'M'+z.map(a=>a[0].toFixed(3)+','+a[1].toFixed(3)).join('L')+'Z',fill:'none',stroke:'#e67700','stroke-width':1.4,'stroke-dasharray':'2 4','vector-effect':'non-scaling-stroke'}))}
    q.forEach((a,i)=>gg.appendChild(el('circle',{cx:a[0],cy:a[1],r:1,'data-r':i==0||i==q.length-1?4:3,class:'dot',fill:i==0?'#2b8a3e':i==q.length-1?'#c92a2a':'#212529',stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke'})))}}}
- for(const o of [...LD].sort((a,b)=>(LFAV.has(a.id)||a.id===LSEL)-(LFAV.has(b.id)||b.id===LSEL))){const[x,y]=P(o.la,o.lo),fav=LFAV.has(o.id),sel=o.id===LSEL,c=lcol(o),gnd=o.sp<30,old=(o.age>60||gnd)&&!fav&&!sel;
+ for(const o of [...LD].sort((a,b)=>(LFAV.has(a.id)||a.id===LSEL)-(LFAV.has(b.id)||b.id===LSEL))){const[x,y]=P(o.la,o.lo),fav=LFAV.has(o.id),sel=o.id===LSEL,c=lcol(o),gnd=o.sp<30,old=o.gone||((o.age>60||gnd)&&!fav&&!sel);
   const ic=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':o.trk,'data-s':sel?1.25:fav?1.3:1,opacity:old?.45:1,style:'cursor:pointer'});
   const d='M0,-7 L0,6 M-8,-1.5 L8,-1.5 M-2.6,5 L2.6,5';
   if(sel)ic.appendChild(el('circle',{cx:0,cy:0,r:11,fill:c,opacity:.28}));
@@ -380,8 +389,8 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
   ic.appendChild(el('circle',{cx:0,cy:0,r:10,fill:'transparent'}));
   ic.addEventListener('click',e=>{e.stopPropagation();LSEL=o.id;draw();lvCard();srvSync()});
   gg.appendChild(ic);
-  if(gnd&&!fav&&!sel)continue;
-  const imp=fav||sel||(typeof isVer==='function'&&isVer(o)),t=el('text',imp?{x,y,class:'lvl sc','data-dx':9,'data-dy':-7}:{x,y,class:'lvl sc','data-dx':9,'data-dy':-7,'data-minw':40});t.setAttribute('style',fav?'fill:'+FAVC:isVer(o)?'fill:'+VERC:'');t.textContent=(o.cn&&!o.cn.startsWith('_')?o.cn+' ':'')+Math.round(o.alt)+'m '+(o.vz>=0?'+':'')+o.vz.toFixed(1);gg.appendChild(t)}
+  if(gnd&&!fav&&!sel&&!o.gone)continue;
+  const imp=fav||sel||(typeof isVer==='function'&&isVer(o)),t=el('text',imp?{x,y,class:'lvl sc','data-dx':9,'data-dy':-7}:{x,y,class:'lvl sc','data-dx':9,'data-dy':-7,'data-minw':40});t.setAttribute('style',fav?'fill:'+FAVC:isVer(o)?'fill:'+VERC:'');t.textContent=(o.cn&&!o.cn.startsWith('_')?o.cn+' ':'')+(o.gone?'lost '+agoTxt(o.age):Math.round(o.alt)+'m '+(o.vz>=0?'+':'')+o.vz.toFixed(1));gg.appendChild(t)}
  g.appendChild(gg);placeLv()}
 // ---- WeGlide Free estimate (distance: start+5 TP+finish, start alt <= finish alt+1000 m; area bonus: FAI 0.3/km, O&R 0.2/km, closed within 1 km) ----
 const WGC={};
@@ -434,7 +443,7 @@ function lvCard(){const c=document.getElementById('lvc'),o=LD.find(x=>x.id===LSE
  const dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  c.innerHTML=`<button class="grab" aria-label="${LXP?'Show less':'Show route and details'}" aria-expanded="${LXP}"></button>
  <div class="lvh"><b>${esc(o?lname(o):'Out of view')}</b><span><button class="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button class="x" aria-label="Close">✕</button></span></div>`+
- (o?`<div class="l1"><b>${Math.round(o.alt).toLocaleString('en')} m</b> · <b>${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</b> · ${Math.round(o.sp)} km/h · ${o.age<90?o.age+' s':Math.round(o.age/60)+' min'} ago</div>`:'')+
+ (o&&o.gone?`<div class="l1"><b>Signal lost ${agoTxt(o.age)} ago</b> · last seen at ${Math.round(o.alt).toLocaleString('en')} m, ${Math.round(o.sp)} km/h</div>`:'')+(o&&!o.gone?`<div class="l1"><b>${Math.round(o.alt).toLocaleString('en')} m</b> · <b>${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</b> · ${Math.round(o.sp)} km/h · ${o.age<90?o.age+' s':Math.round(o.age/60)+' min'} ago</div>`:'')+
  (hasW?`<div class="tiles"><div><span>Free distance (est.)</span><b>${Math.round(w.d)} km</b></div><div><span>WeGlide raw points</span><b>${Math.round(w.raw)}</b></div></div>`:'')+
  `<div class="lvmore"${LXP?'':' hidden'}>`+
  (hasW?`<div class="lvs">${Math.round(w.d)} km distance${w.bonus>=1?` + ${w.bt} bonus (${Math.round(w.bt==='FAI'?w.fai:w.or)} km ${w.bt==='FAI'?'triangle':'out and return'})`:''}. Dashed line on the map: start (green), 5 turnpoints, finish (red). ${srv?'Based on today\'s track from your track server.':'Based only on the part of the track this device logged.'}</div>`:'')+
@@ -476,7 +485,7 @@ $('site').onclick=e=>{e.stopPropagation();menuOpen(smenu.hidden)};
 $('about').onclick=()=>{menuOpen(false);lshOpen(false);$('sheet').hidden=false};
 document.addEventListener('click',e=>{if(!smenu.hidden&&!smenu.contains(e.target))menuOpen(false)});
 function statUpd(){const b=$('stat'),p=[];
- if(LV)p.push(`<span class="ld${LERR?' err':''}"></span>Live ${vb?LD.filter(o=>{const q=P(o.la,o.lo);return q[0]>=vb.x&&q[0]<=vb.x+vb.w&&q[1]>=vb.y&&q[1]<=vb.y+vb.h}).length:LD.length}`);
+ if(LV)p.push(`<span class="ld${LERR?' err':''}"></span>Live ${vb?LD.filter(o=>{if(o.gone)return false;const q=P(o.la,o.lo);return q[0]>=vb.x&&q[0]<=vb.x+vb.w&&q[1]>=vb.y&&q[1]<=vb.y+vb.h}).length:LD.length}`);
  if(CL)p.push((CM==2?'HD ':'Sat ')+(CT?new Date(CT).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'…'));
  if(IG)p.push('IGC');if(SRV)p.push(SERR?'Server !':'Server');
  b.hidden=!p.length;b.innerHTML=p.join(' · ');if(!$('lsh').hidden)lshRender()}
@@ -501,14 +510,13 @@ const tgl=(id,on,label,sub)=>`<div class="lrow"><span>${label}${sub?`<small>${su
 function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';
  lsh.innerHTML=`<div class="shh"><h2>Layers</h2><button id="lshx" aria-label="Close">✕</button></div>
  <div class="lsec">Live</div>`+
- tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.length} in range · every 5 s`):'')+
+ tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.filter(o=>!o.gone).length} in range · every 5 s`):'')+tgl('keep',LKEEPON,'Keep lost planes',`Show the last position for ${KEEPH} h after the signal is lost`)+
  `<div class="lrow"><span>Satellite${CL&&ct?`<small>${CM==2?'500 m black and white':'True colour'} · ${ct} local · about 1 h old</small>`:''}</span><div class="sg3" role="group" aria-label="Satellite">${['Off','Colour','HD'].map((t,i)=>`<button data-sat="${i}" aria-pressed="${CM===i}">${t}</button>`).join('')}</div></div>`+
  `<div class="lsec">Thermals</div>`+
  tgl('heat',L.heat,'Heatmap','Where good climbs are found more often than average')+
  tgl('dots',L.dots,'Climbs','Every climb in the data, size = climb rate')+
  tgl('tracks',L.tracks,'Flight tracks')+
- tgl('rel',L.rel,'Engine off / release')+
- `<div class="lsec">Map</div>`+
+  `<div class="lsec">Map</div>`+
  (RF.as?tgl('as',L.as,'Airspace'):'')+(RF.af?tgl('af',L.af,'Airfields'):'')+(RF.roads?tgl('roads',L.roads,'Roads and towns'):'')+(CFG.rings?tgl('rings',L.rings,'Distance rings',`Around ${CFG.marker}`):'')+
  `<div class="lsec">Tools</div>
  <button class="lbtn" id="l_igc">Load an IGC file<span>${IG?'Loaded':'›'}</span></button>
@@ -518,7 +526,7 @@ function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStri
  <button class="lbtn" id="l_about">About this map<span>›</span></button>`;
  $('lshx').onclick=()=>lshOpen(false);
  for(const b of lsh.querySelectorAll('[data-t]'))b.onclick=()=>{const k=b.dataset.t;
-  if(k==='live')$('liveb').click();else if(k==='rings'){L.rings=!L.rings;draw()}else document.querySelector(`[data-l="${k}"]`).click();lshRender()};
+  if(k==='live')$('liveb').click();else if(k==='keep'){LKEEPON=!LKEEPON;ls.set('lvkeepon',LKEEPON);liveFetch()}else if(k==='rings'){L.rings=!L.rings;draw()}else document.querySelector(`[data-l="${k}"]`).click();lshRender()};
  for(const b of lsh.querySelectorAll('[data-sat]'))b.onclick=async()=>{await satSet(+b.dataset.sat);lshRender()};
  $('l_igc').onclick=()=>{lshOpen(false);$('igcb').click()};
  $('l_near').onclick=()=>{lshOpen(false);near()};$('l_all').onclick=()=>{lshOpen(false);full()};
