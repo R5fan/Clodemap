@@ -23,13 +23,16 @@ var X=[
 ['Hotspots at their ground position. Waiting for GPS height…','Hotspots op hun bron op de grond. Wachten op gps-hoogte…','Hotspots an ihrer Bodenquelle. Warte auf GPS-Höhe…','Points chauds à leur source au sol. En attente de la hauteur GPS…'],
 ['On the ground: hotspots at their ground position.','Op de grond: hotspots op hun bron op de grond.','Am Boden: Hotspots an ihrer Bodenquelle.','Au sol : points chauds à leur source au sol.'],
 ['Wind moves thermals','Wind verplaatst thermiek','Wind versetzt Thermik','Le vent déplace les thermiques'],
-['Switch site here, and find "About this map". For now only the Veronica and Kleiheuvel regions are fully set up.','Wissel hier van gebied en vind "Over deze kaart". Voorlopig zijn alleen de regio\'s Veronica en Kleiheuvel volledig uitgewerkt.','Hier das Gebiet wechseln und „Über diese Karte“ finden. Bisher sind nur die Regionen Veronica und Kleiheuvel vollständig eingerichtet.','Changez de zone ici et trouvez « À propos de cette carte ». Pour l\'instant, seules les régions de Veronica et de Kleiheuvel sont entièrement prises en charge.'],
+['Switch site here, and find "About this map". For now only the Veronica and Keiheuvel regions are fully set up.','Wissel hier van gebied en vind "Over deze kaart". Voorlopig zijn alleen de regio\'s Veronica en Keiheuvel volledig uitgewerkt.','Hier das Gebiet wechseln und „Über diese Karte“ finden. Bisher sind nur die Regionen Veronica und Keiheuvel vollständig eingerichtet.','Changez de zone ici et trouvez « À propos de cette carte ». Pour l\'instant, seules les régions de Veronica et de Keiheuvel sont entièrement prises en charge.'],
 ['Shift hotspots for wind drift','Hotspots verschuiven voor winddrift','Hotspots für Windversatz verschieben','Décaler les points chauds selon la dérive'],
 ['Wind drift','Winddrift','Windversatz','Dérive due au vent'],
 ['Wind drift off','Winddrift uit','Windversatz aus','Dérive désactivée'],
 ['Shift hotspots for wind and your height','Hotspots verschuiven volgens wind en je hoogte','Hotspots nach Wind und deiner Höhe verschieben','Décaler les points chauds selon le vent et votre hauteur'],
 ['Wind drift is off: hotspots at their ground position.','Winddrift staat uit: hotspots op hun bron op de grond.','Windversatz ist aus: Hotspots an ihrer Bodenquelle.','Dérive désactivée : points chauds à leur source au sol.'],
 ['Around you when GPS is on','Rond jou als gps aan staat','Um dich herum, wenn GPS an ist','Autour de vous quand le GPS est actif'],
+['Your glider','Jouw zweefvliegtuig','Dein Segelflugzeug','Votre planeur'],['This is my glider','Dit is mijn zweefvliegtuig','Das ist mein Segelflugzeug','C\'est mon planeur'],['Not my glider','Niet mijn zweefvliegtuig','Nicht mein Segelflugzeug','Pas mon planeur'],
+['My glider','Mijn zweefvliegtuig','Mein Segelflugzeug','Mon planeur'],['Forget','Vergeten','Vergessen','Oublier'],
+['Recognised automatically in flight when GPS is on','Wordt automatisch herkend in de lucht als gps aan staat','Wird im Flug automatisch erkannt, wenn GPS an ist','Reconnu automatiquement en vol quand le GPS est actif'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -197,6 +200,9 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^(.+) · recognised automatically · hidden from traffic$/,'$1 · automatisch herkend · verborgen in het verkeer','$1 · automatisch erkannt · im Verkehr ausgeblendet','$1 · reconnu automatiquement · masqué du trafic'],
+[/^(.+) · hidden from traffic$/,'$1 · verborgen in het verkeer','$1 · im Verkehr ausgeblendet','$1 · masqué du trafic'],
+[/^Recognised your glider: (.+)\. It is hidden from the traffic so you don't see yourself twice\.$/,'Je zweefvliegtuig herkend: $1. Het wordt verborgen in het verkeer zodat je jezelf niet dubbel ziet.','Dein Segelflugzeug erkannt: $1. Es wird im Verkehr ausgeblendet, damit du dich nicht doppelt siehst.','Votre planeur est reconnu : $1. Il est masqué du trafic pour ne pas vous voir en double.'],
 [/^Around (.+), or around you when GPS is on$/,'Rond $1, of rond jou als gps aan staat','Um $1, oder um dich, wenn GPS an ist','Autour de $1, ou autour de vous quand le GPS est actif'],
 [/^(Debug height|GPS height) (.+) m above ground\. Wind (\d+) km\/h from (\S+): thermals reach you about (.+) km (\S+) of where they start, so hotspots are shifted there\.$/,'{h1} $2 m boven de grond. Wind $3 km/u uit $4: thermiek bereikt je ongeveer $5 km $6 van waar ze vertrekt, dus de hotspots zijn daarheen verschoven.','{h1} $2 m über Grund. Wind $3 km/h aus $4: Die Thermik erreicht dich etwa $5 km $6 von ihrem Startpunkt, daher sind die Hotspots dorthin verschoben.','{h1} $2 m sol. Vent $3 km/h du $4 : les thermiques vous atteignent environ $5 km au $6 de leur point de départ, les points chauds y sont donc décalés.'],
 [/^Zoom: (.+)$/,'Zoom: $1','Zoom: $1','Zoom : $1'],
