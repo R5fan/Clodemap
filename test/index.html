@@ -149,6 +149,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .wndp .wdial{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0}.wndp .wdial svg{touch-action:none;cursor:crosshair;color:var(--ink);position:static!important;width:200px!important;height:200px!important}.wndp .wdial small{text-align:center}.wndp .chipb{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Overpass,sans-serif;min-height:34px;cursor:pointer}
 .wndb{flex-direction:column;align-items:flex-start!important;gap:0!important;line-height:1.15;padding-top:3px!important;padding-bottom:3px!important}.wndb small{font:600 10.5px Overpass,sans-serif;color:var(--mute);white-space:nowrap}.wndb .wv{display:inline-flex;align-items:center;gap:4px}.wndb.woff{opacity:.6}.wndb.woff .wv{text-decoration:line-through}.simbar{position:fixed;left:8px;top:calc(112px + env(safe-area-inset-top));z-index:40;width:min(440px,calc(100vw - 80px));background:var(--land);color:var(--ink);border:2px solid #b3261e;border-radius:14px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25);font:13px Overpass,sans-serif}.simbar .sbh{display:flex;align-items:center;gap:8px}.simbar .sbh b{color:#b3261e}.simbar #simt{font:800 16px Overpass,sans-serif;flex:1}.simbar .sbx{border:0;background:none;color:var(--mute);font:700 13px Overpass,sans-serif;cursor:pointer;min-height:32px}.simbar .sbr{display:flex;align-items:center;gap:8px;margin-top:4px}.simbar input{flex:1;min-width:0;accent-color:#b3261e}.simbar .sbp{width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink);font:700 14px Overpass,sans-serif;cursor:pointer}.simbar .sg3 button{min-width:38px}
 .simb{position:fixed;left:50%;transform:translateX(-50%);top:calc(130px + env(safe-area-inset-top));z-index:40;background:#b3261e;color:#fff;border-radius:999px;padding:6px 14px;font:700 13px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}.rch{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:14px}.rch small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.rch.ok{background:rgba(31,157,58,.13)}.rch.ok b{color:#1f9d3a}.rch.tight{background:rgba(232,162,0,.15)}.rch.tight b{color:#a66f00}.rch.no{background:rgba(201,42,42,.12)}.rch.no b{color:#c92a2a}
+[data-theme=dark] .terr{opacity:.5}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .terr{opacity:.5}}
 .ownb{margin-top:8px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:700 13px Overpass,sans-serif;min-height:36px;padding:0 14px;cursor:pointer}.fbinfo{flex:1 1 100%;order:9;margin:0 2px 2px;font-size:12px;line-height:1.35;color:var(--mute)}.fbx{flex:none;margin-left:auto;width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.mapbox .fbx svg{position:static!important;inset:auto!important;width:18px!important;height:18px!important;transition:transform .2s}
 .fbx{order:1}.tsl{order:2}.fbinfo{order:3}.fbar.col{display:flex;flex-wrap:nowrap;width:max-content}.fbar.col .ssel,.fbar.col .tsl,.fbar.col .fbinfo{display:none}.fbar.col .fbx svg{transform:rotate(180deg)}
 #langdlg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:grid;place-items:center}#langdlg .lgbox{background:var(--land);color:var(--ink);border-radius:16px;padding:18px;width:min(320px,90vw);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.35)}#langdlg b{font:800 20px Overpass,sans-serif}#langdlg p{margin:0 0 4px;font-size:13px;color:var(--mute)}#langdlg button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:700 16px Overpass,sans-serif;cursor:pointer}#langdlg button.pre{background:var(--ink);color:var(--land)}
@@ -219,7 +220,7 @@ const P=(la,lo)=>[(lo-HOME[1])*K*S,-(la-HOME[0])*S];
 const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='src',PR='all',SE='y',L={heat:true,hs:false,dots:false,spots:false,ol:true,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TLT=0;function setVB(x,y,w,h){clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);const r=svg.clientWidth/svg.clientHeight||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
+let TLT=0;function setVB(x,y,w,h){clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=svg.clientWidth/svg.clientHeight||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
 function fit(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,r=svg.clientWidth/svg.clientHeight||1;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB(cx-w/2,cy-h/2,w,h)}
 const near=()=>CFG.near();
 function full(){let a=[1e9,1e9,-1e9,-1e9];if(D.bb){const p1=P(D.bb[0],D.bb[1]),p2=P(D.bb[2],D.bb[3]);a=[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])]}else for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
@@ -407,7 +408,7 @@ const hs=HDBG!=null?`Debug height ${HDBG.toLocaleString(LOC)} m above ground (GP
  $('wfc').onclick=()=>{if(!WND.fc)return;WND.man=false;WND.dir=WND.fc.dir;WND.spd=WND.fc.spd;wndUI();draw()};$('wx').onclick=()=>wndPanel(false)}
 function draw(){
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.hidden=!(L.heat||L.dots||L.spots);const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
- svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];
+ svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];if(TERR&&TIMG)g.appendChild(el('image',{href:TIMG.href,x:TIMG.x,y:TIMG.y,width:TIMG.w,height:TIMG.h,preserveAspectRatio:'none',class:'terr',style:'pointer-events:none'}));
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:IG?.4:.85}))}drawSat()}
  if(FCF&&FCD&&FCD.fields)drawFc();
  RG=el('g',{});g.appendChild(RG);
@@ -749,6 +750,34 @@ function cloudLoad(){if(!CL||!vb)return;
  const W=Math.min(1600,Math.round(w*2)),H=W;
  const url=`${cbase()}?service=WMS&version=1.3.0&request=GetMap&layers=${CLY[CM]}&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${H}&format=image/jpeg${CT?'&time='+CT:''}`;
  if(url===CREQ)return;CREQ=url;const im=new Image();im.onload=()=>{if(CREQ!==url)return;CIMG={href:im.src,x,y,w,h,t:CT,m:CM};draw()};let tr=0;im.onerror=()=>{if(CREQ!==url)return;if(++tr<3){setTimeout(()=>{if(CREQ===url)im.src=url+'&r='+tr},4000*tr)}else asInfo('The satellite server is busy. Will try again in 10 min.')};im.src=url}
+
+// ---- terrain base map: shaded relief with a warm elevation tint (Mapterhorn elevation tiles, decoded in the browser) ----
+let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})(),TIMG=null,TDEB=0,TREQ=0;const TCACHE=new Map();
+function tTile(z,x,y){const k=z+'/'+x+'/'+y;if(TCACHE.has(k))return TCACHE.get(k);
+ const pr=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let alt=false;
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x2=c.getContext('2d',{willReadFrequently:true});x2.drawImage(im,0,0,256,256);const d=x2.getImageData(0,0,256,256).data,e=new Float32Array(65536);for(let i=0;i<65536;i++)e[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;res(e)}catch(_){res(null)}};
+  im.onerror=()=>{if(alt)return res(null);alt=true;im.src=`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`};
+  im.src=`https://tiles.mapterhorn.com/${z}/${x}/${y}.webp`});
+ TCACHE.set(k,pr);if(TCACHE.size>300)TCACHE.delete(TCACHE.keys().next().value);return pr}
+const TRAMP=[[-50,[200,222,236]],[0,[238,236,214]],[200,[243,232,196]],[700,[242,224,178]],[1300,[238,214,160]],[1900,[228,198,140]],[2600,[214,180,124]],[3500,[196,163,118]],[5000,[230,226,222]]];
+function tCol(h){if(h<=TRAMP[0][0])return TRAMP[0][1];for(let i=1;i<TRAMP.length;i++)if(h<=TRAMP[i][0]){const[a,ca]=TRAMP[i-1],[b,cb]=TRAMP[i],f=(h-a)/(b-a);return[ca[0]+(cb[0]-ca[0])*f,ca[1]+(cb[1]-ca[1])*f,ca[2]+(cb[2]-ca[2])*f]}return TRAMP[TRAMP.length-1][1]}
+function terrSoon(){if(!TERR)return;clearTimeout(TDEB);TDEB=setTimeout(terrLoad,350)}
+async function terrLoad(){if(!TERR||!vb||!svg.clientWidth)return;const id=++TREQ,m=.3,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
+ if(TIMG&&TIMG.x<=vb.x&&TIMG.y<=vb.y&&TIMG.x+TIMG.w>=vb.x+vb.w&&TIMG.y+TIMG.h>=vb.y+vb.h&&TIMG.w<vb.w*2.5)return;
+ const W=Math.min(1400,Math.round(svg.clientWidth*(1+2*m)*Math.min(1.4,devicePixelRatio||1))),H=Math.round(W*bh/bw);
+ const a=unP(bx,by),b=unP(bx+bw,by+bh),la1=a[0],la0=b[0],lo0=a[1],lo1=b[1],ppd=W/(lo1-lo0);
+ let z=Math.max(4,Math.min(12,Math.round(Math.log2(ppd*360/256)-.3)));const tx=lo=>(lo+180)/360*Math.pow(2,z)*256,ty=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)*256};
+ while(((Math.floor(tx(lo1)/256)-Math.floor(tx(lo0)/256)+1)*(Math.floor(ty(la0)/256)-Math.floor(ty(la1)/256)+1))>36&&z>4)z--;
+ const X0=Math.floor(tx(lo0)/256),X1=Math.floor(tx(lo1)/256),Y0=Math.floor(ty(la1)/256),Y1=Math.floor(ty(la0)/256),T={};const jobs=[];
+ for(let X=X0;X<=X1;X++)for(let Y=Y0;Y<=Y1;Y++)jobs.push(tTile(z,X,Y).then(e=>{T[X+','+Y]=e}));await Promise.all(jobs);if(id!==TREQ)return;
+ const cx=new Float64Array(W),cy=new Float64Array(H);for(let i=0;i<W;i++)cx[i]=tx(lo0+(i+.5)/W*(lo1-lo0));for(let j=0;j<H;j++)cy[j]=ty(la1+(j+.5)/H*(la0-la1));
+ const E=new Float32Array(W*H);for(let j=0;j<H;j++){const Y=cy[j]-.5,ty0=Math.floor((Y+.5)/256),fy=Math.min(254.999,Math.max(0,Y-ty0*256)),py=Math.floor(fy),wy=fy-py;for(let i=0;i<W;i++){const Xp=cx[i]-.5,tx0=Math.floor((Xp+.5)/256),t=T[tx0+','+ty0];if(!t){E[j*W+i]=0;continue}const fx=Math.min(254.999,Math.max(0,Xp-tx0*256)),px=Math.floor(fx),wx=fx-px,q=py*256+px;E[j*W+i]=(t[q]*(1-wx)+t[q+1]*wx)*(1-wy)+(t[q+256]*(1-wx)+t[q+257]*wx)*wy}}
+ const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d'),img=ctx.createImageData(W,H),o=img.data,sx=bw*1000/W,sy=bh*1000/H,ex=Math.min(2.5,Math.max(1.3,Math.sqrt(sx/80))),az=315*Math.PI/180,al=45*Math.PI/180;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,h=E[k],l=E[k-(i>0)],r=E[k+(i<W-1)],u=E[k-(j>0)*W],d=E[k+(j<H-1)*W],dzx=(r-l)/(sx*((i>0)+(i<W-1)))*ex,dzy=(d-u)/(sy*((j>0)+(j<H-1)))*ex,
+  sl=Math.atan(Math.hypot(dzx,dzy)),asp=Math.atan2(dzy,-dzx),sh=Math.max(0,Math.cos(Math.PI/2-al)*Math.cos(sl)+Math.sin(Math.PI/2-al)*Math.sin(sl)*Math.cos(az-Math.PI/2-asp)),f=Math.max(.5,Math.min(1.12,1+1.1*(sh-.707))),col=tCol(h);
+  o[k*4]=Math.min(255,col[0]*f);o[k*4+1]=Math.min(255,col[1]*f);o[k*4+2]=Math.min(255,col[2]*f);o[k*4+3]=255}
+ ctx.putImageData(img,0,0);TIMG={href:c.toDataURL('image/jpeg',.86),x:bx,y:by,w:bw,h:bh};draw()}
+function terrSet(v){TERR=v;try{localStorage.setItem('terr',v?'1':'0')}catch(e){}if(!v){TIMG=null;draw()}else terrLoad()}
 function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:.85,style:'pointer-events:none'}))}
 function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(cloudLoad,700)}
 async function satSet(m){if(m===CM)return;CM=m;CL=CM>0;clearInterval(CTI);CT='';CREQ='';satBtn();if(CL){await cloudTime();cloudLoad();CTI=setInterval(async()=>{await cloudTime();CREQ='';cloudLoad()},600000);
@@ -806,7 +835,7 @@ function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStr
  tgl('spots',L.spots,'Repeat spots','Places where 5+ different flights climbed well within 500 m. Bold = 6+ flights. Sharper than the heatmap, but only where many people fly')+
  tgl('tracks',L.tracks,'Past flight tracks','Every logged flight in the statistics')+
   `<div class="lsec">Map</div>`+
- (RF.as?tgl('as',L.as,'Airspace'):'')+(RF.af?tgl('af',L.af,'Airfields'):'')+(RF.ol?tgl('ol',L.ol,'Outlanding sites','Farm strips, roads and pans. Tap one for details'):'')+(RF.roads?tgl('roads',L.roads,'Roads and towns'):'')+(tgl('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'))+
+ (RF.as?tgl('as',L.as,'Airspace'):'')+(RF.af?tgl('af',L.af,'Airfields'):'')+(RF.ol?tgl('ol',L.ol,'Outlanding sites','Farm strips, roads and pans. Tap one for details'):'')+(RF.roads?tgl('terr',TERR,'Terrain','Shaded relief · elevation data Mapterhorn')+tgl('roads',L.roads,'Roads and towns'):'')+(tgl('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'))+
  `<div class="lsec">Tools</div>
  <button class="lbtn" id="l_igc">Load an IGC file<span>${IG?'Loaded':'›'}</span></button>
  <button class="lbtn" id="l_near">Zoom to ${esc(CFG.name)}<span>›</span></button>
@@ -819,7 +848,7 @@ function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStr
  <button class="lbtn" id="l_about">About this map<span>›</span></button>`;
  $('lshx').onclick=()=>lshOpen(false);
  for(const b of lsh.querySelectorAll('[data-t]'))b.onclick=()=>{const k=b.dataset.t;
-  if(k==='live')$('liveb').click();else if(k==='keep'){LKEEPON=!LKEEPON;ls.set('lvkeepon',LKEEPON);liveFetch()}else if(k==='rings'){L.rings=!L.rings;draw()}else document.querySelector(`[data-l="${k}"]`).click();lshRender()};
+  if(k==='live')$('liveb').click();else if(k==='keep'){LKEEPON=!LKEEPON;ls.set('lvkeepon',LKEEPON);liveFetch()}else if(k==='rings'){L.rings=!L.rings;draw()}else if(k==='terr'){terrSet(!TERR)}else document.querySelector(`[data-l="${k}"]`).click();lshRender()};
  for(const b of lsh.querySelectorAll('[data-thm]'))b.onclick=()=>{const k=b.dataset.thm;try{localStorage.setItem('theme',k)}catch(e){}if(k==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=k;draw();lshRender()};
  for(const b of lsh.querySelectorAll('[data-trk]'))b.onclick=()=>{LTRK=b.dataset.trk;ls.set('lvtrk',LTRK);draw();srvSync();lshRender()};
  for(const b of lsh.querySelectorAll('[data-sat]'))b.onclick=async()=>{await satSet(+b.dataset.sat);lshRender()};
@@ -841,9 +870,9 @@ function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStr
 // ---- quick layers popover ----
 const fabY=$('fabY'),lpop=$('lpop');
 function lpRender(){const RF=(D&&D.ref)||{},row=(k,on,l,sub)=>`<div class="lrow"><span>${l}${sub?`<small>${sub}</small>`:''}</span><button class="tg" data-q="${k}" aria-pressed="${!!on}" aria-label="${l}"></button></div>`;
- lpop.innerHTML=row('heat',L.heat,'Thermals','Heatmap of past flights')+row('wd',!WOFF,'Wind drift','Shift hotspots for wind and your height')+(RF.as?row('as',L.as,'Airspace'):'')+row('sat',CM>0,'Satellite','Satellite images')+(CFG.convek?row('fc',!!FCF,'Forecast','Convek thermal forecast'):'');
+ lpop.innerHTML=row('heat',L.heat,'Thermals','Heatmap of past flights')+row('wd',!WOFF,'Wind drift','Shift hotspots for wind and your height')+(RF.as?row('as',L.as,'Airspace'):'')+row('terr',TERR,'Terrain','Shaded relief')+row('sat',CM>0,'Satellite','Satellite images')+(CFG.convek?row('fc',!!FCF,'Forecast','Convek thermal forecast'):'');
  for(const b of lpop.querySelectorAll('[data-q]'))b.onclick=async e=>{e.stopPropagation();const k=b.dataset.q;
-  if(k==='wd'){wOff(!WOFF);return}if(k==='heat'||k==='as')document.querySelector(`[data-l="${k}"]`).click();
+  if(k==='wd'){wOff(!WOFF);return}if(k==='terr'){terrSet(!TERR);lpRender();return}if(k==='heat'||k==='as')document.querySelector(`[data-l="${k}"]`).click();
   else if(k==='sat')await satSet(CM>0?0:1);
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();if(!lsh.hidden)lshRender()}}
