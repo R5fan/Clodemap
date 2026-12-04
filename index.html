@@ -463,7 +463,7 @@ function wgFree(h){
  return{d:best.d,r:best.r&&best.r.map(i=>p[i]),or:or.d,orr:or.r&&or.r.map(i=>p[i]),fai:fai.d,fr:fai.r&&fai.r.map(i=>p[i]),bonus,raw:best.d+bonus,bt:.3*fai.d>=.2*or.d?'FAI':'O&R'}}
 function wgGet(id){const h=TH(id);if(!h||h.length<3)return null;const c=WGC[id];if(c&&c.f===h[0][0]&&(c.n===h.length||Date.now()-c.t<30000))return c.v;const v=wgFree(h);WGC[id]={n:h.length,f:h[0][0],t:Date.now(),v};return v}
 // ---- Track server (Home Assistant add-on) ----
-const SRV=(()=>{try{const u=new URLSearchParams(location.search).get('trk');if(u==='off'){localStorage.removeItem('trksrv');return''}if(u){localStorage.setItem('trksrv',u.replace(/\/+$/,''));return u.replace(/\/+$/,'')}return localStorage.getItem('trksrv')||''}catch(e){return''}})();
+const SRV=(()=>{try{const u=new URLSearchParams(location.search).get('trk');if(u==='off'){localStorage.removeItem('trksrv');return''}if(u){localStorage.setItem('trksrv',u.replace(/\/+$/,''));return u.replace(/\/+$/,'')}return localStorage.getItem('trksrv')||'https://tracks.glidar.org'}catch(e){return'https://tracks.glidar.org'}})();
 const SH={},SFROM={},SLAST={},THC={};let SBUSY=false,SERR=false,SSEL=0;
 const tzMid=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZN,hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()),g=k=>+(p.find(x=>x.type===k)||{value:0}).value;return Date.now()-((g('hour')*60+g('minute'))*60+g('second'))*1000};
 function TH(id){const a=SH[id],b=LH[id];if(!a||!a.length)return b;if(!b||!b.length)return a;const k=a.length+':'+b.length+':'+a[a.length-1][0]+':'+b[b.length-1][0];if(THC[id]&&THC[id].k===k)return THC[id].v;
