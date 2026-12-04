@@ -33,6 +33,12 @@ var X=[
 ['Your glider','Jouw zweefvliegtuig','Dein Segelflugzeug','Votre planeur'],['This is my glider','Dit is mijn zweefvliegtuig','Das ist mein Segelflugzeug','C\'est mon planeur'],['Not my glider','Niet mijn zweefvliegtuig','Nicht mein Segelflugzeug','Pas mon planeur'],
 ['My glider','Mijn zweefvliegtuig','Mein Segelflugzeug','Mon planeur'],['Forget','Vergeten','Vergessen','Oublier'],
 ['Recognised automatically in flight when GPS is on','Wordt automatisch herkend in de lucht als gps aan staat','Wird im Flug automatisch erkannt, wenn GPS an ist','Reconnu automatiquement en vol quand le GPS est actif'],
+['Replay today','Vandaag herbekijken','Heute nachspielen','Revoir la journée'],['Back to live','Terug naar live','Zurück zu live','Retour au direct'],['Live ✕','Live ✕','Live ✕','Direct ✕'],
+['Play','Afspelen','Abspielen','Lecture'],['Pause','Pauze','Pause','Pause'],['Replay time','Tijdstip herbekijken','Wiedergabezeit','Heure de la relecture'],['Replay speed','Afspeelsnelheid','Wiedergabetempo','Vitesse de relecture'],
+['Garmin inReach','Garmin inReach','Garmin inReach','Garmin inReach'],['Add','Toevoegen','Hinzufügen','Ajouter'],['Remove','Verwijderen','Entfernen','Retirer'],
+['Your MapShare positions fill gaps where OGN has no coverage','Je MapShare-posities vullen gaten waar OGN geen bereik heeft','Deine MapShare-Positionen füllen Lücken ohne OGN-Empfang','Vos positions MapShare comblent les zones sans couverture OGN'],
+['Your Garmin MapShare link, e.g. https://share.garmin.com/YourName','Je Garmin MapShare-link, bv. https://share.garmin.com/JouwNaam','Dein Garmin-MapShare-Link, z. B. https://share.garmin.com/DeinName','Votre lien Garmin MapShare, p. ex. https://share.garmin.com/VotreNom'],
+['MapShare password (leave empty if the map is public)','MapShare-wachtwoord (leeg laten als de kaart openbaar is)','MapShare-Passwort (leer lassen, wenn die Karte öffentlich ist)','Mot de passe MapShare (laisser vide si la carte est publique)'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -200,6 +206,9 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^(.+) · shared with everyone on this map$/,'$1 · gedeeld met iedereen op deze kaart','$1 · für alle auf dieser Karte sichtbar','$1 · visible par tous sur cette carte'],
+[/^Position from (.+) \(Garmin MapShare, about every 10 min\)$/,'Positie van $1 (Garmin MapShare, ongeveer elke 10 min)','Position von $1 (Garmin MapShare, etwa alle 10 min)','Position de $1 (Garmin MapShare, environ toutes les 10 min)'],
+[/^Linked (.+): (\d+) inReach positions from the last 24 h\.$/,'$1 gekoppeld: $2 inReach-posities van de laatste 24 u.','$1 verknüpft: $2 inReach-Positionen der letzten 24 h.','$1 associé : $2 positions inReach des dernières 24 h.'],
 [/^(.+) · recognised automatically · hidden from traffic$/,'$1 · automatisch herkend · verborgen in het verkeer','$1 · automatisch erkannt · im Verkehr ausgeblendet','$1 · reconnu automatiquement · masqué du trafic'],
 [/^(.+) · hidden from traffic$/,'$1 · verborgen in het verkeer','$1 · im Verkehr ausgeblendet','$1 · masqué du trafic'],
 [/^Recognised your glider: (.+)\. It is hidden from the traffic so you don't see yourself twice\.$/,'Je zweefvliegtuig herkend: $1. Het wordt verborgen in het verkeer zodat je jezelf niet dubbel ziet.','Dein Segelflugzeug erkannt: $1. Es wird im Verkehr ausgeblendet, damit du dich nicht doppelt siehst.','Votre planeur est reconnu : $1. Il est masqué du trafic pour ne pas vous voir en double.'],
