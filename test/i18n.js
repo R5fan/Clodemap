@@ -17,6 +17,11 @@ var X=[
 ['New here?','Nieuw hier?','Neu hier?','Nouveau ici ?'],
 ['A 30-second tour of the buttons.','Een rondleiding van 30 seconden langs de knoppen.','Eine 30-Sekunden-Tour durch die Tasten.','Une visite des boutons en 30 secondes.'],
 ['No thanks','Nee, bedankt','Nein, danke','Non merci'],['Show me','Toon maar','Zeig mal','Montrez-moi'],['Skip','Overslaan','Überspringen','Passer'],['Next','Volgende','Weiter','Suivant'],
+['Collapse','Inklappen','Einklappen','Réduire'],['Expand','Uitklappen','Ausklappen','Déplier'],
+['Hotspots at their ground position. Waiting for the wind forecast.','Hotspots op hun bron op de grond. Wachten op de windverwachting.','Hotspots an ihrer Bodenquelle. Warte auf die Windvorhersage.','Points chauds à leur source au sol. En attente de la prévision du vent.'],
+['Hotspots at their ground position. Turn on GPS to shift them for your height.','Hotspots op hun bron op de grond. Zet gps aan om ze voor jouw hoogte te verschuiven.','Hotspots an ihrer Bodenquelle. GPS einschalten, um sie für deine Höhe zu verschieben.','Points chauds à leur source au sol. Activez le GPS pour les décaler selon votre hauteur.'],
+['Hotspots at their ground position. Waiting for GPS height…','Hotspots op hun bron op de grond. Wachten op gps-hoogte…','Hotspots an ihrer Bodenquelle. Warte auf GPS-Höhe…','Points chauds à leur source au sol. En attente de la hauteur GPS…'],
+['On the ground: hotspots at their ground position.','Op de grond: hotspots op hun bron op de grond.','Am Boden: Hotspots an ihrer Bodenquelle.','Au sol : points chauds à leur source au sol.'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -184,6 +189,7 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^(Debug height|GPS height) (.+) m above ground\. Wind (\d+) km\/h from (\S+): thermals reach you about (.+) km (\S+) of where they start, so hotspots are shifted there\.$/,'{h1} $2 m boven de grond. Wind $3 km/u uit $4: thermiek bereikt je ongeveer $5 km $6 van waar ze vertrekt, dus de hotspots zijn daarheen verschoven.','{h1} $2 m über Grund. Wind $3 km/h aus $4: Die Thermik erreicht dich etwa $5 km $6 von ihrem Startpunkt, daher sind die Hotspots dorthin verschoben.','{h1} $2 m sol. Vent $3 km/h du $4 : les thermiques vous atteignent environ $5 km au $6 de leur point de départ, les points chauds y sont donc décalés.'],
 [/^Zoom: (.+)$/,'Zoom: $1','Zoom: $1','Zoom : $1'],
 [/^Zoom to (.+)$/,'Zoom naar $1','Auf $1 zoomen','Zoomer sur $1'],
 [/^Around (.+)$/,'Rond $1','Um $1','Autour de $1'],
@@ -250,7 +256,7 @@ var P=[
 ];
 var PURP={nl:'Paars: zweefvliegtuigen van $1, ',de:'Lila: Segelflugzeuge von $1, ',fr:'Violet : planeurs de $1, '};
 function tr(s){if(!i||!s)return s;var t=s.trim();if(!t)return s;var r=D[t];
- if(r==null)for(var k=0;k<P.length;k++){var m=t.match(P[k][0]);if(m){r=P[k][i].replace(/\{t1\}/g,function(){return D[m[1]]||m[1]}).replace(/\{r2\}/g,function(){return tr(m[2])}).replace(/\{p1\}/g,function(){return m[1]?PURP[LANG].replace('$1',m[1]):''}).replace(/\$(\d)/g,function(_,n){return m[n]==null?'':m[n]});break}}
+ if(r==null)for(var k=0;k<P.length;k++){var m=t.match(P[k][0]);if(m){r=P[k][i].replace(/\{t1\}/g,function(){return D[m[1]]||m[1]}).replace(/\{r2\}/g,function(){return tr(m[2])}).replace(/\{h1\}/g,function(){return ({nl:{'Debug height':'Testhoogte','GPS height':'Gps-hoogte'},de:{'Debug height':'Test-Höhe','GPS height':'GPS-Höhe'},fr:{'Debug height':'Hauteur de test','GPS height':'Hauteur GPS'}})[LANG][m[1]]}).replace(/\{p1\}/g,function(){return m[1]?PURP[LANG].replace('$1',m[1]):''}).replace(/\$(\d)/g,function(_,n){return m[n]==null?'':m[n]});break}}
  if(r==null)return s;var a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0];return a+r+b}
 // keep the page translated as it changes
 var DONE=new WeakMap(),ATTR=['aria-label','placeholder','title'];
