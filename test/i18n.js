@@ -39,6 +39,10 @@ var X=[
 ['Your MapShare positions fill gaps where OGN has no coverage','Je MapShare-posities vullen gaten waar OGN geen bereik heeft','Deine MapShare-Positionen füllen Lücken ohne OGN-Empfang','Vos positions MapShare comblent les zones sans couverture OGN'],
 ['Your Garmin MapShare link, e.g. https://share.garmin.com/YourName','Je Garmin MapShare-link, bv. https://share.garmin.com/JouwNaam','Dein Garmin-MapShare-Link, z. B. https://share.garmin.com/DeinName','Votre lien Garmin MapShare, p. ex. https://share.garmin.com/VotreNom'],
 ['MapShare password (leave empty if the map is public)','MapShare-wachtwoord (leeg laten als de kaart openbaar is)','MapShare-Passwort (leer lassen, wenn die Karte öffentlich ist)','Mot de passe MapShare (laisser vide si la carte est publique)'],
+['Glider for final glide','Zweefvliegtuig voor eindglijvlucht','Segelflugzeug für den Endanflug','Planeur pour le plané final'],
+['MC 1.5, arrive at least 250 m above the field. Terrain is not checked.','MC 1,5, aankomst minstens 250 m boven het veld. Terrein wordt niet gecontroleerd.','MC 1,5, Ankunft mindestens 250 m über dem Feld. Gelände wird nicht geprüft.','MC 1,5, arrivée au moins 250 m au-dessus du terrain. Le relief n\'est pas vérifié.'],
+['Turn on GPS to see if you can reach it.','Zet gps aan om te zien of je het haalt.','GPS einschalten, um zu sehen, ob du es erreichst.','Activez le GPS pour savoir si vous pouvez l\'atteindre.'],
+['Reachable','Bereikbaar','Erreichbar','Atteignable'],['Not reachable','Niet bereikbaar','Nicht erreichbar','Hors de portée'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -206,6 +210,10 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^· arrive (.+) m above the field$/,'· aankomst $1 m boven het veld','· Ankunft $1 m über dem Feld','· arrivée $1 m au-dessus du terrain'],
+[/^· (.+) m short$/,'· $1 m te kort','· $1 m zu wenig','· il manque $1 m'],
+[/^Auto: (.+)$/,'Auto: $1','Auto: $1','Auto : $1'],
+[/^(.+) · MC 1\.5 · (?:wind (\d+) km\/h from (\S+)|no wind) · glide 1:(\d+) at (\d+) km\/h · (.+) km · terrain not checked$/,'{w1}','{w1}','{w1}'],
 [/^(.+) · shared with everyone on this map$/,'$1 · gedeeld met iedereen op deze kaart','$1 · für alle auf dieser Karte sichtbar','$1 · visible par tous sur cette carte'],
 [/^Position from (.+) \(Garmin MapShare, about every 10 min\)$/,'Positie van $1 (Garmin MapShare, ongeveer elke 10 min)','Position von $1 (Garmin MapShare, etwa alle 10 min)','Position de $1 (Garmin MapShare, environ toutes les 10 min)'],
 [/^Linked (.+): (\d+) inReach positions from the last 24 h\.$/,'$1 gekoppeld: $2 inReach-posities van de laatste 24 u.','$1 verknüpft: $2 inReach-Positionen der letzten 24 h.','$1 associé : $2 positions inReach des dernières 24 h.'],
@@ -280,7 +288,7 @@ var P=[
 ];
 var PURP={nl:'Paars: zweefvliegtuigen van $1, ',de:'Lila: Segelflugzeuge von $1, ',fr:'Violet : planeurs de $1, '};
 function tr(s){if(!i||!s)return s;var t=s.trim();if(!t)return s;var r=D[t];
- if(r==null)for(var k=0;k<P.length;k++){var m=t.match(P[k][0]);if(m){r=P[k][i].replace(/\{t1\}/g,function(){return D[m[1]]||m[1]}).replace(/\{r2\}/g,function(){return tr(m[2])}).replace(/\{h1\}/g,function(){return ({nl:{'Debug height':'Testhoogte','GPS height':'Gps-hoogte'},de:{'Debug height':'Test-Höhe','GPS height':'GPS-Höhe'},fr:{'Debug height':'Hauteur de test','GPS height':'Hauteur GPS'}})[LANG][m[1]]}).replace(/\{p1\}/g,function(){return m[1]?PURP[LANG].replace('$1',m[1]):''}).replace(/\$(\d)/g,function(_,n){return m[n]==null?'':m[n]});break}}
+ if(r==null)for(var k=0;k<P.length;k++){var m=t.match(P[k][0]);if(m){r=P[k][i].replace(/\{t1\}/g,function(){return D[m[1]]||m[1]}).replace(/\{r2\}/g,function(){return tr(m[2])}).replace(/\{h1\}/g,function(){return ({nl:{'Debug height':'Testhoogte','GPS height':'Gps-hoogte'},de:{'Debug height':'Test-Höhe','GPS height':'GPS-Höhe'},fr:{'Debug height':'Hauteur de test','GPS height':'Hauteur GPS'}})[LANG][m[1]]}).replace(/\{w1\}/g,function(){var W={nl:['wind $2 km/u uit $3','geen wind','glijgetal 1:$4 bij $5 km/u','terrein niet gecontroleerd'],de:['Wind $2 km/h aus $3','kein Wind','Gleitzahl 1:$4 bei $5 km/h','Gelände nicht geprüft'],fr:['vent $2 km/h du $3','pas de vent','finesse 1:$4 à $5 km/h','relief non vérifié']}[LANG];return m[1]+' · MC 1,5 · '+(m[2]?W[0]:W[1])+' · '+W[2]+' · '+m[6]+' km · '+W[3]}).replace(/\{p1\}/g,function(){return m[1]?PURP[LANG].replace('$1',m[1]):''}).replace(/\$(\d)/g,function(_,n){return m[n]==null?'':m[n]});break}}
  if(r==null)return s;var a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0];return a+r+b}
 // keep the page translated as it changes
 var DONE=new WeakMap(),ATTR=['aria-label','placeholder','title'];
