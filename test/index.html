@@ -792,7 +792,10 @@ const lsh=$('lsh'),fabL=$('fabL');
 function lshOpen(v){lsh.hidden=!v;fabL.setAttribute('aria-expanded',v);if(v){menuOpen(false);lshRender()}}
 fabL.onclick=()=>lshOpen(lsh.hidden);
 const tgl=(id,on,label,sub)=>`<div class="lrow"><span>${label}${sub?`<small>${sub}</small>`:''}</span><button class="tg" data-t="${id}" aria-pressed="${!!on}" aria-label="${label}"></button></div>`;
-function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';
+let LSHP=false;
+// don't rebuild the sheet while a drop-down in it is open (live updates every 5 s would close it); keep the scroll position
+function lshRender(){const ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&lsh.contains(ae)){if(!LSHP){LSHP=true;ae.addEventListener('blur',()=>{LSHP=false;lshRender()},{once:true})}return}const st=lsh.scrollTop;lshRender_();lsh.scrollTop=st}
+function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';
  lsh.innerHTML=`<div class="shh"><h2>Settings</h2><button id="lshx" aria-label="Close">✕</button></div>
  <div class="lsec">Live today</div>`+
  tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.filter(o=>!o.gone).length} in range · every 5 s`):'')+`<div class="lrow lcol"><span>Today's tracks<small>${LTRK==='all'?(SRV?'Whole day, from your track server':'Since this device started logging'):LTRK==='10'?'Last 10 minutes behind each plane, fading with age':'Hidden'}. The plane you tap always shows its full track.</small></span><div class="sg3" role="group" aria-label="Today's tracks">${[['off','Off'],['10','10 min'],['all','Today']].map(([k,t])=>`<button data-trk="${k}" aria-pressed="${LTRK===k}">${t}</button>`).join('')}</div></div>`+tgl('keep',LKEEPON,'Keep lost planes',`Show the last position for ${KEEPH} h after the signal is lost`)+`<div class="lrow"><span>Garmin inReach<small>${MYSH?esc(MYSH.label||MYSH.name)+' · shared with everyone on this map':'Your MapShare positions fill gaps where OGN has no coverage'}</small></span><button class="chipb" id="msb"${SRV?'':' disabled'}>${MYSH?'Remove':'Add'}</button></div>`+`<div class="lrow"><span>Glider for final glide<small>MC 1.5. Green: arrive 500+ m above the field, amber: 0–500 m. Terrain is not checked.</small></span><select id="rgl" class="ssel" aria-label="Glider for final glide"><option value="auto"${RGL==='auto'?' selected':''}>Auto: ${esc(rPolar().name)}</option>${POLARS.map(x=>`<option${RGL===x[1]?' selected':''}>${x[1]}</option>`).join('')}<option${RGL==='Generic (L/D 40)'?' selected':''}>Generic (L/D 40)</option></select></div>`+`<div class="lrow"><span>My glider<small>${OWN?esc(ownName())+(OWNM?'':' · recognised automatically')+' · hidden from traffic':'Recognised automatically in flight when GPS is on'}</small></span>${OWN?'<button class="chipb" id="ownx">Forget</button>':''}</div>`+
@@ -829,7 +832,7 @@ function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStri
   const u=prompt(I18.tr('Your Garmin MapShare link, e.g. https://share.garmin.com/YourName'));if(!u)return;const pw=prompt(I18.tr('MapShare password (leave empty if the map is public)'))||'';
   const r=await fetch(SRV+'/api/mapshare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({share:u,password:pw})}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
   MYSH={name:j.name,dev:j.dev,label:j.label};localStorage.setItem('myshare',JSON.stringify(MYSH));asInfo(`Linked ${j.label}: ${j.points_24h} inReach positions from the last 24 h.`);lshRender()}catch(e){asInfo('MapShare: '+e.message)}};
- $('rgl').onchange=e=>{RGL=e.target.value;try{localStorage.setItem('rglider',RGL)}catch(_){}reachUpd();lshRender()};
+ $('rgl').onchange=e=>{RGL=e.target.value;try{localStorage.setItem('rglider',RGL)}catch(_){}reachUpd();e.target.blur()};
  if($('ownx'))$('ownx').onclick=()=>{ownSet(null);OWNC={};draw();lshRender()};
  for(const b of lsh.querySelectorAll('[data-lng]'))b.onclick=()=>I18.set(b.dataset.lng);
  $('l_tour').onclick=()=>{lshOpen(false);tour(0)};
