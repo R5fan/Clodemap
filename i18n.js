@@ -23,6 +23,7 @@ var X=[
 ['Hotspots at their ground position. Waiting for GPS height…','Hotspots op hun bron op de grond. Wachten op gps-hoogte…','Hotspots an ihrer Bodenquelle. Warte auf GPS-Höhe…','Points chauds à leur source au sol. En attente de la hauteur GPS…'],
 ['On the ground: hotspots at their ground position.','Op de grond: hotspots op hun bron op de grond.','Am Boden: Hotspots an ihrer Bodenquelle.','Au sol : points chauds à leur source au sol.'],
 ['Wind moves thermals','Wind verplaatst thermiek','Wind versetzt Thermik','Le vent déplace les thermiques'],
+['Switch site here, and find "About this map". For now only the Veronica and Kleiheuvel regions are fully set up.','Wissel hier van gebied en vind "Over deze kaart". Voorlopig zijn alleen de regio\'s Veronica en Kleiheuvel volledig uitgewerkt.','Hier das Gebiet wechseln und „Über diese Karte“ finden. Bisher sind nur die Regionen Veronica und Kleiheuvel vollständig eingerichtet.','Changez de zone ici et trouvez « À propos de cette carte ». Pour l\'instant, seules les régions de Veronica et de Kleiheuvel sont entièrement prises en charge.'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
