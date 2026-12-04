@@ -188,7 +188,7 @@ const SITES={
   how:"A climb is circling flight of at least 60 s with at least 80 m height gain, counted only after the engine stopped (detected with the logger's noise sensor). Flights from Kiripotib and Bitterwasser are included. Ground source: the wind is measured from how each glider's circles drift (median of all climbs within 45 min and 60 km), and each thermal is traced back down to the terrain using the climb rate plus 0.8 m/s glider sink. Climbs entered more than 2,500 m above ground are left out of the ground view. Typical shift is 1\u20133 km upwind; accuracy about 1 km. Climbs within 2.5 km of each other were grouped together, and a group counts as a hotspot when at least 7 flights, 3 pilots and 3 different days used it, so one pilot's habits or one busy day don't create a hotspot. The heatmap divides, for each 1 km square, the number of flights that climbed near it by the number that flew near it, smoothed and compared with the average for the whole area (about 7%). D-KJPL (two pilots) counts as one pilot. Time windows are by local clock time. Heights are GPS altitude MSL; Veronica is about 1,345 m. Times are local (UTC+2). With this many flights it's a pattern, not proof. Thermals drift downwind and depend on the day. Roads, towns and airfields come from the XCSoar Namibia map; airspace from your OpenSoar airspace file. Not for navigation.",
   lede:(D,ds,ps,mo)=>`${D.n} self-launched flights (${D.nhome} from Veronica, the rest from Kiripotib and Bitterwasser), ${mo(ds[0])} – ${mo(ds[ds.length-1])}, ${ps.length} pilots. Red on the heatmap means good climbs (see the legend) are found there more often than average. "Ground source" traces each climb back down with the measured wind; sources usually sit 1–3 km upwind. Mornings bring easterly wind and favour the area west and southwest of Veronica; after 15:00 the wind turns westerly and the better climbs are 15–25 km north and northeast.`,
   vero:{"DKBRG":17,"DKJPL":11,"DKEEY":10,"DKDTS":6,"DKFBD":6,"OK1123":4,"DKKBD":4,"DKQEB":3,"DKBZE":3,"DKMBD":2,"OK3043":2,"DKIBD":2}},
- benelux:{name:'Benelux',home:[51.4,4.9],tz:'Europe/Brussels',marker:null,rings:false,afMinw:70,data:'sites/benelux.json',
+ benelux:{name:'Benelux',home:[51.4,4.9],convek:true,tz:'Europe/Brussels',marker:null,rings:false,afMinw:70,data:'sites/benelux.json',
   near:()=>{const a=P(51.6,2.9),b=P(50.3,6.0);fit(a[0],a[1],b[0],b[1])},rel:'from the map centre',hl:'Where good climbs keep turning up in the Benelux',
   heat:'Heatmap (selective: only climbs of at least 1.4 m/s and 200 m gain count): how often a glider passing within 1.5 km found a good climb (or, in Ground source view, a thermal starting from the ground below), compared with the average. Only shown where 3 or more flights passed in that time window.',
   how:"A climb is circling flight of at least 60 s with at least 80 m height gain, counted only after release from the tow or winch, or after the engine stopped (motor gliders, detected with the logger's noise sensor). Climbs within 2.5 km of each other are grouped, and a group counts as a hotspot when enough different flights, pilots and days used it (the rule grows as more flights are added; see the legend). The heatmap divides, for each 1 km square, the number of flights that climbed near it by the number that flew near it, smoothed and compared with the average for the whole area. Ground source: the wind is measured from how each glider's circles drift, and each thermal is traced back down using the climb rate plus 0.8 m/s glider sink, to the airfield's height (the Kempen is flat; only within 350 km). Typical shift is 1\u20132 km upwind; accuracy about 1 km. Heights are GPS altitude MSL. Airspace: Belgian weekend file from SoaringWeb (lower limits up to FL95 shown); airfields from OpenAIP. Times are Belgian local time. With few flights this is an early pattern, not proof. Not for navigation.",
@@ -289,10 +289,36 @@ function tlRender(full){const b=document.getElementById('tlc');if(b.hidden)retur
  for(const li of b.querySelectorAll('li')){const id=li.dataset.id;
   li.querySelector('.st').onclick=e=>{e.stopPropagation();LFAV.has(id)?LFAV.delete(id):LFAV.add(id);ls.set('lvfav',[...LFAV]);draw();if(LSEL===id)lvCard();tlRender(false)};
   li.querySelector('.rw').onclick=()=>{const o=LD.find(x=>x.id===id);if(!o)return;LSEL=id;const p=P(o.la,o.lo);if(vb){const w=Math.min(vb.w,60),h=vb.h*w/vb.w;setVB(p[0]-w/2,p[1]-h/2,w,h)}tlOpen(false);draw();lvCard();srvSync()}}}
+
+// ---- Convek forecast (via the track server) ----
+let FCF='',FCT='',FCD=null,FCL=0,FCC={};
+const FCDEF={wstar_ms:{n:'Thermals',u:'m/s',min:0,max:3,c:[[0,'#ffffff',0],[.6,'#fff3b0',.55],[1.4,'#ffc04d',.7],[2.2,'#f26b1d',.8],[3,'#c41e3a',.85]]},
+ cloudbase_agl_ft:{n:'Cloudbase',u:'ft',min:0,max:7000,c:[[0,'#7a7a7a',.55],[2000,'#b9c7d6',.5],[4000,'#6fa8dc',.6],[5500,'#2f6fbf',.7],[7000,'#173f8a',.8]]},
+ convergence_ms:{n:'Convergence',u:'m/s',min:-.5,max:.5,c:[[-.5,'#2b5fd9',.6],[-.1,'#2b5fd9',0],[.1,'#e2341d',0],[.3,'#e2341d',.55],[.6,'#9e0f20',.8]]}};
+async function fcLoad(force){if(!SRV||!CFG.convek)return;if(!force&&FCD&&Date.now()-FCL<30*60e3)return;FCL=Date.now();
+ try{const r=await fetch(SRV+'/api/convek',{cache:'no-store'});const j=await r.json();FCD=j.ok?j:{err:j.reason||'not available'};FCC={};
+  if(FCD.fields&&FCF&&!FCT)FCT=fcTimes()[Math.floor(fcTimes().length/2)]||'';}catch(e){FCD={err:'track server not reachable'}}
+ draw();if(!lsh.hidden)lshRender()}
+const fcTimes=()=>{const f=FCD&&FCD.fields&&FCD.fields[FCF];return f?Object.keys(f.t).sort():[]};
+const fcLocal=t=>{if(!FCD||!FCD.date)return t;const d=new Date(FCD.date+'T'+t+':00Z');return d.toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'})};
+function fcCol(def,v){const c=def.c;if(v<=c[0][0])return c[0];for(let i=1;i<c.length;i++)if(v<=c[i][0]){const a=c[i-1],b=c[i],k=(v-a[0])/(b[0]-a[0]),h=x=>parseInt(x,16),m=(p,q)=>Math.round(h(p)+(h(q)-h(p))*k);
+  return[0,'#'+[1,3,5].map(j=>m(a[1].substr(j,2),b[1].substr(j,2)).toString(16).padStart(2,'0')).join(''),a[2]+(b[2]-a[2])*k]}return c[c.length-1]}
+function drawFc(){const f=FCD.fields[FCF];if(!f)return;if(!FCT||!f.t[FCT])FCT=fcTimes()[0];const data=f.t[FCT];if(!data)return;const key=FCF+FCT+FCD.fetched;
+ if(!FCC[key]){const def=FCDEF[FCF]||FCDEF.wstar_ms,pts=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<data.length;i++)for(let j=0;j<data[i].length;j++){const v=data[i][j];if(v==null||typeof v!=='number')continue;const p=P(FCD.lat[i][j],FCD.lon[i][j]);pts.push([p[0],p[1],v]);x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+  if(!pts.length)return;const R=2,PX=2,cw=Math.ceil((x1-x0+2*R+2)*PX),chh=Math.ceil((y1-y0+2*R+2)*PX),cv=document.createElement('canvas');cv.width=cw;cv.height=chh;const cx=cv.getContext('2d');
+  for(const[x,y,v]of pts){const c=fcCol(def,v);cx.globalAlpha=c[2];cx.fillStyle=c[1];cx.fillRect(Math.round((x-x0+1)*PX),Math.round((y-y0+1)*PX),Math.ceil(2*R*PX)+1,Math.ceil(2*R*PX)+1)}
+  FCC[key]={href:cv.toDataURL(),x:x0-1-R,y:y0-1-R,w:cw/PX,h:chh/PX}}
+ const c=FCC[key];g.appendChild(el('image',{href:c.href,x:c.x,y:c.y,width:c.w,height:c.h,preserveAspectRatio:'none',style:'pointer-events:none'}))}
+function fcSection(){if(!CFG.convek)return'';const def=FCDEF[FCF],tt=fcTimes(),up=FCD&&FCD.fetched?new Date(FCD.fetched).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';
+ return `<div class="lsec">Forecast today</div><div class="lrow lcol"><span>Convek model${FCF&&FCD&&FCD.err?`<small>Not available: ${esc(FCD.err)}</small>`:`<small>Eastern Benelux only (east of 5.2° E)${up?' · updated '+up:''}. Model guidance, not official weather.</small>`}</span>
+ <div class="sg3" role="group" aria-label="Forecast field">${[['','Off'],['wstar_ms','Thermals'],['cloudbase_agl_ft','Base'],['convergence_ms','Conv.']].map(([k,t])=>`<button data-fc="${k}" aria-pressed="${FCF===k}">${t}</button>`).join('')}</div>
+ ${FCF&&tt.length?`<div class="sg3" role="group" aria-label="Forecast time" style="margin-top:6px">${tt.map(t=>`<button data-fct="${t}" aria-pressed="${FCT===t}">${fcLocal(t)}</button>`).join('')}</div><small style="display:block;margin-top:4px;color:var(--mute)">${def?`${def.n}: ${FCF==='convergence_ms'?'red = rising air lines, blue = sinking':'scale '+def.min+'–'+def.max.toLocaleString('en')+' '+def.u+', darker = more'}`:''}</small>`:''}</div>`}
 function draw(){
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.hidden=!(L.heat||L.dots||L.spots);const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
  svg.innerHTML='';g=el('g',{});svg.appendChild(g);
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat;g.appendChild(el('image',{href:hu,x:h.x0,y:h.y0,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:IG?.4:.85}))}drawSat()}
+ if(FCF&&FCD&&FCD.fields)drawFc();
  if(CFG.rings&&L.rings!==false){const rings=el('g',{});for(const r of [5,10,20,50,100,200]){rings.appendChild(el('circle',{cx:0,cy:0,r,fill:'none',stroke:'#a8551b','stroke-width':1,'vector-effect':'non-scaling-stroke','stroke-dasharray':'4 4',opacity:.6}));const t=el('text',{x:r*0.72,y:-r*0.72,class:'ring sc'});t.textContent=r+' km';rings.appendChild(t)}
  g.appendChild(rings)}
  const RF=D.ref||{};
@@ -644,7 +670,7 @@ function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStri
  <div class="lsec">Live today</div>`+
  tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.filter(o=>!o.gone).length} in range · every 5 s`):'')+`<div class="lrow lcol"><span>Today's tracks<small>${LTRK==='all'?(SRV?'Whole day, from your track server':'Since this device started logging'):LTRK==='10'?'Last 30 minutes behind each plane, fading with age':'Hidden'}. The plane you tap always shows its full track.</small></span><div class="sg3" role="group" aria-label="Today's tracks">${[['off','Off'],['10','30 min'],['all','Today']].map(([k,t])=>`<button data-trk="${k}" aria-pressed="${LTRK===k}">${t}</button>`).join('')}</div></div>`+tgl('keep',LKEEPON,'Keep lost planes',`Show the last position for ${KEEPH} h after the signal is lost`)+
  `<div class="lrow"><span>Satellite${CL&&ct?`<small>${CM==2?'500 m black and white':'True colour'} · ${ct} local · about 1 h old</small>`:''}</span><div class="sg3" role="group" aria-label="Satellite">${['Off','Colour','HD'].map((t,i)=>`<button data-sat="${i}" aria-pressed="${CM===i}">${t}</button>`).join('')}</div></div>`+
- `<div class="lsec">Statistics from past flights</div><div class="lnote">Built from ${D?D.n:''} logged ${esc(CFG.name)} flights. Not live.</div>`+
+ fcSection()+`<div class="lsec">Statistics from past flights</div><div class="lnote">Built from ${D?D.n:''} logged ${esc(CFG.name)} flights. Not live.</div>`+
  tgl('heat',L.heat,'Heatmap','Where good climbs are found more often than average')+
  tgl('dots',L.dots,'Climbs','Every climb in the data, size = climb rate')+
  tgl('spots',L.spots,'Repeat spots','Places where 5+ different flights climbed well within 500 m. Bold = 6+ flights. Sharper than the heatmap, but only where many people fly')+
@@ -664,6 +690,8 @@ function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStri
  for(const b of lsh.querySelectorAll('[data-thm]'))b.onclick=()=>{const k=b.dataset.thm;try{localStorage.setItem('theme',k)}catch(e){}if(k==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=k;draw();lshRender()};
  for(const b of lsh.querySelectorAll('[data-trk]'))b.onclick=()=>{LTRK=b.dataset.trk;ls.set('lvtrk',LTRK);draw();srvSync();lshRender()};
  for(const b of lsh.querySelectorAll('[data-sat]'))b.onclick=async()=>{await satSet(+b.dataset.sat);lshRender()};
+ for(const b of lsh.querySelectorAll('[data-fc]'))b.onclick=()=>{FCF=b.dataset.fc;if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lshRender()};
+ for(const b of lsh.querySelectorAll('[data-fct]'))b.onclick=()=>{FCT=b.dataset.fct;draw();lshRender()};
  $('l_igc').onclick=()=>{lshOpen(false);$('igcb').click()};
  $('l_near').onclick=()=>{lshOpen(false);near()};$('l_all').onclick=()=>{lshOpen(false);full()};
  $('l_about').onclick=()=>{lshOpen(false);$('sheet').hidden=false};
