@@ -22,6 +22,7 @@ var X=[
 ['Hotspots at their ground position. Turn on GPS to shift them for your height.','Hotspots op hun bron op de grond. Zet gps aan om ze voor jouw hoogte te verschuiven.','Hotspots an ihrer Bodenquelle. GPS einschalten, um sie für deine Höhe zu verschieben.','Points chauds à leur source au sol. Activez le GPS pour les décaler selon votre hauteur.'],
 ['Hotspots at their ground position. Waiting for GPS height…','Hotspots op hun bron op de grond. Wachten op gps-hoogte…','Hotspots an ihrer Bodenquelle. Warte auf GPS-Höhe…','Points chauds à leur source au sol. En attente de la hauteur GPS…'],
 ['On the ground: hotspots at their ground position.','Op de grond: hotspots op hun bron op de grond.','Am Boden: Hotspots an ihrer Bodenquelle.','Au sol : points chauds à leur source au sol.'],
+['Wind moves thermals','Wind verplaatst thermiek','Wind versetzt Thermik','Le vent déplace les thermiques'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
