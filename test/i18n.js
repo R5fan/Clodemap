@@ -40,7 +40,7 @@ var X=[
 ['Your Garmin MapShare link, e.g. https://share.garmin.com/YourName','Je Garmin MapShare-link, bv. https://share.garmin.com/JouwNaam','Dein Garmin-MapShare-Link, z. B. https://share.garmin.com/DeinName','Votre lien Garmin MapShare, p. ex. https://share.garmin.com/VotreNom'],
 ['MapShare password (leave empty if the map is public)','MapShare-wachtwoord (leeg laten als de kaart openbaar is)','MapShare-Passwort (leer lassen, wenn die Karte öffentlich ist)','Mot de passe MapShare (laisser vide si la carte est publique)'],
 ['Glider for final glide','Zweefvliegtuig voor eindglijvlucht','Segelflugzeug für den Endanflug','Planeur pour le plané final'],
-['MC 1.5, arrive at least 250 m above the field. Terrain is not checked.','MC 1,5, aankomst minstens 250 m boven het veld. Terrein wordt niet gecontroleerd.','MC 1,5, Ankunft mindestens 250 m über dem Feld. Gelände wird nicht geprüft.','MC 1,5, arrivée au moins 250 m au-dessus du terrain. Le relief n\'est pas vérifié.'],
+['MC 1.5. Green: arrive 500+ m above the field, amber: 0–500 m. Terrain is not checked.','MC 1,5. Groen: aankomst 500+ m boven het veld, oranje: 0–500 m. Terrein wordt niet gecontroleerd.','MC 1,5. Grün: Ankunft 500+ m über dem Feld, orange: 0–500 m. Gelände wird nicht geprüft.','MC 1,5. Vert : arrivée à 500 m ou plus au-dessus du terrain, orange : 0–500 m. Le relief n\'est pas vérifié.'],
 ['Turn on GPS to see if you can reach it.','Zet gps aan om te zien of je het haalt.','GPS einschalten, um zu sehen, ob du es erreichst.','Activez le GPS pour savoir si vous pouvez l\'atteindre.'],
 ['Reachable','Bereikbaar','Erreichbar','Atteignable'],['Not reachable','Niet bereikbaar','Nicht erreichbar','Hors de portée'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
