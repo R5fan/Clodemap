@@ -292,7 +292,7 @@ function tlRender(full){const b=document.getElementById('tlc');if(b.hidden)retur
 
 // ---- Convek forecast (via the track server) ----
 let FCF='',FCT='',FCD=null,FCL=0,FCC={};
-const FCDEF={wstar_ms:{n:'Thermals',u:'m/s',min:0,max:3,c:[[0,'#ffffff',0],[.6,'#fff3b0',.55],[1.4,'#ffc04d',.7],[2.2,'#f26b1d',.8],[3,'#c41e3a',.85]]},
+const FCDEF={wstar_ms:{n:'Thermals',u:'m/s',min:0,max:3.5,c:[[0,'#ffffff',0],[.8,'#fff3b0',.35],[1.5,'#ffc04d',.5],[2.3,'#f26b1d',.62],[3.5,'#c41e3a',.75]]},
  cloudbase_agl_ft:{n:'Cloudbase',u:'ft',min:0,max:7000,c:[[0,'#7a7a7a',.55],[2000,'#b9c7d6',.5],[4000,'#6fa8dc',.6],[5500,'#2f6fbf',.7],[7000,'#173f8a',.8]]},
  convergence_ms:{n:'Convergence',u:'m/s',min:-.5,max:.5,c:[[-.5,'#2b5fd9',.6],[-.1,'#2b5fd9',0],[.1,'#e2341d',0],[.3,'#e2341d',.55],[.6,'#9e0f20',.8]]}};
 async function fcLoad(force){if(!SRV||!CFG.convek)return;if(!force&&FCD&&Date.now()-FCL<30*60e3)return;FCL=Date.now();
@@ -311,7 +311,7 @@ function drawFc(){const f=FCD.fields[FCF];if(!f)return;if(!FCT||!f.t[FCT])FCT=fc
   FCC[key]={href:cv.toDataURL(),x:x0-1-R,y:y0-1-R,w:cw/PX,h:chh/PX}}
  const c=FCC[key];g.appendChild(el('image',{href:c.href,x:c.x,y:c.y,width:c.w,height:c.h,preserveAspectRatio:'none',style:'pointer-events:none'}))}
 function fcSection(){if(!CFG.convek)return'';const def=FCDEF[FCF],tt=fcTimes(),up=FCD&&FCD.fetched?new Date(FCD.fetched).toLocaleTimeString('en-GB',{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';
- return `<div class="lsec">Forecast today</div><div class="lrow lcol"><span>Convek model${FCF&&FCD&&FCD.err?`<small>Not available: ${esc(FCD.err)}</small>`:`<small>Eastern Benelux only (east of 5.2° E)${up?' · updated '+up:''}. Model guidance, not official weather.</small>`}</span>
+ return `<div class="lsec">Forecast${FCD&&FCD.sandbox?' (test data)':' today'}</div><div class="lrow lcol"><span>Convek model${FCF&&FCD&&FCD.err?`<small>Not available: ${esc(FCD.err)}</small>`:`<small>${FCD&&FCD.sandbox?`<b style="color:#b3261e">Test data from ${new Date(FCD.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'})}, not today.</b> `:''}Eastern Benelux only (east of 5.2° E)${up&&!(FCD&&FCD.sandbox)?' · updated '+up:''}. Model guidance, not official weather.</small>`}</span>
  <div class="sg3" role="group" aria-label="Forecast field">${[['','Off'],['wstar_ms','Thermals'],['cloudbase_agl_ft','Base'],['convergence_ms','Conv.']].map(([k,t])=>`<button data-fc="${k}" aria-pressed="${FCF===k}">${t}</button>`).join('')}</div>
  ${FCF&&tt.length?`<div class="sg3" role="group" aria-label="Forecast time" style="margin-top:6px">${tt.map(t=>`<button data-fct="${t}" aria-pressed="${FCT===t}">${fcLocal(t)}</button>`).join('')}</div><small style="display:block;margin-top:4px;color:var(--mute)">${def?`${def.n}: ${FCF==='convergence_ms'?'red = rising air lines, blue = sinking':'scale '+def.min+'–'+def.max.toLocaleString('en')+' '+def.u+', darker = more'}`:''}</small>`:''}</div>`}
 function draw(){
@@ -690,7 +690,7 @@ function lshRender(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStri
  for(const b of lsh.querySelectorAll('[data-thm]'))b.onclick=()=>{const k=b.dataset.thm;try{localStorage.setItem('theme',k)}catch(e){}if(k==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=k;draw();lshRender()};
  for(const b of lsh.querySelectorAll('[data-trk]'))b.onclick=()=>{LTRK=b.dataset.trk;ls.set('lvtrk',LTRK);draw();srvSync();lshRender()};
  for(const b of lsh.querySelectorAll('[data-sat]'))b.onclick=async()=>{await satSet(+b.dataset.sat);lshRender()};
- for(const b of lsh.querySelectorAll('[data-fc]'))b.onclick=()=>{FCF=b.dataset.fc;if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lshRender()};
+ for(const b of lsh.querySelectorAll('[data-fc]'))b.onclick=()=>{FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lshRender()};
  for(const b of lsh.querySelectorAll('[data-fct]'))b.onclick=()=>{FCT=b.dataset.fct;draw();lshRender()};
  $('l_igc').onclick=()=>{lshOpen(false);$('igcb').click()};
  $('l_near').onclick=()=>{lshOpen(false);near()};$('l_all').onclick=()=>{lshOpen(false);full()};
