@@ -160,7 +160,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 <button data-l="roads" aria-pressed="true" hidden>Roads</button>
 <button data-l="af" aria-pressed="true" hidden>Airfields</button><button data-l="ol" aria-pressed="true" hidden>Outlanding sites</button>
 <button data-l="as" aria-pressed="true" id="asb" hidden>Airspace</button><button id="vNear">Zoom: Veronica</button><button id="vAll">Zoom: all</button></div>
-<div class="fbar"><div class="segc" role="group" aria-label="Thermal view"><button data-v="alt" aria-pressed="false">At height</button><button data-v="src" aria-pressed="true">Ground</button></div><button id="wndb" class="wndb" aria-label="Wind and thermal drift" aria-expanded="false"></button><select id="ssel" class="ssel" aria-label="Season" hidden></select><label class="tsl"><span id="tsv">All day</span><input type="range" id="tsl" min="0" max="3" step="1" value="0" aria-label="Time of day"></label></div><div hidden><button data-p="all" aria-pressed="true">All day</button><button data-p="morning" aria-pressed="false">&lt;12:30</button><button data-p="midday" aria-pressed="false">12:30–15:00</button><button data-p="afternoon" aria-pressed="false">&gt;15:00</button><button id="lyb"></button></div>
+<div class="fbar"><button id="wndb" class="wndb" aria-label="Wind and thermal drift" aria-expanded="false"></button><select id="ssel" class="ssel" aria-label="Season" hidden></select><label class="tsl"><span id="tsv">All day</span><input type="range" id="tsl" min="0" max="3" step="1" value="0" aria-label="Time of day"></label></div><div hidden><button data-p="all" aria-pressed="true">All day</button><button data-p="morning" aria-pressed="false">&lt;12:30</button><button data-p="midday" aria-pressed="false">12:30–15:00</button><button data-p="afternoon" aria-pressed="false">&gt;15:00</button><button id="lyb"></button></div>
 </div></div></div>
 <div id="lsh" class="sheet lsheet" hidden role="dialog" aria-label="Layers"></div>
 <div id="sheet" class="sheet" hidden>
@@ -321,8 +321,8 @@ function fcSection(){if(!CFG.convek)return'';const def=FCDEF[FCF],tt=fcTimes(),u
 // ---- wind drift of thermals (ground view) ----
 let HDBG=null,WND={dir:null,spd:null,man:false,fc:null},WSX=0,WSY=0,HAGL=null,GELEV=null,GEP=null,GET=0;
 const hNow=()=>HDBG!=null?HDBG:HAGL;
-function wShift(){WSX=WSY=0;const H=hNow();if(VW!=='src'||WND.dir==null||!WND.spd||!(H>50))return[0,0];
- const d=(WND.spd/3.6)*H/((CFG.wclimb||1.5))/1000,b=(WND.dir+180)*Math.PI/180;WSX=Math.sin(b)*d;WSY=-Math.cos(b)*d;return[WSX,WSY]}
+const WSHEAR=0.75,WSINK=1;function wShift(){WSX=WSY=0;const H=hNow();if(VW!=='src'||WND.dir==null||!WND.spd||!(H>50))return[0,0];
+ const d=WSHEAR*(WND.spd/3.6)*H/((CFG.wclimb||1.5)+WSINK)/1000,b=(WND.dir+180)*Math.PI/180;WSX=Math.sin(b)*d;WSY=-Math.cos(b)*d;return[WSX,WSY]}
 async function wndForecast(){try{const[la,lo]=CFG.home,u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_925hPa,wind_direction_925hPa,wind_speed_850hPa,wind_direction_850hPa&wind_speed_unit=kmh&timezone=auto&forecast_days=1`;
  const j=await(await fetch(u)).json(),H=j.hourly,hr=new Date().toLocaleString('en-GB',{timeZone:TZN,hour:'2-digit',hour12:false})|0,i=Math.min(17,Math.max(10,hr));
  let x=0,y=0;for(const lv of['925','850']){const sp=H['wind_speed_'+lv+'hPa'][i],di=H['wind_direction_'+lv+'hPa'][i]*Math.PI/180;x+=sp*Math.sin(di)/2;y+=sp*Math.cos(di)/2}
@@ -351,7 +351,7 @@ const hs=HDBG!=null?`Debug height ${HDBG.toLocaleString('en')} m above ground (G
  <div class="wrow"><small>${hs}${d>0.05?` · hotspots moved ${d.toFixed(1)} km ${C8[Math.round(bt/45)%8]}`:hNow()!=null&&hNow()<=50?' · on the ground: no shift':''}</small></div>
  <label class="wrow" style="color:#b3261e"><span><input type="checkbox" id="hdbgon"${HDBG!=null?' checked':''}> Debug height</span><input type="range" id="hdbg" min="0" max="4000" step="50" value="${HDBG??1500}"${HDBG==null?' disabled':''}><b style="min-width:58px;text-align:right">${HDBG!=null?HDBG+' m':'GPS'}</b></label>
  <div class="wrow"><button id="wfc" class="chipb"${WND.fc?'':' disabled'}>Use forecast${WND.fc?` (${WND.fc.dir}° ${WND.fc.spd} km/h, ${String(WND.fc.h).padStart(2,'0')}:00)`:''}</button><button id="wx" class="chipb">Done</button></div>
- <small class="wnote">Thermals drift downwind while they rise. Shift = wind × your height ÷ ${CFG.wclimb||1.5} m/s typical climb. Forecast wind between about 750 and 1500 m (Open-Meteo).</small>`;
+ <small class="wnote">Thermals drift downwind while they rise. Shift = 0.75 × wind × your height ÷ ${(CFG.wclimb||1.5)+1} m/s air rise (${CFG.wclimb||1.5} m/s typical climb + 1 m/s glider sink). The 0.75 allows for weaker wind lower down. Forecast wind between about 750 and 1500 m (Open-Meteo).</small>`;
  const dl=$('wdl');let drag=false;const setFrom=e=>{const r=dl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*220-110,y=(e.clientY-r.top)/r.height*220-110;
   const to=(Math.atan2(x,-y)*180/Math.PI+360)%360,sp=Math.min(60,Math.round(Math.hypot(x,y)/90*60));WND.dir=Math.round((to+180)%360/5)*5%360;WND.spd=sp;WND.man=true;
   dl.innerHTML=wdialSvg();dl.setAttribute('aria-valuetext',WND.dir+' degrees '+WND.spd+' km/h');wndUI();clearTimeout(WDT);WDT=setTimeout(draw,60)};
