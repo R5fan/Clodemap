@@ -319,9 +319,10 @@ function fcSection(){if(!CFG.convek)return'';const def=FCDEF[FCF],tt=fcTimes(),u
  ${FCF&&tt.length?`<div class="sg3" role="group" aria-label="Forecast time" style="margin-top:6px">${tt.map(t=>`<button data-fct="${t}" aria-pressed="${FCT===t}">${fcLocal(t)}</button>`).join('')}</div><small style="display:block;margin-top:4px;color:var(--mute)">${def?`${def.n}: ${FCF==='convergence_ms'?'red = rising air lines, blue = sinking':'scale '+def.min+'–'+def.max.toLocaleString('en')+' '+def.u+', darker = more'}`:''}</small>`:''}</div>`}
 
 // ---- wind drift of thermals (ground view) ----
-let WND={dir:null,spd:null,man:false,fc:null},WSX=0,WSY=0,HAGL=null,GELEV=null,GEP=null,GET=0;
-function wShift(){WSX=WSY=0;if(VW!=='src'||WND.dir==null||!WND.spd||!(HAGL>50))return[0,0];
- const d=(WND.spd/3.6)*HAGL/((CFG.wclimb||1.5))/1000,b=(WND.dir+180)*Math.PI/180;WSX=Math.sin(b)*d;WSY=-Math.cos(b)*d;return[WSX,WSY]}
+let HDBG=null,WND={dir:null,spd:null,man:false,fc:null},WSX=0,WSY=0,HAGL=null,GELEV=null,GEP=null,GET=0;
+const hNow=()=>HDBG!=null?HDBG:HAGL;
+function wShift(){WSX=WSY=0;const H=hNow();if(VW!=='src'||WND.dir==null||!WND.spd||!(H>50))return[0,0];
+ const d=(WND.spd/3.6)*H/((CFG.wclimb||1.5))/1000,b=(WND.dir+180)*Math.PI/180;WSX=Math.sin(b)*d;WSY=-Math.cos(b)*d;return[WSX,WSY]}
 async function wndForecast(){try{const[la,lo]=CFG.home,u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_925hPa,wind_direction_925hPa,wind_speed_850hPa,wind_direction_850hPa&wind_speed_unit=kmh&timezone=auto&forecast_days=1`;
  const j=await(await fetch(u)).json(),H=j.hourly,hr=new Date().toLocaleString('en-GB',{timeZone:TZN,hour:'2-digit',hour12:false})|0,i=Math.min(17,Math.max(10,hr));
  let x=0,y=0;for(const lv of['925','850']){const sp=H['wind_speed_'+lv+'hPa'][i],di=H['wind_direction_'+lv+'hPa'][i]*Math.PI/180;x+=sp*Math.sin(di)/2;y+=sp*Math.cos(di)/2}
@@ -336,14 +337,16 @@ function wndUI(){const b=document.getElementById('wndb');if(!b)return;b.hidden=V
  const p=document.getElementById('wndp');if(p&&!p.hidden)wndPanel(true)}
 function wndPanel(v){let p=document.getElementById('wndp');if(!p){p=document.createElement('div');p.id='wndp';p.className='wndp';p.hidden=true;document.querySelector('.fbar').after(p)}
  p.hidden=!v;document.getElementById('wndb').setAttribute('aria-expanded',v);if(!v)return;const[sx,sy]=wShift(),d=Math.hypot(sx,sy),bt=(WND.dir+180)%360;
- const hs=HAGL==null?(wid===null?'Turn on GPS (location button) to shift the hotspots for your height.':'Waiting for GPS height…'):`GPS height ${Math.round(HAGL).toLocaleString('en')} m above ground`;
+const hs=HDBG!=null?`Debug height ${HDBG.toLocaleString('en')} m above ground (GPS ignored)`:HAGL==null?(wid===null?'Turn on GPS (location button) to shift the hotspots for your height.':'Waiting for GPS height…'):`GPS height ${Math.round(HAGL).toLocaleString('en')} m above ground`;
  p.innerHTML=`<div class="wrow"><b>Wind</b><span>${WND.dir==null?'':WND.dir+'° '+C16[Math.round(WND.dir/22.5)%16]} · ${WND.spd??'–'} km/h${WND.man?' (manual)':''}</span></div>
  <label class="wrow">Direction<input type="range" id="wdir" min="0" max="355" step="5" value="${WND.dir??270}"></label>
  <label class="wrow">Speed<input type="range" id="wspd" min="0" max="60" step="1" value="${WND.spd??15}"></label>
- <div class="wrow"><small>${hs}${d>0.05?` · hotspots moved ${d.toFixed(1)} km ${C8[Math.round(bt/45)%8]}`:HAGL!=null&&HAGL<=50?' · on the ground: no shift':''}</small></div>
+ <div class="wrow"><small>${hs}${d>0.05?` · hotspots moved ${d.toFixed(1)} km ${C8[Math.round(bt/45)%8]}`:hNow()!=null&&hNow()<=50?' · on the ground: no shift':''}</small></div>
+ <label class="wrow" style="color:#b3261e"><span><input type="checkbox" id="hdbgon"${HDBG!=null?' checked':''}> Debug height</span><input type="range" id="hdbg" min="0" max="4000" step="50" value="${HDBG??1500}"${HDBG==null?' disabled':''}><b style="min-width:58px;text-align:right">${HDBG!=null?HDBG+' m':'GPS'}</b></label>
  <div class="wrow"><button id="wfc" class="chipb"${WND.fc?'':' disabled'}>Use forecast${WND.fc?` (${WND.fc.dir}° ${WND.fc.spd} km/h, ${String(WND.fc.h).padStart(2,'0')}:00)`:''}</button><button id="wx" class="chipb">Done</button></div>
  <small class="wnote">Thermals drift downwind while they rise. Shift = wind × your height ÷ ${CFG.wclimb||1.5} m/s typical climb. Forecast wind between about 750 and 1500 m (Open-Meteo).</small>`;
  const up=()=>{WND.dir=+$('wdir').value;WND.spd=+$('wspd').value;WND.man=true;wndUI();draw()};$('wdir').oninput=up;$('wspd').oninput=up;
+ const hd=()=>{HDBG=$('hdbgon').checked?+$('hdbg').value:null;wndUI();draw()};$('hdbgon').onchange=hd;$('hdbg').oninput=hd;
  $('wfc').onclick=()=>{if(!WND.fc)return;WND.man=false;WND.dir=WND.fc.dir;WND.spd=WND.fc.spd;wndUI();draw()};$('wx').onclick=()=>wndPanel(false)}
 function draw(){
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.hidden=!(L.heat||L.dots||L.spots);const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
