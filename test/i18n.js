@@ -334,9 +334,15 @@ function start(){if(!i)return;walk(document.body);new MutationObserver(function(
 // first visit: ask for the language
 function setLang(l){try{localStorage.setItem('lang',l)}catch(e){}if(l!==LANG)location.reload();else{var d=document.getElementById('langdlg');if(d)d.remove();if(window.tourOffer)tourOffer()}}
 function ask(){var seen=null;try{seen=localStorage.getItem('lang')}catch(e){}if(seen)return;
- var nav=(navigator.language||'en').slice(0,2).toLowerCase(),pre=LANGS[nav]?nav:'en',d=document.createElement('div');d.id='langdlg';d.setAttribute('data-notr','');d.setAttribute('role','dialog');d.setAttribute('aria-label','Language');
- d.innerHTML='<div class="lgbox"><b>Glidar</b><p>Choose your language · Kies je taal · Sprache wählen · Choisissez la langue</p>'+Object.keys(LANGS).map(function(k){return '<button data-lang="'+k+'"'+(k===pre?' class="pre"':'')+'>'+LANGS[k]+'</button>'}).join('')+'</div>';
- document.body.appendChild(d);d.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(){setLang(b.dataset.lang)}})}
+ var nav=(navigator.language||'en').slice(0,2).toLowerCase(),pl=LANGS[nav]?nav:'en',S=window.GL_SITES||null,ps=window.GL_SITE||null,d=document.createElement('div');d.id='langdlg';d.setAttribute('data-notr','');d.setAttribute('role','dialog');d.setAttribute('aria-label','Language');
+ d.innerHTML='<div class="lgbox"><b>Glidar</b><p>Choose your language · Kies je taal · Sprache wählen · Choisissez la langue</p><div class="lgrow">'+Object.keys(LANGS).map(function(k){return '<button data-lang="'+k+'"'+(k===pl?' class="pre"':'')+'>'+LANGS[k]+'</button>'}).join('')+'</div>'+
+  (S?'<p>Where do you fly? · Waar vlieg je? · Wo fliegst du? · Où volez-vous ?</p><div class="lgrow">'+Object.keys(S).map(function(k){return '<button data-site="'+k+'"'+(k===ps?' class="pre"':'')+'>'+S[k].name+'</button>'}).join('')+'</div>':'')+
+  '<button class="lggo">OK</button></div>';
+ document.body.appendChild(d);
+ d.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(){pl=b.dataset.lang;d.querySelectorAll('[data-lang]').forEach(function(x){x.className=x===b?'pre':''})}});
+ d.querySelectorAll('[data-site]').forEach(function(b){b.onclick=function(){ps=b.dataset.site;d.querySelectorAll('[data-site]').forEach(function(x){x.className=x===b?'pre':''})}});
+ d.querySelector('.lggo').onclick=function(){try{localStorage.setItem('lang',pl);if(ps)localStorage.setItem('site',ps)}catch(e){}
+  if(S&&ps&&ps!==window.GL_SITE){var u=new URL(location.href);u.searchParams.set('site',ps);location.replace(u)}else setLang(pl)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){start();ask()});else{start();ask()}
 return {tr:tr,set:setLang};
 })();
