@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261205131952';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1310"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261205133647';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1335"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -266,7 +266,7 @@ const near=()=>CFG.near();
 function full(){let a=[1e9,1e9,-1e9,-1e9];if(D.bb){const p1=P(D.bb[0],D.bb[1]),p2=P(D.bb[2],D.bb[3]);a=[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])]}else for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
 const XL={};
 async function extra(k){if(XL[k])return XL[k];XL[k]=(async()=>{try{const r=await fetch(CFG.data.replace(/\.json$/,'-'+k+'.json'));const j=await r.json();
- if(k==='tracks')j.forEach((x,i)=>{if(D.fl[i]){D.fl[i].tr=x[0];D.fl[i].rel=x[1]}});else{D.th=j;for(const q in SPC)delete SPC[q]}draw()}catch(e){XL[k]=null;asInfo('Could not load '+(k==='tracks'?'past flight tracks':'climbs')+'. Check your connection.')}})();return XL[k]}
+ if(k==='tracks')j.forEach((x,i)=>{if(D.fl[i]){D.fl[i].tr=x[0];D.fl[i].rel=x[1]}});else{D.th=j;for(const q in SPC)delete SPC[q];ognTh()}draw()}catch(e){XL[k]=null;asInfo('Could not load '+(k==='tracks'?'past flight tracks':'climbs')+'. Check your connection.')}})();return XL[k]}
 let TRK=null;
 function trkImg(){if(TRK)return TRK;if(!D.fl.length||!D.fl[0].tr)return null;let a=[1e9,1e9,-1e9,-1e9];const PP=D.fl.map(f=>f.tr.map(p=>{const q=P(p[0],p[1]);a[0]=Math.min(a[0],q[0]);a[1]=Math.min(a[1],q[1]);a[2]=Math.max(a[2],q[0]);a[3]=Math.max(a[3],q[1]);return q}));
  const w=a[2]-a[0]+2,h=a[3]-a[1]+2,sc=Math.min(5,2600/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.ceil(w*sc);cv.height=Math.ceil(h*sc);const x=cv.getContext('2d');x.lineWidth=1.1;x.lineJoin='round';
@@ -287,15 +287,23 @@ async function ognLoad(){if(!SRV||!D||!D.heat||SIM)return;try{
  if(!raw||!st||!st.days)return;const nfl=st.days.reduce((a,d)=>a+d[1],0);if(!nfl)return;
  const dec=async b64=>{const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),r=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();return new Uint16Array(r)};
  const maps={};for(const k in raw.maps)maps[k]=await dec(raw.maps[k]);
- OGN={raw,maps,st,nfl,from:st.days[0][0],to:st.days[st.days.length-1][0]};for(const k in HU)if(/_all/.test(k)){delete HU[k];delete HP[k]}
+ OGN={raw,maps,st,nfl,from:st.days[0][0],to:st.days[st.days.length-1][0]};for(const k in HU){delete HU[k];delete HP[k]}ognTh();
  if(!lsh.hidden)lshRender();draw()}catch(e){console.warn('ogn stats',e)}}
+const tzOff=(t,la)=>{if(la<0)return 7200;const y=new Date(t*1000).getUTCFullYear(),ls=m=>{const d=Date.UTC(y,m,31,1)/1000;return d-((new Date(d*1000).getUTCDay())%7)*86400};return t>=ls(2)&&t<ls(9)?7200:3600};
+const ognWin=per=>per==='all'?null:TB[per]||({morning:[0,12.5],midday:[12.5,15],afternoon:[15,24]})[per]||null;
+function ognTh(){if(!OGN||!D||!D.th||D.th.ogn)return;const gnd=CFG.gnd??(CFG.home[0]<0?1345:40),nt=new Set(OGN.st.notime||[]),add=[];
+ for(const [day,fh,ph,t,la,lo,a0,a1,rate,gain,we,wn] of OGN.st.climbs){const h=nt.has(day)?null:((t+tzOff(t,la))%86400)/3600;let s=null;
+  if(we!=null&&a0-gnd<=2500){const ts=Math.max(0,a0-gnd)/(rate+0.8);s=[la-wn*ts/111200,lo-we*ts/(111200*Math.cos(la*Math.PI/180))]}
+  add.push({f:'o'+fh,p:'o'+ph,g:gain,la,lo,m:99,r:rate,h,mo:+day.slice(5,7),per:h==null?null:h<12.5?'morning':h<15?'midday':'afternoon',s,ogn:1})}
+ D.th=D.th.concat(add);D.th.ogn=1;for(const q in SPC)delete SPC[q]}
 function ognGrid(key){if(!OGN)return null;const ck=key;if(OGNC[ck])return OGNC[ck];
- const [vw,per,se]=key.split('_');if(per!=='all')return null;const R=OGN.raw,nx=R.nx,ny=R.ny,sfx=D.heat.T?'all_'+(se||'y'):'all';
+ const [vw,per,se]=key.split('_'),win=ognWin(per);if(per!=='all'&&(!win||OGN.st.v!==2))return null;const R=OGN.raw,nx=R.nx,ny=R.ny,sfx=D.heat.T?per+'_'+(se||'y'):per;
+ const s0=win?Math.round(win[0]*2):0,s1=win?Math.round(win[1]*2):48,inW=m=>!win||(m>0&&Math.floor(m/2**s0)%2**(s1-s0)>0),nt=new Set(OGN.st.notime||[]);
  const V0=OGN.maps['V_'+sfx],C0=OGN.maps[(vw==='alt'?'CA_':'CS_')+sfx];if(!V0||!C0)return null;
  const inS=m=>!se||se==='y'||(SM[se]||[]).includes(m),V=Float32Array.from(V0),C=Float32Array.from(C0),idx=(x,y)=>{const i=Math.floor(x-R.x0),j=Math.floor(y-R.y0);return i>=0&&j>=0&&i<nx&&j<ny?j*nx+i:-1};
- for(const [m,ci,cj,n] of OGN.st.visits){if(!inS(m))continue;const q=P((ci+.5)/100,(cj+.5)/100),k=idx(q[0],q[1]);if(k>=0)V[k]+=n}
+ for(const r of OGN.st.visits){const m=r[0],ci=r[1],cj=r[2],n=r[r.length-1];if(!inS(m)||(win&&!inW(r.length>4?r[3]:0)))continue;const q=P((ci+.5)/100,(cj+.5)/100),k=idx(q[0],q[1]);if(k>=0)V[k]+=n}
  const gnd=CFG.gnd??(CFG.home[0]<0?1345:40),byF={};
- for(const c of OGN.st.climbs){const [day,fh,ph,t,la,lo,a0,a1,rate,gain,we,wn]=c;if(rate<R.thr[0]||gain<R.thr[1]||!inS(+day.slice(5,7)))continue;
+ for(const c of OGN.st.climbs){const [day,fh,ph,t,la,lo,a0,a1,rate,gain,we,wn]=c;if(rate<R.thr[0]||gain<R.thr[1]||!inS(+day.slice(5,7)))continue;if(win){if(nt.has(day))continue;const h=((t+tzOff(t,la))%86400)/3600;if(h<win[0]||h>=win[1])continue}
   let pla=la,plo=lo;if(vw!=='alt'){if(we==null||a0-gnd>2500)continue;const ts=Math.max(0,a0-gnd)/(rate+0.8);pla=la-wn*ts/111200;plo=lo-we*ts/(111200*Math.cos(la*Math.PI/180))}
   (byF[fh]||(byF[fh]=new Set()));const q=P(pla,plo);for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const cx=Math.floor(q[0]-R.x0)+di,cy=Math.floor(q[1]-R.y0)+dj;if(cx<0||cy<0||cx>=nx||cy>=ny)continue;if((R.x0+cx+.5-q[0])**2+(R.y0+cy+.5-q[1])**2<2.25)byF[fh].add(cy*nx+cx)}}
  for(const f in byF)for(const k of byF[f])C[k]+=1;
@@ -305,7 +313,7 @@ function ognGrid(key){if(!OGN)return null;const ck=key;if(OGNC[ck])return OGNC[c
  const Vb=blur(V),Cb=blur(C);let cs=0,vs=0;for(let i=0;i<V.length;i++){cs+=C[i];vs+=V[i]}const base=Math.max(cs/Math.max(vs,1),1e-9),q=new Uint8Array(V.length);
  for(let i=0;i<V.length;i++){if(Vb[i]<3)continue;const rel=Math.min(4,Math.max(.25,(Cb[i]+4*base)/(Vb[i]+4)/base));q[i]=Math.round((Math.log2(rel)+2)/4*254)+1}
  return OGNC[ck]=q}
-async function heatLoad(k){const h=D.heat,og=ognGrid(k);let b=og;if(!b){const raw=Uint8Array.from(atob(h.maps[k]),c=>c.charCodeAt(0));
+async function heatLoad(k){await 0;const h=D.heat,og=ognGrid(k);let b=og;if(!b){const raw=Uint8Array.from(atob(h.maps[k]),c=>c.charCodeAt(0));
  const st=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));b=new Uint8Array(await new Response(st).arrayBuffer())}
  const c=document.createElement('canvas');c.width=h.nx;c.height=h.ny;const x=c.getContext('2d'),im=x.createImageData(h.nx,h.ny);
  for(let i=0;i<b.length;i++){const v=b[i];if(!v)continue;const t=(v-1)/254*2-1;let r,g,bl,a;
@@ -914,7 +922,7 @@ function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStr
  <div class="lsec">Live today</div>`+
  tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.filter(o=>!o.gone).length} in range · every 5 s`):'')+`<div class="lrow lcol"><span>Today's tracks<small>${LTRK==='all'?(SRV?'Whole day, from your track server':'Since this device started logging'):LTRK==='10'?'Last 10 minutes behind each plane, fading with age':'Hidden'}. The plane you tap always shows its full track.</small></span><div class="sg3" role="group" aria-label="Today's tracks">${[['off','Off'],['10','10 min'],['all','Today']].map(([k,t])=>`<button data-trk="${k}" aria-pressed="${LTRK===k}">${t}</button>`).join('')}</div></div>`+tgl('keep',LKEEPON,'Keep lost planes',`Show the last position for ${KEEPH} h after the signal is lost`)+`<div class="lrow"><span>Garmin inReach<small>${MYSH?esc(MYSH.label||MYSH.name)+' · shared with everyone on this map':'Your MapShare positions fill gaps where OGN has no coverage'}</small></span><button class="chipb" id="msb"${SRV?'':' disabled'}>${MYSH?'Remove':'Add'}</button></div>`+`<div class="lrow"><span>Glider for final glide<small>MC 1.5. Green: arrive 500+ m above the field, amber: 0–500 m. Terrain is not checked.</small></span><select id="rgl" class="ssel" aria-label="Glider for final glide"><option value="auto"${RGL==='auto'?' selected':''}>Auto: ${esc(rPolar().name)}</option>${POLARS.map(x=>`<option${RGL===x[1]?' selected':''}>${x[1]}</option>`).join('')}<option${RGL==='Generic (L/D 40)'?' selected':''}>Generic (L/D 40)</option></select></div>`+`<div class="lrow"><span>My glider<small>${OWN?esc(ownName())+(OWNM?'':' · recognised automatically')+' · hidden from traffic':'Recognised automatically in flight when GPS is on'}</small></span>${OWN?'<button class="chipb" id="ownx">Forget</button>':''}</div>`+
  `<div class="lrow"><span>Satellite${CL&&ct?`<small>${CM==2?'500 m black and white':'True colour'} · ${ct} local · about 1 h old</small>`:''}</span><div class="sg3" role="group" aria-label="Satellite">${['Off','Colour','HD'].map((t,i)=>`<button data-sat="${i}" aria-pressed="${CM===i}">${t}</button>`).join('')}</div></div>`+
- fcSection()+`<div class="lsec">Statistics from past flights</div><div class="lnote">Built from ${D?D.n:''} logged ${esc(CFG.name)} flights. Not live.</div>`+(OGN?`<div class="lnote">Plus ${OGN.nfl} OGN flights (${OGN.from} – ${OGN.to}), added to the all-day heatmap every night.</div>`:'')+
+ fcSection()+`<div class="lsec">Statistics from past flights</div><div class="lnote">Built from ${D?D.n:''} logged ${esc(CFG.name)} flights. Not live.</div>`+(OGN?`<div class="lnote">Plus ${OGN.nfl} OGN flights (${OGN.from} – ${OGN.to}), added to the heatmaps every night.</div>`:'')+
  tgl('heat',L.heat,'Heatmap','Where good climbs are found more often than average')+
  tgl('dots',L.dots,'Climbs','Every climb in the data, size = climb rate')+
  tgl('spots',L.spots,'Repeat spots','Places where 5+ different flights climbed well within 500 m. Bold = 6+ flights. Sharper than the heatmap, but only where many people fly')+
