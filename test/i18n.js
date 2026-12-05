@@ -354,7 +354,7 @@ function start(){if(!i)return;walk(document.body);new MutationObserver(function(
 function setLang(l){try{localStorage.setItem('lang',l)}catch(e){}if(l!==LANG)location.reload();else{var d=document.getElementById('langdlg');if(d)d.remove();if(window.tourOffer)tourOffer()}}
 function ask(){var seen=null;try{seen=localStorage.getItem('lang')}catch(e){}if(seen)return;
  var nav=(navigator.language||'en').slice(0,2).toLowerCase(),pl=LANGS[nav]?nav:'en',S=window.GL_SITES||null,ps=window.GL_SITE||null,d=document.createElement('div');d.id='langdlg';d.setAttribute('data-notr','');d.setAttribute('role','dialog');d.setAttribute('aria-label','Language');
- d.innerHTML='<div class="lgbox"><b>Glidar</b><p>Choose your language · Kies je taal · Sprache wählen · Choisissez la langue</p><div class="lgrow">'+Object.keys(LANGS).map(function(k){return '<button data-lang="'+k+'"'+(k===pl?' class="pre"':'')+'>'+LANGS[k]+'</button>'}).join('')+'</div>'+
+ d.innerHTML='<div class="lgbox"><b style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" width="36" height="36" alt="" style="border-radius:9px">glidar</b><p>Choose your language · Kies je taal · Sprache wählen · Choisissez la langue</p><div class="lgrow">'+Object.keys(LANGS).map(function(k){return '<button data-lang="'+k+'"'+(k===pl?' class="pre"':'')+'>'+LANGS[k]+'</button>'}).join('')+'</div>'+
   (S?'<p>Where do you fly? · Waar vlieg je? · Wo fliegst du? · Où volez-vous ?</p><div class="lgrow">'+Object.keys(S).map(function(k){return '<button data-site="'+k+'"'+(k===ps?' class="pre"':'')+'>'+S[k].name+'</button>'}).join('')+'</div>':'')+
   '<button class="lggo">OK</button></div>';
  document.body.appendChild(d);
