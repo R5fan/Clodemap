@@ -56,6 +56,9 @@ var X=[
 ['Outlandings and reach','Buitenlandingen en bereik','Außenlandefelder und Reichweite','Terrains vachables et portée'],['Green: arrive 500 m+ above the field','Groen: aankomst 500 m+ boven het veld','Grün: Ankunft 500 m+ über dem Feld','Vert : arrivée à 500 m ou plus au-dessus du terrain'],
 ['Menu: live traffic, tracks, tools, theme and language.','Menu: live verkeer, sporen, hulpmiddelen, thema en taal.','Menü: Live-Verkehr, Tracks, Werkzeuge, Design und Sprache.','Menu : trafic en direct, traces, outils, thème et langue.'],
 ['Live traffic. Tap to replay today or yesterday; tap again to go back to live.','Live verkeer. Tik om vandaag of gisteren te herbekijken; tik opnieuw om terug te gaan naar live.','Live-Verkehr. Antippen, um heute oder gestern nachzuspielen; nochmals antippen für zurück zu live.','Trafic en direct. Touchez pour revoir aujourd\'hui ou hier ; touchez à nouveau pour revenir au direct.'],
+['Salt pan (unverified)','Zoutpan (niet gecontroleerd)','Salzpfanne (ungeprüft)','Cuvette salée (non vérifiée)'],['Not a checked outlanding field','Geen gecontroleerd buitenlandingsterrein','Kein geprüftes Außenlandefeld','Pas un terrain vachable vérifié'],
+['Green: arrive 500 m+ above the field · purple dashed: unverified pans','Groen: aankomst 500 m+ boven het veld · paars gestippeld: niet-gecontroleerde pannen','Grün: Ankunft 500 m+ über dem Feld · lila gestrichelt: ungeprüfte Pfannen','Vert : arrivée à 500 m+ au-dessus du terrain · violet pointillé : cuvettes non vérifiées'],
+['Pan','Pan','Pfanne','Cuvette'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -223,6 +226,7 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^From OpenStreetMap, about (.+) km long, more than 15 km from any known field\. Surface, wetness, bushes and fences are unknown\. Better than nothing when no known field is in reach: look at it well before you commit\.$/,'Uit OpenStreetMap, ongeveer $1 km lang, meer dan 15 km van een bekend veld. Ondergrond, natheid, struiken en hekken zijn onbekend. Beter dan niets als geen bekend veld bereikbaar is: bekijk het goed voor je beslist.','Aus OpenStreetMap, etwa $1 km lang, mehr als 15 km vom nächsten bekannten Feld. Untergrund, Nässe, Büsche und Zäune sind unbekannt. Besser als nichts, wenn kein bekanntes Feld erreichbar ist: vor der Entscheidung gut ansehen.','D\'OpenStreetMap, environ $1 km de long, à plus de 15 km de tout terrain connu. Surface, humidité, buissons et clôtures inconnus. Mieux que rien si aucun terrain connu n\'est à portée : bien l\'examiner avant de s\'engager.'],
 [/^· arrive (.+) m above the field$/,'· aankomst $1 m boven het veld','· Ankunft $1 m über dem Feld','· arrivée $1 m au-dessus du terrain'],
 [/^· (.+) m short$/,'· $1 m te kort','· $1 m zu wenig','· il manque $1 m'],
 [/^Auto: (.+)$/,'Auto: $1','Auto: $1','Auto : $1'],
