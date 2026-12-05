@@ -46,6 +46,7 @@ var X=[
 ['Replay','Herbekijken','Wiederholung','Relecture'],['Yesterday','Gisteren','Gestern','Hier'],['Day','Dag','Tag','Jour'],
 ['Replay: go back in time through today or yesterday.','Herbekijken: ga terug in de tijd, vandaag of gisteren.','Wiederholung: Reise zurück durch heute oder gestern.','Relecture : remontez le temps, aujourd\'hui ou hier.'],
 ['No recorded traffic for this day. The track server keeps 30 days, starting from when it was installed.','Geen opgenomen verkeer voor deze dag. De trackserver bewaart 30 dagen, vanaf de installatie.','Kein aufgezeichneter Verkehr für diesen Tag. Der Track-Server speichert 30 Tage, ab der Installation.','Aucun trafic enregistré pour ce jour. Le serveur de traces garde 30 jours, depuis son installation.'],
+['Terrain','Terrein','Gelände','Relief'],['Shaded relief','Reliëf met schaduw','Schummerung','Relief ombré'],['Shaded relief · elevation data Mapterhorn','Reliëf met schaduw · hoogtedata Mapterhorn','Schummerung · Höhendaten Mapterhorn','Relief ombré · données d\'altitude Mapterhorn'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
