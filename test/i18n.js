@@ -86,6 +86,7 @@ var X=[
 ['Clear for today','Vrij voor vandaag','Für heute freigeben','Libérer pour aujourd\'hui'],
 ['Cleared','Vrijgegeven','Freigegeben','Libéré'],
 ['Undo','Ongedaan maken','Rückgängig','Annuler'],
+[' · drift off',' · drift uit',' · Versatz aus',' · dérive désactivée'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
