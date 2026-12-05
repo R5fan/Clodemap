@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261205135231';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1345"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261205141540';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1410"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -189,7 +189,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .lpop .tlay i{display:block;height:48px;border-radius:9px}.lpop .tlay small{font:600 11px Overpass,sans-serif;color:var(--mute)}
 .lpop .lrow{padding:8px 0;border-top:1px solid var(--line)}.lpop .lrow:last-child{border-bottom:0}
 .lpop .ssel{max-width:55%}
-#lpopbg{position:fixed;inset:0;background:rgba(19,36,46,.28);z-index:58}#lpop.lpop{z-index:61!important}#site b,#site span{white-space:nowrap}.dbtn svg,.pbtn svg{width:22px!important;height:22px!important}.lpop .tlay i{font-style:normal;width:100%;align-self:stretch}
+#lpopbg,#wndbg{position:fixed;inset:0;background:rgba(19,36,46,.28);z-index:58}#wndp.wndp{margin:0!important;max-width:none;z-index:61!important}#wndp .wdial svg{width:220px!important;height:220px!important}#lpop.lpop{z-index:61!important}#site b,#site span{white-space:nowrap}.dbtn svg,.pbtn svg{width:22px!important;height:22px!important}.lpop .tlay i{font-style:normal;width:100%;align-self:stretch}
 @media(min-width:900px){.bot{left:12px!important;right:auto!important;bottom:12px!important;width:440px}.fbar{border-radius:16px!important;border-bottom:1px solid var(--line)!important;padding-bottom:10px!important}
  .simbar{left:12px!important;right:auto!important;width:440px!important;bottom:calc(var(--fbh,130px) + 20px)!important;border-radius:14px!important}.lpop{left:12px!important;right:auto!important;width:440px!important;bottom:12px!important;border-radius:16px!important}}
 #langdlg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:grid;place-items:center}#langdlg .lgbox{background:var(--land);color:var(--ink);border-radius:16px;padding:18px;width:min(320px,90vw);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.35)}#langdlg b{font:800 20px Overpass,sans-serif}#langdlg p{margin:0 0 4px;font-size:13px;color:var(--mute)}#langdlg button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:700 16px Overpass,sans-serif;cursor:pointer}#langdlg button.pre{background:var(--ink);color:var(--land)}
@@ -350,7 +350,7 @@ const RMC=1.5,RSAFE=500;let RGL=(()=>{try{return localStorage.getItem('rglider')
 function rPolar(){let n=RGL;if(n==='auto'){const o=OWN&&LD.find(x=>x.id===OWN);n=(o&&(gtype(o)||o.reg))||(()=>{try{return localStorage.getItem('ownname')}catch(e){return''}})()||''}
  const hit=POLARS.find(x=>x[1]===n)||POLARS.find(x=>x[0].test(n));return hit?{name:hit[1],E:hit[2],Vb:hit[3]/3.6}:{name:'Generic (L/D 40)',E:40,Vb:95/3.6}}
 function rAlt(){if(HDBG!=null&&GELEV!=null)return GELEV+HDBG;return GLL&&GLL.alt!=null&&Date.now()-GLL.t<60e3?GLL.alt:null}
-function reach(o){if(wid===null&&HDBG==null)return null;const A=rAlt();if(A==null||o.el==null||!trk.length)return null;const me=trk[trk.length-1],dx=o.x-me[0],dy=o.y-me[1],d=Math.hypot(dx,dy)*1000;
+function reach(o){if(wid===null&&!PRX&&HDBG==null)return null;const A=rAlt();if(A==null||o.el==null||!trk.length)return null;const me=trk[trk.length-1],dx=o.x-me[0],dy=o.y-me[1],d=Math.hypot(dx,dy)*1000;
  const pl=rPolar(),q=pl.Vb*pl.Vb/(2*pl.E),pp=q/Math.pow(pl.Vb,4),w=V=>pp*V*V*V+q/V,crs=Math.atan2(dx,-dy),
   ws=WND.dir!=null?(WND.spd||0)/3.6:0,wt=((WND.dir??0)+180)*Math.PI/180,al=ws*Math.cos(wt-crs),cr=ws*Math.sin(wt-crs);
  let best=null;for(let V=pl.Vb*0.85;V<pl.Vb*2.6;V+=0.5){if(V<=Math.abs(cr))continue;const gs=Math.sqrt(V*V-cr*cr)+al;if(gs<=1)continue;const sc=gs/(w(V)+RMC);if(!best||sc>best.sc)best={sc,V,gs,ld:gs/w(V)}}
@@ -467,16 +467,20 @@ let WDT=0;function wdialSvg(){const sp=WND.spd||0,to=((WND.dir??270)+180)%360,r=
  if(r>2){const hx=Math.sin(a),hy=-Math.cos(a),px=-hy,py=hx,bx=x-hx*12,by=y-hy*12;
   o+=`<line x1="0" y1="0" x2="${bx}" y2="${by}" stroke="#0b57d0" stroke-width="5" stroke-linecap="round"/><polygon points="${x},${y} ${bx+px*8},${by+py*8} ${bx-px*8},${by-py*8}" fill="#0b57d0"/>`}
  o+=`<circle r="4" fill="currentColor"/><text x="0" y="-16" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" opacity=".8">${sp} km/h</text><rect x="-110" y="-110" width="220" height="220" fill="transparent"/>`;return o}
-function wndPanel(v){let p=document.getElementById('wndp');if(!p){p=document.createElement('div');p.id='wndp';p.className='wndp';p.hidden=true;document.querySelector('.fbar').after(p)}
- p.hidden=!v;document.getElementById('wndb').setAttribute('aria-expanded',v);if(!v)return;const[sx,sy]=wShift(),d=Math.hypot(sx,sy),bt=(WND.dir+180)%360;
+function wndPanel(v){let p=document.getElementById('wndp');if(!p){p=document.createElement('div');p.id='wndp';p.className='wndp lpop';p.hidden=true;document.body.appendChild(p)}
+ let bg=document.getElementById('wndbg');if(v&&!bg){bg=document.createElement('div');bg.id='wndbg';bg.onclick=()=>wndPanel(false);document.body.appendChild(bg)}if(bg)bg.hidden=!v;
+ p.hidden=!v;document.getElementById('wndb').setAttribute('aria-expanded',v);if(!v)return;if(typeof lpOpen==='function'&&!lpop.hidden)lpOpen(false);const[sx,sy]=wShift(),d=Math.hypot(sx,sy),bt=(WND.dir+180)%360;
 const hs=HDBG!=null?`Debug height ${HDBG.toLocaleString(LOC)} m above ground (GPS ignored)`:HAGL==null?(wid===null?'Turn on GPS (location button) to shift the hotspots for your height.':'Waiting for GPS height…'):`GPS height ${Math.round(HAGL).toLocaleString(LOC)} m above ground`;
- p.innerHTML=`<div class="wrow"><span>Shift hotspots for wind drift</span><button class="tg" id="wdon" aria-pressed="${!WOFF}" aria-label="Shift hotspots for wind drift"></button></div><div class="wrow"><b>Wind</b><span>${WND.dir==null?'':WND.dir+'° '+C16[Math.round(WND.dir/22.5)%16]} · ${WND.spd??'–'} km/h${WND.man?' (manual)':''}</span></div>
+ p.innerHTML=`<div class="lph"><h2>Wind</h2><button id="wx">Done</button></div>
+ <div class="wrow"><b>${WND.dir==null?'No wind set':WND.dir+'° '+C16[Math.round(WND.dir/22.5)%16]+' · '+(WND.spd??'–')+' km/h'}</b><small>${WND.man?'Set by hand':WND.fc?'Forecast':''}</small></div>
  <div class="wdial"><svg id="wdl" viewBox="-110 -110 220 220" width="200" height="200" role="slider" aria-label="Wind: drag to set direction and strength" aria-valuetext="${WND.dir??'–'} degrees ${WND.spd??0} km/h">${wdialSvg()}</svg>
  <small>Drag: the arrow points where the wind blows to. Longer = stronger (rings 20 / 40 / 60 km/h).</small></div>
+ <div class="wrow" style="justify-content:center"><button id="wfc" class="chipb"${WND.fc?'':' disabled'}>Use forecast${WND.fc?` (${WND.fc.dir}° ${WND.fc.spd} km/h, ${String(WND.fc.h).padStart(2,'0')}:00)`:''}</button></div>
+ <div class="lps">Thermal drift</div>
+ <div class="wrow"><span>Shift hotspots for wind drift</span><button class="tg" id="wdon" aria-pressed="${!WOFF}" aria-label="Shift hotspots for wind drift"></button></div>
  <div class="wrow"><small>${hs}${d>0.05?` · hotspots moved ${d.toFixed(1)} km ${C8[Math.round(bt/45)%8]}`:hNow()!=null&&hNow()<=50?' · on the ground: no shift':''}</small></div>
  <label class="wrow" style="color:#b3261e"><span><input type="checkbox" id="hdbgon"${HDBG!=null?' checked':''}> Debug height</span><input type="range" id="hdbg" min="0" max="4000" step="50" value="${HDBG??1500}"${HDBG==null?' disabled':''}><b style="min-width:58px;text-align:right">${HDBG!=null?HDBG+' m':'GPS'}</b></label>
- <div class="wrow"><button id="wfc" class="chipb"${WND.fc?'':' disabled'}>Use forecast${WND.fc?` (${WND.fc.dir}° ${WND.fc.spd} km/h, ${String(WND.fc.h).padStart(2,'0')}:00)`:''}</button><button id="wx" class="chipb">Done</button></div>
- <small class="wnote">Thermals drift downwind while they rise. Shift = 0.75 × wind × your height ÷ ${(CFG.wclimb||1.5)+1} m/s air rise (${CFG.wclimb||1.5} m/s typical climb + 1 m/s glider sink). The 0.75 allows for weaker wind lower down. Forecast wind between about 750 and 1500 m (Open-Meteo).</small>`;
+ <small class="wnote">Thermals drift downwind while they rise. Shift = 0.75 × wind × your height ÷ ${(CFG.wclimb||1.5)+1} m/s air rise (${CFG.wclimb||1.5} m/s typical climb + 1 m/s glider sink). The 0.75 allows for weaker wind lower down. Forecast wind between about 750 and 1500 m (Open-Meteo). The wind is also used for the outlanding reach.</small>`;
  const dl=$('wdl');$('wdon').onclick=()=>wOff(!WOFF);let drag=false;const setFrom=e=>{const r=dl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*220-110,y=(e.clientY-r.top)/r.height*220-110;
   const to=(Math.atan2(x,-y)*180/Math.PI+360)%360,sp=Math.min(60,Math.round(Math.hypot(x,y)/90*60));WND.dir=Math.round((to+180)%360/5)*5%360;WND.spd=sp;WND.man=true;
   dl.innerHTML=wdialSvg();dl.setAttribute('aria-valuetext',WND.dir+' degrees '+WND.spd+' km/h');wndUI();clearTimeout(WDT);WDT=setTimeout(draw,60)};
@@ -511,7 +515,7 @@ function draw(){
  if(L.hs)for(const h of HS()){if(PR!=='all'&&h.per&&h.per[PR]===0)continue;const[x,y]=P(h.lat,h.lon);const t=el('text',{x,y,class:'lab sc','data-dx':-8,'data-dy':5});t.textContent=h.id;g.appendChild(t)}
  drawIGC();drawLive();drawGPS();scaleMarks()}
 let RG=null;
-function ringC(){if(wid!==null&&trk.length)return trk[trk.length-1];return CFG.rings?[0,0]:null}
+function ringC(){if((wid!==null||PRX)&&trk.length)return trk[trk.length-1];return CFG.rings?[0,0]:null}
 let RGF=0;function ringsUpd(){if(!RG)return;if(RGF)return;RGF=requestAnimationFrame(()=>{RGF=0;ringsUpd_()})}
 function ringsUpd_(){if(!RG)return;RG.innerHTML='';const c=ringC();if(!c||L.rings===false)return;
  const far=Math.max(...[[vb.x,vb.y],[vb.x+vb.w,vb.y],[vb.x,vb.y+vb.h],[vb.x+vb.w,vb.y+vb.h]].map(q=>Math.hypot(q[0]-c[0],q[1]-c[1]))),
@@ -571,7 +575,11 @@ function drawGPS(){const old=svg.querySelector('#gpsg');if(old)old.remove();if(!
 function placeLv(){if(!vb)return;const u=vb.w/svg.clientWidth*1.7;for(const e of svg.querySelectorAll('.lv'))e.setAttribute('transform',`translate(${e.dataset.x},${e.dataset.y}) rotate(${e.dataset.r}) scale(${u*(+e.dataset.s||1)})`)}
 function placeGl(){placeLv();const gl=svg.querySelector('#gl');if(!gl||!vb)return;const u=vb.w/svg.clientWidth*2.0;gl.setAttribute('transform',`translate(${gl.dataset.x},${gl.dataset.y}) rotate(${hdg}) scale(${u})`)}
 const info=document.getElementById('gpsinfo'),gb=document.getElementById('gps'),fb=document.getElementById('fol');
-let GLL=null;function onPos(e){const c=e.coords,pv=GLL,tn=Date.now();let sp=c.speed;let base=pv;if(sp==null&&pv){const k=Math.cos(c.latitude*Math.PI/180),dm=Math.hypot((c.latitude-pv.bla)*111200,(c.longitude-pv.blo)*111200*k);if(dm>20){sp=dm/((tn-pv.bt)/1000);base=null}else sp=pv.sp}GLL={la:c.latitude,lo:c.longitude,alt:c.altitude,sp,t:tn,bla:base?base.bla:c.latitude,blo:base?base.blo:c.longitude,bt:base?base.bt:tn};const p=P(c.latitude,c.longitude),l=trk[trk.length-1];if(c.heading!=null&&!isNaN(c.heading)&&(c.speed==null||c.speed>2))hdg=c.heading;else if(l&&Math.hypot(p[0]-l[0],p[1]-l[1])>0.02)hdg=Math.atan2(p[0]-l[0],-(p[1]-l[1]))*180/Math.PI;if(!l||Math.hypot(p[0]-l[0],p[1]-l[1])>0.03)trk.push(p);ringsUpd();reachUpd();
+let GLL=null,PRX=false,PRXK='';
+// 'This is my glider' chosen by hand: use that glider's OGN position as your own position (rings, reach, height, info line), even on the ground
+function ownFeed(){return;const o=OWNM&&OWN?LD.find(x=>x.id===OWN):null,on=!!(o&&!o.gone&&o.age<1800);if(on!==PRX){PRX=on;trk.length=0;PRXK=''}if(!on)return;const k=o.la+','+o.lo+','+o.alt+','+(o.age>90?Math.round(o.age/60):0);if(k===PRXK)return;PRXK=k;
+ onPos({coords:{latitude:o.la,longitude:o.lo,altitude:o.alt,speed:o.sp/3.6,heading:o.sp>20&&o.trk!=null?o.trk:null}},true);if(o.age>90)info.textContent+=` · ${Math.round(o.age/60)} min old`}
+function onPos(e,own){if(PRX&&!own)return;const c=e.coords,pv=GLL,tn=Date.now();let sp=c.speed;let base=pv;if(sp==null&&pv){const k=Math.cos(c.latitude*Math.PI/180),dm=Math.hypot((c.latitude-pv.bla)*111200,(c.longitude-pv.blo)*111200*k);if(dm>20){sp=dm/((tn-pv.bt)/1000);base=null}else sp=pv.sp}GLL={la:c.latitude,lo:c.longitude,alt:c.altitude,sp,t:tn,bla:base?base.bla:c.latitude,blo:base?base.blo:c.longitude,bt:base?base.bt:tn};const p=P(c.latitude,c.longitude),l=trk[trk.length-1];if(c.heading!=null&&!isNaN(c.heading)&&(c.speed==null||c.speed>2))hdg=c.heading;else if(l&&Math.hypot(p[0]-l[0],p[1]-l[1])>0.02)hdg=Math.atan2(p[0]-l[0],-(p[1]-l[1]))*180/Math.PI;if(!l||Math.hypot(p[0]-l[0],p[1]-l[1])>0.03)trk.push(p);ringsUpd();reachUpd();
  const d=Math.hypot(p[0],p[1]),b=(Math.atan2(p[0],-p[1])*180/Math.PI+360)%360;
  let near='';if(D){let best=null;for(const h of HS()){const q=P(h.lat,h.lon),dd=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||dd<best[1])best=[h,dd]}if(best)near=` · ${best[0].id} ${best[1].toFixed(1)} km`}
  gpsAlt(c);info.hidden=false;let ref='';const AF=!CFG.marker&&D&&D.ref&&D.ref.af;if(AF&&AF.length){let bf=null,bd=1e9;for(const f of AF){const dd=Math.hypot(f[1]-p[0],f[2]-p[1]);if(dd<bd){bd=dd;bf=f}}const b2=(Math.atan2(p[0]-bf[1],-(p[1]-bf[2]))*180/Math.PI+360)%360;ref=`${bd.toFixed(1)} km ${C16[Math.round(b2/22.5)%16]} of ${String(bf[0]).split(' ')[0]}`}
@@ -669,7 +677,7 @@ let OWN=(()=>{try{return localStorage.getItem('ownid')}catch(e){return null}})()
 function ownSet(id,man){OWN=id;OWNM=!!man;try{if(id){localStorage.setItem('ownid',id);localStorage.setItem('ownman',man?'1':'0');const o=LD.find(x=>x.id===id);if(o)localStorage.setItem('ownname',lname(o))}else{localStorage.removeItem('ownid');localStorage.removeItem('ownman');localStorage.removeItem('ownname')}}catch(e){}}
 function ownName(){const o=OWN&&LD.find(x=>x.id===OWN);if(o)return lname(o);try{return localStorage.getItem('ownname')||OWN}catch(e){return OWN}}
 // your own FLARM shows up in OGN next to your phone's GPS dot: if one aircraft stays within 300 m (and 150 m in height) of you in flight for 3 updates, that's you
-function ownDetect(){if(OWNM||wid===null||!GLL||Date.now()-GLL.t>20e3||!(GLL.sp>11))return;const k=Math.cos(GLL.la*Math.PI/180);
+function ownDetect(){ownFeed();if(OWNM||wid===null||!GLL||Date.now()-GLL.t>20e3||!(GLL.sp>11))return;const k=Math.cos(GLL.la*Math.PI/180);
  for(const o of LD){if(o.gone||o.age>30)continue;const d=Math.hypot((o.la-GLL.la)*111.2,(o.lo-GLL.lo)*111.2*k),dz=GLL.alt!=null?Math.abs(o.alt-GLL.alt):0;
   const lag=Math.max(0,o.age+(Date.now()-GLL.t)/1000);if(d<0.3+o.sp/3600*lag&&dz<150+Math.abs(o.vz)*lag){OWNC[o.id]=(OWNC[o.id]||0)+1;if(OWNC[o.id]>=3&&OWN!==o.id){ownSet(o.id,false);asInfo(`Recognised your glider: ${lname(o)}. It is hidden from the traffic so you don't see yourself twice.`)}}else OWNC[o.id]=0}}
 let IRD={},IRT=0,MYSH=(()=>{try{return JSON.parse(localStorage.getItem('myshare')||'null')}catch(e){return null}})();
@@ -978,7 +986,7 @@ function lpRender(){const RF=(D&&D.ref)||{},row=(k,on,l,sub)=>`<div class="lrow"
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();if(!lsh.hidden)lshRender()}}
 document.body.appendChild(lpop);
-const lpOpen=v=>{lpop.hidden=!v;let bg=$('lpopbg');if(v&&!bg){bg=document.createElement('div');bg.id='lpopbg';document.body.appendChild(bg)}if(bg)bg.hidden=!v;$('dlay').setAttribute('aria-expanded',v);fabY.setAttribute('aria-expanded',v);if(v){lshOpen(false);menuOpen(false);{const r=fabY.getBoundingClientRect();lpop.style.top=r.top+'px';lpop.style.right=(innerWidth-r.left+8)+'px'}lpRender()}};
+const lpOpen=v=>{lpop.hidden=!v;if(v&&typeof wndPanel==='function')wndPanel(false);let bg=$('lpopbg');if(v&&!bg){bg=document.createElement('div');bg.id='lpopbg';document.body.appendChild(bg)}if(bg)bg.hidden=!v;$('dlay').setAttribute('aria-expanded',v);fabY.setAttribute('aria-expanded',v);if(v){lshOpen(false);menuOpen(false);{const r=fabY.getBoundingClientRect();lpop.style.top=r.top+'px';lpop.style.right=(innerWidth-r.left+8)+'px'}lpRender()}};
 fabY.onclick=e=>{e.stopPropagation();lpOpen(lpop.hidden)};document.addEventListener('click',e=>{if(e.target&&e.target.id==='lpopbg')lpOpen(false)});
 document.addEventListener('click',e=>{if(!lpop.hidden&&!lpop.contains(e.target))lpOpen(false)});
 // ---- short guided tour ----
