@@ -89,6 +89,8 @@ var X=[
 [' · drift off',' · drift uit',' · Versatz aus',' · dérive désactivée'],
 ['Traffic','Verkeer','Verkehr','Trafic'],
 ['Full','Vol','Voll','Plein'],
+['Draw the map for this height','Kaart tekenen voor deze hoogte','Karte für diese Höhe zeichnen','Dessiner la carte pour cette hauteur'],
+['Ground','Grond','Boden','Sol'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
