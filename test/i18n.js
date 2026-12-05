@@ -87,6 +87,8 @@ var X=[
 ['Cleared','Vrijgegeven','Freigegeben','Libéré'],
 ['Undo','Ongedaan maken','Rückgängig','Annuler'],
 [' · drift off',' · drift uit',' · Versatz aus',' · dérive désactivée'],
+['Traffic','Verkeer','Verkehr','Trafic'],
+['Full','Vol','Voll','Plein'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
