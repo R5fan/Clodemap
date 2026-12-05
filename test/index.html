@@ -150,7 +150,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .wndb{flex-direction:column;align-items:flex-start!important;gap:0!important;line-height:1.15;padding-top:3px!important;padding-bottom:3px!important}.wndb small{font:600 10.5px Overpass,sans-serif;color:var(--mute);white-space:nowrap}.wndb .wv{display:inline-flex;align-items:center;gap:4px}.wndb.woff{opacity:.6}.wndb.woff .wv{text-decoration:line-through}.simbar{position:fixed;left:8px;top:calc(112px + env(safe-area-inset-top));z-index:40;width:min(440px,calc(100vw - 80px));background:var(--land);color:var(--ink);border:2px solid #b3261e;border-radius:14px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25);font:13px Overpass,sans-serif}.simbar .sbh{display:flex;align-items:center;gap:8px}.simbar .sbh b{color:#b3261e}.simbar #simt{font:800 16px Overpass,sans-serif;flex:1}.simbar .sbx{border:0;background:none;color:var(--mute);font:700 13px Overpass,sans-serif;cursor:pointer;min-height:32px}.simbar .sbr{display:flex;align-items:center;gap:8px;margin-top:4px}.simbar input{flex:1;min-width:0;accent-color:#b3261e}.simbar .sbp{width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink);font:700 14px Overpass,sans-serif;cursor:pointer}.simbar .sg3 button{min-width:38px}.simbar .sbh .sg3 button{min-height:30px;font-size:12.5px;padding:0 8px}
 .simb{position:fixed;left:50%;transform:translateX(-50%);top:calc(130px + env(safe-area-inset-top));z-index:40;background:#b3261e;color:#fff;border-radius:999px;padding:6px 14px;font:700 13px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}.rch{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:14px}.rch small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.rch.ok{background:rgba(31,157,58,.13)}.rch.ok b{color:#1f9d3a}.rch.tight{background:rgba(232,162,0,.15)}.rch.tight b{color:#a66f00}.rch.no{background:rgba(201,42,42,.12)}.rch.no b{color:#c92a2a}
 [data-theme=dark] .terr{opacity:.5}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .terr{opacity:.5}}
-.terr{image-rendering:auto}
+.terr{image-rendering:auto}html.terron svg#map{background:#f1e2bc}html.terron[data-theme=dark] svg#map{background:#5b5140}
 .ownb{margin-top:8px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:700 13px Overpass,sans-serif;min-height:36px;padding:0 14px;cursor:pointer}.fbinfo{flex:1 1 100%;order:9;margin:0 2px 2px;font-size:12px;line-height:1.35;color:var(--mute)}.fbx{flex:none;margin-left:auto;width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.mapbox .fbx svg{position:static!important;inset:auto!important;width:18px!important;height:18px!important;transition:transform .2s}
 .fbx{order:1}.tsl{order:2}.fbinfo{order:3}.fbar.col{display:flex;flex-wrap:nowrap;width:max-content}.fbar.col .ssel,.fbar.col .tsl,.fbar.col .fbinfo{display:none}.fbar.col .fbx svg{transform:rotate(180deg)}
 #langdlg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:grid;place-items:center}#langdlg .lgbox{background:var(--land);color:var(--ink);border-radius:16px;padding:18px;width:min(320px,90vw);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.35)}#langdlg b{font:800 20px Overpass,sans-serif}#langdlg p{margin:0 0 4px;font-size:13px;color:var(--mute)}#langdlg button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:700 16px Overpass,sans-serif;cursor:pointer}#langdlg button.pre{background:var(--ink);color:var(--land)}
@@ -409,7 +409,7 @@ const hs=HDBG!=null?`Debug height ${HDBG.toLocaleString(LOC)} m above ground (GP
  $('wfc').onclick=()=>{if(!WND.fc)return;WND.man=false;WND.dir=WND.fc.dir;WND.spd=WND.fc.spd;wndUI();draw()};$('wx').onclick=()=>wndPanel(false)}
 function draw(){
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.hidden=!(L.heat||L.dots||L.spots);const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
- svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];if(TERR&&TIMG)g.appendChild(el('image',{href:TIMG.href,x:TIMG.x,y:TIMG.y,width:TIMG.w,height:TIMG.h,preserveAspectRatio:'none',class:'terr',style:'pointer-events:none'}));
+ svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];if(TERR&&TOV)g.appendChild(el('image',{href:TOV.href,x:TOV.x,y:TOV.y,width:TOV.w,height:TOV.h,preserveAspectRatio:'none',class:'terr terr0',style:'pointer-events:none'}));if(TERR&&TIMG)g.appendChild(el('image',{href:TIMG.href,x:TIMG.x,y:TIMG.y,width:TIMG.w,height:TIMG.h,preserveAspectRatio:'none',class:'terr',style:'pointer-events:none'}));
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:IG?.4:.85}))}drawSat()}
  if(FCF&&FCD&&FCD.fields)drawFc();
  RG=el('g',{});g.appendChild(RG);
@@ -753,7 +753,7 @@ function cloudLoad(){if(!CL||!vb)return;
  if(url===CREQ)return;CREQ=url;const im=new Image();im.onload=()=>{if(CREQ!==url)return;CIMG={href:im.src,x,y,w,h,t:CT,m:CM};draw()};let tr=0;im.onerror=()=>{if(CREQ!==url)return;if(++tr<3){setTimeout(()=>{if(CREQ===url)im.src=url+'&r='+tr},4000*tr)}else asInfo('The satellite server is busy. Will try again in 10 min.')};im.src=url}
 
 // ---- terrain base map: shaded relief with a warm elevation tint (Mapterhorn elevation tiles, decoded in the browser) ----
-let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})(),TIMG=null,TDEB=0,TREQ=0;const TCACHE=new Map();
+let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})();document.documentElement.classList.toggle('terron',TERR);let TIMG=null,TOV=null,TDEB=0,TREQ=0;const TCACHE=new Map();
 function tTile(z,x,y){const k=z+'/'+x+'/'+y;if(TCACHE.has(k))return TCACHE.get(k);
  const pr=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let alt=false;
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x2=c.getContext('2d',{willReadFrequently:true});x2.drawImage(im,0,0,256,256);const d=x2.getImageData(0,0,256,256).data,e=new Float32Array(65536);for(let i=0;i<65536;i++)e[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;res(e)}catch(_){res(null)}};
@@ -762,14 +762,14 @@ function tTile(z,x,y){const k=z+'/'+x+'/'+y;if(TCACHE.has(k))return TCACHE.get(k
  TCACHE.set(k,pr);if(TCACHE.size>300)TCACHE.delete(TCACHE.keys().next().value);return pr}
 const TRAMP=[[-50,[200,222,236]],[0,[238,236,214]],[200,[243,232,196]],[700,[242,224,178]],[1300,[238,214,160]],[1900,[228,198,140]],[2600,[214,180,124]],[3500,[196,163,118]],[5000,[230,226,222]]];
 function tCol(h){if(h<=TRAMP[0][0])return TRAMP[0][1];for(let i=1;i<TRAMP.length;i++)if(h<=TRAMP[i][0]){const[a,ca]=TRAMP[i-1],[b,cb]=TRAMP[i],f=(h-a)/(b-a);return[ca[0]+(cb[0]-ca[0])*f,ca[1]+(cb[1]-ca[1])*f,ca[2]+(cb[2]-ca[2])*f]}return TRAMP[TRAMP.length-1][1]}
-function terrSoon(){if(!TERR)return;clearTimeout(TDEB);TDEB=setTimeout(()=>terrLoad(),350)}
+function terrSoon(){if(!TERR)return;clearTimeout(TDEB);TDEB=setTimeout(()=>terrLoad(),200)}
 // two passes: a quick coarse image first (few small tiles), then the sharper one; both at reduced resolution and smoothed by the browser
-async function terrLoad(coarse){if(!TERR||!vb||!svg.clientWidth)return;if(coarse===undefined){await terrLoad(true);return terrLoad(false)}const id=coarse?++TREQ:TREQ,m=.2,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
- if(TIMG&&TIMG.x<=vb.x&&TIMG.y<=vb.y&&TIMG.x+TIMG.w>=vb.x+vb.w&&TIMG.y+TIMG.h>=vb.y+vb.h&&TIMG.w<vb.w*2.2&&(coarse||TIMG.fine))return;
- const W=Math.min(coarse?360:900,Math.round(svg.clientWidth*(1+2*m)*(coarse?.3:.7))),H=Math.round(W*bh/bw);
+async function terrLoad(coarse){if(!TERR||!vb||!svg.clientWidth)return;if(coarse===undefined){await terrLoad(true);return terrLoad(false)}const id=coarse?++TREQ:TREQ,m=coarse?1.6:.4,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
+ const cur=coarse?TOV:TIMG,mm=coarse?.6:.12;if(cur&&cur.x<=vb.x-vb.w*mm&&cur.y<=vb.y-vb.h*mm&&cur.x+cur.w>=vb.x+vb.w*(1+mm)&&cur.y+cur.h>=vb.y+vb.h*(1+mm)&&cur.w<vb.w*(coarse?7:3))return;
+ const W=Math.min(coarse?700:1100,Math.round(svg.clientWidth*(1+2*m)*(coarse?.25:.7))),H=Math.round(W*bh/bw);
  const a=unP(bx,by),b=unP(bx+bw,by+bh),la1=a[0],la0=b[0],lo0=a[1],lo1=b[1],ppd=W/(lo1-lo0);
- let z=Math.max(3,Math.min(11,Math.round(Math.log2(ppd*360/256))-(coarse?1:0)));const tx=lo=>(lo+180)/360*Math.pow(2,z)*256,ty=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)*256};
- while(((Math.floor(tx(lo1)/256)-Math.floor(tx(lo0)/256)+1)*(Math.floor(ty(la0)/256)-Math.floor(ty(la1)/256)+1))>(coarse?6:16)&&z>3)z--;
+ let z=Math.max(3,Math.min(11,Math.round(Math.log2(ppd*360/256))));const tx=lo=>(lo+180)/360*Math.pow(2,z)*256,ty=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)*256};
+ while(((Math.floor(tx(lo1)/256)-Math.floor(tx(lo0)/256)+1)*(Math.floor(ty(la0)/256)-Math.floor(ty(la1)/256)+1))>(coarse?9:20)&&z>3)z--;
  const X0=Math.floor(tx(lo0)/256),X1=Math.floor(tx(lo1)/256),Y0=Math.floor(ty(la1)/256),Y1=Math.floor(ty(la0)/256),T={};const jobs=[];
  for(let X=X0;X<=X1;X++)for(let Y=Y0;Y<=Y1;Y++)jobs.push(tTile(z,X,Y).then(e=>{T[X+','+Y]=e}));await Promise.all(jobs);if(id!==TREQ)return;
  const cx=new Float64Array(W),cy=new Float64Array(H);for(let i=0;i<W;i++)cx[i]=tx(lo0+(i+.5)/W*(lo1-lo0));for(let j=0;j<H;j++)cy[j]=ty(la1+(j+.5)/H*(la0-la1));
@@ -778,9 +778,9 @@ async function terrLoad(coarse){if(!TERR||!vb||!svg.clientWidth)return;if(coarse
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,h=E[k],l=E[k-(i>0)],r=E[k+(i<W-1)],u=E[k-(j>0)*W],d=E[k+(j<H-1)*W],dzx=(r-l)/(sx*((i>0)+(i<W-1)))*ex,dzy=(d-u)/(sy*((j>0)+(j<H-1)))*ex,
   sl=Math.atan(Math.hypot(dzx,dzy)),asp=Math.atan2(dzy,-dzx),sh=Math.max(0,Math.cos(Math.PI/2-al)*Math.cos(sl)+Math.sin(Math.PI/2-al)*Math.sin(sl)*Math.cos(az-Math.PI/2-asp)),f=Math.max(.5,Math.min(1.12,1+1.1*(sh-.707))),col=tCol(h);
   o[k*4]=Math.min(255,col[0]*f);o[k*4+1]=Math.min(255,col[1]*f);o[k*4+2]=Math.min(255,col[2]*f);o[k*4+3]=255}
- ctx.putImageData(img,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(id!==TREQ||!bl)return;if(TIMG&&TIMG.href.startsWith('blob:'))setTimeout(u=>URL.revokeObjectURL(u),2000,TIMG.href);TIMG={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh,fine:!coarse};
- const ti=svg.querySelector('image.terr');if(ti){ti.setAttribute('href',TIMG.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw()}
-function terrSet(v){TERR=v;try{localStorage.setItem('terr',v?'1':'0')}catch(e){}if(!v){TIMG=null;draw()}else terrLoad()}
+ ctx.putImageData(img,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(id!==TREQ||!bl)return;const old=coarse?TOV:TIMG;if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old.href);const NI={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh};if(coarse)TOV=NI;else TIMG=NI;
+ const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw()}
+function terrSet(v){TERR=v;document.documentElement.classList.toggle('terron',v);try{localStorage.setItem('terr',v?'1':'0')}catch(e){}if(!v){TIMG=TOV=null;draw()}else terrLoad()}
 function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:.85,style:'pointer-events:none'}))}
 function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(cloudLoad,700)}
 async function satSet(m){if(m===CM)return;CM=m;CL=CM>0;clearInterval(CTI);CT='';CREQ='';satBtn();if(CL){await cloudTime();cloudLoad();CTI=setInterval(async()=>{await cloudTime();CREQ='';cloudLoad()},600000);
