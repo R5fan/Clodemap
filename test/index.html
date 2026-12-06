@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261206083904';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1700"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261206084934';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1700"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -986,6 +986,7 @@ fabL.onclick=()=>lshOpen(lsh.hidden);
 const tgl=(id,on,label,sub)=>`<div class="lrow"><span>${label}${sub?`<small>${sub}</small>`:''}</span><button class="tg" data-t="${id}" aria-pressed="${!!on}" aria-label="${label}"></button></div>`;
 let LSHP=false;
 // don't rebuild the sheet while a drop-down in it is open (live updates every 5 s would close it); keep the scroll position
+{let w=false;try{w=sessionStorage.getItem('fsback')==='1';sessionStorage.removeItem('fsback')}catch(e){}if(w){const go=()=>{removeEventListener('pointerup',go,true);const d=document,el=d.documentElement;if(!(d.fullscreenElement||d.webkitFullscreenElement)){const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}};addEventListener('pointerup',go,true)}}
 function fsToggle(){const d=document,on=d.fullscreenElement||d.webkitFullscreenElement;try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const e=d.documentElement,r=(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>asInfo('Full screen was not allowed by the browser.'))}}catch(err){asInfo('Full screen was not allowed by the browser.')}}
 function fsSync(){const b=document.getElementById('fsb');if(!b)return;const d=document,ok=(d.fullscreenEnabled||d.webkitFullscreenEnabled)&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone;b.hidden=!ok;b.setAttribute('aria-pressed',!!(d.fullscreenElement||d.webkitFullscreenElement))}
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{fsSync();if(typeof lsh!=='undefined'&&!lsh.hidden)lshRender();if(vb)setVB(vb.x,vb.y,vb.w,vb.h)});
@@ -1069,9 +1070,10 @@ function tour(n){document.getElementById('tourb')?.remove();document.getElementB
 window.tourOffer=function(){let seen=null,lang=null;try{seen=localStorage.getItem('tour');lang=localStorage.getItem('lang')}catch(e){}if(seen||!lang)return;
  setTimeout(()=>{if(document.getElementById('tourb'))return;const b=document.createElement('div');b.id='tourb';b.className='tourb tourc';b.innerHTML=`<p><b>New here?</b> A 30-second tour of the buttons.</p><div><span></span><button class="tx">No thanks</button><button class="tn">Show me</button></div>`;document.body.appendChild(b);
   b.querySelector('.tn').onclick=()=>tour(0);b.querySelector('.tx').onclick=()=>tour(99)},1200)};tourOffer();
-function replayGo(day){const t=new Date(SIM?SIM.real():Date.now()).toLocaleTimeString('en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).split(':'),h=day<0?12:Math.max(7,Math.min(+t[0]-1,23));
- location.href=location.pathname+'?site='+SITE+'&sim='+String(h).padStart(2,'0')+':00'+(day<0?'&day=-1':'')}
-$('fabR').onclick=()=>{if(SIM)location.href=location.pathname+'?site='+SITE;else replayGo(0)};if(SIM)$('fabR').setAttribute('aria-pressed','true');
+function fsKeep(){try{if(document.fullscreenElement||document.webkitFullscreenElement)sessionStorage.setItem('fsback','1')}catch(e){}}
+function replayGo(day){fsKeep();const t=new Date(SIM?SIM.real():Date.now()).toLocaleTimeString('en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).split(':'),h=day<0?12:Math.max(7,Math.min(+t[0]-1,23));
+ (fsKeep(),location.href=location.pathname+'?site='+SITE)+'&sim='+String(h).padStart(2,'0')+':00'+(day<0?'&day=-1':'')}
+$('fabR').onclick=()=>{if(SIM)(fsKeep(),location.href=location.pathname+'?site='+SITE);else replayGo(0)};if(SIM)$('fabR').setAttribute('aria-pressed','true');
 
 // ---- new layout wiring ----
 (function(){
@@ -1093,7 +1095,7 @@ $('fabR').onclick=()=>{if(SIM)location.href=location.pathname+'?site='+SITE;else
   for(const b of tc.querySelectorAll('button'))b.onclick=()=>{const sl=$('tsl');sl.value=b.dataset.ti;sl.dispatchEvent(new Event('input'));chips()}};
  new MutationObserver(chips).observe($('tsv'),{childList:true,characterData:true,subtree:true});chips();
  // live / replay chip
- $('stat').onclick=e=>{e.stopPropagation();if(SIM){if(e.target.closest('.simx'))location.href=location.pathname+'?site='+SITE;else{const c=$('simc');if(c)c.click();statUpd()}}else replayGo(0)};
+ $('stat').onclick=e=>{e.stopPropagation();if(SIM){if(e.target.closest('.simx'))(fsKeep(),location.href=location.pathname+'?site='+SITE);else{const c=$('simc');if(c)c.click();statUpd()}}else replayGo(0)};
 })();
 const igcObs=new MutationObserver(statUpd);igcObs.observe($('det'),{attributes:true,attributeFilter:['hidden']});
 window._live=()=>({LD,LV,LH,LFAV,CM,CL});
@@ -1101,14 +1103,14 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  const tm=t=>new Date(t).toLocaleTimeString(LOC,{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'}),b=document.createElement('div');b.className='simbar';
  const lo=SIM.mid+6*3600e3,hi=()=>SIM.end();
  b.innerHTML=`<div class="sbh"><div class="sg3" role="group" aria-label="Day">${[[-1,'Yesterday'],[0,'Today']].map(([d,t])=>`<button data-day="${d}" aria-pressed="${SIM.day===d}">${t}</button>`).join('')}</div><span id="simt"></span><button id="simp2" class="sbp sbp2" aria-label="Play"></button><button id="simc" class="sbc" aria-label="Hide replay controls" aria-expanded="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button><button id="simx" class="sbx" aria-label="Back to live">Live ✕</button></div><div class="sbr"><button id="simp" class="sbp" aria-label="Play"></button><input type="range" id="sims" min="${lo}" step="60000" aria-label="Replay time"><div class="sg3" role="group" aria-label="Replay speed">${[1,10,60].map(v=>`<button data-sp="${v}">${v}×</button>`).join('')}</div></div>`;
- document.body.appendChild(b);const sl=$('sims'),pb=$('simp'),pb2=$('simp2');let SBC=(()=>{try{return localStorage.getItem('simcol')==='1'}catch(e){return false}})();
+ document.body.appendChild(b);const sl=$('sims'),pb=$('simp'),pb2=$('simp2');let SBC=false;
  const col=v=>{SBC=v;b.classList.toggle('col',v);$('simc').setAttribute('aria-expanded',!v);$('simc').setAttribute('aria-label',v?'Show replay controls':'Hide replay controls');try{localStorage.setItem('simcol',v?'1':'0')}catch(e){}};col(SBC);$('simc').onclick=()=>col(!SBC);
  const ui=()=>{const t=Date.now();sl.max=hi();if(!sl.matches(':active'))sl.value=t;$('simt').textContent=tm(t);for(const x of[pb,pb2]){x.textContent=SIM.play?'❚❚':'▶';x.setAttribute('aria-label',SIM.play?'Pause':'Play')}for(const x of b.querySelectorAll('[data-sp]'))x.setAttribute('aria-pressed',+x.dataset.sp===SIM.speed)};
  const jump=()=>{LKP={};for(const k in SIMI)delete SIMI[k];for(const k in OWNC)OWNC[k]=0;liveFetch()};
  sl.oninput=()=>{SIM.seek(+sl.value);$('simt').textContent=tm(+sl.value);jump()};
  pb.onclick=pb2.onclick=()=>{if(!SIM.play&&Date.now()>=hi()-60e3)SIM.seek(lo);SIM.set(0,!SIM.play);ui()};
  for(const x of b.querySelectorAll('[data-sp]'))x.onclick=()=>{SIM.set(+x.dataset.sp);ui()};
- $('simx').onclick=()=>{location.href=location.pathname+'?site='+SITE};
+ $('simx').onclick=()=>{(fsKeep(),location.href=location.pathname+'?site='+SITE)};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch()},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
