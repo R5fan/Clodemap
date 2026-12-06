@@ -106,6 +106,12 @@ var X=[
 ['Menu: live traffic, track length, Garmin inReach, your glider for final glide, theme and language.','Menu: live verkeer, spoorlengte, Garmin inReach, je zweefvliegtuig voor de eindglijvlucht, thema en taal.','Menü: Live-Verkehr, Spurlänge, Garmin inReach, dein Segelflugzeug für den Endanflug, Design und Sprache.','Menu : trafic en direct, longueur des traces, Garmin inReach, votre planeur pour le plané final, thème et langue.'],
 ['Switch region here, and find "About this map". For now only the Veronica and Keiheuvel (Benelux) regions are fully set up.','Wissel hier van regio en vind "Over deze kaart". Voorlopig zijn alleen de regio\'s Veronica en Keiheuvel (Benelux) volledig uitgewerkt.','Hier die Region wechseln und "Über diese Karte" finden. Vorerst sind nur die Regionen Veronica und Keiheuvel (Benelux) vollständig eingerichtet.','Changez de région ici et trouvez « À propos de cette carte ». Pour l\'instant, seules les régions Veronica et Keiheuvel (Benelux) sont complètes.'],
 ['Full screen hides the browser bars. On a phone you can also add Glidar to your home screen to open it as an app.','Volledig scherm verbergt de balken van de browser. Op een telefoon kun je Glidar ook op je beginscherm zetten om het als app te openen.','Vollbild blendet die Browserleisten aus. Auf dem Handy kannst du Glidar auch zum Startbildschirm hinzufügen und als App öffnen.','Le plein écran masque les barres du navigateur. Sur un téléphone, vous pouvez aussi ajouter Glidar à l\'écran d\'accueil pour l\'ouvrir comme une app.'],
+['Your track server','Je trackserver','Dein Track-Server','Votre serveur de traces'],
+['No answer yet','Nog geen antwoord','Noch keine Antwort','Pas encore de réponse'],
+['Move map with','Kaart verschuiven met','Karte bewegen mit','Déplacer la carte avec'],
+['1 finger','1 vinger','1 Finger','1 doigt'],
+['2 fingers','2 vingers','2 Finger','2 doigts'],
+['Use two fingers to move the map','Gebruik twee vingers om de kaart te verschuiven','Karte mit zwei Fingern bewegen','Utilisez deux doigts pour déplacer la carte'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -273,6 +279,9 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^Answered (\d+) s ago(.*)$/,'$1 s geleden geantwoord$2','Vor $1 s geantwortet$2','Réponse il y a $1 s$2'],
+[/^Answered (\d+) min ago(.*)$/,'$1 min geleden geantwoord$2','Vor $1 min geantwortet$2','Réponse il y a $1 min$2'],
+[/^(.+) km from you$/,'$1 km van jou','$1 km von dir','$1 km de vous'],
 [/^Free up to (.+)$/,'Vrij tot $1','Frei bis $1','Libre jusqu\'à $1'],
 [/^At this point, top to bottom · you: (.+) m$/,'Op dit punt, van boven naar onder · jij: $1 m','An diesem Punkt, von oben nach unten · du: $1 m','À cet endroit, de haut en bas · vous : $1 m'],
 [/^(.+) m above ground$/,'$1 m boven de grond','$1 m über Grund','$1 m sol'],
