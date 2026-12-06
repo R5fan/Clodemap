@@ -112,6 +112,7 @@ var X=[
 ['1 finger','1 vinger','1 Finger','1 doigt'],
 ['2 fingers','2 vingers','2 Finger','2 doigts'],
 ['Use two fingers to move the map','Gebruik twee vingers om de kaart te verschuiven','Karte mit zwei Fingern bewegen','Utilisez deux doigts pour déplacer la carte'],
+['Area','Gebied','Gebiet','Zone'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
