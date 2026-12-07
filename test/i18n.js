@@ -280,6 +280,8 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^([\d.]+ km [NESW]+) of ([^·]+?)((?: · .*)?)$/,'$1 van $2$3','$1 von $2$3','$1 de $2$3'],
+[/^Over ([^·]+?)((?: · .*)?)$/,'Boven $1$2','Über $1$2','Au-dessus de $1$2'],
 [/^Answered (\d+) s ago(.*)$/,'$1 s geleden geantwoord$2','Vor $1 s geantwortet$2','Réponse il y a $1 s$2'],
 [/^Answered (\d+) min ago(.*)$/,'$1 min geleden geantwoord$2','Vor $1 min geantwortet$2','Réponse il y a $1 min$2'],
 [/^(.+) km from you$/,'$1 km van jou','$1 km von dir','$1 km de vous'],
