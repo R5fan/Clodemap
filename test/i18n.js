@@ -281,6 +281,7 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^Filled in the last (\d+) min of tracks from your track server\.$/,'De laatste $1 min tracks aangevuld vanaf je trackserver.','Die letzten $1 Min. Tracks vom Track-Server ergänzt.','Les $1 dernières min de traces complétées depuis votre serveur.'],
 [/^([\d.]+ km [NESW]+) of ([^·]+?)((?: · .*)?)$/,'$1 van $2$3','$1 von $2$3','$1 de $2$3'],
 [/^Over ([^·]+?)((?: · .*)?)$/,'Boven $1$2','Über $1$2','Au-dessus de $1$2'],
 [/^Answered (\d+) s ago(.*)$/,'$1 s geleden geantwoord$2','Vor $1 s geantwortet$2','Réponse il y a $1 s$2'],
