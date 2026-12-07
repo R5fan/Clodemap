@@ -113,6 +113,7 @@ var X=[
 ['2 fingers','2 vingers','2 Finger','2 doigts'],
 ['Use two fingers to move the map','Gebruik twee vingers om de kaart te verschuiven','Karte mit zwei Fingern bewegen','Utilisez deux doigts pour déplacer la carte'],
 ['Area','Gebied','Gebiet','Zone'],
+['Replay needs the track server, which is not reachable. Retrying…','Replay heeft de trackserver nodig, maar die is niet bereikbaar. Opnieuw proberen…','Die Wiedergabe braucht den Track-Server, der nicht erreichbar ist. Neuer Versuch…','La relecture a besoin du serveur de traces, qui est injoignable. Nouvel essai…'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
