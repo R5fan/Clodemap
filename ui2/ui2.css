@@ -83,6 +83,7 @@ body .simbar .u2hist span.p{background:color-mix(in srgb,#b3261e 55%,transparent
 body .simbar .u2tl input{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;accent-color:#b3261e}
 body .simbar .u2ax{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute,#5c6b73);padding:2px 8px 0}
 body.u2sim #u2strip{display:none}
+body.u2sim.u2open .simbar{display:none!important}
 /* fly mode */
 #u2flyp,#u2tiles{display:none}
 body.u2fm #u2top,body.u2fm #u2sheet,body.u2fm #u2strip,body.u2fm .mapbox .fabs #fabY,body.u2fm #u2toasts .gpsinfo:not(.asinfo){display:none!important}
