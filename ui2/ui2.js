@@ -90,7 +90,7 @@ setInterval(u2upd,3000);{let pt=0;svg.addEventListener('pointerup',()=>{clearTim
 // ---- fly mode ----
 let FLY=false,FLYU=null;const LOCK=()=>{try{return localStorage.getItem('u2lock')==='1'}catch(e){return false}};
 const fp=document.createElement('div');fp.id='u2flyp';
-fp.innerHTML=`<div class="u2fh"><span class="u2pos">…</span><button class="u2map">${T('Map')}</button></div><div class="u2kv"><div><span>${T('Above ground')}</span><b class="k1">–</b></div><div><span>${T('Wind')}</span><b class="k2">–</b></div><div class="k3w"><span>${T('Airspace')}</span><b class="k3">–</b></div></div>`;
+fp.innerHTML=`<div class="u2fh"><span class="u2pos">…</span><button class="u2map">${T('Map')}</button></div><div class="u2kv"><div><span>${T('Above ground')}</span><b class="k1">–</b></div><div><span>${T('Wind')}</span><b class="k2">–</b></div><div class="k3w"><span>${T('Airspace')}</span><b class="k3">–</b></div></div><p class="u2wip">${T('Work in progress: check everything against your instruments and the official chart.')}</p>`;
 mb.appendChild(fp);
 const tiles=document.createElement('div');tiles.id='u2tiles';
 tiles.innerHTML=`<button data-u2f="home"><span class="t1">${T('Home')}</span><b>–</b><small></small></button><button data-u2f="field"><span>${T('Nearest field')}</span><b>–</b><small></small></button><button data-u2f="traffic"><span>${T('Traffic')}</span><b>–</b><small>${T('within 20 km')}</small></button>`;
@@ -101,11 +101,11 @@ $('u2fly').onclick=e=>{e.stopPropagation();setFly(true,true)};
 tiles.querySelector('[data-u2f="traffic"]').onclick=()=>{setFly(false,true);setTab('tr',true)};
 let FT=null;tiles.querySelector('[data-u2f="home"]').onclick=()=>{if(FT&&FT.h&&!FT.h.o.home)wpCard(FT.h.o,'af')};tiles.querySelector('[data-u2f="field"]').onclick=()=>{if(FT&&FT.f)wpCard(FT.f.o,'ol')};
 const km=d=>d<10?d.toFixed(1):Math.round(d);
-function flyUpd(){const me=myXY(),gi=$('gpsinfo');fp.querySelector('.u2pos').textContent=gi&&gi.textContent?gi.textContent.split(' · ')[0]:T('Waiting for GPS…');
+function flyUpd(){const me=myXY(),gi=$('gpsinfo'),gt=gi&&!gi.hidden?gi.textContent:'';fp.querySelector('.u2pos').textContent=!me||!gt?T(/blocked/i.test(gt)?'Location blocked':'Waiting for GPS…'):gt.split(' · ')[0];
  fp.querySelector('.k1').textContent=typeof HAGL!=='undefined'&&HAGL!=null?fmt(HAGL)+' m':'–';
  fp.querySelector('.k2').textContent=WND&&WND.dir!=null?Math.round(WND.dir)+'° '+Math.round(WND.spd||0):'–';
  const as=me?asHere(me[0],me[1]):'',k3=fp.querySelector('.k3'),k3w=fp.querySelector('.k3w');let cls='g',txt='–';
- if(/no-entry/.test(as)){cls='r';txt=T('No entry')}else if(/ATC/.test(as)){cls='o';txt=T('Call ATC')}else if(/RMZ/.test(as)){cls='b';txt='RMZ'}else if(/TMZ/.test(as)){cls='b';txt='TMZ'}else if(/free up to/.test(as)){txt='↑ '+as.replace('free up to ','')}else{cls='';txt=T('Free')}
+ if(/no-entry/.test(as)){cls='r';txt=T('No entry')}else if(/ATC/.test(as)){cls='o';txt=T('Call ATC')}else if(/RMZ/.test(as)){cls='b';txt='RMZ'}else if(/TMZ/.test(as)){cls='b';txt='TMZ'}else if(/free up to/.test(as)){txt='↑ '+as.replace('free up to ','')}else{cls='';txt=me?T('Free'):'–'}
  k3.textContent=txt;k3w.className='k3w '+cls;
  FT={h:null,f:null};
  if(me&&typeof WPS!=='undefined'&&WPS.length){let h=null,f=null;for(const w of WPS){const o=w.o;if(o.x==null)continue;const dh=Math.hypot(o.x,o.y),dm=Math.hypot(o.x-me[0],o.y-me[1]);if(CFG.marker&&dh<3&&(!h||dh<h.d0))h={o,d0:dh,d:dm};if(!f||dm<f.d)f={o,d:dm}}

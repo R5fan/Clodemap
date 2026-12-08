@@ -86,7 +86,7 @@ body.u2sim #u2strip{display:none}
 body.u2sim.u2open .simbar{display:none!important}
 /* fly mode */
 #u2flyp,#u2tiles{display:none}
-body.u2fm #u2top,body.u2fm #u2sheet,body.u2fm #u2strip,body.u2fm .mapbox .fabs #fabY,body.u2fm #u2toasts .gpsinfo:not(.asinfo){display:none!important}
+body.u2fm #u2top,body.u2fm #u2sheet,body.u2fm #u2strip,body.u2fm #u2toasts .gpsinfo:not(.asinfo){display:none!important}
 body.u2fm #u2flyp{display:flex}
 body.u2fm #u2tiles{display:grid}
 body.u2fm{--u2sh:116px}
@@ -116,3 +116,4 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 .lpop .u2li{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
 .lpop .u2li svg{position:static!important;width:20px!important;height:20px!important}
 [data-theme=dark] .lpop .u2li{filter:brightness(1.8) saturate(1.2)}
+#u2flyp .u2wip{margin:0;font:600 11.5px/1.3 Overpass,sans-serif;color:#ffcf8a}
