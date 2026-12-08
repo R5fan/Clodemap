@@ -111,3 +111,8 @@ body.u2fm{--u2sh:116px}
 #u2area .u2s i.u2spin{width:10px;height:10px;border:2px solid #0e7c86;border-right-color:transparent;background:none;animation:u2r .8s linear infinite;box-sizing:border-box}
 @keyframes u2r{to{transform:rotate(360deg)}}
 body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px) + 20px)!important}
+.lpop .u2lr{gap:12px}
+.lpop .u2lr>span{flex:1;min-width:0}
+.lpop .u2li{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.lpop .u2li svg{position:static!important;width:20px!important;height:20px!important}
+[data-theme=dark] .lpop .u2li{filter:brightness(1.8) saturate(1.2)}
