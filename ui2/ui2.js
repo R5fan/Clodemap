@@ -6,6 +6,17 @@ const ic={menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/></svg>'};
 const T=s=>{try{return window.I18&&I18.tr?I18.tr(s):s}catch(e){return s}};
 const fmt=n=>Math.round(n).toLocaleString('en-US');
+// ---- track downloads: progress for the top bar (slow connections) ----
+const DL=new Map();let DLN=0;
+{const of=window.fetch.bind(window);window.fetch=async function(u,o){const url=String(u&&u.url||u);if(!/\/api\/tracks/.test(url))return of(u,o);
+ const id=++DLN,d={t0:Date.now(),b:0,tot:0,big:/bbox=/.test(url)};DL.set(id,d);u2upd();
+ try{const r=await of(u,o);d.tot=+r.headers.get('content-length')||0;if(!r.body||!r.ok){DL.delete(id);u2upd();return r}
+  const rd=r.body.getReader(),ch=[];for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);d.b+=x.value.length;if(d.big)u2upd()}
+  DL.delete(id);u2upd();return new Response(new Blob(ch),{status:r.status,statusText:r.statusText,headers:r.headers})}
+ catch(e){DL.delete(id);u2upd();throw e}}}
+setInterval(()=>{if(DL.size)u2upd()},1000);
+function dlTxt(){let big=null;for(const d of DL.values())if(d.big||Date.now()-d.t0>3000){if(!big||d.big)big=d}if(!big)return'';const sec=Math.round((Date.now()-big.t0)/1000);
+ if(!big.b)return T('Waiting for track server…')+' '+sec+' s';const kb=big.b/1024,s_=kb<1024?Math.round(kb)+' kB':(kb/1024).toFixed(1)+' MB';return T('Loading tracks…')+' '+s_+(big.tot?' / '+(big.tot/1048576).toFixed(1)+' MB':'')}
 // ---- top bar ----
 const top=document.createElement('div');top.id='u2top';
 top.innerHTML=`<button class="u2b" id="u2menu" aria-label="Menu">${ic.menu}</button><button class="u2b" id="u2area" aria-haspopup="true" aria-label="Choose area"><span class="u2n"><b></b><span class="u2s"></span></span>${ic.chev}</button><button class="u2b" id="u2fly" hidden>Fly</button><button class="u2b" id="u2rep" aria-label="Replay">${ic.clock}</button>`;
@@ -62,7 +73,8 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
   if(SRV&&!SIM){const sa=srvAgo(),sc=sa==null||sa>180?'#c62828':sa>40?'#e8892a':'#2e7d32';h+=`<i style="background:${sc}"></i><span>${T('Server')}</span>`}
   const n=LD.filter(o=>!o.gone&&inView(o)).length;h+=`<span>· ${n} ${T(n===1?'glider':'gliders')}</span>`}
  else h=`<span>${T('Live traffic off')}</span>`;
- if(SIM)h=`<span>${T('Replay')}</span>`;
+ if(SIM){let st='';if(typeof SIMERR!=='undefined'&&SIMERR)st=`<i style="background:#c62828"></i><span>${T('Track server not reachable, retrying')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD===null&&!DL.size)st=`<span>${T('Waiting for track server…')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)st=`<span>${T('No recorded traffic')}</span>`;else st=`<i style="background:#2e7d32"></i><span>${T('Replay')}</span>`;h=st}
+ const dt=dlTxt();if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
  const tb=sh.querySelector('[data-u2t="tr"]');if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
  // strip: radio position + airspace, while GPS is on

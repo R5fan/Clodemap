@@ -108,3 +108,5 @@ body.u2fm{--u2sh:116px}
 #u2tiles b{font:800 20px Overpass,sans-serif}
 #u2tiles small{font:800 13px Overpass,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #u2tiles small.g{color:#1b7f3b}#u2tiles small.r{color:#b42318}
+#u2area .u2s i.u2spin{width:10px;height:10px;border:2px solid #0e7c86;border-right-color:transparent;background:none;animation:u2r .8s linear infinite;box-sizing:border-box}
+@keyframes u2r{to{transform:rotate(360deg)}}
