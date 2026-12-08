@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261208233850';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1735"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261208234147';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1736"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -218,6 +218,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -368,6 +370,8 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 .lpop .u2exp .lrow:not(:has(>.sg3)){padding-right:40px}
 .lpop .sg3 button .u2os{display:block;font:500 12px Overpass,sans-serif;color:var(--mute,#5c6b73);margin-top:1px}
 .lpop .sg3 button{min-height:48px!important;padding:6px 14px!important}
+#u2rcr{position:absolute;z-index:32;left:10px;bottom:calc(var(--u2sh) + 56px);font:600 10.5px Overpass,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--land) 80%,transparent);padding:2px 6px;border-radius:6px;text-decoration:none}
+#u2rcr[hidden]{display:none}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -705,6 +709,7 @@ function draw(){
  svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR&&TOV)g.appendChild(el('image',{href:TOV.href,x:TOV.x,y:TOV.y,width:TOV.w,height:TOV.h,preserveAspectRatio:'none',class:'terr terr0',style:'pointer-events:none'}));if(TERR&&TIMG)g.appendChild(el('image',{href:TIMG.href,x:TIMG.x,y:TIMG.y,width:TIMG.w,height:TIMG.h,preserveAspectRatio:'none',class:'terr',style:'pointer-events:none'}));
  {const wd=waterD();if(wd&&TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:IG?.4:.85}))}drawSat()}
+ if(RAINDRAW)RAINDRAW();
  if(FCF&&FCD&&FCD.fields)drawFc();
  RG=el('g',{});g.appendChild(RG);
  const RF=D.ref||{};
@@ -1144,6 +1149,7 @@ async function terrLoad(coarse){if(!TERR||!vb||!svg.clientWidth)return;if(coarse
  const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw()}
 document.documentElement.classList.toggle('eu',!!(CFG.home&&CFG.home[0]>35));
 function terrSet(v){TERR=v;document.documentElement.classList.toggle('terron',v);try{localStorage.setItem('terr',v?'1':'0')}catch(e){}if(!v){TIMG=TOV=null;draw()}else terrLoad()}
+var RAINDRAW=null,RAINLD=0;
 function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:.85,style:'pointer-events:none'}))}
 function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(cloudLoad,700)}
 async function satSet(m){if(m===CM)return;CM=m;CL=CM>0;clearInterval(CTI);CT='';CREQ='';satBtn();if(CL){await cloudTime();cloudLoad();CTI=setInterval(async()=>{await cloudTime();CREQ='';cloudLoad()},600000);
@@ -1354,6 +1360,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1371,7 +1379,7 @@ const DL=new Map();let DLN=0;
   const rd=r.body.getReader(),ch=[];for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);d.b+=x.value.length;if(d.big)u2upd()}
   DL.delete(id);u2upd();return new Response(new Blob(ch),{status:r.status,statusText:r.statusText,headers:r.headers})}
  catch(e){DL.delete(id);u2upd();throw e}}}
-setInterval(()=>{if(DL.size||(typeof SATLD!=='undefined'&&SATLD))u2upd()},1000);
+setInterval(()=>{if(DL.size||(typeof SATLD!=='undefined'&&SATLD)||RAINLD)u2upd()},1000);
 function dlTxt(){let big=null;for(const d of DL.values())if(d.big||Date.now()-d.t0>3000){if(!big||d.big)big=d}if(!big)return'';const sec=Math.round((Date.now()-big.t0)/1000);
  if(!big.b)return T('Waiting for track server…')+' '+sec+' s';const kb=big.b/1024,s_=kb<1024?Math.round(kb)+' kB':(kb/1024).toFixed(1)+' MB';return T('Loading tracks…')+' '+s_+(big.tot?' / '+(big.tot/1048576).toFixed(1)+' MB':'')}
 // ---- top bar ----
@@ -1431,7 +1439,7 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
   const n=LD.filter(o=>!o.gone&&inView(o)).length;h+=`<span>· ${n} ${T(n===1?'glider':'gliders')}</span>`}
  else h=`<span>${T('Live traffic off')}</span>`;
  if(SIM){let st='';if(typeof SIMERR!=='undefined'&&SIMERR)st=`<i style="background:#c62828"></i><span>${T('Track server not reachable, retrying')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD===null&&!DL.size)st=`<span>${T('Waiting for track server…')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)st=`<span>${T('No recorded traffic')}</span>`;else st=`<i style="background:#2e7d32"></i><span>${T('Replay')}</span>`;h=st}
- let dt=dlTxt();if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=1)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
+ let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=1)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=1)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
  const tb=sh.querySelector('[data-u2t="tr"]');if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
  // strip: radio position + airspace, while GPS is on
@@ -1439,6 +1447,7 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
  strip.hidden=!on||SIM;if(on){const parts=gi.textContent.split(' · '),me=myXY();const as=me&&typeof asHere==='function'?asHere(me[0],me[1]):'';
   strip.innerHTML=`<span>${esc(parts[0])}</span>`+(as?`<span class="u2as ${/no-entry/.test(as)?'r':/ATC|RMZ|TMZ/.test(as)?'w':''}">${esc(T(as.charAt(0).toUpperCase()+as.slice(1)))}</span>`:'')}
  if(TAB==='as'&&sh.classList.contains('open')){const hh=pane('as').querySelector('.u2here');if(hh&&(D&&D.ref&&D.ref.as)){const t=asHereHTML();if(hh.innerHTML!==t)hh.innerHTML=t}}
+ {const rv=document.getElementById('u2rcr');if(rv)rv.hidden=!(RAIN&&RSRC==='radar')||document.body.classList.contains('u2fm');}
  {const sl=typeof SATLD!=='undefined'?SATLD:0;if(u2upd.sp&&!sl&&typeof lpop!=='undefined'&&!lpop.hidden)lpRender();u2upd.sp=sl}
  $('u2fly').hidden=!(typeof wid!=='undefined'&&wid!==null)||SIM;
  if(FLY)flyUpd()}
@@ -1488,6 +1497,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   as:['#6d28d9','<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'],
   terr:['#8a5a2b','<path d="m3 19 6.5-11 4 6.5 2.5-4L21 19z"/>'],
   sat:['#475569','<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11 3.5 3.5 0 0 0 7 18z"/>'],
+  rain:['#1d4ed8','<path d="M7 15a4 4 0 0 1 .6-7.95A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 6.95"/><path d="M9 18l-1 3M13 18l-1 3M17 17l-1 3"/>'],
   ol:['#15803d','<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'],
   trk:['#0e7c86','<path d="M4 18c3-6 6 2 9-4s4-6 7-8"/><circle cx="20" cy="6" r="1.6"/>'],
   season:['#0e7c86','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>']};
@@ -1516,6 +1526,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Glider view · change it in the Airspace tab':'Full chart · change it in the Airspace tab'):'Controlled and restricted areas'):'')+
   R('terr',TERR,'Terrain','Shaded relief')+
   R('sat',CM>0,'Cloud cover',satSub(),'sat')+
+  R('rain',RAIN,'Rain',rainSub())+
   R('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans','map')+
   R('trk',0,'Glider tracks',trkSub,'trk',1);
  lpop.innerHTML=h;
@@ -1533,8 +1544,46 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   else if(['heat','as','ol','af','roads','dots','spots','tracks'].includes(k)){const lb=document.querySelector(`[data-l="${k}"]`);if(lb&&k!=='heat'&&k!=='as'&&k!=='ol')lb.click();else{L[k]=!L[k];if(lb)lb.setAttribute('aria-pressed',L[k]);draw()}}
   else if(k==='terr')terrSet(!TERR);
   else if(k==='sat')await satSet(CM>0?0:1);
+  else if(k==='rain')rainSet(!RAIN);
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
+// ---- rain: radar (RainViewer) in Europe, satellite estimate (EUMETSAT) elsewhere ----
+let RAIN=(()=>{try{return localStorage.getItem('rain')==='1'}catch(e){return false}})(),RIMG=null,RREQ=0,RTI=null,RDEB=0;
+const RSRC=CFG.home&&CFG.home[0]>35?'radar':'sat';
+function rainSet(v){RAIN=v;try{localStorage.setItem('rain',v?'1':'0')}catch(e){}clearInterval(RTI);RIMG=null;if(v){rainLoad();RTI=setInterval(()=>{RIMG=null;rainLoad()},300000)}draw();u2upd()}
+// one rain palette for both sources, kept clear of the heatmap's blue and orange: light green → green → purple
+const RPAL=[[0,[167,243,160]],[.35,[34,197,94]],[.6,[21,128,61]],[.8,[126,34,206]],[1,[192,38,211]]];
+const H40=[[204,255,204],[153,230,153],[102,204,102],[51,179,51],[51,153,204],[51,102,255],[0,0,255],[102,0,204],[153,51,204],[204,0,153]];
+function rainColour(cg,W,H,src){const d=cg.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){if(p[i+3]<8){p[i+3]=0;continue}let t;
+ if(src==='sat'){let bi=0,bd=1e9;for(let k=0;k<H40.length;k++){const c=H40[k],dd=(c[0]-p[i])**2+(c[1]-p[i+1])**2+(c[2]-p[i+2])**2;if(dd<bd){bd=dd;bi=k}}t=bi/(H40.length-1)}
+ else t=Math.min(1,Math.max(0,1-(p[i]+p[i+1]+p[i+2])/(3*235)))*Math.min(1,p[i+3]/200);
+ let k=1;while(k<RPAL.length-1&&RPAL[k][0]<t)k++;const [t0,c0]=RPAL[k-1],[t1,c1]=RPAL[k],f=Math.max(0,Math.min(1,(t-t0)/(t1-t0||1)));
+ p[i]=c0[0]+(c1[0]-c0[0])*f;p[i+1]=c0[1]+(c1[1]-c0[1])*f;p[i+2]=c0[2]+(c1[2]-c0[2])*f;p[i+3]=Math.round(255*(t<.08?.45:.9))}cg.putImageData(d,0,0)}
+function rainSoon(){clearTimeout(RDEB);RDEB=setTimeout(rainLoad,700)}
+async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(250,vb.w*.75,vb.h*.75),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half;
+ if(RIMG&&vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h)return;
+ const id=++RREQ;RAINLD=Date.now();u2upd();const a=unP(x,y),b=unP(x+w,y+h);// a = top-left [lat,lon], b = bottom-right
+ try{let href='',t=0;
+  if(RSRC==='sat'){const r=await fetch('https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'});const m=(await r.text()).match(/<Dimension name="time" default="([^"]+)"/);const tm=m?m[1]:'';t=tm?Date.parse(tm):0;
+   const W=Math.min(1200,Math.round(w*2));href=await new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const cg=c.getContext('2d');cg.drawImage(im,0,0);rainColour(cg,c.width,c.height,'sat');ok(c.toDataURL('image/png'))};im.onerror=no;im.src=`https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${W}&format=image/png&transparent=true${tm?'&time='+tm:''}`})}
+  else{const mj=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),fr=mj.radar&&mj.radar.past&&mj.radar.past[mj.radar.past.length-1];if(!fr)throw new Error('no radar frame');t=fr.time*1000;
+   const mx=(lon,z)=>(lon+180)/360*256*2**z,my=(lat,z)=>{const s_=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s_)/(1-s_))/(4*Math.PI))*256*2**z};
+   let z=7;for(;z>2;z--){const n=(Math.floor(mx(b[1],z)/256)-Math.floor(mx(a[1],z)/256)+1)*(Math.floor(my(b[0],z)/256)-Math.floor(my(a[0],z)/256)+1);if(n<=16)break}
+   const tx0=Math.floor(mx(a[1],z)/256),tx1=Math.floor(mx(b[1],z)/256),ty0=Math.floor(my(a[0],z)/256),ty1=Math.floor(my(b[0],z)/256);
+   const mc=document.createElement('canvas');mc.width=(tx1-tx0+1)*256;mc.height=(ty1-ty0+1)*256;const mg=mc.getContext('2d');const jobs=[];
+   for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++)jobs.push(new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{mg.drawImage(im,(tx-tx0)*256,(ty-ty0)*256);ok()};im.onerror=()=>ok();im.src=`${mj.host}${fr.path}/256/${z}/${tx}/${ty}/2/1_1.png`}));
+   await Promise.all(jobs);if(id!==RREQ)return;
+   const W=Math.min(1000,Math.max(300,Math.round(w))),H=W,oc=document.createElement('canvas');oc.width=W;oc.height=H;const og=oc.getContext('2d');og.imageSmoothingEnabled=true;
+   const sx0=mx(a[1],z)-tx0*256,sw=mx(b[1],z)-mx(a[1],z);
+   for(let j=0;j<H;j++){const lat=a[0]+(b[0]-a[0])*(j+.5)/H,sy=my(lat,z)-ty0*256;og.drawImage(mc,sx0,Math.floor(sy),sw,1,0,j,W,1)}
+   rainColour(og,W,H,'radar');href=oc.toDataURL('image/png')}
+  if(id!==RREQ)return;RIMG={href,x,y,w,h,t};RAINLD=0;draw();u2upd();if(!lpop.hidden)lpRender()}
+ catch(e){if(id===RREQ){RAINLD=0;u2upd();asInfo(T('Rain data could not be loaded. Will try again in 5 min.'))}}}
+RAINDRAW=()=>{if(!RAIN)return;if(RIMG)g.appendChild(el('image',{href:RIMG.href,x:RIMG.x,y:RIMG.y,width:RIMG.w,height:RIMG.h,preserveAspectRatio:'none',opacity:.8,style:'pointer-events:none'}));if(!RIMG||!(vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h))rainSoon()};
+function rainSub(){if(!RAIN)return T(RSRC==='radar'?'Rain radar, every 10 min':'Satellite rain estimate, every 10 min');if(RAINLD)return T('Loading rain…');const src=RSRC==='radar'?T('Radar')+' · RainViewer':T('Satellite estimate')+' · EUMETSAT';if(!RIMG||!RIMG.t)return src;const age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-RIMG.t)/60000));return src+' · '+age+' '+T('min ago')}
+if(RAIN)setTimeout(()=>rainSet(true),1500);
+// RainViewer asks for a visible credit
+const rcr=document.createElement('a');rcr.id='u2rcr';rcr.href='https://www.rainviewer.com/';rcr.target='_blank';rcr.rel='noopener';rcr.textContent='Weather data by RainViewer';mb.appendChild(rcr);
 // ---- replay: one timeline ----
 function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)return!!b;b.dataset.u2='1';b.classList.remove('col');
  const sbh=b.querySelector('.sbh'),sbr=b.querySelector('.sbr'),sl=$('sims');if(!sbh||!sbr||!sl)return true;
