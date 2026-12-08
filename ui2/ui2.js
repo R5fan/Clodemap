@@ -121,7 +121,8 @@ let fast=0,slow=0;setInterval(()=>{if(SIM||LOCK()||typeof wid==='undefined'||wid
  if(!FLY&&fast>=30&&FLYU!==false)setFly(true);if(slow>=120){FLYU=null;if(FLY)setFly(false)}},5000);
 // menu: cockpit view setting
 if(typeof lshRender_==='function'){const lr=lshRender_;lshRender_=function(){const r=lr.apply(this,arguments);try{const ab=$('l_about');if(ab&&!$('u2lockr')){ab.insertAdjacentHTML('beforebegin',`<div class="lrow" id="u2lockr"><span>${T('Cockpit view in flight')}<small>${T('Switches by itself when GPS shows you flying')}</small></span><button class="tg" id="u2lock" aria-pressed="${!LOCK()}" aria-label="${T('Cockpit view in flight')}"></button></div>`);$('u2lock').onclick=e=>{e.stopPropagation();try{localStorage.setItem('u2lock',LOCK()?'0':'1')}catch(_){}e.currentTarget.setAttribute('aria-pressed',!LOCK())}}}catch(e){}return r}}
-// ---- layers: one list of equal switches ----
+// ---- layers: one list of equal switches, details in sub-panels ----
+let LPSUB=null;
 lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const IC={heat:['#c2410c','<path d="M4 6h16"/><path d="M6 10h12"/><path d="M8 14h8"/><path d="M10 18h4"/>'],
   fc:['#b45309','<circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.8 4.8l1 1M13.2 4.8l-1 1"/><path d="M10 19h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 10 19z"/>'],
@@ -129,21 +130,45 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   terr:['#8a5a2b','<path d="m3 19 6.5-11 4 6.5 2.5-4L21 19z"/>'],
   sat:['#475569','<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11 3.5 3.5 0 0 0 7 18z"/>'],
   ol:['#15803d','<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'],
+  trk:['#0e7c86','<path d="M4 18c3-6 6 2 9-4s4-6 7-8"/><circle cx="20" cy="6" r="1.6"/>'],
   season:['#0e7c86','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>']};
  const ico=k=>{const [c,d]=IC[k];return `<i class="u2li" style="color:${c};background:color-mix(in srgb,${c} 14%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i>`};
- const row=(k,on,l,sub)=>`<div class="lrow u2lr">${ico(k)}<span>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span><button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div>`;
- lpop.innerHTML=`<div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>`+
-  row('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights')+
-  (CFG.convek?row('fc',!!FCF,'Forecast','Convek thermal forecast'):'')+
+ const more=k=>`<button class="u2more" data-u2sub="${k}" aria-label="${T('More options')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
+ const row=(k,on,l,sub,sk)=>`<div class="lrow u2lr">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span><button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>${sk?more(sk):''}</div>`;
+ const tg=(id,on,l,sub)=>`<div class="lrow"><span>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span><button class="tg" data-u2l="${id}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div>`;
+ const head=(t,back)=>`<div class="lph">${back?`<button class="u2back" id="u2lpb" aria-label="${T('Back')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>`:''}<h2>${T(t)}</h2><button id="lpx">${T('Done')}</button></div>`;
+ const trkSub=LTRK==='all'?(SRV?'Whole day, from your track server':'Since this device started logging'):LTRK==='10'?'Last 10 minutes behind each plane':'Only the plane you tap';
+ let h='';
+ if(LPSUB==='heat'){h=head('Thermal heatmap',1)+`<div class="lnote">${T('Built from')} ${D?D.n:''} ${T('logged flights')} (${esc(CFG.name)}).${OGN?` ${T('Plus')} ${OGN.nfl} ${T('OGN flights')} (${OGN.from} – ${OGN.to}).`:''} ${T('Not live.')}</div>`+
+   tg('dots',L.dots,'Climbs','Every climb in the data, size = climb rate')+
+   tg('spots',L.spots,'Repeat spots','Places where 5+ different flights climbed well within 500 m. Bold = 6+ flights. Sharper than the heatmap, but only where many people fly')+
+   tg('tracks',L.tracks,'Past flight tracks','Every logged flight in the statistics')+
+   (ss&&!ss.hidden?`<div class="lrow"><span>${T('Season')}</span><select class="ssel" id="lpss" aria-label="${T('Season')}">${ss.innerHTML}</select></div>`:'')+
+   `<button class="u2link" id="u2leg2">${T('Legend and hotspot table')} ›</button>`}
+ else if(LPSUB==='fc'){h=head('Forecast',1)+fcSection()}
+ else if(LPSUB==='sat'){const ct=CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';h=head('Cloud cover',1)+`<div class="lrow"><span>${T('Image')}${CL&&ct?`<small>${CM==2?T('500 m black and white'):T('True colour')} · ${ct} ${T('local')} · ${T('about 1 h old')}</small>`:''}</span><div class="sg3" role="group">${[[0,'Off'],[1,'Colour'],[2,'HD']].map(([i,t])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}">${T(t)}</button>`).join('')}</div></div>`}
+ else if(LPSUB==='map'){h=head('Fields and map',1)+(RF.af?tg('af',L.af,'Airfields'):'')+(RF.ol?tg('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on')}
+ else{h=head('Map layers')+
+  row('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
+  (CFG.convek?row('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
   (RF.as?row('as',L.as,'Airspace',L.as?(ASM==='glider'?'Glider view · change it in the Airspace tab':'Full chart · change it in the Airspace tab'):'Controlled and restricted areas'):'')+
   row('terr',TERR,'Terrain','Shaded relief')+
-  row('sat',CM>0,'Cloud cover','Satellite image, every 10 min')+
-  row('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans')+
-  (ss&&!ss.hidden?`<div class="lrow u2lr">${ico('season')}<span>${T('Season')}</span><select class="ssel" id="lpss" aria-label="${T('Season')}">${ss.innerHTML}</select></div>`:'');
+  row('sat',CM>0,'Cloud cover','Satellite image, every 10 min','sat')+
+  row('ol',L.ol,'Outlandings and reach','Airfields, outlandings, roads and rings','map')+
+  `<div class="lrow u2lr lcol2">${ico('trk')}<span>${T('Glider tracks')}<small>${T(trkSub)}</small></span></div><div class="sg3 u2trk" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','10 min'],['all','Today']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div>`}
+ lpop.innerHTML=h;
  if($('lpss')){$('lpss').value=ss.value;$('lpss').onchange=e=>{ss.value=e.target.value;ss.dispatchEvent(new Event('change'))}}
- $('lpx').onclick=e=>{e.stopPropagation();lpOpen(false)};
+ $('lpx').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false)};
+ if($('u2lpb'))$('u2lpb').onclick=e=>{e.stopPropagation();LPSUB=null;lpRender()};
+ if($('u2leg2'))$('u2leg2').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false);const s_=$('sheet');if(s_)s_.hidden=false};
+ for(const b of lpop.querySelectorAll('[data-u2sub]'))b.onclick=e=>{e.stopPropagation();LPSUB=b.dataset.u2sub;lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2trk]'))b.onclick=e=>{e.stopPropagation();LTRK=b.dataset.u2trk;ls.set('lvtrk',LTRK);draw();srvSync();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
+ for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2l]'))b.onclick=async e=>{e.stopPropagation();const k=b.dataset.u2l;
-  if(k==='heat'||k==='as'||k==='ol'){L[k]=!L[k];const lb=document.querySelector(`[data-l="${k}"]`);if(lb)lb.setAttribute('aria-pressed',L[k]);draw()}
+  if(k==='rings'){L.rings=L.rings===false;draw()}
+  else if(['heat','as','ol','af','roads','dots','spots','tracks'].includes(k)){const lb=document.querySelector(`[data-l="${k}"]`);if(lb&&k!=='heat'&&k!=='as'&&k!=='ol')lb.click();else{L[k]=!L[k];if(lb)lb.setAttribute('aria-pressed',L[k]);draw()}}
   else if(k==='terr')terrSet(!TERR);
   else if(k==='sat')await satSet(CM>0?0:1);
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
