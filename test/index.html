@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261208232035';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1733"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261208232415';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1734"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -211,6 +211,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -341,6 +343,14 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 .lpop .u2trk button{flex:1}
 @media(min-width:900px){#lsh.sheet{right:auto!important;left:12px!important}}
 #lsh #rgl{flex:0 0 auto;min-width:130px;max-width:46%}
+/* layer sub-panels: options as a vertical list */
+.lpop .sg3{display:flex!important;flex-direction:column!important;gap:0!important;border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden;background:none!important;padding:0!important;width:100%!important;max-width:none!important}
+.lpop .sg3 button{flex:none!important;width:100%!important;min-height:44px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;color:var(--ink)!important;text-align:left!important;padding:0 14px!important;font:600 14px Overpass,sans-serif!important;display:flex!important;align-items:center;justify-content:space-between}
+.lpop .sg3 button:first-child{border-top:0!important}
+.lpop .sg3 button[aria-pressed=true]{color:#0e7c86!important;font-weight:800!important;background:color-mix(in srgb,#0e7c86 8%,transparent)!important}
+.lpop .sg3 button[aria-pressed=true]::after{content:"";width:12px;height:6px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translateY(-2px)}
+.lpop .lrow:has(>.sg3){flex-direction:column!important;align-items:stretch!important;gap:8px}
+.lpop .u2trk{margin:0 0 6px 0!important}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1319,6 +1329,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1469,6 +1481,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
    `<button class="u2link" id="u2leg2">${T('Legend and hotspot table')} ›</button>`}
  else if(LPSUB==='fc'){h=head('Forecast',1)+fcSection()}
  else if(LPSUB==='sat'){const ct=CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';h=head('Cloud cover',1)+`<div class="lrow"><span>${T('Image')}${CL&&ct?`<small>${CM==2?T('500 m black and white'):T('True colour')} · ${ct} ${T('local')} · ${T('about 1 h old')}</small>`:''}</span><div class="sg3" role="group">${[[0,'Off'],[1,'Colour'],[2,'HD']].map(([i,t])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}">${T(t)}</button>`).join('')}</div></div>`}
+ else if(LPSUB==='trk'){h=head('Glider tracks',1)+`<div class="lrow"><span>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`}
  else if(LPSUB==='map'){h=head('Fields and map',1)+(RF.af?tg('af',L.af,'Airfields'):'')+(RF.ol?tg('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on')}
  else{h=head('Map layers')+
   row('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
@@ -1477,7 +1490,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   row('terr',TERR,'Terrain','Shaded relief')+
   row('sat',CM>0,'Cloud cover','Satellite image, every 10 min','sat')+
   row('ol',L.ol,'Outlandings and reach','Airfields, outlandings, roads and rings','map')+
-  `<div class="lrow u2lr lcol2">${ico('trk')}<span>${T('Glider tracks')}<small>${T(trkSub)}</small></span></div><div class="sg3 u2trk" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','10 min'],['all','Today']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div>`}
+  `<div class="lrow u2lr">${ico('trk')}<span data-u2sub="trk" class="u2lnk">${T('Glider tracks')}<small>${T(trkSub)}</small></span>${more('trk')}</div>`}
  lpop.innerHTML=h;
  if($('lpss')){$('lpss').value=ss.value;$('lpss').onchange=e=>{ss.value=e.target.value;ss.dispatchEvent(new Event('change'))}}
  $('lpx').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false)};

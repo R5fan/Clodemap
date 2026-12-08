@@ -147,6 +147,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
    `<button class="u2link" id="u2leg2">${T('Legend and hotspot table')} ›</button>`}
  else if(LPSUB==='fc'){h=head('Forecast',1)+fcSection()}
  else if(LPSUB==='sat'){const ct=CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';h=head('Cloud cover',1)+`<div class="lrow"><span>${T('Image')}${CL&&ct?`<small>${CM==2?T('500 m black and white'):T('True colour')} · ${ct} ${T('local')} · ${T('about 1 h old')}</small>`:''}</span><div class="sg3" role="group">${[[0,'Off'],[1,'Colour'],[2,'HD']].map(([i,t])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}">${T(t)}</button>`).join('')}</div></div>`}
+ else if(LPSUB==='trk'){h=head('Glider tracks',1)+`<div class="lrow"><span>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`}
  else if(LPSUB==='map'){h=head('Fields and map',1)+(RF.af?tg('af',L.af,'Airfields'):'')+(RF.ol?tg('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on')}
  else{h=head('Map layers')+
   row('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
@@ -155,7 +156,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   row('terr',TERR,'Terrain','Shaded relief')+
   row('sat',CM>0,'Cloud cover','Satellite image, every 10 min','sat')+
   row('ol',L.ol,'Outlandings and reach','Airfields, outlandings, roads and rings','map')+
-  `<div class="lrow u2lr lcol2">${ico('trk')}<span>${T('Glider tracks')}<small>${T(trkSub)}</small></span></div><div class="sg3 u2trk" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','10 min'],['all','Today']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div>`}
+  `<div class="lrow u2lr">${ico('trk')}<span data-u2sub="trk" class="u2lnk">${T('Glider tracks')}<small>${T(trkSub)}</small></span>${more('trk')}</div>`}
  lpop.innerHTML=h;
  if($('lpss')){$('lpss').value=ss.value;$('lpss').onchange=e=>{ss.value=e.target.value;ss.dispatchEvent(new Event('change'))}}
  $('lpx').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false)};

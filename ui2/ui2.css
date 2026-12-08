@@ -128,3 +128,11 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 .lpop .u2trk button{flex:1}
 @media(min-width:900px){#lsh.sheet{right:auto!important;left:12px!important}}
 #lsh #rgl{flex:0 0 auto;min-width:130px;max-width:46%}
+/* layer sub-panels: options as a vertical list */
+.lpop .sg3{display:flex!important;flex-direction:column!important;gap:0!important;border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden;background:none!important;padding:0!important;width:100%!important;max-width:none!important}
+.lpop .sg3 button{flex:none!important;width:100%!important;min-height:44px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;color:var(--ink)!important;text-align:left!important;padding:0 14px!important;font:600 14px Overpass,sans-serif!important;display:flex!important;align-items:center;justify-content:space-between}
+.lpop .sg3 button:first-child{border-top:0!important}
+.lpop .sg3 button[aria-pressed=true]{color:#0e7c86!important;font-weight:800!important;background:color-mix(in srgb,#0e7c86 8%,transparent)!important}
+.lpop .sg3 button[aria-pressed=true]::after{content:"";width:12px;height:6px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translateY(-2px)}
+.lpop .lrow:has(>.sg3){flex-direction:column!important;align-items:stretch!important;gap:8px}
+.lpop .u2trk{margin:0 0 6px 0!important}
