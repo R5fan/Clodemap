@@ -110,3 +110,4 @@ body.u2fm{--u2sh:116px}
 #u2tiles small.g{color:#1b7f3b}#u2tiles small.r{color:#b42318}
 #u2area .u2s i.u2spin{width:10px;height:10px;border:2px solid #0e7c86;border-right-color:transparent;background:none;animation:u2r .8s linear infinite;box-sizing:border-box}
 @keyframes u2r{to{transform:rotate(360deg)}}
+body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px) + 20px)!important}
