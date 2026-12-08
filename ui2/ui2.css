@@ -136,3 +136,13 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 .lpop .sg3 button[aria-pressed=true]::after{content:"";width:12px;height:6px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translateY(-2px)}
 .lpop .lrow:has(>.sg3){flex-direction:column!important;align-items:stretch!important;gap:8px}
 .lpop .u2trk{margin:0 0 6px 0!important}
+.lpop .u2mrsp{width:36px;flex:none;margin-right:-8px}
+.lpop .u2tgsp{width:52px;flex:none}
+.lpop .u2more svg{transition:transform .15s}
+.lpop .u2more[aria-expanded=true] svg{transform:rotate(180deg)}
+.lpop .u2lr.open{border-bottom:0!important}
+.lpop .u2exp{margin:0 0 6px 48px;padding:2px 0 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.lpop .u2exp .lrow:first-child,.lpop .u2exp .lsec+.lrow{border-top:0!important}
+.lpop .u2exp .lsec{margin-top:0}
+.lpop{max-height:calc(100dvh - 40px);overflow:auto}
+.lpop .u2exp .lrow:not(:has(>.sg3)){padding-right:40px}
