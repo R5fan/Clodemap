@@ -120,6 +120,7 @@ var X=[
 ['linked, no positions received yet','gekoppeld, nog geen posities ontvangen','verknüpft, noch keine Positionen empfangen','relié, aucune position reçue'],
 ['shared with everyone on this map','gedeeld met iedereen op deze kaart','mit allen auf dieser Karte geteilt','partagé avec tous sur cette carte'],
 ['Server','Server','Server','Serveur'],
+['Position from ADS-B (adsb.lol): OGN has no recent position for this glider','Positie via ADS-B (adsb.lol): OGN heeft geen recente positie van dit zweefvliegtuig','Position über ADS-B (adsb.lol): OGN hat keine aktuelle Position dieses Segelflugzeugs','Position via ADS-B (adsb.lol) : OGN n’a pas de position récente de ce planeur'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
