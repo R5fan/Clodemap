@@ -119,6 +119,7 @@ var X=[
 ['not active on the track server, so nobody sees it. Link it again.','niet actief op de trackserver, dus niemand ziet het. Koppel opnieuw.','auf dem Track-Server nicht aktiv, niemand sieht es. Bitte neu verknüpfen.','inactif sur le serveur de traces, personne ne le voit. Reliez-le à nouveau.'],
 ['linked, no positions received yet','gekoppeld, nog geen posities ontvangen','verknüpft, noch keine Positionen empfangen','relié, aucune position reçue'],
 ['shared with everyone on this map','gedeeld met iedereen op deze kaart','mit allen auf dieser Karte geteilt','partagé avec tous sur cette carte'],
+['Server','Server','Server','Serveur'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -286,6 +287,7 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^Glidar version (.+)$/,'Glidar-versie $1','Glidar-Version $1','Version de Glidar $1'],
 [/^(.+) · last inReach position (.+) ago · shared with everyone on this map$/,'$1 · laatste inReach-positie $2 geleden · gedeeld met iedereen op deze kaart','$1 · letzte inReach-Position vor $2 · mit allen geteilt','$1 · dernière position inReach il y a $2 · partagé avec tous'],
 [/^Filled in the last (\d+) min of tracks from your track server\.$/,'De laatste $1 min tracks aangevuld vanaf je trackserver.','Die letzten $1 Min. Tracks vom Track-Server ergänzt.','Les $1 dernières min de traces complétées depuis votre serveur.'],
 [/^([\d.]+ km [NESW]+) of ([^·]+?)((?: · .*)?)$/,'$1 van $2$3','$1 von $2$3','$1 de $2$3'],
