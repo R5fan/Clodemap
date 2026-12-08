@@ -14,7 +14,7 @@ const DL=new Map();let DLN=0;
   const rd=r.body.getReader(),ch=[];for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);d.b+=x.value.length;if(d.big)u2upd()}
   DL.delete(id);u2upd();return new Response(new Blob(ch),{status:r.status,statusText:r.statusText,headers:r.headers})}
  catch(e){DL.delete(id);u2upd();throw e}}}
-setInterval(()=>{if(DL.size)u2upd()},1000);
+setInterval(()=>{if(DL.size||(typeof SATLD!=='undefined'&&SATLD))u2upd()},1000);
 function dlTxt(){let big=null;for(const d of DL.values())if(d.big||Date.now()-d.t0>3000){if(!big||d.big)big=d}if(!big)return'';const sec=Math.round((Date.now()-big.t0)/1000);
  if(!big.b)return T('Waiting for track server…')+' '+sec+' s';const kb=big.b/1024,s_=kb<1024?Math.round(kb)+' kB':(kb/1024).toFixed(1)+' MB';return T('Loading tracks…')+' '+s_+(big.tot?' / '+(big.tot/1048576).toFixed(1)+' MB':'')}
 // ---- top bar ----
@@ -74,7 +74,7 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
   const n=LD.filter(o=>!o.gone&&inView(o)).length;h+=`<span>· ${n} ${T(n===1?'glider':'gliders')}</span>`}
  else h=`<span>${T('Live traffic off')}</span>`;
  if(SIM){let st='';if(typeof SIMERR!=='undefined'&&SIMERR)st=`<i style="background:#c62828"></i><span>${T('Track server not reachable, retrying')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD===null&&!DL.size)st=`<span>${T('Waiting for track server…')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)st=`<span>${T('No recorded traffic')}</span>`;else st=`<i style="background:#2e7d32"></i><span>${T('Replay')}</span>`;h=st}
- const dt=dlTxt();if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
+ let dt=dlTxt();if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=1)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
  const tb=sh.querySelector('[data-u2t="tr"]');if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
  // strip: radio position + airspace, while GPS is on
@@ -82,6 +82,7 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
  strip.hidden=!on||SIM;if(on){const parts=gi.textContent.split(' · '),me=myXY();const as=me&&typeof asHere==='function'?asHere(me[0],me[1]):'';
   strip.innerHTML=`<span>${esc(parts[0])}</span>`+(as?`<span class="u2as ${/no-entry/.test(as)?'r':/ATC|RMZ|TMZ/.test(as)?'w':''}">${esc(T(as.charAt(0).toUpperCase()+as.slice(1)))}</span>`:'')}
  if(TAB==='as'&&sh.classList.contains('open')){const hh=pane('as').querySelector('.u2here');if(hh&&(D&&D.ref&&D.ref.as)){const t=asHereHTML();if(hh.innerHTML!==t)hh.innerHTML=t}}
+ {const sl=typeof SATLD!=='undefined'?SATLD:0;if(u2upd.sp&&!sl&&typeof lpop!=='undefined'&&!lpop.hidden)lpRender();u2upd.sp=sl}
  $('u2fly').hidden=!(typeof wid!=='undefined'&&wid!==null)||SIM;
  if(FLY)flyUpd()}
 if(typeof statUpd==='function'){const su=statUpd;statUpd=function(){const r=su.apply(this,arguments);try{u2upd()}catch(e){}return r}}
@@ -123,6 +124,7 @@ let fast=0,slow=0;setInterval(()=>{if(SIM||LOCK()||typeof wid==='undefined'||wid
 if(typeof lshRender_==='function'){const lr=lshRender_;lshRender_=function(){const r=lr.apply(this,arguments);try{const ab=$('l_about');if(ab&&!$('u2lockr')){ab.insertAdjacentHTML('beforebegin',`<div class="lrow" id="u2lockr"><span>${T('Cockpit view in flight')}<small>${T('Switches by itself when GPS shows you flying')}</small></span><button class="tg" id="u2lock" aria-pressed="${!LOCK()}" aria-label="${T('Cockpit view in flight')}"></button></div>`);$('u2lock').onclick=e=>{e.stopPropagation();try{localStorage.setItem('u2lock',LOCK()?'0':'1')}catch(_){}e.currentTarget.setAttribute('aria-pressed',!LOCK())}}}catch(e){}return r}}
 // ---- layers: one list of equal switches, details in sub-panels ----
 let LPSUB=null;
+function satSub(){if(!CL)return T('Satellite image, every 10 min');if(typeof SATLD!=='undefined'&&SATLD)return T('Loading satellite image…');if(!CT)return T(CM==2?'High detail':'True colour');const t=new Date(CT),age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-t.getTime())/60000));return T(CM==2?'High detail':'True colour')+' · '+T('image from')+' '+t.toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' ('+age+' '+T('min ago')+')'}
 lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const IC={heat:['#c2410c','<path d="M4 6h16"/><path d="M6 10h12"/><path d="M8 14h8"/><path d="M10 18h4"/>'],
   fc:['#b45309','<circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.8 4.8l1 1M13.2 4.8l-1 1"/><path d="M10 19h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 10 19z"/>'],
@@ -146,7 +148,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
    (ss&&!ss.hidden?`<div class="lrow"><span>${T('Season')}</span><select class="ssel" id="lpss" aria-label="${T('Season')}">${ss.innerHTML}</select></div>`:'')+
    `<button class="u2link" id="u2leg2">${T('Legend and hotspot table')} ›</button>`,
   fc:()=>fcSection(),
-  sat:()=>{const ct=CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):'';return `<div class="lrow"><span>${T('Image')}${CL&&ct?`<small>${CM==2?T('500 m black and white'):T('True colour')} · ${ct} ${T('local')} · ${T('about 1 h old')}</small>`:''}</span><div class="sg3" role="group">${[[0,'Off'],[1,'Colour'],[2,'HD']].map(([i,t])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}">${T(t)}</button>`).join('')}</div></div>`},
+  sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'True colour','Like a photo from space'],[2,'High detail','Black and white, sharper (500 m)']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'),
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`};
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
@@ -156,7 +158,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   (CFG.convek?R('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
   (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Glider view · change it in the Airspace tab':'Full chart · change it in the Airspace tab'):'Controlled and restricted areas'):'')+
   R('terr',TERR,'Terrain','Shaded relief')+
-  R('sat',CM>0,'Cloud cover','Satellite image, every 10 min','sat')+
+  R('sat',CM>0,'Cloud cover',satSub(),'sat')+
   R('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans','map')+
   R('trk',0,'Glider tracks',trkSub,'trk',1);
  lpop.innerHTML=h;

@@ -146,3 +146,5 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 .lpop .u2exp .lsec{margin-top:0}
 .lpop{max-height:calc(100dvh - 40px);overflow:auto}
 .lpop .u2exp .lrow:not(:has(>.sg3)){padding-right:40px}
+.lpop .sg3 button .u2os{display:block;font:500 12px Overpass,sans-serif;color:var(--mute,#5c6b73);margin-top:1px}
+.lpop .sg3 button{min-height:48px!important;padding:6px 14px!important}
