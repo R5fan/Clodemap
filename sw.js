@@ -38,6 +38,8 @@ self.addEventListener('fetch', e => {
       try {
         // always ask the server whether the page changed (the browser may otherwise reuse a copy for up to 10 min)
         const r = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+        // a followed redirect (glidar.org/test -> /test/) can't be handed to the browser as is: send the redirect itself
+        if (r.redirected) return Response.redirect(r.url, 302);
         if (r.ok) (await caches.open(CACHE)).put(key, r.clone());
         return r;
       } catch (err) {
