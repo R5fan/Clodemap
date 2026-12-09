@@ -279,6 +279,7 @@ var X=[
 ['Ground','Grond','Boden','Sol'],
 ['Loading wind…','Wind laden…','Wind wird geladen…','Chargement du vent…'],
 ['Could not load wind data. Will try again.','Winddata konden niet geladen worden. Nieuwe poging volgt.','Winddaten konnten nicht geladen werden. Neuer Versuch folgt.','Impossible de charger le vent. Nouvel essai bientôt.'],
+['Wind style','Windweergave','Wind-Darstellung','Style du vent'],['Flow','Stroming','Strömung','Flux'],['Arrows','Pijlen','Pfeile','Flèches'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
