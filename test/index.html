@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209164528';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1751"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209164941';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1752"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -258,6 +258,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -452,6 +453,7 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 #lsh .glk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px}#lsh .glk span{order:-1;font-size:13px;color:var(--mute);margin-right:2px}#lsh .glk button{border:1px solid var(--line);background:transparent;color:#0b57d0;border-radius:14px;padding:4px 12px;font:700 13px Overpass,sans-serif}
 #u2rt{position:absolute;z-index:33;right:68px;bottom:calc(var(--u2sh) + 16px);pointer-events:none;display:flex;align-items:center;gap:6px;font:700 11px Overpass,sans-serif;padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.9);color:#13242e;box-shadow:0 1px 4px rgba(0,0,0,.25)}#u2rt[hidden]{display:none}#u2rt i{width:76px;height:8px;border-radius:4px;background:linear-gradient(90deg,#78b2fa,#4891f5,#2563eb,#1d40af,#1e207d,#581c87,#aa1eb4)}body.u2sim:not(.u2open) #u2rt{bottom:calc(var(--u2sh) + var(--u2tl,170px) + 22px)}html[data-theme=dark] #u2rt{background:rgba(19,36,46,.9);color:#eef2f4}
 .orleg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;color:var(--mute,#5c6b73);margin:0 0 6px}.orleg span{display:inline-flex;align-items:center;gap:4px}.orleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.orleg .orf{display:inline-flex;align-items:center;gap:5px;padding:4px 10px!important;min-height:32px;font-size:13px}.orleg .orf small{color:var(--mute,#5c6b73);font-weight:600}.orleg .orf[aria-pressed=true] small{color:inherit}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -689,16 +691,16 @@ function tlRender(full){const b=document.getElementById('tlc');if(b.hidden)retur
  const hp=P(CFG.home[0],CFG.home[1]),q=TLQ.trim().toLowerCase();
  const inV=p=>!vb||(p[0]>=vb.x&&p[0]<=vb.x+vb.w&&p[1]>=vb.y&&p[1]<=vb.y+vb.h),VIS=LD.filter(o=>o.id===OWN||inV(P(o.la,o.lo)));
  let L_=VIS.map(o=>{const p=P(o.la,o.lo);return{o,d:Math.hypot(p[0]-hp[0],p[1]-hp[1]),f:LFAV.has(o.id),t:gtype(o)}});
- if(TLF==='fav')L_=L_.filter(r=>r.f);if(TLF==='gl')L_=L_.filter(r=>r.o.ty===1);
+ if(TLF==='fav')L_=L_.filter(r=>r.f);if(TLF==='gl')L_=L_.filter(r=>r.o.ty===1);if(/^o\d$/.test(TLF))L_=CFG.fields?L_.filter(r=>ORIG[r.o.id]===+TLF[1]):L_;
  if(q)L_=L_.filter(r=>(lname(r.o)+' '+r.o.cn+' '+r.o.reg+' '+r.t).toLowerCase().includes(q));
  L_.sort((a,b)=>((b.o.id===OWN)-(a.o.id===OWN))||(b.f-a.f)||((a.o.gone?1:0)-(b.o.gone?1:0))||a.d-b.d);
  const nf=VIS.filter(o=>LFAV.has(o.id)).length,nv=VIS.filter(o=>!o.gone).length;
  const row=r=>{const o=r.o,ty=r.t||TYN[o.ty]||'Aircraft',st=o.gone?'lost '+agoTxt(o.age)+' ago':`${Math.round(o.alt).toLocaleString(LOC)} m · ${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s`;
   return `<li class="${o.gone?'gone':''}${o.id===LSEL?' sel':''}" data-id="${esc(o.id)}"><button class="st" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button><button class="rw"><b>${orig(o)?`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${orig(o).c};margin-right:6px;vertical-align:1px" title="${esc(orig(o).n)}"></i>`:""}${esc(lname(o))}</b><small>${esc(ty)} · ${st}</small></button><span class="nv">${Math.round(r.d)} km</span></li>`};
- const list=L_.length?`<ul>${L_.map(row).join('')}</ul>`:`<div class="empty">${TLF==='fav'?'None of your favourites are in view. Tap ☆ on a plane to add it.':q?'No match.':'No traffic in view.'}</div>`;
+ const list=L_.length?`<ul>${L_.map(row).join('')}</ul>`:`<div class="empty">${TLF==='fav'?'None of your favourites are in view. Tap ☆ on a plane to add it.':/^o\d$/.test(TLF)?'No gliders from this field in view.':q?'No match.':'No traffic in view.'}</div>`;
  if(full||!b.querySelector('ul,.empty')){b.innerHTML=`<button class="grab" aria-label="Close"></button><div class="lvh"><b>Traffic · ${nv}</b><span><button class="x" aria-label="Close">✕</button></span></div>
   <div class="tlf"><input type="search" placeholder="Search name, reg, type" aria-label="Search traffic" value="${esc(TLQ)}"><button class="chip" data-f="all" aria-pressed="${TLF==='all'}">All</button><button class="chip" data-f="gl" aria-pressed="${TLF==='gl'}">Gliders</button><button class="chip" data-f="fav" aria-pressed="${TLF==='fav'}">★ ${nf}</button></div>
-  <div class="lvs" style="margin:0 0 4px;color:var(--mute,#5c6b73);font-size:12.5px">Planes in the current map view · distance from ${esc(CFG.marker||CFG.name)}</div>${CFG.fields?`<div class="orleg"><span>Took off from</span>${CFG.fields.map(f=>`<span><i style="background:${f.c}"></i>${esc(f.n)}</span>`).join('')}</div>`:''}<div class="tll">${list}</div>`;
+  <div class="lvs" style="margin:0 0 4px;color:var(--mute,#5c6b73);font-size:12.5px">Planes in the current map view · distance from ${esc(CFG.marker||CFG.name)}</div>${CFG.fields?`<div class="orleg"><span>Took off from</span>${CFG.fields.map((f,i)=>`<button class="chip orf" data-f="${TLF==='o'+i?'all':'o'+i}" aria-pressed="${TLF==='o'+i}"><i style="background:${f.c}"></i>${esc(f.n)} <small>${VIS.filter(o=>ORIG[o.id]===i).length}</small></button>`).join('')}</div>`:''}<div class="tll">${list}</div>`;
   for(const x of b.querySelectorAll('.x,.grab'))x.onclick=()=>tlOpen(false);
   const inp=b.querySelector('input');inp.oninput=()=>{TLQ=inp.value;tlRender(false)};
   for(const c of b.querySelectorAll('.chip'))c.onclick=()=>{TLF=c.dataset.f;ls.set('tlf',TLF);tlRender(true)};
@@ -1559,6 +1561,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1614,7 +1617,8 @@ for(const b of sh.querySelectorAll('[data-u2t]'))b.onclick=e=>{e.stopPropagation
 sh.querySelector('.u2grab').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',!sh.classList.contains('open'))};
 // the traffic list closes itself when a plane is picked: close the sheet with it
 if(tl)new MutationObserver(()=>{if(tl.hidden&&TAB==='tr'&&sh.classList.contains('open')){sh.classList.remove('open');sizeUpd()}}).observe(tl,{attributes:true,attributeFilter:['hidden']});
-function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);const h=document.body.classList.contains('u2fm')?116:cd?cd.offsetHeight:(sh.offsetHeight||64);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
+function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);// a card that leaves the right side free (landscape, tablet) doesn't push the buttons up
+ const side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,h=document.body.classList.contains('u2fm')?116:cd?(side?0:cd.offsetHeight):(sh.offsetHeight||64);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
 new ResizeObserver(sizeUpd).observe(sh);
 // ---- airspace tab ----
 function myXY(){if(typeof wid!=='undefined'&&wid!==null&&typeof trk!=='undefined'&&trk.length)return trk[trk.length-1];return null}

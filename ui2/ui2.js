@@ -52,7 +52,8 @@ for(const b of sh.querySelectorAll('[data-u2t]'))b.onclick=e=>{e.stopPropagation
 sh.querySelector('.u2grab').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',!sh.classList.contains('open'))};
 // the traffic list closes itself when a plane is picked: close the sheet with it
 if(tl)new MutationObserver(()=>{if(tl.hidden&&TAB==='tr'&&sh.classList.contains('open')){sh.classList.remove('open');sizeUpd()}}).observe(tl,{attributes:true,attributeFilter:['hidden']});
-function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);const h=document.body.classList.contains('u2fm')?116:cd?cd.offsetHeight:(sh.offsetHeight||64);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
+function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);// a card that leaves the right side free (landscape, tablet) doesn't push the buttons up
+ const side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,h=document.body.classList.contains('u2fm')?116:cd?(side?0:cd.offsetHeight):(sh.offsetHeight||64);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
 new ResizeObserver(sizeUpd).observe(sh);
 // ---- airspace tab ----
 function myXY(){if(typeof wid!=='undefined'&&wid!==null&&typeof trk!=='undefined'&&trk.length)return trk[trk.length-1];return null}
