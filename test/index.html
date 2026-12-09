@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209152216';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1745"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209152556';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1746"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -242,6 +242,9 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -414,6 +417,26 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 #camv .camn button[aria-pressed="true"]{background:#eef2f4;color:#0d1418;border-color:#eef2f4}
 #camv .camf{font-size:13px;color:#a9b6bd;flex:none}
 #lsh .chipb{white-space:nowrap;flex:none}
+
+/* tracker guides */
+#u2guide{position:fixed;inset:0;z-index:2900;background:var(--land,#fbfaf3);color:var(--ink,#13242e);display:flex;flex-direction:column;font:15px/1.5 Overpass,system-ui,sans-serif}
+#u2guide[hidden]{display:none}
+#u2guide .gh{display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 6px}
+#u2guide .gbk,#u2guide .gx{border:0;background:light-dark(#eef2ec,#1b2c34);color:inherit;border-radius:12px;min-height:44px;padding:0 14px;font:700 16px Overpass,sans-serif}
+#u2guide .gx{width:44px;padding:0;font-size:20px}
+#u2guide .gtabs{display:flex;gap:8px;padding:4px 12px 8px;overflow-x:auto;flex:none}
+#u2guide .gtabs button{flex:none;border:1px solid var(--line,#ccd);background:transparent;color:inherit;border-radius:20px;padding:8px 14px;font:700 14px Overpass,sans-serif}
+#u2guide .gtabs button[aria-pressed=true]{background:var(--ink,#13242e);color:var(--land,#fff);border-color:var(--ink,#13242e)}
+#u2guide .gbody{flex:1;overflow-y:auto;padding:4px 18px max(24px,env(safe-area-inset-bottom));max-width:640px;width:100%;box-sizing:border-box;margin:0 auto}
+#u2guide h2{font-size:21px;margin:6px 0 8px}#u2guide h3{font-size:16px;margin:18px 0 4px}#u2guide p{margin:6px 0}
+#u2guide .gnote{background:light-dark(#fff4d6,#3a3220);border-radius:10px;padding:9px 12px;font-size:14px}
+#u2guide .glinks{display:flex;flex-wrap:wrap;gap:8px}#u2guide .glinks a{display:inline-block;border:1px solid var(--line,#ccd);border-radius:10px;padding:8px 12px;color:#0b57d0;text-decoration:none;font-weight:600}
+#u2guide table{border-collapse:collapse;width:100%;margin:4px 0}#u2guide td{padding:7px 6px;border-bottom:1px solid var(--line,#dde);vertical-align:top}#u2guide td:first-child{color:var(--mute,#5c6b73);width:40%}
+#u2guide code{font-size:13px;word-break:break-all;background:light-dark(#eef2ec,#1b2c34);padding:2px 6px;border-radius:6px}
+#u2guide .gcp{margin-left:6px;border:1px solid var(--line,#ccd);background:transparent;color:inherit;border-radius:8px;padding:3px 10px;font:600 13px Overpass,sans-serif}
+#u2guide .gadd{display:block;width:100%;margin:20px 0 8px;min-height:48px;border:0;border-radius:12px;background:#0b7285;color:#fff;font:700 16px Overpass,sans-serif}
+#u2guide .gadd:disabled{opacity:.5}
+#lsh .glk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px}#lsh .glk span{order:-1;font-size:13px;color:var(--mute);margin-right:2px}#lsh .glk button{border:1px solid var(--line);background:transparent;color:#0b57d0;border-radius:14px;padding:4px 12px;font:700 13px Overpass,sans-serif}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1353,7 +1376,7 @@ function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStr
  for(const b of lsh.querySelectorAll('[data-fc]'))b.onclick=()=>{FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lshRender()};
  for(const b of lsh.querySelectorAll('[data-fct]'))b.onclick=()=>{FCT=b.dataset.fct;draw();lshRender()};
  $('l_igc').onclick=()=>{lshOpen(false);$('igcb').click()};
- if($('l_phone'))$('l_phone').onclick=()=>window.open(SRV+'/phone','_blank','noopener');$('l_near').onclick=()=>{lshOpen(false);near()};if($('l_cam'))$('l_cam').onclick=()=>{lshOpen(false);if(typeof camOpen==='function')camOpen(0,0)};$('l_all').onclick=()=>{lshOpen(false);full()};
+ if($('l_phone'))$('l_phone').onclick=()=>typeof guideOpen==='function'?guideOpen('ph'):window.open(SRV+'/phone','_blank','noopener');for(const b of lsh.querySelectorAll('[data-guide]'))b.onclick=()=>typeof guideOpen==='function'&&guideOpen(b.dataset.guide);$('l_near').onclick=()=>{lshOpen(false);near()};if($('l_cam'))$('l_cam').onclick=()=>{lshOpen(false);if(typeof camOpen==='function')camOpen(0,0)};$('l_all').onclick=()=>{lshOpen(false);full()};
  $('l_about').onclick=()=>{lshOpen(false);$('sheet').hidden=false};
  $('msb').onclick=async()=>{try{if(MYSH&&MSST&&MSST.gone){MYSH=null;MSST=null;localStorage.removeItem('myshare')}if(MYSH){if(!confirm(I18.tr('Stop sharing your satellite tracker positions on Glidar?')))return;await fetch(SRV+'/api/mapshare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({share:MYSH.name,remove:true})});MYSH=null;localStorage.removeItem('myshare');lshRender();return}
   const u=prompt(I18.tr('Your Garmin MapShare link (e.g. https://share.garmin.com/YourName) or SPOT XML feed ID'));if(!u)return;const pw=prompt(I18.tr('Password of the map or feed (leave empty if it is public)'))||'';
@@ -1443,6 +1466,9 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch()},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
+
 
 
 
@@ -1757,6 +1783,37 @@ function camOpen(fi){const FS=CFG.cams||[];if(!FS.length)return;let f=Math.min(f
    for(const b of v.querySelectorAll('[data-f]'))b.onclick=()=>{f=+b.dataset.f;show()};
    clearInterval(CAMT);CAMT=setInterval(()=>{if(v.hidden||document.hidden)return;v.querySelectorAll('.cami img').forEach((im,j)=>{const n=new Image();n.onload=()=>{im.src=n.src};n.src=url(F.c[j])})},60000)};
  v.hidden=false;document.addEventListener('keydown',key);show()}
+// ---- phone tracker guide (Traccar Client), inside Glidar; back returns to the menu ----
+const GUIDE={
+ ph:{t:'Track your glider with your phone',b:()=>[
+  ['p','Where OGN has no receivers, your phone can fill the gaps. The free Traccar Client app sends your position in the background and keeps it while you have no mobile reception, sending it as soon as you do.'],
+  ['h','1. Install Traccar Client'],
+  ['links',[['Android (Google Play)','https://play.google.com/store/apps/details?id=org.traccar.client'],['iPhone (App Store)','https://apps.apple.com/app/traccar-client/id843156974']]],
+  ['h','2. Enter these settings'],
+  ['tbl',[['Server URL',['url',SRV+'/api/phone']],['Device identifier','Your glider\'s registration (e.g. D-KDTS) or FLARM ID'],['Location accuracy','High'],['Frequency','10 seconds'],['Distance and angle','0'],['Offline buffering','On']]],
+  ['h','3. Let it run in the background'],
+  ['p','Android: allow location all the time, and set the app to Unrestricted in the battery settings.'],
+  ['p','iPhone: allow location Always, with Precise Location on.'],
+  ['p','Switch the service on before take-off and off after landing. Your phone points join your glider\'s OGN track.'],
+  ['note','About 1 MB of mobile data per flight hour. A power bank helps on long flights.']]}};
+let GOPEN=false;
+function guideOpen(k){let v=$('u2guide');if(!v){v=document.createElement('div');v.id='u2guide';v.setAttribute('role','dialog');document.body.appendChild(v)}
+ const G=GUIDE[k]||GUIDE.ph,el_=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=T(txt);return e};
+ v.innerHTML='';const hd=el_('div','gh');const bk=el_('button','gbk');bk.textContent='‹ '+T('Settings');bk.onclick=()=>guideClose(true);const x=el_('button','gx');x.textContent='✕';x.setAttribute('aria-label',T('Close'));x.onclick=()=>guideClose(false);hd.append(bk,x);v.append(hd);
+ if(Object.keys(GUIDE).length>1){const tabs=el_('div','gtabs');for(const [kk,g] of Object.entries(GUIDE)){const b=el_('button','',g.t);b.setAttribute('aria-pressed',kk===k);b.onclick=()=>guideOpen(kk);tabs.append(b)}v.append(tabs);}
+ const bd=el_('div','gbody');bd.append(el_('h2','',G.t));
+ for(const [ty,c] of G.b()){
+  if(ty==='p')bd.append(el_('p','',c));else if(ty==='h')bd.append(el_('h3','',c));else if(ty==='note')bd.append(el_('p','gnote',c));
+  else if(ty==='links'){const p=el_('p','glinks');for(const [t,u] of c){const a=el_('a','',t);a.href=u;a.target='_blank';a.rel='noopener';p.append(a)}bd.append(p)}
+  else if(ty==='tbl'){const tb=el_('table');for(const [a,b] of c){const tr=document.createElement('tr');tr.append(el_('td','',a));const td=document.createElement('td');
+    if(Array.isArray(b)){const cd=el_('code');cd.textContent=b[1];const cp=el_('button','gcp','Copy');cp.onclick=()=>{try{navigator.clipboard.writeText(b[1]);cp.textContent=T('Copied')}catch(e){}};td.append(cd,cp)}else td.textContent=T(b);tr.append(td);tb.append(tr)}bd.append(tb)}
+  else if(ty==='add'){const b=el_('button','gadd',MYSH?'Your tracker is already linked':c);b.disabled=!!MYSH||!SRV;b.onclick=()=>{window.MSGO=true;guideClose(true);setTimeout(()=>{const m=$('msb');if(m)m.click()},60)};bd.append(b)}}
+ if(!SRV)bd.prepend(el_('p','gnote','This needs a track server. Set one under Settings first.'));
+ v.append(bd);v.hidden=false;bd.scrollTop=0;
+ if(!GOPEN){GOPEN=true;try{history.pushState({u2g:1},'')}catch(e){}}if(typeof lshOpen==='function')lshOpen(false)}
+function guideClose(back){const v=$('u2guide');if(v)v.hidden=true;if(GOPEN){GOPEN=false;try{if(history.state&&history.state.u2g)history.back()}catch(e){}}if(back&&typeof lshOpen==='function')lshOpen(true)}
+addEventListener('popstate',()=>{if(GOPEN){GOPEN=false;const v=$('u2guide');if(v)v.hidden=true;if(typeof lshOpen==='function')lshOpen(true)}});
+window.guideOpen=guideOpen;
 window.camOpen=camOpen;
 })();
 

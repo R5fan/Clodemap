@@ -260,5 +260,36 @@ function camOpen(fi){const FS=CFG.cams||[];if(!FS.length)return;let f=Math.min(f
    for(const b of v.querySelectorAll('[data-f]'))b.onclick=()=>{f=+b.dataset.f;show()};
    clearInterval(CAMT);CAMT=setInterval(()=>{if(v.hidden||document.hidden)return;v.querySelectorAll('.cami img').forEach((im,j)=>{const n=new Image();n.onload=()=>{im.src=n.src};n.src=url(F.c[j])})},60000)};
  v.hidden=false;document.addEventListener('keydown',key);show()}
+// ---- phone tracker guide (Traccar Client), inside Glidar; back returns to the menu ----
+const GUIDE={
+ ph:{t:'Track your glider with your phone',b:()=>[
+  ['p','Where OGN has no receivers, your phone can fill the gaps. The free Traccar Client app sends your position in the background and keeps it while you have no mobile reception, sending it as soon as you do.'],
+  ['h','1. Install Traccar Client'],
+  ['links',[['Android (Google Play)','https://play.google.com/store/apps/details?id=org.traccar.client'],['iPhone (App Store)','https://apps.apple.com/app/traccar-client/id843156974']]],
+  ['h','2. Enter these settings'],
+  ['tbl',[['Server URL',['url',SRV+'/api/phone']],['Device identifier','Your glider\'s registration (e.g. D-KDTS) or FLARM ID'],['Location accuracy','High'],['Frequency','10 seconds'],['Distance and angle','0'],['Offline buffering','On']]],
+  ['h','3. Let it run in the background'],
+  ['p','Android: allow location all the time, and set the app to Unrestricted in the battery settings.'],
+  ['p','iPhone: allow location Always, with Precise Location on.'],
+  ['p','Switch the service on before take-off and off after landing. Your phone points join your glider\'s OGN track.'],
+  ['note','About 1 MB of mobile data per flight hour. A power bank helps on long flights.']]}};
+let GOPEN=false;
+function guideOpen(k){let v=$('u2guide');if(!v){v=document.createElement('div');v.id='u2guide';v.setAttribute('role','dialog');document.body.appendChild(v)}
+ const G=GUIDE[k]||GUIDE.ph,el_=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=T(txt);return e};
+ v.innerHTML='';const hd=el_('div','gh');const bk=el_('button','gbk');bk.textContent='‹ '+T('Settings');bk.onclick=()=>guideClose(true);const x=el_('button','gx');x.textContent='✕';x.setAttribute('aria-label',T('Close'));x.onclick=()=>guideClose(false);hd.append(bk,x);v.append(hd);
+ if(Object.keys(GUIDE).length>1){const tabs=el_('div','gtabs');for(const [kk,g] of Object.entries(GUIDE)){const b=el_('button','',g.t);b.setAttribute('aria-pressed',kk===k);b.onclick=()=>guideOpen(kk);tabs.append(b)}v.append(tabs);}
+ const bd=el_('div','gbody');bd.append(el_('h2','',G.t));
+ for(const [ty,c] of G.b()){
+  if(ty==='p')bd.append(el_('p','',c));else if(ty==='h')bd.append(el_('h3','',c));else if(ty==='note')bd.append(el_('p','gnote',c));
+  else if(ty==='links'){const p=el_('p','glinks');for(const [t,u] of c){const a=el_('a','',t);a.href=u;a.target='_blank';a.rel='noopener';p.append(a)}bd.append(p)}
+  else if(ty==='tbl'){const tb=el_('table');for(const [a,b] of c){const tr=document.createElement('tr');tr.append(el_('td','',a));const td=document.createElement('td');
+    if(Array.isArray(b)){const cd=el_('code');cd.textContent=b[1];const cp=el_('button','gcp','Copy');cp.onclick=()=>{try{navigator.clipboard.writeText(b[1]);cp.textContent=T('Copied')}catch(e){}};td.append(cd,cp)}else td.textContent=T(b);tr.append(td);tb.append(tr)}bd.append(tb)}
+  else if(ty==='add'){const b=el_('button','gadd',MYSH?'Your tracker is already linked':c);b.disabled=!!MYSH||!SRV;b.onclick=()=>{window.MSGO=true;guideClose(true);setTimeout(()=>{const m=$('msb');if(m)m.click()},60)};bd.append(b)}}
+ if(!SRV)bd.prepend(el_('p','gnote','This needs a track server. Set one under Settings first.'));
+ v.append(bd);v.hidden=false;bd.scrollTop=0;
+ if(!GOPEN){GOPEN=true;try{history.pushState({u2g:1},'')}catch(e){}}if(typeof lshOpen==='function')lshOpen(false)}
+function guideClose(back){const v=$('u2guide');if(v)v.hidden=true;if(GOPEN){GOPEN=false;try{if(history.state&&history.state.u2g)history.back()}catch(e){}}if(back&&typeof lshOpen==='function')lshOpen(true)}
+addEventListener('popstate',()=>{if(GOPEN){GOPEN=false;const v=$('u2guide');if(v)v.hidden=true;if(typeof lshOpen==='function')lshOpen(true)}});
+window.guideOpen=guideOpen;
 window.camOpen=camOpen;
 })();
