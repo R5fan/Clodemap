@@ -267,6 +267,7 @@ var X=[
 ['too old','te oud','zu alt','trop ancienne'],
 ['Age of the rain data','Ouderdom van de regendata','Alter der Regendaten','Âge des données de pluie'],
 ['min','min','Min.','min'],
+['All trackers on this server','Alle trackers op deze server','Alle Tracker auf diesem Server','Toutes les balises de ce serveur'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
