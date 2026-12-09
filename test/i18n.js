@@ -219,6 +219,7 @@ var X=[
 ['Palm Alley','Palmenlaan','Palmenallee','Allée des palmiers'],
 ['Airfield, looking east','Vliegveld, kijkt naar het oosten','Flugplatz, Blick nach Osten','Terrain, vers l’est'],
 ['Airfield, looking west','Vliegveld, kijkt naar het westen','Flugplatz, Blick nach Westen','Terrain, vers l’ouest'],
+['Track your glider with your phone','Volg je zweefvliegtuig met je telefoon','Segelflugzeug mit dem Handy verfolgen','Suivre votre planeur avec votre téléphone'],
 ['North-east','Noordoost','Nordost','Nord-est'],
 ['South-west','Zuidwest','Südwest','Sud-ouest'],
 ['Reloaded every minute','Elke minuut vernieuwd','Jede Minute neu geladen','Rechargée chaque minute'],
