@@ -269,6 +269,7 @@ var X=[
 ['min','min','Min.','min'],
 ['All trackers on this server','Alle trackers op deze server','Alle Tracker auf diesem Server','Toutes les balises de ce serveur'],
 ['Only the track server admin can remove this tracker now (tracker page on the server).','Alleen de beheerder van de trackserver kan deze tracker nu verwijderen (trackerpagina op de server).','Nur der Admin des Track-Servers kann diesen Tracker jetzt entfernen (Tracker-Seite auf dem Server).','Seul l’administrateur du serveur peut retirer cette balise (page des balises sur le serveur).'],
+['Took off from','Gestart vanaf','Gestartet in','Parti de'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -436,6 +437,7 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^Took off from (.+)$/,'Gestart vanaf $1','Gestartet in $1','Parti de $1'],
 [/^Glider sector (\w+) · open$/,'Zweefvliegsector $1 · open','Segelflugsektor $1 · offen','Secteur planeur $1 · ouvert'],
 [/^Glider sector (\w+) · closed$/,'Zweefvliegsector $1 · gesloten','Segelflugsektor $1 · geschlossen','Secteur planeur $1 · fermé'],
 [/^Glidar version (.+)$/,'Glidar-versie $1','Glidar-Version $1','Version de Glidar $1'],
