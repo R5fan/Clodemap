@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209170857';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1752"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209174414';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1755"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -260,6 +260,14 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
+
+
+
+
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -325,7 +333,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .u2here{font:700 15px Overpass,sans-serif;padding:4px 0 10px}
 .u2here small{display:block;font:500 12px Overpass,sans-serif;color:var(--mute,#5c6b73)}
 .u2link{border:0;background:none;color:#0e7c86;font:700 14px Overpass,sans-serif;padding:10px 0;cursor:pointer}
-body.u2card #u2sheet,body.u2card #u2strip,body.u2card .simbar{display:none!important}
+body.u2card #u2strip,body.u2card .simbar{display:none!important}
 body.cardopen:not(.u2card) .simbar{display:block!important}
 /* replay: one timeline above the sheet */
 body .simbar,body .simbar.col{display:block!important;position:absolute!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(var(--u2sh) + 10px)!important;width:auto!important;border:0!important;border-radius:18px!important;padding:10px 12px 8px!important;box-shadow:0 4px 18px rgba(0,0,0,.18)!important;z-index:34!important;background:var(--land)!important}
@@ -452,9 +460,35 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 #u2guide .gadd{display:block;width:100%;margin:20px 0 8px;min-height:48px;border:0;border-radius:12px;background:#0b7285;color:#fff;font:700 16px Overpass,sans-serif}
 #u2guide .gadd:disabled{opacity:.5}
 #lsh .glk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px}#lsh .glk span{order:-1;font-size:13px;color:var(--mute);margin-right:2px}#lsh .glk button{border:1px solid var(--line);background:transparent;color:#0b57d0;border-radius:14px;padding:4px 12px;font:700 13px Overpass,sans-serif}
-#u2rt{position:absolute;z-index:33;right:68px;bottom:calc(var(--u2sh) + 16px);pointer-events:none;display:flex;align-items:center;gap:6px;font:700 11px Overpass,sans-serif;padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.9);color:#13242e;box-shadow:0 1px 4px rgba(0,0,0,.25)}#u2rt[hidden]{display:none}#u2rt i{width:76px;height:8px;border-radius:4px;background:linear-gradient(90deg,#78b2fa,#4891f5,#2563eb,#1d40af,#1e207d,#581c87,#aa1eb4)}body.u2sim:not(.u2open) #u2rt{bottom:calc(var(--u2sh) + var(--u2tl,170px) + 22px)}html[data-theme=dark] #u2rt{background:rgba(19,36,46,.9);color:#eef2f4}
 .orleg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;color:var(--mute,#5c6b73);margin:0 0 6px}.orleg span{display:inline-flex;align-items:center;gap:4px}.orleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .orleg .orf{display:inline-flex;align-items:center;gap:5px;padding:4px 10px!important;min-height:32px;font-size:13px}.orleg .orf small{color:var(--mute,#5c6b73);font-weight:600}.orleg .orf[aria-pressed=true] small{color:inherit}
+
+
+/* ---- bottom line: pills left, buttons right; opened item, card or timeline above the pills; scales lined up on the left ---- */
+#u2tabs{position:absolute;z-index:34;left:10px;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:0!important;margin:0;max-width:calc(100% - 84px);flex-wrap:nowrap}
+#u2tabs button{flex:0 0 auto!important;height:30px!important;padding:0 13px!important;border-radius:15px!important;font:700 12.5px Overpass,sans-serif!important;background:color-mix(in srgb,var(--land) 94%,transparent)!important;color:var(--ink)!important;box-shadow:0 1px 6px rgba(0,0,0,.22);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important}
+#u2tabs button[aria-selected=true]{background:var(--ink)!important;color:var(--land)!important;border-color:var(--ink)!important}
+#u2sheet:not(.open){display:none!important}
+#u2sheet.open{left:8px;right:8px;bottom:calc(42px + env(safe-area-inset-bottom));border-radius:18px;padding-bottom:6px;box-shadow:0 4px 22px rgba(0,0,0,.22)}
+@media (min-width:700px) and (orientation:landscape){#u2sheet.open{right:auto;width:440px}}
+#u2sheet .u2grab{display:none!important}
+#u2sheet .u2ph{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 4px 16px;flex:none}#u2sheet .u2ph b{font:800 16px Overpass,sans-serif}
+#u2sheet .u2px{border:0;background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:16px;cursor:pointer}
+.mapbox .fabs,body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2fb,6px) + env(safe-area-inset-bottom))!important}
+body .simbar,body .simbar.col{bottom:calc(42px + env(safe-area-inset-bottom))!important}
+body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(42px + env(safe-area-inset-bottom))!important}
+@media (min-width:700px) and (orientation:landscape){body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(42px + env(safe-area-inset-bottom))!important;margin:0}}
+#u2bl{position:absolute;z-index:33;left:10px;bottom:calc(var(--u2lb,46px) + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;pointer-events:none;max-width:calc(100% - 84px)}
+#u2bl>*{position:static!important;pointer-events:auto}
+#u2rt,#u2hl,#u2wl{display:flex;align-items:center;gap:6px;font:700 11px Overpass,sans-serif;padding:4px 9px;border-radius:12px;background:color-mix(in srgb,var(--land) 92%,transparent);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none!important}
+#u2rt[hidden],#u2hl[hidden],#u2wl[hidden]{display:none!important}
+#u2rt i,#u2hl i,#u2wl i{width:76px;height:8px;border-radius:4px;flex:none}
+#u2rt i{background:linear-gradient(90deg,#78b2fa,#4891f5,#2563eb,#1d40af,#1e207d,#581c87,#aa1eb4)}
+#u2hl i{background:linear-gradient(90deg,#2b5fd9,#7fa6f0,rgba(255,255,255,.2),#f7b500,#e2341d)}
+#u2rt span,#u2hl span,#u2wl span{white-space:nowrap}
+.wlab{font:700 11px Overpass,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+#u2wc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}#u2wc[hidden]{display:none}
+#u2wl i{background:linear-gradient(90deg,#5840aa,#4c5ccd,#4086d6,#48b4be,#6ecd8c,#dce15a,#f5a546,#e14b3c,#be288c)}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -798,6 +832,7 @@ function draw(){
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:IG?.4:.85}))}}
  drawSat();
  if(RAINDRAW)RAINDRAW();
+ if(WINDDRAW)WINDDRAW();
  if(FCF&&FCD&&FCD.fields)drawFc();
  RG=el('g',{});g.appendChild(RG);
  const RF=D.ref||{};
@@ -1093,16 +1128,18 @@ function scaleIn(root){const u=vb.w/SVW();for(const d of root.querySelectorAll('
  for(const t of root.querySelectorAll('.sc')){t.style.fontSize=((t.classList.contains('ring')?14:t.classList.contains('aslab')||t.classList.contains('lvl')?11:t.classList.contains('reflab')||t.classList.contains('aflab')||t.classList.contains('aslab2')?12:14)*u)+'px';t.style.strokeWidth=(t.classList.contains('lab')?4:3)*u;if(t.dataset.dx){if(!t.dataset.x){t.dataset.x=t.getAttribute('x');t.dataset.y=t.getAttribute('y')}t.setAttribute('x',+t.dataset.x+t.dataset.dx*u);t.setAttribute('y',+t.dataset.y+t.dataset.dy*u)}}}
 // live updates (every 5 s, every second in a fast replay) only rebuild the aircraft layer, not the whole map
 function liveRedraw(){if(!g||!vb)return;drawLive();const lg=g.querySelector('#lvg');if(lg)scaleIn(lg);SCN=null}
+// with clouds or rain on, tracks get a dark edge and fade less, so they stay readable over white cloud and blue rain
+const WXON=()=>!!((typeof CL!=='undefined'&&CL)||(typeof RAIN!=='undefined'&&RAIN));
 function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v=>v.toFixed(3),pl=a=>{const q=a.map(p=>P(p[1],p[2]));let d='M'+f(q[0][0])+','+f(q[0][1]);for(let i=0;i<q.length-1;i++){const p0=q[i-1]||q[i],p1=q[i],p2=q[i+1],p3=q[i+2]||p2;d+=` C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])},${f(p2[1])}`}return d},
   // split at reception gaps (> 2 min): smooth curves only within each run, gaps as straight dotted lines
   trk_=(pts,at,gap)=>{let a=0;for(let i=1;i<=pts.length;i++){if(i===pts.length||pts[i][0]-pts[i-1][0]>120e3){const run=pts.slice(a,i);if(run.length>1)gg.appendChild(el('path',Object.assign({d:pl(run),fill:'none','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},at)));
    if(i<pts.length&&gap){const q0=P(pts[i-1][1],pts[i-1][2]),q1=P(pts[i][1],pts[i][2]);gg.appendChild(el('path',Object.assign({d:`M${f(q0[0])},${f(q0[1])}L${f(q1[0])},${f(q1[1])}`,fill:'none','vector-effect':'non-scaling-stroke','stroke-linecap':'round'},at,{'stroke-dasharray':'1 6','stroke-width':(+at['stroke-width']||2)*1.1})))}a=i}}};
  for(const o of LD){const h=TH(o.id);if(!h||h.length<2)continue;const sel=o.id===LSEL,fav=LFAV.has(o.id)||o.id===OWN;
   let pts=sel||fav||LTRK==='all'?h:LTRK==='off'?[]:h.filter(p=>p[0]>now-600e3);if(!sel&&pts.length>400){const k=Math.ceil(pts.length/400);pts=pts.filter((p,i)=>i%k===0||i===pts.length-1)}if(pts.length<2)continue;
-  if(sel){trk_(pts,{stroke:'#fff','stroke-width':5},false);trk_(pts,{stroke:lcol(o),'stroke-width':2.6},true)}
+  if(sel){if(WXON())trk_(pts,{stroke:'#13242e','stroke-width':7,opacity:.35},false);trk_(pts,{stroke:'#fff','stroke-width':5},false);trk_(pts,{stroke:lcol(o),'stroke-width':2.6},true)}
   else{const span=Math.max(60e3,LTRK==='all'||fav?now-pts[0][0]:600e3),N=Math.min(10,pts.length-1),cl=lcol(o);
    for(let c=0;c<N;c++){const a=Math.floor(c*(pts.length-1)/N),b=Math.floor((c+1)*(pts.length-1)/N);if(b<=a)continue;const ch=pts.slice(a,b+1),age=now-ch[ch.length-1][0];
-    trk_(ch,{stroke:cl,'stroke-width':1.7,opacity:(0.06+0.69*Math.max(0,1-age/span)).toFixed(2)},true)}}
+    const op=(WXON()?0.3:0.06)+(WXON()?0.6:0.69)*Math.max(0,1-age/span);if(WXON())trk_(ch,{stroke:'#13242e','stroke-width':3.4,opacity:(op*.45).toFixed(2)},false);trk_(ch,{stroke:cl,'stroke-width':1.7,opacity:op.toFixed(2)},true)}}
   if(sel&&LXP){const w=wgGet(o.id);if(w&&w.r&&w.d>=5){const q=w.r.map(p=>P(p[1],p[2]));gg.appendChild(el('path',{d:'M'+q.map(a=>a[0].toFixed(3)+','+a[1].toFixed(3)).join('L'),fill:'none',stroke:'#212529','stroke-width':1.8,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke'}));
    q.forEach((a,i)=>gg.appendChild(el('circle',{cx:a[0],cy:a[1],r:1,'data-r':i==0||i==q.length-1?4:3,class:'dot',fill:i==0?'#2b8a3e':i==q.length-1?'#c92a2a':'#212529',stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke'})))}}}
  for(const o of [...LD].filter(o=>SIM||o.id!==OWN||o.id===LSEL).sort((a,b)=>(LFAV.has(a.id)||a.id===LSEL)-(LFAV.has(b.id)||b.id===LSEL))){const[x,y]=P(o.la,o.lo),fav=LFAV.has(o.id),sel=o.id===LSEL,c=lcol(o),gnd=o.sp<30,old=o.gone||((o.age>60||gnd)&&!fav&&!sel);
@@ -1291,7 +1328,7 @@ async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(coarse===undefin
  const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw()}
 document.documentElement.classList.toggle('eu',!!(CFG.home&&CFG.home[0]>35));
 function terrSet(v){TERR=v;document.documentElement.classList.toggle('terron',v);try{localStorage.setItem('terr',v?'1':'0')}catch(e){}if(!v){TIMG=TOV=null;draw()}else terrLoad()}
-var RAINDRAW=null,RAINLD=0;
+var RAINDRAW=null,RAINLD=0,WINDDRAW=null;
 // glider sectors (Namibia): open or closed, kept on this device. Northern sectors closed until someone opens them.
 let GSEC=(()=>{try{return JSON.parse(localStorage.getItem('gsec')||'{}')}catch(e){return{}}})();
 const gsecKey=z=>(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'');
@@ -1564,6 +1601,14 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
+
+
+
+
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1603,6 +1648,11 @@ const strip=document.createElement('div');strip.id='u2strip';strip.hidden=true;m
 const sh=document.createElement('div');sh.id='u2sheet';
 sh.innerHTML=`<button class="u2grab" aria-label="Open or close"></button><div id="u2tabs" role="tablist"><button role="tab" data-u2t="tr" aria-selected="false">${T('Traffic')}</button><button role="tab" data-u2t="th" aria-selected="false">${T('Thermals')}</button><button role="tab" data-u2t="as" aria-selected="false">${T('Airspace')}</button></div><div class="u2pane" data-u2p="tr" hidden></div><div class="u2pane" data-u2p="th" hidden></div><div class="u2pane" data-u2p="as" hidden></div>`;
 mb.appendChild(sh);
+// the tab buttons live outside the sheet as small pills at the bottom; the sheet opens above them with only that item
+{const tbs=sh.querySelector('#u2tabs');mb.appendChild(tbs);sh.querySelector('.u2grab').insertAdjacentHTML('afterend','<div class="u2ph"><b></b><button class="u2px" aria-label="Close">✕</button></div>');}
+// bottom-left stack: status strip, map scales, credits — lined up above the pills
+const bl=document.createElement('div');bl.id='u2bl';mb.appendChild(bl);bl.appendChild(strip);
+const hleg=document.createElement('div');hleg.id='u2hl';hleg.hidden=true;hleg.innerHTML=`<i></i><span>${T('Climbs: rarer → more often')}</span>`;bl.appendChild(hleg);
 const pane=k=>sh.querySelector(`[data-u2p="${k}"]`);
 const tl=$('tlc');if(tl)pane('tr').appendChild(tl);
 const fbar=document.querySelector('.fbar');
@@ -1613,14 +1663,21 @@ thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legen
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
 $('u2leg').onclick=()=>{const s=$('sheet');if(s)s.hidden=false};
 let TAB=null;
-function setTab(k,open){TAB=k;for(const b of sh.querySelectorAll('[data-u2t]'))b.setAttribute('aria-selected',b.dataset.u2t===k);for(const p of sh.querySelectorAll('.u2pane'))p.hidden=p.dataset.u2p!==k;
+function setTab(k,open){TAB=k;{const n={tr:'Traffic',th:'Thermals',as:'Airspace'}[k];const hb=sh.querySelector('.u2ph b');if(hb)hb.textContent=T(n)}if(open)for(const i of ['lvc','det','wpc']){const e=$(i);if(e&&!e.hidden){const x=e.querySelector('.x');if(x)x.click();else e.hidden=true}}for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.setAttribute('aria-selected',!!open&&b.dataset.u2t===k);for(const p of sh.querySelectorAll('.u2pane'))p.hidden=p.dataset.u2p!==k;
  sh.classList.toggle('open',!!open);document.body.classList.toggle('u2open',!!open);if(k==='tr'&&open){if(tl&&tl.hidden)tlOpen(true);else if(typeof tlRender==='function')tlRender(true)}if(k==='as'&&open)asRender();sizeUpd()}
-for(const b of sh.querySelectorAll('[data-u2t]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2t;setTab(k,!(sh.classList.contains('open')&&TAB===k))};
-sh.querySelector('.u2grab').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',!sh.classList.contains('open'))};
+for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2t;setTab(k,!(sh.classList.contains('open')&&TAB===k))};
+sh.querySelector('.u2grab').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',!sh.classList.contains('open'))};sh.querySelector('.u2px').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',false)};
 // the traffic list closes itself when a plane is picked: close the sheet with it
 if(tl)new MutationObserver(()=>{if(tl.hidden&&TAB==='tr'&&sh.classList.contains('open')){sh.classList.remove('open');sizeUpd()}}).observe(tl,{attributes:true,attributeFilter:['hidden']});
-function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);// a card that leaves the right side free (landscape, tablet) doesn't push the buttons up
- const side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,h=document.body.classList.contains('u2fm')?116:cd?(side?0:cd.offsetHeight):(sh.offsetHeight||64);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
+function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);
+ // one bottom line: pills on the left, GPS button on the right. Whatever is open (sheet, card, replay timeline) sits on top of
+ // the pills; buttons and scales then line up just above it. A card on the side (landscape) leaves the right side alone.
+ const PR=42,open=sh.classList.contains('open'),side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,fm=document.body.classList.contains('u2fm');
+ const sb=document.querySelector('.simbar'),sim=document.body.classList.contains('u2sim')&&sb&&sb.offsetHeight&&!open&&!cd;
+ let top=0;if(fm)top=116;else if(open)top=PR+sh.offsetHeight;else if(cd&&!side)top=PR+cd.offsetHeight;else if(sim)top=PR+sb.offsetHeight;
+ const fb=top?top+8:6,lb=top?top+8:PR+4,lbl=cd&&side?Math.max(lb,PR+cd.offsetHeight+8):lb;
+ for(const el_ of [mb,document.documentElement]){el_.style.setProperty('--u2sh',top+'px');el_.style.setProperty('--u2fb',fb+'px');el_.style.setProperty('--u2lb',lbl+'px')}
+ document.documentElement.style.setProperty('--fbh',top+'px');document.documentElement.style.setProperty('--dockh',top+'px')}
 new ResizeObserver(sizeUpd).observe(sh);
 // ---- airspace tab ----
 function myXY(){if(typeof wid!=='undefined'&&wid!==null&&typeof trk!=='undefined'&&trk.length)return trk[trk.length-1];return null}
@@ -1647,7 +1704,7 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
  if(SIM){let st='';if(typeof SIMERR!=='undefined'&&SIMERR)st=`<i style="background:#c62828"></i><span>${T('Track server not reachable, retrying')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD===null&&!DL.size)st=`<span>${T('Waiting for track server…')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)st=`<span>${T('No recorded traffic')}</span>`;else st=`<i style="background:#2e7d32"></i><span>${T('Replay')}</span>`;h=st}
  let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=1)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=1)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
- const tb=sh.querySelector('[data-u2t="tr"]');if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
+ const tb=document.querySelector('#u2tabs [data-u2t="tr"]');{const hl=$('u2hl');if(hl)hl.hidden=!(typeof L!=='undefined'&&L.heat)||document.body.classList.contains('u2fm')}if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
  // strip: radio position + airspace, while GPS is on
  const gi=$('gpsinfo'),on=typeof wid!=='undefined'&&wid!==null&&gi&&!gi.hidden&&gi.textContent;
  strip.hidden=!on||SIM;if(on){const parts=gi.textContent.split(' · '),me=myXY();const as=me&&typeof asHere==='function'?asHere(me[0],me[1]):'';
@@ -1705,6 +1762,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   as:['#6d28d9','<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'],
   terr:['#8a5a2b','<path d="m3 19 6.5-11 4 6.5 2.5-4L21 19z"/>'],
   sat:['#475569','<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11 3.5 3.5 0 0 0 7 18z"/>'],
+  wind:['#0f766e','<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>'],
   rain:['#1d4ed8','<path d="M7 15a4 4 0 0 1 .6-7.95A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 6.95"/><path d="M9 18l-1 3M13 18l-1 3M17 17l-1 3"/>'],
   ol:['#15803d','<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'],
   trk:['#0e7c86','<path d="M4 18c3-6 6 2 9-4s4-6 7-8"/><circle cx="20" cy="6" r="1.6"/>'],
@@ -1725,6 +1783,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   fc:()=>fcSection(),
   sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'True colour','Like a photo from space'],[2,'High detail','Black and white, sharper (500 m)']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'),
+  wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Arrows fly with the wind; the number is km/h.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div><div class="sg3" role="group" aria-label="${T('Wind style')}" style="margin-top:6px">${[['flow','Flow'],['arrows','Arrows']].map(([k,t])=>`<button data-u2ws="${k}" aria-pressed="${WSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`};
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
@@ -1735,6 +1794,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   R('terr',TERR,'Terrain','Shaded relief')+
   R('sat',CM>0,'Cloud cover',satSub(),'sat')+
   R('rain',RAIN,'Rain',rainSub())+
+  R('wind',WIND,'Wind',windSub(),'wind')+
   R('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans','map')+
   R('trk',0,'Glider tracks',trkSub,'trk',1);
  lpop.innerHTML=h;
@@ -1744,6 +1804,8 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  if($('u2leg2'))$('u2leg2').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false);const s_=$('sheet');if(s_)s_.hidden=false};
  for(const b of lpop.querySelectorAll('[data-u2sub]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2sub;LPSUB=LPSUB===k?null:k;lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2trk]'))b.onclick=e=>{e.stopPropagation();LTRK=b.dataset.u2trk;ls.set('lvtrk',LTRK);draw();srvSync();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
@@ -1753,6 +1815,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   else if(k==='terr')terrSet(!TERR);
   else if(k==='sat')await satSet(CM>0?0:1);
   else if(k==='rain')rainSet(!RAIN);
+  else if(k==='wind')windSet(!WIND);
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
 // ---- rain: radar (RainViewer) in Europe, satellite estimate (EUMETSAT) elsewhere ----
@@ -1796,14 +1859,14 @@ async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,
 // rain fades as it gets older (rain moves on within the hour) and is left out after 2 h; a label on the map says when it is from
 const rainAge=()=>RIMG&&RIMG.t?Math.max(0,(performance.timeOrigin+performance.now()-RIMG.t)/60000):null;
 function rainAgeTxt(){const a=rainAge();if(a==null)return null;return{a,txt:a<90?Math.round(a)+'′':(a/60).toFixed(1)+'h',c:a>120?'#8a8a8a':a>45?'#e8892a':'#2e7d32'}}
-function rainTag(){let b=$('u2rt');if(!b){b=document.createElement('div');b.id='u2rt';b.innerHTML='<i></i><span>0.2 → 20+ mm/h</span>';(svg.closest('.mapbox')||document.body).appendChild(b)}
+function rainTag(){let b=$('u2rt');if(!b){b=document.createElement('div');b.id='u2rt';b.innerHTML='<i></i><span>0.2 → 20+ mm/h</span>';($('u2bl')||document.body).appendChild(b)}
  const a=rainAge();b.hidden=!RAIN||a==null||a>120;if(typeof u2upd==='function')u2upd()}
 setInterval(()=>{if(RAIN)rainTag()},60000);
 RAINDRAW=()=>{rainTag();if(!RAIN)return;const ra=rainAge();if(RIMG&&!(ra!=null&&ra>120))g.appendChild(el('image',{href:RIMG.href,x:RIMG.x,y:RIMG.y,width:RIMG.w,height:RIMG.h,preserveAspectRatio:'none',opacity:ra==null||ra<=30?1:Math.max(.35,1-(ra-30)/90*.65),style:'pointer-events:none'}));if(!RIMG||!(vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h))rainSoon()};
 function rainSub(){if(!RAIN)return T(RSRC==='radar'?'Rain radar':'Satellite rain estimate (EUMETSAT, often 1–2 h behind)');if(RAINLD)return T('Loading rain…');const src=RSRC==='radar'?T('Radar')+' · RainViewer':T('Satellite estimate')+' · EUMETSAT';if(!RIMG||!RIMG.t)return src;const age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-RIMG.t)/60000));return src+' · '+age+' '+T('min ago')}
 if(RAIN)setTimeout(()=>rainSet(true),1500);
 // RainViewer asks for a visible credit
-const rcr=document.createElement('a');rcr.id='u2rcr';rcr.href='https://www.rainviewer.com/';rcr.target='_blank';rcr.rel='noopener';rcr.textContent='Weather data by RainViewer';mb.appendChild(rcr);
+const rcr=document.createElement('a');rcr.id='u2rcr';rcr.href='https://www.rainviewer.com/';rcr.target='_blank';rcr.rel='noopener';rcr.textContent='Weather data by RainViewer';($('u2bl')||mb).appendChild(rcr);
 // ---- replay: one timeline ----
 function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)return!!b;b.dataset.u2='1';b.classList.remove('col');
  const sbh=b.querySelector('.sbh'),sbr=b.querySelector('.sbr'),sl=$('sims');if(!sbh||!sbr||!sl)return true;
@@ -1816,13 +1879,13 @@ function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)re
   const c=new Array(n).fill(0);for(const id in SIMD){const seen=new Set();for(const q of SIMD[id].p||[]){const k=Math.floor((q[0]-lo)/st);if(k>=0&&k<n&&!seen.has(k)){seen.add(k);c[k]++}}}
   const m=Math.max(1,...c),cur=Math.floor((+sl.value-lo)/st);b.querySelector('.u2hist').innerHTML=c.map((v,i)=>`<span class="${i<=cur?'p':''}" style="height:${Math.round(v/m*100)}%"></span>`).join('');
   const f=x=>new Date(x).toLocaleTimeString('en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'});const H=3600e3,o=(()=>{const d=new Date(lo);return 0})();ax.innerHTML=[0,1,2,3].map(i=>{const t=lo+(hi-lo)*i/3;return `<span>${f(Math.round(t/H)*H)}</span>`}).join('')}
- new ResizeObserver(()=>document.documentElement.style.setProperty('--u2tl',(b.offsetHeight||0)+'px')).observe(b);
+ new ResizeObserver(()=>{document.documentElement.style.setProperty('--u2tl',(b.offsetHeight||0)+'px');sizeUpd()}).observe(b);
  upd();setInterval(upd,1000);return true}
 if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI())clearInterval(iv)},300)}
 // a plane or field card hides the sheet; the traffic list inside it does not
 {const cu=()=>{document.body.classList.toggle('u2card',['lvc','det','wpc'].some(i=>{const e=$(i);return e&&!e.hidden}));sizeUpd()};const ro=new ResizeObserver(()=>sizeUpd());for(const i of ['lvc','det','wpc']){const e=$(i);if(e)ro.observe(e)}const mo=new MutationObserver(cu);for(const i of ['lvc','det','wpc']){const e=$(i);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})}}
 // guided tour for the new layout
-if(typeof TOUR!=='undefined'){for(const b of sh.querySelectorAll('[data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2area", "Area and status: tap to switch between areas. The dots show whether OGN live traffic and your track server are working, then the number of gliders in view."], ["u2t_tr", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["u2t_th", "Thermals: switch the heatmap on or off, pick the time of day, and let the wind move the thermals to your height."], ["u2t_as", "Airspace: what applies where you are, and the simplified view: no entry, call ATC, or free up to a height."], ["fabY", "Layers: terrain or satellite clouds, outlandings with reach, and more."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: settings, language, your glider, Garmin inReach and the track server."]])}
+if(typeof TOUR!=='undefined'){for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2area", "Area and status: tap to switch between areas. The dots show whether OGN live traffic and your track server are working, then the number of gliders in view."], ["u2t_tr", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["u2t_th", "Thermals: switch the heatmap on or off, pick the time of day, and let the wind move the thermals to your height."], ["u2t_as", "Airspace: what applies where you are, and the simplified view: no entry, call ATC, or free up to a height."], ["fabY", "Layers: terrain or satellite clouds, outlandings with reach, and more."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: settings, language, your glider, Garmin inReach and the track server."]])}
 setTab('tr',false);u2upd();sizeUpd();
 window._u2={setFly,setTab,u2upd,asTest:(la,lo)=>{const p=P(la,lo);return [((D.ref||{}).as||[]).length,asHere(p[0],p[1]),asAt(p[0],p[1],false).length,ASM,L.as,ASLIM]}};
 // ---- webcams: all cameras of a field below each other (two columns on wide screens), refreshed every minute ----
@@ -1872,6 +1935,69 @@ function guideOpen(k){let v=$('u2guide');if(!v){v=document.createElement('div');
 function guideClose(back){const v=$('u2guide');if(v)v.hidden=true;if(GOPEN){GOPEN=false;try{if(history.state&&history.state.u2g)history.back()}catch(e){}}if(back&&typeof lshOpen==='function')lshOpen(true)}
 addEventListener('popstate',()=>{if(GOPEN){GOPEN=false;const v=$('u2guide');if(v)v.hidden=true;if(typeof lshOpen==='function')lshOpen(true)}});
 window.guideOpen=guideOpen;
+
+// ---- wind: forecast arrows from Open-Meteo on a grid over the view, at a chosen height ----
+const WLVS=[['10m','Ground'],['850','1,500 m'],['700','3,000 m'],['600','4,200 m']];
+let WSTY=(()=>{try{return localStorage.getItem('wsty')||'flow'}catch(e){return 'flow'}})();
+let WIND=(()=>{try{return localStorage.getItem('wind')==='1'}catch(e){return false}})(),WLV=(()=>{try{return localStorage.getItem('wlv')||(CFG.home&&CFG.home[0]<0?'700':'850')}catch(e){return '850'}})(),WDATA=null,WREQ=0,WDEB=0,WLD=0;
+function windSub(){if(!WIND)return T('Forecast wind at a chosen height');const lv=(WLVS.find(x=>x[0]===WLV)||WLVS[0])[1];if(WLD)return T('Loading wind…');if(!WDATA)return T(lv);return T(lv)+' · '+new Date(WDATA.t).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' · Open-Meteo'}
+function windSet(v){WIND=v;try{localStorage.setItem('wind',v?'1':'0')}catch(e){}if(v)windLoad();else if(typeof wFlow==='function')wFlow(false);draw();u2upd()}
+// with a track server: one shared grid for the whole area (all heights, refreshed hourly); without: points over the view
+async function windGrid(){const hr=Math.floor(Date.now()/3600e3);if(WDATA&&WDATA.grid&&WDATA.hr===hr&&WDATA.lv===WLV&&WDATA.sty===WSTY)return true;
+ const c=CFG.home,bb=[c[0]-5,c[1]-6,c[0]+5,c[1]+6].map(v=>v.toFixed(2)).join(',');let G=WGRID&&WGRID.hr===hr&&WGRID.bb===bb?WGRID.g:null;
+ if(!G){WLD=Date.now();if(!lpop.hidden)lpRender();const r=await fetch(SRV+'/api/wind?bbox='+bb,{cache:'no-store'});WLD=0;if(!r.ok)throw new Error(r.status);G=await r.json();WGRID={hr,bb,g:G}}
+ const L_=G.lv[WLV];if(!L_)throw new Error('no level');const nx=G.nx,ny=G.ny,d=G.d,p0=P(G.la1,G.lo0),p1=P(G.la1-d,G.lo0+d),dx=p1[0]-p0[0],dy=p1[1]-p0[1];
+ const U=new Float32Array(nx*ny),V=new Float32Array(nx*ny),a=[];for(let k=0;k<nx*ny;k++){const sp=L_.s[k],dr=L_.dir[k];if(sp==null||dr==null)continue;const r_=dr*Math.PI/180;U[k]=-Math.sin(r_)*sp;V[k]=-Math.cos(r_)*sp;
+  const j=Math.floor(k/nx),i=k%nx;if(WSTY!=='flow'&&i%2===0&&j%2===0)a.push([G.la1-j*d,G.lo0+i*d,sp,dr])}
+ WDATA={grid:true,lv:WLV,hr,x:p0[0]-dx/2,y:p0[1]-dy/2,w:nx*dx,h:ny*dy,t:G.t,a,nx,ny,U,V,img:null,sty:WSTY};return true}
+let WGRID=null;
+async function windLoad(){if(!WIND||!vb)return;const hr=Math.floor(Date.now()/3600e3);
+ if(SRV){try{await windGrid();WLD=0;draw();if(!lpop.hidden)lpRender();return}catch(e){WLD=0}}
+ if(WDATA&&WDATA.lv===WLV&&WDATA.hr===hr&&vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h)return;
+ const id=++WREQ,m=.3,x=vb.x-vb.w*m,y=vb.y-vb.h*m,w=vb.w*(1+2*m),h=vb.h*(1+2*m),nx=WSTY==='flow'?10:7,ny=Math.max(4,Math.min(WSTY==='flow'?15:11,Math.round(nx*h/w))),pts=[];
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const px=x+(i+.5)*w/nx,py=y+(j+.5)*h/ny,ll=unP(px,py);pts.push([+ll[0].toFixed(3),+ll[1].toFixed(3)])}
+ const v=WLV==='10m'?['wind_speed_10m','wind_direction_10m']:[`wind_speed_${WLV}hPa`,`wind_direction_${WLV}hPa`];
+ WLD=Date.now();lpRender&&!lpop.hidden&&lpRender();
+ try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p[0]).join(',')}&longitude=${pts.map(p=>p[1]).join(',')}&hourly=${v.join(',')}&wind_speed_unit=kmh&timezone=GMT&forecast_days=2`,{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);let j=await r.json();if(!Array.isArray(j))j=[j];if(id!==WREQ)return;
+  const now=Date.now(),arr=[];let tt=0;
+  const U=new Float32Array(nx*ny),V=new Float32Array(nx*ny);
+  j.forEach((o,k)=>{const H=o.hourly;if(!H)return;let bi=0,bd=1e15;H.time.forEach((t,i)=>{const d=Math.abs(Date.parse(t+'Z')-now);if(d<bd){bd=d;bi=i}});tt=Date.parse(H.time[bi]+'Z');const sp=H[v[0]][bi],dr=H[v[1]][bi];if(sp!=null&&dr!=null){arr.push([pts[k][0],pts[k][1],sp,dr]);const r_=dr*Math.PI/180;U[k]=-Math.sin(r_)*sp;V[k]=-Math.cos(r_)*sp}});
+  WDATA={lv:WLV,hr,x,y,w,h,t:tt,a:arr,nx,ny,U,V,img:null,sty:WSTY}}catch(e){if(id===WREQ)asInfo(T('Could not load wind data. Will try again.'))}
+ if(id===WREQ){WLD=0;draw();if(!lpop.hidden)lpRender()}}
+function windSoon(){if(!WIND)return;clearTimeout(WDEB);WDEB=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){WDEB=setTimeout(f,300);return}windLoad()},600)}
+setInterval(()=>{if(WIND)windLoad()},10*60e3);
+const wcol=s=>s<15?'#64748b':s<30?'#0f766e':s<45?'#d97706':'#dc2626';
+// windy-style: speed as a smooth colour field under the map symbols, and drifting streaks that follow the wind
+const WPAL=[[0,[88,64,170]],[10,[76,92,205]],[20,[64,134,214]],[30,[72,180,190]],[40,[110,205,140]],[55,[220,225,90]],[70,[245,165,70]],[90,[225,75,60]],[120,[190,40,140]]];
+function wpal(s){if(s<=WPAL[0][0])return WPAL[0][1];for(let k=1;k<WPAL.length;k++)if(s<=WPAL[k][0]){const[a,c0]=WPAL[k-1],[b,c1]=WPAL[k],f=(s-a)/(b-a);return c0.map((x,i)=>x+(c1[i]-x)*f)}return WPAL[WPAL.length-1][1]}
+function wAt(X,Y){const D_=WDATA;if(!D_||!D_.U)return null;let fi=(X-D_.x)/D_.w*D_.nx-.5,fj=(Y-D_.y)/D_.h*D_.ny-.5;fi=Math.max(0,Math.min(D_.nx-1.001,fi));fj=Math.max(0,Math.min(D_.ny-1.001,fj));
+ const i=Math.floor(fi),j=Math.floor(fj),a=fi-i,b=fj-j,k=j*D_.nx+i,n=D_.nx;if(D_.nx<2||D_.ny<2)return[D_.U[0],D_.V[0]];
+ const f=A=>(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+n]*(1-a)+A[k+n+1]*a)*b;return[f(D_.U),f(D_.V)]}
+function wImg(){const D_=WDATA;if(D_.img)return D_.img;const W_=D_.nx*12,H_=D_.ny*12,c=document.createElement('canvas');c.width=W_;c.height=H_;const cg=c.getContext('2d'),im=cg.createImageData(W_,H_);
+ for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const w_=wAt(D_.x+(x+.5)/W_*D_.w,D_.y+(y+.5)/H_*D_.h),sp=Math.hypot(w_[0],w_[1]),col=wpal(sp),o=(y*W_+x)*4;im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=170}
+ cg.putImageData(im,0,0);return D_.img=c.toDataURL()}
+let WC=null,WCX=null,WP=[],WRAF=0,WVB='';
+function wFlow(on){if(!WC){WC=document.createElement('canvas');WC.id='u2wc';(svg.parentNode||mb).insertBefore(WC,svg.nextSibling);WCX=WC.getContext('2d')}
+ WC.hidden=!on;if(!on){cancelAnimationFrame(WRAF);WRAF=0;return}if(!WRAF)WRAF=requestAnimationFrame(wTick)}
+function wTick(){WRAF=0;if(!WIND||WSTY!=='flow'||!WDATA||!WDATA.U||document.hidden){if(WIND&&WSTY==='flow')WRAF=requestAnimationFrame(wTick);return}
+ const W_=SVW(),H_=SVH();if(WC.width!==W_||WC.height!==H_){WC.width=W_;WC.height=H_;WP=[]}
+ const key=vb.x.toFixed(3)+vb.y.toFixed(3)+vb.w.toFixed(3);if(key!==WVB){WVB=key;WCX.clearRect(0,0,W_,H_)}
+ const N=Math.round(Math.min(1400,W_*H_/550));while(WP.length<N)WP.push({x:Math.random()*W_,y:Math.random()*H_,a:Math.random()*80|0});
+ WCX.globalCompositeOperation='destination-in';WCX.fillStyle='rgba(0,0,0,.88)';WCX.fillRect(0,0,W_,H_);WCX.globalCompositeOperation='source-over';
+ WCX.strokeStyle='rgba(255,255,255,.9)';WCX.lineWidth=1.2;WCX.beginPath();const sx=vb.w/W_,sy=vb.h/H_;
+ for(const p of WP){const w_=wAt(vb.x+p.x*sx,vb.y+p.y*sy);if(!w_||++p.a>60){p.x=Math.random()*W_;p.y=Math.random()*H_;p.a=0;continue}
+  const k=.045,nx_=p.x+w_[0]*k,ny_=p.y-w_[1]*k;WCX.moveTo(p.x,p.y);WCX.lineTo(nx_,ny_);p.x=nx_;p.y=ny_;if(p.x<0||p.y<0||p.x>W_||p.y>H_){p.x=Math.random()*W_;p.y=Math.random()*H_;p.a=0}}
+ WCX.stroke();WRAF=requestAnimationFrame(wTick)}
+function wLeg(){let b=$('u2wl');if(!b){b=document.createElement('div');b.id='u2wl';b.innerHTML='<i></i><span></span>';($('u2bl')||mb).appendChild(b)}b.hidden=!(WIND&&WDATA)||document.body.classList.contains('u2fm');if(!b.hidden)b.querySelector('span').textContent=T('Wind')+' '+(WLVS.find(x=>x[0]===WLV)||WLVS[0])[1].replace('Ground',T('Ground'))+' · 0 → 90+ km/h'}
+WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA.lv!==WLV||WDATA.sty!==WSTY||WDATA.hr!==Math.floor(Date.now()/3600e3)||(!WDATA.grid&&!(vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h)))windSoon();if(!WDATA)return;
+ if(WSTY==='flow'){if(WDATA.U)g.appendChild(el('image',{href:wImg(),x:WDATA.x,y:WDATA.y,width:WDATA.w,height:WDATA.h,preserveAspectRatio:'none',opacity:.7,style:'pointer-events:none'}));return}
+ const wg=el('g',{class:'wind',style:'pointer-events:none'});
+ for(const[la,lo,sp,dr]of WDATA.a){const[x,y]=P(la,lo),c=wcol(sp),a=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':(dr+180)%360,'data-s':1});
+  a.innerHTML=`<path d="M0,8 L0,-8 M0,-8 L-4,-3 M0,-8 L4,-3" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M0,8 L0,-8 M0,-8 L-4,-3 M0,-8 L4,-3" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/>`;wg.appendChild(a);
+  const t=el('text',{x,y,class:'wlab sc','data-dx':0,'data-dy':20,'text-anchor':'middle',style:`fill:${c}`});t.textContent=Math.round(sp);wg.appendChild(t)}
+ g.appendChild(wg)};
+if(WIND)setTimeout(windLoad,1500);
 window.camOpen=camOpen;
 })();
 
