@@ -205,6 +205,11 @@ var X=[
 ['Satellite estimate','Satellietschatting','Satellitenschätzung','Estimation satellite'],
 ['Rain data could not be loaded. Will try again in 5 min.','Regengegevens konden niet geladen worden. Nieuwe poging over 5 min.','Regendaten konnten nicht geladen werden. Neuer Versuch in 5 Min.','Données de pluie indisponibles. Nouvel essai dans 5 min.'],
 ['GPS: shows where you are; tap again to stop.','GPS: toont waar je bent; tik nogmaals om te stoppen.','GPS: zeigt, wo du bist; nochmals tippen zum Beenden.','GPS : indique où vous êtes ; touchez à nouveau pour arrêter.'],
+['Glider sectors','Zweefvliegsectoren','Segelflugsektoren','Secteurs vol à voile'],
+['Open or closed for gliders today. Shown on the map in the glider view.','Vandaag open of gesloten voor zweefvliegers. Op de kaart te zien in de zweefvliegweergave.','Heute für Segelflieger offen oder geschlossen. Auf der Karte in der Segelflugansicht.','Ouverts ou fermés aux planeurs aujourd’hui. Visibles sur la carte en vue planeur.'],
+['Open','Open','Offen','Ouvert'],
+['Closed','Gesloten','Geschlossen','Fermé'],
+['Sector','Sector','Sektor','Secteur'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
@@ -372,6 +377,8 @@ var X=[
 var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
+[/^Glider sector (\w+) · open$/,'Zweefvliegsector $1 · open','Segelflugsektor $1 · offen','Secteur planeur $1 · ouvert'],
+[/^Glider sector (\w+) · closed$/,'Zweefvliegsector $1 · gesloten','Segelflugsektor $1 · geschlossen','Secteur planeur $1 · fermé'],
 [/^Glidar version (.+)$/,'Glidar-versie $1','Glidar-Version $1','Version de Glidar $1'],
 [/^(.+) · last inReach position (.+) ago · shared with everyone on this map$/,'$1 · laatste inReach-positie $2 geleden · gedeeld met iedereen op deze kaart','$1 · letzte inReach-Position vor $2 · mit allen geteilt','$1 · dernière position inReach il y a $2 · partagé avec tous'],
 [/^Filled in the last (\d+) min of tracks from your track server\.$/,'De laatste $1 min tracks aangevuld vanaf je trackserver.','Die letzten $1 Min. Tracks vom Track-Server ergänzt.','Les $1 dernières min de traces complétées depuis votre serveur.'],
