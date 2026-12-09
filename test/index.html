@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209122102';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1739"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209123015';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1739"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -816,7 +816,34 @@ function drawGPS(){const old=svg.querySelector('#gpsg');if(old)old.remove();if(!
  gl.insertBefore(el('line',{x1:0,y1:-6,x2:0,y2:-48,stroke:'#fff','stroke-width':3.5,'vector-effect':'non-scaling-stroke','stroke-linecap':'round'}),gl.firstChild);
  gl.insertBefore(el('line',{x1:0,y1:-6,x2:0,y2:-48,stroke:'#5e1287','stroke-width':1.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':'6 4'}),gl.children[1]);
  gg.appendChild(gl);svg.appendChild(gg);placeGl()}
-function placeLv(){if(!vb)return;const u=vb.w/svg.clientWidth*1.7;for(const e of svg.querySelectorAll('.lv'))e.setAttribute('transform',`translate(${e.dataset.x},${e.dataset.y}) rotate(${e.dataset.r}) scale(${u*(+e.dataset.s||1)})`)}
+function placeLv(){if(!vb)return;const u=vb.w/svg.clientWidth*1.7;for(const e of svg.querySelectorAll('.lv'))e.setAttribute('transform',`translate(${e.dataset.x},${e.dataset.y}) rotate(${e.dataset.r}) scale(${u*(+e.dataset.s||1)})`);if(!LVQ){LVQ=1;requestAnimationFrame(()=>{LVQ=0;lvDeclutter()})}}
+let LVQ=0;
+// glider labels: never on top of each other. Most important first (selected, favourites, own club, then the best climbs);
+// each tries four spots around its glider, then just the callsign, and is left out when there is no room at all
+let LVM=null;
+function lvDeclutter(){const gg=svg.querySelector('#lvg');if(!gg||!vb||!svg.clientWidth)return;const u=vb.w/svg.clientWidth;
+ if(!LVM){LVM=document.createElement('canvas').getContext('2d');LVM.font='700 11px Overpass,sans-serif'}
+ const ts=[...gg.querySelectorAll('text.lvl')].filter(t=>t.dataset.full);if(!ts.length)return;
+ const ic=[...gg.querySelectorAll('.lv')].map(e=>[(e.dataset.x-vb.x)/u,(e.dataset.y-vb.y)/u]);
+ const box=[],hit=(a,ox,oy)=>{for(const b of box)if(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1])return true;for(const c of ic)if(Math.abs(c[0]-ox)+Math.abs(c[1]-oy)>1&&c[0]>a[0]-11&&c[0]<a[2]+11&&c[1]>a[1]-11&&c[1]<a[3]+11)return true;return false};
+ ts.sort((a,b)=>(a.dataset.pr-b.dataset.pr)||(b.dataset.vz-a.dataset.vz));
+ const W=svg.clientWidth,H=svg.clientHeight;
+ for(const t of ts){const bx=+(t.dataset.x||t.getAttribute('x')),by=+(t.dataset.y||t.getAttribute('y'));if(!t.dataset.x){t.dataset.x=bx;t.dataset.y=by}
+  const px=(bx-vb.x)/u,py=(by-vb.y)/u,must=+t.dataset.pr<=1;
+  if(px<-150||px>W+150||py<-50||py>H+50){t.style.display='none';continue}
+  let done=false;
+  for(const txt of t.dataset.short&&!must?[t.dataset.full,t.dataset.short]:[t.dataset.full]){const w=LVM.measureText(txt).width+2,h=12;
+   for(const [dx,dy,end] of [[9,-7,0],[9,13,0],[-9,-7,1],[-9,13,1]]){const x0=end?px+dx-w:px+dx,a=[x0,py+dy-h+2,x0+w,py+dy+2];
+    if(!must&&hit(a,px,py))continue;box.push(a);t.textContent=txt;t.style.display='';t.setAttribute('text-anchor',end?'end':'start');t.dataset.dx=dx;t.dataset.dy=dy;
+    t.setAttribute('x',bx+dx*u);t.setAttribute('y',by+dy*u);t.style.fontSize=11*u+'px';t.style.strokeWidth=3*u;done=true;break}
+   if(done)break}
+  if(!done)t.style.display='none'}
+ // place names that sit under a glider or its label step aside while the traffic is there
+ const sr=svg.getBoundingClientRect(),ob=box.concat(ic.map(c=>[c[0]-11,c[1]-11,c[0]+11,c[1]+11]));
+ for(const t of g.querySelectorAll('text.reflab,text.aflab')){if(t.style.display==='none'){if(t.style.visibility)t.style.visibility='';continue}
+  const r=t.getBoundingClientRect();if(!r.width){continue}const a=[r.left-sr.left,r.top-sr.top,r.right-sr.left,r.bottom-sr.top];
+  if(a[2]<0||a[0]>W||a[3]<0||a[1]>H)continue;let h=false;for(const b of ob)if(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]){h=true;break}
+  const v=h?'hidden':'';if(t.style.visibility!==v)t.style.visibility=v}}
 function placeGl(){placeLv();const gl=svg.querySelector('#gl');if(!gl||!vb)return;const u=vb.w/svg.clientWidth*2.0;gl.setAttribute('transform',`translate(${gl.dataset.x},${gl.dataset.y}) rotate(${hdg}) scale(${u})`)}
 const info=document.getElementById('gpsinfo'),gb=document.getElementById('gps'),fb=document.getElementById('fol');
 let GLL=null,PRX=false,PRXK='';
@@ -992,7 +1019,7 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
   ic.addEventListener('click',e=>{e.stopPropagation();LSEL=o.id;draw();lvCard();srvSync()});
   gg.appendChild(ic);
   if(gnd&&!fav&&!sel&&!o.gone)continue;
-  const imp=fav||sel||(typeof isVer==='function'&&isVer(o)),t=el('text',imp?{x,y,class:'lvl sc','data-dx':9,'data-dy':-7}:{x,y,class:'lvl sc','data-dx':9,'data-dy':-7,'data-minw':40});t.setAttribute('style',fav?'fill:'+FAVC:isVer(o)?'fill:'+VERC:'');t.textContent=(o.cn&&!o.cn.startsWith('_')?o.cn+' ':'')+(o.gone?'lost '+agoTxt(o.age):Math.round(o.alt)+'m '+(o.vz>=0?'+':'')+o.vz.toFixed(1));gg.appendChild(t)}
+  const imp=fav||sel||(typeof isVer==='function'&&isVer(o)),t=el('text',{x,y,class:'lvl sc','data-dx':9,'data-dy':-7});t.setAttribute('style',fav?'fill:'+FAVC:isVer(o)?'fill:'+VERC:'');t.textContent=(o.cn&&!o.cn.startsWith('_')?o.cn+' ':'')+(o.gone?'lost '+agoTxt(o.age):Math.round(o.alt)+'m '+(o.vz>=0?'+':'')+o.vz.toFixed(1));t.dataset.full=t.textContent;if(o.cn&&!o.cn.startsWith('_'))t.dataset.short=o.cn;t.dataset.pr=sel?0:fav?1:isVer(o)?2:o.gone?5:old?4:3;t.dataset.vz=o.gone?-99:o.vz;gg.appendChild(t)}
  const old=g.querySelector('#lvg');if(old&&old!==gg){g.insertBefore(gg,old);old.remove()}else g.appendChild(gg);placeLv()}
 // ---- WeGlide Free estimate (distance: start+5 TP+finish, start alt <= finish alt+1000 m; area bonus: FAI 0.3/km, O&R 0.2/km, closed within 1 km) ----
 const WGC={};
