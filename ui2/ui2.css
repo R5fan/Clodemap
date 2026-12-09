@@ -216,3 +216,4 @@ body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(42px + env(safe-a
 #u2rt i{background:linear-gradient(90deg,#78b2fa,#4891f5,#2563eb,#1d40af,#1e207d,#581c87,#aa1eb4)}
 #u2hl i{background:linear-gradient(90deg,#2b5fd9,#7fa6f0,rgba(255,255,255,.2),#f7b500,#e2341d)}
 #u2rt span,#u2hl span{white-space:nowrap}
+.wlab{font:700 11px Overpass,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}

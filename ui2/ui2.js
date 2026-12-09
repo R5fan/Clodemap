@@ -150,6 +150,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   as:['#6d28d9','<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'],
   terr:['#8a5a2b','<path d="m3 19 6.5-11 4 6.5 2.5-4L21 19z"/>'],
   sat:['#475569','<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11 3.5 3.5 0 0 0 7 18z"/>'],
+  wind:['#0f766e','<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>'],
   rain:['#1d4ed8','<path d="M7 15a4 4 0 0 1 .6-7.95A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 6.95"/><path d="M9 18l-1 3M13 18l-1 3M17 17l-1 3"/>'],
   ol:['#15803d','<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'],
   trk:['#0e7c86','<path d="M4 18c3-6 6 2 9-4s4-6 7-8"/><circle cx="20" cy="6" r="1.6"/>'],
@@ -170,6 +171,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   fc:()=>fcSection(),
   sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'True colour','Like a photo from space'],[2,'High detail','Black and white, sharper (500 m)']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'),
+  wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Arrows fly with the wind; the number is km/h.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div></div>`,
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`};
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
@@ -180,6 +182,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   R('terr',TERR,'Terrain','Shaded relief')+
   R('sat',CM>0,'Cloud cover',satSub(),'sat')+
   R('rain',RAIN,'Rain',rainSub())+
+  R('wind',WIND,'Wind',windSub(),'wind')+
   R('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans','map')+
   R('trk',0,'Glider tracks',trkSub,'trk',1);
  lpop.innerHTML=h;
@@ -189,6 +192,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  if($('u2leg2'))$('u2leg2').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false);const s_=$('sheet');if(s_)s_.hidden=false};
  for(const b of lpop.querySelectorAll('[data-u2sub]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2sub;LPSUB=LPSUB===k?null:k;lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2trk]'))b.onclick=e=>{e.stopPropagation();LTRK=b.dataset.u2trk;ls.set('lvtrk',LTRK);draw();srvSync();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
@@ -198,6 +202,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   else if(k==='terr')terrSet(!TERR);
   else if(k==='sat')await satSet(CM>0?0:1);
   else if(k==='rain')rainSet(!RAIN);
+  else if(k==='wind')windSet(!WIND);
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
 // ---- rain: radar (RainViewer) in Europe, satellite estimate (EUMETSAT) elsewhere ----
@@ -317,5 +322,33 @@ function guideOpen(k){let v=$('u2guide');if(!v){v=document.createElement('div');
 function guideClose(back){const v=$('u2guide');if(v)v.hidden=true;if(GOPEN){GOPEN=false;try{if(history.state&&history.state.u2g)history.back()}catch(e){}}if(back&&typeof lshOpen==='function')lshOpen(true)}
 addEventListener('popstate',()=>{if(GOPEN){GOPEN=false;const v=$('u2guide');if(v)v.hidden=true;if(typeof lshOpen==='function')lshOpen(true)}});
 window.guideOpen=guideOpen;
+
+// ---- wind: forecast arrows from Open-Meteo on a grid over the view, at a chosen height ----
+const WLVS=[['10m','Ground'],['850','1,500 m'],['700','3,000 m'],['600','4,200 m']];
+let WIND=(()=>{try{return localStorage.getItem('wind')==='1'}catch(e){return false}})(),WLV=(()=>{try{return localStorage.getItem('wlv')||(CFG.home&&CFG.home[0]<0?'700':'850')}catch(e){return '850'}})(),WDATA=null,WREQ=0,WDEB=0,WLD=0;
+function windSub(){if(!WIND)return T('Forecast wind at a chosen height');const lv=(WLVS.find(x=>x[0]===WLV)||WLVS[0])[1];if(WLD)return T('Loading wind…');if(!WDATA)return T(lv);return T(lv)+' · '+new Date(WDATA.t).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' · Open-Meteo'}
+function windSet(v){WIND=v;try{localStorage.setItem('wind',v?'1':'0')}catch(e){}if(v)windLoad();draw();u2upd()}
+async function windLoad(){if(!WIND||!vb)return;const hr=Math.floor(Date.now()/3600e3);
+ if(WDATA&&WDATA.lv===WLV&&WDATA.hr===hr&&vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h)return;
+ const id=++WREQ,m=.3,x=vb.x-vb.w*m,y=vb.y-vb.h*m,w=vb.w*(1+2*m),h=vb.h*(1+2*m),nx=7,ny=Math.max(4,Math.min(11,Math.round(nx*h/w))),pts=[];
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const px=x+(i+.5)*w/nx,py=y+(j+.5)*h/ny,ll=unP(px,py);pts.push([+ll[0].toFixed(3),+ll[1].toFixed(3)])}
+ const v=WLV==='10m'?['wind_speed_10m','wind_direction_10m']:[`wind_speed_${WLV}hPa`,`wind_direction_${WLV}hPa`];
+ WLD=Date.now();lpRender&&!lpop.hidden&&lpRender();
+ try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p[0]).join(',')}&longitude=${pts.map(p=>p[1]).join(',')}&hourly=${v.join(',')}&wind_speed_unit=kmh&timezone=GMT&forecast_days=2`,{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);let j=await r.json();if(!Array.isArray(j))j=[j];if(id!==WREQ)return;
+  const now=Date.now(),arr=[];let tt=0;
+  j.forEach((o,k)=>{const H=o.hourly;if(!H)return;let bi=0,bd=1e15;H.time.forEach((t,i)=>{const d=Math.abs(Date.parse(t+'Z')-now);if(d<bd){bd=d;bi=i}});tt=Date.parse(H.time[bi]+'Z');const sp=H[v[0]][bi],dr=H[v[1]][bi];if(sp!=null&&dr!=null)arr.push([pts[k][0],pts[k][1],sp,dr])});
+  WDATA={lv:WLV,hr,x,y,w,h,t:tt,a:arr}}catch(e){if(id===WREQ)asInfo(T('Could not load wind data. Will try again.'))}
+ if(id===WREQ){WLD=0;draw();if(!lpop.hidden)lpRender()}}
+function windSoon(){if(!WIND)return;clearTimeout(WDEB);WDEB=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){WDEB=setTimeout(f,300);return}windLoad()},600)}
+setInterval(()=>{if(WIND)windLoad()},10*60e3);
+const wcol=s=>s<15?'#64748b':s<30?'#0f766e':s<45?'#d97706':'#dc2626';
+WINDDRAW=()=>{if(!WIND)return;if(!WDATA||WDATA.lv!==WLV||!(vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h))windSoon();if(!WDATA)return;
+ const wg=el('g',{class:'wind',style:'pointer-events:none'});
+ for(const[la,lo,sp,dr]of WDATA.a){const[x,y]=P(la,lo),c=wcol(sp),a=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':(dr+180)%360,'data-s':1});
+  a.innerHTML=`<path d="M0,8 L0,-8 M0,-8 L-4,-3 M0,-8 L4,-3" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M0,8 L0,-8 M0,-8 L-4,-3 M0,-8 L4,-3" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/>`;wg.appendChild(a);
+  const t=el('text',{x,y,class:'wlab sc','data-dx':0,'data-dy':20,'text-anchor':'middle',style:`fill:${c}`});t.textContent=Math.round(sp);wg.appendChild(t)}
+ g.appendChild(wg)};
+if(WIND)setTimeout(windLoad,1500);
 window.camOpen=camOpen;
 })();
