@@ -36,7 +36,8 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     e.respondWith((async () => {
       try {
-        const r = await fetch(req);
+        // always ask the server whether the page changed (the browser may otherwise reuse a copy for up to 10 min)
+        const r = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
         if (r.ok) (await caches.open(CACHE)).put(key, r.clone());
         return r;
       } catch (err) {

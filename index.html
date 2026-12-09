@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209071643';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1737"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209111350';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1738"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -732,7 +734,10 @@ function draw(){
    else at={fill:'transparent',stroke:'#3d5a80','stroke-width':1.3,'stroke-dasharray':'6 5','stroke-opacity':.8};
    const pg=el('polygon',{points:z.p.join(','),...at,'vector-effect':'non-scaling-stroke',style:'cursor:pointer'});pg.addEventListener('click',tap);g.appendChild(pg)}
   for(const z of zs){const k=asCat(z),l=asLim(z),gi=inA(l);if(!z.l)continue;const t=el('text',{x:z.l[0],y:z.l[1],class:'aslab2 sc '+(k==='no'?'asno':k==='rmz'?'asrmz':k==='tmz'?'astmz':gi?'ascall':'asfree'),'data-minw':asSize(z)*4,'text-anchor':'middle'});
-   if(asClr(z)){t.textContent='✓ cleared today';t.setAttribute('class','aslab2 sc asclr')}else t.textContent=k==='rmz'?(gi?'RMZ · radio':'↑ RMZ '+l.lo.s)+(l.fq?' '+l.fq:''):k==='tmz'?(gi?'TMZ · transponder':'↑ TMZ '+l.lo.s):k==='no'?(gi?'No entry':'↑ '+l.lo.s):(gi?(z.c==='RMZ'?'RMZ':z.c==='TMZ'?'TMZ':z.c==='CTR'?'CTR':'Call')+(l.fq?' · '+l.fq:z.c==='TMZ'?' · transponder':''):'↑ '+l.lo.s+(l.fq?' · '+l.fq:''));g.appendChild(t)}}
+   if(asClr(z)){t.textContent='✓ cleared today';t.setAttribute('class','aslab2 sc asclr')}else t.textContent=k==='rmz'?(gi?'RMZ · radio':'↑ RMZ '+l.lo.s)+(l.fq?' '+l.fq:''):k==='tmz'?(gi?'TMZ · transponder':'↑ TMZ '+l.lo.s):k==='no'?(gi?'No entry':'↑ '+l.lo.s):(gi?(z.c==='RMZ'?'RMZ':z.c==='TMZ'?'TMZ':z.c==='CTR'?'CTR':'Call')+(l.fq?' · '+l.fq:z.c==='TMZ'?' · transponder':''):'↑ '+l.lo.s+(l.fq?' · '+l.fq:''));g.appendChild(t)}
+  // glider sectors: always shown in the glider view, open (green) or closed (red), as set in the Airspace tab
+  for(const z of RF.as){if(!z.gld)continue;const op=gsecOpen(z),col=op?'#2e8b3a':'#c62828';const pg=el('polygon',{points:z.p.join(','),fill:op?'transparent':'#c62828','fill-opacity':op?0:.05,stroke:col,'stroke-width':1.8,'vector-effect':'non-scaling-stroke','stroke-dasharray':'10 5',opacity:.9,style:'cursor:pointer'});pg.addEventListener('click',tap);g.appendChild(pg);
+   if(z.l){const nm=(z.n.match(/Sector\s+(\w+)/)||[])[1]||'';const t=el('text',{x:z.l[0],y:z.l[1],class:'aslab2 sc '+(op?'asfree':'asno'),'data-minw':asSize(z)*4,'text-anchor':'middle'});t.textContent=(op?'Glider sector '+nm+' · open':'Glider sector '+nm+' · closed');g.appendChild(t)}}}
  else if(L.as&&RF.as)for(const z of RF.as){const col=z.gld?'#2e8b3a':/^(R|P|Q|D)$/.test(z.c)?'#c8323c':'#2a5fc8';const pg=el('polygon',{points:z.p.join(','),fill:z.gld?'transparent':col,'fill-opacity':z.gld?0:.06,stroke:col,'stroke-width':z.gld?1.6:1.3,'vector-effect':'non-scaling-stroke','stroke-dasharray':z.gld?'10 5':'none',opacity:.85,style:CFG.asTap===false?'pointer-events:none':'cursor:pointer'});if(CFG.asTap!==false)pg.addEventListener('click',e=>{if(moved)return;e.stopPropagation();asInfo(z.n)});g.appendChild(pg)}
  if(L.roads&&RF.roads){for(const r of RF.roads)g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:'#8a6a4a','stroke-width':r[0]===1?2.2:1.1,'vector-effect':'non-scaling-stroke',opacity:.75,'stroke-linecap':'round'}));
   for(const t of RF.towns){const sq=el('circle',{cx:t[2],cy:t[3],'data-r':t[0]===1?4:t[0]===2?3:2,fill:'#4a3a2a',class:'dot','data-minw':[0,1e9,180,70][t[0]]});g.appendChild(sq);const tx=el('text',{x:t[2],y:t[3],class:'reflab sc','data-dx':6,'data-dy':4,'data-minw':[0,1e9,180,70][t[0]]});tx.textContent=t[1];g.appendChild(tx)}}
@@ -1117,7 +1122,7 @@ function cloudLoad(){if(!CL||!vb)return;
  const half=Math.max(250,vb.w*.75,vb.h*.75),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half,a=unP(x,y),b=unP(x+w,y+h);
  const W=Math.min(1600,Math.round(w*2)),H=W;
  const url=`${cbase()}?service=WMS&version=1.3.0&request=GetMap&layers=${CLY[CM]}&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${H}&format=image/jpeg${CT?'&time='+CT:''}`;
- if(url===CREQ)return;CREQ=url;SATLD=Date.now();const im=new Image();im.onload=()=>{if(CREQ!==url)return;SATLD=0;CIMG={href:im.src,x,y,w,h,t:CT,m:CM};draw()};let tr=0;im.onerror=()=>{if(CREQ!==url)return;if(++tr<3){setTimeout(()=>{if(CREQ===url)im.src=url+'&r='+tr},4000*tr)}else{SATLD=0;asInfo('The satellite server is busy. Will try again in 10 min.')}};im.src=url}
+ if(url===CREQ)return;CREQ=url;SATLD=Date.now();const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(CREQ!==url)return;SATLD=0;CIMG={href:cloudOnly(im,CM),x,y,w,h,t:CT,m:CM};draw()};let tr=0;im.onerror=()=>{if(CREQ!==url)return;if(++tr<3){setTimeout(()=>{if(CREQ===url)im.src=url+'&r='+tr},4000*tr)}else{SATLD=0;asInfo('The satellite server is busy. Will try again in 10 min.')}};im.src=url}
 
 // ---- terrain base map: shaded relief with a warm elevation tint (Mapterhorn elevation tiles, decoded in the browser) ----
 let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})();document.documentElement.classList.toggle('terron',TERR);let TIMG=null,TOV=null,TDEB=0,TREQ=0;const TCACHE=new Map();
@@ -1156,7 +1161,22 @@ async function terrLoad(coarse){if(!TERR||!vb||!svg.clientWidth)return;if(coarse
 document.documentElement.classList.toggle('eu',!!(CFG.home&&CFG.home[0]>35));
 function terrSet(v){TERR=v;document.documentElement.classList.toggle('terron',v);try{localStorage.setItem('terr',v?'1':'0')}catch(e){}if(!v){TIMG=TOV=null;draw()}else terrLoad()}
 var RAINDRAW=null,RAINLD=0;
-function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:.85,style:'pointer-events:none'}))}
+// glider sectors (Namibia): open or closed, kept on this device. Northern sectors closed until someone opens them.
+let GSEC=(()=>{try{return JSON.parse(localStorage.getItem('gsec')||'{}')}catch(e){return{}}})();
+const gsecKey=z=>(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'');
+function gsecOpen(z){const k=gsecKey(z);if(k in GSEC)return!!GSEC[k];return!/Sector\s+(N|NE|NW)\b/.test(z.n)}
+function gsecSet(z,v){GSEC[gsecKey(z)]=v;try{localStorage.setItem('gsec',JSON.stringify(GSEC))}catch(e){}draw()}
+// keep only the clouds: bright, colourless pixels stay, the ground (darker or coloured, like the orange desert) becomes see-through
+function cloudOnly(im,m){try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data,lo=m===2?.42:.36,rg=.3;
+ // low sun (morning, evening) makes the whole image dark: brighten by up to 2.5× so the brightest 1 % reaches cloud white
+ const hist=new Uint32Array(256);for(let i=0;i<p.length;i+=16)hist[(p[i]+p[i+1]+p[i+2])/3|0]++;let tot=0,acc=0;for(const v of hist)tot+=v;let p99=255;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>tot*.01){p99=v;break}}
+ const gain=Math.min(2.5,Math.max(1,.8*255/Math.max(1,p99)));
+ for(let i=0;i<p.length;i+=4){const r=Math.min(255,p[i]*gain),g_=Math.min(255,p[i+1]*gain),b=Math.min(255,p[i+2]*gain),mx=Math.max(r,g_,b),mn=Math.min(r,g_,b),L=(r+g_+b)/765,S=mx?(mx-mn)/mx:0;
+  let a=Math.min(1,Math.max(0,(L-lo)/rg))*Math.min(1,Math.max(0,1-(S-.12)/.25));a=a*a*(3-2*a);
+  const w=Math.min(255,Math.round(mx*1.08));p[i]=p[i+1]=p[i+2]=w;p[i+3]=Math.round(a*235)}
+ x.putImageData(d,0,0);return c.toDataURL('image/png')}catch(e){return im.src}}
+function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:.95,style:'pointer-events:none'}))}
 function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(cloudLoad,700)}
 async function satSet(m){if(m===CM)return;CM=m;CL=CM>0;clearInterval(CTI);CT='';CREQ='';satBtn();if(CL){await cloudTime();cloudLoad();CTI=setInterval(async()=>{await cloudTime();CREQ='';cloudLoad()},600000);
  asInfo(/github\.io$|glidar\.org$/.test(location.hostname)?`${CM==2?'Meteosat HD visible image (500 m, black and white).':'Meteosat true-colour image.'} ${CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' local':'latest'} (EUMETSAT). Updates every 10 min.`:'Satellite images are blocked in this preview. Open the GitHub page to see them.')}else{CIMG=null;CREQ='';draw()}}
@@ -1371,6 +1391,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1436,8 +1458,10 @@ function asRender(){const p=pane('as'),RF=(typeof D!=='undefined'&&D&&D.ref)||{}
  if(!RF.as){p.innerHTML=`<p class="u2here">${T('No airspace data for this area.')}</p>`;return}
  p.innerHTML=`<div class="u2here">${asHereHTML()}</div>`+
   `<div class="u2row"><span>${T('Show')}</span><div class="u2seg">${[['glider','Glider view'],['full','Full chart'],['off','Off']].map(([k,t])=>`<button data-u2asm="${k}" aria-pressed="${k==='off'?!L.as:L.as&&ASM===k}">${T(t)}</button>`).join('')}</div></div>`+
+  ((RF.as||[]).some(z=>z.gld)?`<div class="u2row"><span>${T('Glider sectors')}<small>${T('Open or closed for gliders today. Shown on the map in the glider view.')}</small></span></div>`+RF.as.filter(z=>z.gld).map((z,i)=>{const nm=(z.n.match(/Sector\s+(\w+)\s+(FYA\s?\d+)/)||[]);const op=gsecOpen(z);return `<div class="u2row" style="border-top:0;min-height:40px"><span>${esc(nm[1]?T('Sector')+' '+nm[1]:z.n.replace(/^GLD\s*/,'').replace(/\s*Class.*$/,''))} <small style="display:inline">${esc(nm[2]||'')}</small></span><div class="u2seg"><button data-u2gs="${i}" data-v="1" aria-pressed="${op}">${T('Open')}</button><button data-u2gs="${i}" data-v="0" aria-pressed="${!op}">${T('Closed')}</button></div></div>`}).join(''):'')+
   (L.as&&ASM==='glider'?`<div class="u2row"><span>${T('Draw the map for this height')}</span></div><div class="u2seg" style="padding-bottom:8px">${[[0,'Ground'],[1000,'1,000 m'],[1500,'1,500 m'],[2000,'2,000 m'],['gps','GPS']].map(([v,t])=>`<button data-u2ash="${v}" aria-pressed="${ASLIM===v}">${T(t)}</button>`).join('')}</div><p style="margin:4px 0 0;font:500 12px Overpass,sans-serif;color:var(--mute,#5c6b73)">${T('Red hatched: no entry · orange: call ATC · blue dashed: RMZ, radio on · purple dashed: TMZ, transponder on · ↑: free up to that height')}</p>`:'');
  for(const b of p.querySelectorAll('[data-u2asm]'))b.onclick=()=>{const k=b.dataset.u2asm;if((k==='off')===!!L.as){L.as=!L.as;const lb=document.querySelector('[data-l="as"]');if(lb)lb.setAttribute('aria-pressed',L.as)}if(k!=='off'){ASM=k;try{localStorage.setItem('asm',k)}catch(_){}}draw();asRender()};
+ for(const b of p.querySelectorAll('[data-u2gs]'))b.onclick=()=>{const z=RF.as.filter(q=>q.gld)[+b.dataset.u2gs];gsecSet(z,b.dataset.v==='1');asRender()};
  for(const b of p.querySelectorAll('[data-u2ash]'))b.onclick=()=>{ASLIM=b.dataset.u2ash==='gps'?'gps':+b.dataset.u2ash;try{localStorage.setItem('ash',ASLIM)}catch(_){}draw();asRender()}}
 // ---- status in the area button, strip ----
 function inView(o){if(!vb)return true;const q=P(o.la,o.lo);return q[0]>=vb.x&&q[0]<=vb.x+vb.w&&q[1]>=vb.y&&q[1]<=vb.y+vb.h}
