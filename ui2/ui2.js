@@ -147,7 +147,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const head=(t,back)=>`<div class="lph">${back?`<button class="u2back" id="u2lpb" aria-label="${T('Back')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>`:''}<h2>${T(t)}</h2><button id="lpx">${T('Done')}</button></div>`;
  const trkSub=LTRK==='all'?(SRV?'Whole day, from your track server':'Since this device started logging'):LTRK==='10'?'Last 10 minutes behind each plane':'Only the plane you tap';
  const subs={
-  heat:()=>`<div class="lnote">${T('Built from')} ${D?D.n:''} ${T('logged flights')} (${esc(CFG.name)}).${OGN?` ${T('Plus')} ${OGN.nfl} ${T('OGN flights')} (${OGN.from} – ${OGN.to}).`:''} ${T('Not live.')}</div>`+
+  heat:()=>`<div class="lnote">${T('Built from')} ${D?D.n:''} ${T('logged flights')} (${esc(CFG.marker||CFG.name)}).${OGN?` ${T('Plus')} ${OGN.nfl} ${T('OGN flights')} (${OGN.from} – ${OGN.to}).`:''} ${T('Not live.')}</div>`+
    tg('dots',L.dots,'Climbs','Every climb in the data, size = climb rate')+
    tg('spots',L.spots,'Repeat spots','Places where 5+ different flights climbed well within 500 m. Bold = 6+ flights. Sharper than the heatmap, but only where many people fly')+
    tg('tracks',L.tracks,'Past flight tracks','Every logged flight in the statistics')+
@@ -254,7 +254,7 @@ function camOpen(fi){const FS=CFG.cams||[];if(!FS.length)return;let f=Math.min(f
    v.innerHTML=`<div class="camh"><span><b>${esc(T('Webcams'))}</b> · ${esc(F.f)}</span><button class="camx" aria-label="${T('Close')}">✕</button></div>`+
    (FS.length>1?`<div class="camn">${FS.map((x,j)=>`<button data-f="${j}" aria-pressed="${j===f}">${esc(x.f)}</button>`).join('')}</div>`:'')+
    `<div class="caml">${F.c.map(c=>`<figure class="cami"><div class="camw"><img alt="${esc(F.f+' · '+T(c.n))}" loading="lazy"><div class="camst">${T('Loading…')}</div></div><figcaption><b>${esc(T(c.n))}</b>${c.v?`<a href="${c.v}" target="_blank" rel="noopener">${T('Timelapse, last 24 h')}</a>`:''}</figcaption></figure>`).join('')}</div>`+
-   `<div class="camf">${T('New picture every minute')} · <a href="${F.url}" target="_blank" rel="noopener">${esc(F.src)}</a></div>`;
+   `<div class="camf">${T('Reloaded every minute')} · <a href="${F.url}" target="_blank" rel="noopener">${esc(F.src)}</a></div>`;
    v.querySelectorAll('.cami img').forEach((im,j)=>{const st=im.nextElementSibling;im.onload=()=>{st.hidden=true};im.onerror=()=>{st.hidden=false;st.textContent=T('Camera not reachable right now')};im.src=url(F.c[j]);im.onclick=()=>window.open(F.c[j].i,'_blank','noopener')});
    v.querySelector('.camx').onclick=close;
    for(const b of v.querySelectorAll('[data-f]'))b.onclick=()=>{f=+b.dataset.f;show()};
