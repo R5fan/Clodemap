@@ -268,6 +268,7 @@ var X=[
 ['Age of the rain data','Ouderdom van de regendata','Alter der Regendaten','Âge des données de pluie'],
 ['min','min','Min.','min'],
 ['All trackers on this server','Alle trackers op deze server','Alle Tracker auf diesem Server','Toutes les balises de ce serveur'],
+['Only the track server admin can remove this tracker now (tracker page on the server).','Alleen de beheerder van de trackserver kan deze tracker nu verwijderen (trackerpagina op de server).','Nur der Admin des Track-Servers kann diesen Tracker jetzt entfernen (Tracker-Seite auf dem Server).','Seul l’administrateur du serveur peut retirer cette balise (page des balises sur le serveur).'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
