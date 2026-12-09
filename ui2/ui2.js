@@ -84,12 +84,14 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
  if(TAB==='as'&&sh.classList.contains('open')){const hh=pane('as').querySelector('.u2here');if(hh&&(D&&D.ref&&D.ref.as)){const t=asHereHTML();if(hh.innerHTML!==t)hh.innerHTML=t}}
  {const rv=document.getElementById('u2rcr');if(rv)rv.hidden=!(RAIN&&RSRC==='radar')||document.body.classList.contains('u2fm');}
  {const sl=typeof SATLD!=='undefined'?SATLD:0;if(u2upd.sp&&!sl&&typeof lpop!=='undefined'&&!lpop.hidden)lpRender();u2upd.sp=sl}
- $('u2fly').hidden=!(typeof wid!=='undefined'&&wid!==null)||SIM;
+ $('u2fly').hidden=!FLYON||!(typeof wid!=='undefined'&&wid!==null)||SIM;
  if(FLY)flyUpd()}
 if(typeof statUpd==='function'){const su=statUpd;statUpd=function(){const r=su.apply(this,arguments);try{u2upd()}catch(e){}return r}}
 new MutationObserver(()=>u2upd()).observe($('gpsinfo'),{childList:true,characterData:true,subtree:true,attributes:true});
 setInterval(u2upd,3000);{let pt=0;svg.addEventListener('pointerup',()=>{clearTimeout(pt);pt=setTimeout(u2upd,250)});svg.addEventListener('wheel',()=>{clearTimeout(pt);pt=setTimeout(u2upd,400)},{passive:true})}
 // ---- fly mode ----
+// cockpit view is switched off for now: no Fly button, no automatic switch (set FLYON=true to bring it back)
+const FLYON=false;
 let FLY=false,FLYU=null;const LOCK=()=>{try{return localStorage.getItem('u2lock')==='1'}catch(e){return false}};
 const fp=document.createElement('div');fp.id='u2flyp';
 fp.innerHTML=`<div class="u2fh"><span class="u2pos">…</span><button class="u2map">${T('Map')}</button></div><div class="u2kv"><div><span>${T('Above ground')}</span><b class="k1">–</b></div><div><span>${T('Wind')}</span><b class="k2">–</b></div><div class="k3w"><span>${T('Airspace')}</span><b class="k3">–</b></div></div><p class="u2wip">${T('Work in progress: check everything against your instruments and the official chart.')}</p>`;
@@ -97,7 +99,7 @@ mb.appendChild(fp);
 const tiles=document.createElement('div');tiles.id='u2tiles';
 tiles.innerHTML=`<button data-u2f="home"><span class="t1">${T('Home')}</span><b>–</b><small></small></button><button data-u2f="field"><span>${T('Nearest field')}</span><b>–</b><small></small></button><button data-u2f="traffic"><span>${T('Traffic')}</span><b>–</b><small>${T('within 20 km')}</small></button>`;
 mb.appendChild(tiles);
-function setFly(v,user){FLY=v;document.body.classList.toggle('u2fm',v);if(user!=null)FLYU=user?v:null;sizeUpd();if(v)flyUpd()}
+function setFly(v,user){if(!FLYON)v=false;FLY=v;document.body.classList.toggle('u2fm',v);if(user!=null)FLYU=user?v:null;sizeUpd();if(v)flyUpd()}
 fp.querySelector('.u2map').onclick=()=>setFly(false,true);
 $('u2fly').onclick=e=>{e.stopPropagation();setFly(true,true)};
 tiles.querySelector('[data-u2f="traffic"]').onclick=()=>{setFly(false,true);setTab('tr',true)};
@@ -118,7 +120,7 @@ function flyUpd(){const me=myXY(),gi=$('gpsinfo'),gt=gi&&!gi.hidden?gi.textConte
   const nf=tiles.querySelector('[data-u2f="field"] small');if(f&&nf&&!nf.className)nf.textContent=f.o.n||''}
  const tb=tiles.querySelector('[data-u2f="traffic"] b');if(me)tb.textContent=LD.filter(o=>{if(o.gone||o.id===OWN)return false;const q=P(o.la,o.lo);return Math.hypot(q[0]-me[0],q[1]-me[1])<=20}).length;else tb.textContent='–'}
 // automatic switch: airborne (GPS speed over ~50 km/h for 30 s) → fly; landed (under ~20 km/h for 2 min) → map
-let fast=0,slow=0;setInterval(()=>{if(SIM||LOCK()||typeof wid==='undefined'||wid===null||!GLL||Date.now()-GLL.t>15e3){fast=slow=0;return}const sp=GLL.sp||0;
+let fast=0,slow=0;setInterval(()=>{if(!FLYON||SIM||LOCK()||typeof wid==='undefined'||wid===null||!GLL||Date.now()-GLL.t>15e3){fast=slow=0;return}const sp=GLL.sp||0;
  if(sp>14){fast+=5;slow=0}else if(sp<5.5){slow+=5;fast=0}else{slow=0}
  if(!FLY&&fast>=30&&FLYU!==false)setFly(true);if(slow>=120){FLYU=null;if(FLY)setFly(false)}},5000);
 // menu: cockpit view setting
@@ -237,7 +239,7 @@ if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI()
 // a plane or field card hides the sheet; the traffic list inside it does not
 {const cu=()=>{document.body.classList.toggle('u2card',['lvc','det','wpc'].some(i=>{const e=$(i);return e&&!e.hidden}));sizeUpd()};const ro=new ResizeObserver(()=>sizeUpd());for(const i of ['lvc','det','wpc']){const e=$(i);if(e)ro.observe(e)}const mo=new MutationObserver(cu);for(const i of ['lvc','det','wpc']){const e=$(i);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})}}
 // guided tour for the new layout
-if(typeof TOUR!=='undefined'){for(const b of sh.querySelectorAll('[data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2area", "Area and status: tap to switch between areas. The dots show whether OGN live traffic and your track server are working, then the number of gliders in view."], ["u2t_tr", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["u2t_th", "Thermals: switch the heatmap on or off, pick the time of day, and let the wind move the thermals to your height."], ["u2t_as", "Airspace: what applies where you are, and the glider view: no entry, call ATC, or free up to a height."], ["fabY", "Layers: terrain or satellite clouds, outlandings with reach, and more."], ["fabG", "GPS: shows where you are; tap again to stop. In flight Glidar switches to the cockpit view by itself."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: settings, language, your glider, Garmin inReach and the track server."]])}
+if(typeof TOUR!=='undefined'){for(const b of sh.querySelectorAll('[data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2area", "Area and status: tap to switch between areas. The dots show whether OGN live traffic and your track server are working, then the number of gliders in view."], ["u2t_tr", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["u2t_th", "Thermals: switch the heatmap on or off, pick the time of day, and let the wind move the thermals to your height."], ["u2t_as", "Airspace: what applies where you are, and the glider view: no entry, call ATC, or free up to a height."], ["fabY", "Layers: terrain or satellite clouds, outlandings with reach, and more."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: settings, language, your glider, Garmin inReach and the track server."]])}
 setTab('tr',false);u2upd();sizeUpd();
 window._u2={setFly,setTab,u2upd,asTest:(la,lo)=>{const p=P(la,lo);return [((D.ref||{}).as||[]).length,asHere(p[0],p[1]),asAt(p[0],p[1],false).length,ASM,L.as,ASLIM]}};
 })();
