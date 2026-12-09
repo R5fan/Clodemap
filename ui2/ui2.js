@@ -171,7 +171,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   fc:()=>fcSection(),
   sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'True colour','Like a photo from space'],[2,'High detail','Black and white, sharper (500 m)']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'),
-  wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Arrows fly with the wind; the number is km/h.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div><div class="sg3" role="group" aria-label="${T('Wind style')}" style="margin-top:6px">${[['flow','Flow'],['arrows','Arrows']].map(([k,t])=>`<button data-u2ws="${k}" aria-pressed="${WSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
+  wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Flow: colour = speed. Barbs: staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div><div class="sg3" role="group" aria-label="${T('Wind style')}" style="margin-top:6px">${[['flow','Flow'],['arrows','Wind barbs']].map(([k,t])=>`<button data-u2ws="${k}" aria-pressed="${WSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`};
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
@@ -378,12 +378,24 @@ function wTick(){WRAF=0;if(!WIND||WSTY!=='flow'||!WDATA||!WDATA.U||document.hidd
   const k=.045,nx_=p.x+w_[0]*k,ny_=p.y-w_[1]*k;WCX.moveTo(p.x,p.y);WCX.lineTo(nx_,ny_);p.x=nx_;p.y=ny_;if(p.x<0||p.y<0||p.x>W_||p.y>H_){p.x=Math.random()*W_;p.y=Math.random()*H_;p.a=0}}
  WCX.stroke();WRAF=requestAnimationFrame(wTick)}
 function wLeg(){let b=$('u2wl');if(!b){b=document.createElement('div');b.id='u2wl';b.innerHTML='<i></i><span></span>';($('u2bl')||mb).appendChild(b)}b.hidden=!(WIND&&WDATA)||document.body.classList.contains('u2fm');if(!b.hidden)b.querySelector('span').textContent=T('Wind')+' '+(WLVS.find(x=>x[0]===WLV)||WLVS[0])[1].replace('Ground',T('Ground'))+' · 0 → 90+ km/h'}
+// barbs are drawn for the area in view: redraw (once the map stops) when it moves out of that area or the zoom changes a lot
+let WBOX=null,WVT=0;window.WVIEW=()=>{if(!WIND||WSTY==='flow'||!WBOX||!vb)return;if(vb.x>=WBOX.x&&vb.y>=WBOX.y&&vb.x+vb.w<=WBOX.x+WBOX.w&&vb.y+vb.h<=WBOX.y+WBOX.h&&vb.w>WBOX.vw*.6)return;clearTimeout(WVT);WVT=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){WVT=setTimeout(f,250);return}WBOX=null;draw()},250)};
 WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA.lv!==WLV||WDATA.sty!==WSTY||WDATA.hr!==Math.floor(Date.now()/3600e3)||(!WDATA.grid&&!(vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h)))windSoon();if(!WDATA)return;
  if(WSTY==='flow'){if(WDATA.U)g.appendChild(el('image',{href:wImg(),x:WDATA.x,y:WDATA.y,width:WDATA.w,height:WDATA.h,preserveAspectRatio:'none',opacity:.7,style:'pointer-events:none'}));return}
- const wg=el('g',{class:'wind',style:'pointer-events:none'});
- for(const[la,lo,sp,dr]of WDATA.a){const[x,y]=P(la,lo),c=wcol(sp),a=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':(dr+180)%360,'data-s':1});
-  a.innerHTML=`<path d="M0,8 L0,-8 M0,-8 L-4,-3 M0,-8 L4,-3" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M0,8 L0,-8 M0,-8 L-4,-3 M0,-8 L4,-3" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/>`;wg.appendChild(a);
-  const t=el('text',{x,y,class:'wlab sc','data-dx':0,'data-dy':20,'text-anchor':'middle',style:`fill:${c}`});t.textContent=Math.round(sp);wg.appendChild(t)}
+ // traditional wind barbs: the staff points to where the wind comes from; per 5 kt a half feather, per 10 kt a feather,
+ // per 50 kt a flag; feathers on the left in the southern hemisphere. Thin, on a denser grid (grid points and midpoints).
+ WBOX={x:vb.x-vb.w*.1,y:vb.y-vb.h*.1,w:vb.w*1.2,h:vb.h*1.2,vw:vb.w};
+ const wg=el('g',{class:'wind',style:'pointer-events:none'}),sh_=CFG.home&&CFG.home[0]<0?-1:1,pts_=[];
+ if(WDATA.grid&&WDATA.U){const D_=WDATA,st=.5;for(let fj=0;fj<=D_.ny-1;fj+=st)for(let fi=0;fi<=D_.nx-1;fi+=st){const X=D_.x+(fi+.5)*D_.w/D_.nx,Y=D_.y+(fj+.5)*D_.h/D_.ny;
+   if(X<vb.x-vb.w*.1||X>vb.x+vb.w*1.1||Y<vb.y-vb.h*.1||Y>vb.y+vb.h*1.1)continue;const w_=wAt(X,Y);if(!w_)continue;const sp=Math.hypot(w_[0],w_[1]);pts_.push([X,Y,sp,(Math.atan2(-w_[0],-w_[1])*180/Math.PI+360)%360])}}
+ else for(const[la,lo,sp,dr]of WDATA.a){const[x,y]=P(la,lo);pts_.push([x,y,sp,dr])}
+ for(const[x,y,sp,dr]of pts_){const kt=Math.round(sp/1.852/5)*5,a=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':dr,'data-s':.85});let d='';
+  if(kt<3){d='M-2.6,0a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0'}else{const L=14;d=`M0,0L0,${-L}`;let r=kt,yk=-L,fl='';
+   while(r>=50){fl+=`M0,${yk}L${7*sh_},${yk+2}L0,${yk+4}Z`;yk+=5;r-=50}
+   while(r>=10){d+=`M0,${yk}L${7*sh_},${yk-2.5}`;yk+=2.6;r-=10}
+   if(r>=5){if(yk===-L)yk+=2.6;d+=`M0,${yk}L${3.8*sh_},${yk-1.4}`}
+   if(fl)a.dataset.fl=fl;a._fl=fl}
+  a.innerHTML=`<path d="${d}${a._fl||''}" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/><path d="${d}" stroke="#13242e" stroke-width="1.1" stroke-linecap="round" fill="none"/>${a._fl?`<path d="${a._fl}" fill="#13242e" stroke="none"/>`:''}${kt>=3?'<circle r="1.3" fill="#13242e" stroke="#fff" stroke-width=".8"/>':''}`;wg.appendChild(a)}
  g.appendChild(wg)};
 if(WIND)setTimeout(windLoad,1500);
 window.camOpen=camOpen;
