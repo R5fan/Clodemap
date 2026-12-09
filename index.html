@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209141050';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1742"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209152656';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1746"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -236,6 +236,15 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
+
+
+
+
+
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -407,6 +416,27 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 #camv .camn button{flex:none;border:1px solid #3a4a53;background:transparent;color:#eef2f4;border-radius:20px;padding:9px 14px;font:inherit;font-weight:600}
 #camv .camn button[aria-pressed="true"]{background:#eef2f4;color:#0d1418;border-color:#eef2f4}
 #camv .camf{font-size:13px;color:#a9b6bd;flex:none}
+#lsh .chipb{white-space:nowrap;flex:none}
+
+/* tracker guides */
+#u2guide{position:fixed;inset:0;z-index:2900;background:var(--land,#fbfaf3);color:var(--ink,#13242e);display:flex;flex-direction:column;font:15px/1.5 Overpass,system-ui,sans-serif}
+#u2guide[hidden]{display:none}
+#u2guide .gh{display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 6px}
+#u2guide .gbk,#u2guide .gx{border:0;background:light-dark(#eef2ec,#1b2c34);color:inherit;border-radius:12px;min-height:44px;padding:0 14px;font:700 16px Overpass,sans-serif}
+#u2guide .gx{width:44px;padding:0;font-size:20px}
+#u2guide .gtabs{display:flex;gap:8px;padding:4px 12px 8px;overflow-x:auto;flex:none}
+#u2guide .gtabs button{flex:none;border:1px solid var(--line,#ccd);background:transparent;color:inherit;border-radius:20px;padding:8px 14px;font:700 14px Overpass,sans-serif}
+#u2guide .gtabs button[aria-pressed=true]{background:var(--ink,#13242e);color:var(--land,#fff);border-color:var(--ink,#13242e)}
+#u2guide .gbody{flex:1;overflow-y:auto;padding:4px 18px max(24px,env(safe-area-inset-bottom));max-width:640px;width:100%;box-sizing:border-box;margin:0 auto}
+#u2guide h2{font-size:21px;margin:6px 0 8px}#u2guide h3{font-size:16px;margin:18px 0 4px}#u2guide p{margin:6px 0}
+#u2guide .gnote{background:light-dark(#fff4d6,#3a3220);border-radius:10px;padding:9px 12px;font-size:14px}
+#u2guide .glinks{display:flex;flex-wrap:wrap;gap:8px}#u2guide .glinks a{display:inline-block;border:1px solid var(--line,#ccd);border-radius:10px;padding:8px 12px;color:#0b57d0;text-decoration:none;font-weight:600}
+#u2guide table{border-collapse:collapse;width:100%;margin:4px 0}#u2guide td{padding:7px 6px;border-bottom:1px solid var(--line,#dde);vertical-align:top}#u2guide td:first-child{color:var(--mute,#5c6b73);width:40%}
+#u2guide code{font-size:13px;word-break:break-all;background:light-dark(#eef2ec,#1b2c34);padding:2px 6px;border-radius:6px}
+#u2guide .gcp{margin-left:6px;border:1px solid var(--line,#ccd);background:transparent;color:inherit;border-radius:8px;padding:3px 10px;font:600 13px Overpass,sans-serif}
+#u2guide .gadd{display:block;width:100%;margin:20px 0 8px;min-height:48px;border:0;border-radius:12px;background:#0b7285;color:#fff;font:700 16px Overpass,sans-serif}
+#u2guide .gadd:disabled{opacity:.5}
+#lsh .glk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 6px}#lsh .glk span{order:-1;font-size:13px;color:var(--mute);margin-right:2px}#lsh .glk button{border:1px solid var(--line);background:transparent;color:#0b57d0;border-radius:14px;padding:4px 12px;font:700 13px Overpass,sans-serif}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1003,17 +1033,19 @@ function ownDetect(){ownFeed();if(OWNM||wid===null||!GLL||Date.now()-GLL.t>20e3|
 // what the track server says about the linked MapShare (checked when the menu opens)
 let MSST=null,MST=0;
 function msCheck(){if(!MYSH||!SRV||Date.now()-MST<20e3)return;MST=Date.now();fetch(SRV+'/api/mapshare',{cache:'no-store'}).then(r=>r.json()).then(j=>{const x=(j.shares||[]).find(v=>v.name===MYSH.name);MSST=x?{last:x.last_t,err:x.err}:{gone:true};if(!$('lsh').hidden)lshRender()}).catch(()=>{})}
-function msInfo(){if(!MSST)return 'shared with everyone on this map';if(MSST.gone)return 'not active on the track server, so nobody sees it. Link it again.';if(MSST.err)return 'Garmin MapShare error: '+MSST.err;if(!MSST.last)return 'linked, no positions received yet';const a=(Date.now()-MSST.last)/60e3;return 'last inReach position '+(a<90?Math.round(a)+' min':a<2880?Math.round(a/60)+' h':Math.round(a/1440)+' days')+' ago · shared with everyone on this map'}
+function msInfo(){if(!MSST)return 'shared with everyone on this map';if(MSST.gone)return 'not active on the track server, so nobody sees it. Link it again.';if(MSST.err)return (MYSH&&/^spot:/.test(MYSH.name)?'SPOT error: ':'Garmin MapShare error: ')+MSST.err;if(!MSST.last)return 'linked, no positions received yet';const a=(Date.now()-MSST.last)/60e3;return 'last satellite position '+(a<90?Math.round(a)+' min':a<2880?Math.round(a/60)+' h':Math.round(a/1440)+' days')+' ago · shared with everyone on this map'}
 let IRD={},IRT=0,MYSH=(()=>{try{return JSON.parse(localStorage.getItem('myshare')||'null')}catch(e){return null}})();
 // an inReach position is left out when an OGN glider was within 2 km of it at that time (same flight, OGN is better)
 function irCovered(q,list){for(const o of list||LD){if(o.ir)continue;const h=TH(o.id);if(!h||!h.length)continue;let b=null,bd=1e15;for(let k=h.length-1;k>=0;k--){const d=Math.abs(h[k][0]-q[0]);if(d<bd){bd=d;b=h[k]}if(h[k][0]<q[0]-400e3)break}
  if(b&&bd<=360e3&&Math.hypot((b[1]-q[1])*111.2,(b[2]-q[2])*111.2*Math.cos(q[1]*Math.PI/180))<2+bd/1000*0.04)return true}return false}
 function irObj(dev,v,now){const a=v.p,q=a[a.length-1],o=a.length>1?a[a.length-2]:q,dt=(q[0]-o[0])/1000||1,dy=(q[1]-o[1])*111200,dx=(q[2]-o[2])*111200*Math.cos(q[1]*Math.PI/180);
- return{id:dev,dev:'',la:q[1],lo:q[2],alt:q[3],age:Math.round((now-q[0])/1000),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:a.length>1?Math.round(Math.hypot(dx,dy)/dt*3.6):0,vz:0,ty:1,reg:v.r||'inReach',cn:'',rx:'',ir:true,irm:v.m||'inReach'}}
+ return{id:dev,dev:'',la:q[1],lo:q[2],alt:(a.slice().reverse().find(p=>p[3]>0)||q)[3],age:Math.round((now-q[0])/1000),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:a.length>1?Math.round(Math.hypot(dx,dy)/dt*3.6):0,vz:0,ty:1,reg:v.r||'inReach',cn:'',rx:'',ir:true,irm:v.m||'inReach'}}
 async function irFetch(){if(!SRV||SIM)return;const now=Date.now();if(now-IRT<15e3)return;IRT=now;try{const r=await fetch(SRV+'/api/recent?age=1800',{cache:'no-store'});if(r.ok)IRD=(await r.json()).ac||{}}catch(e){}}
 function irMerge(out,now){for(const dev in IRD){if(MYSH&&MYSH.dev===dev)continue;const v=IRD[dev],q=v.p[v.p.length-1];
  // ADS-B: only while recent and only where OGN has nothing for this glider
  if(v.src==='adsb'){if(now-q[0]>90e3||out.some(o=>o.id===dev&&o.age<=60))continue;const i=out.findIndex(o=>o.id===dev);if(i>=0)out.splice(i,1);if(irCovered(q,out))continue;out.push(adsObj(dev,v,now));continue}
+ // pilot's phone (Traccar Client): used where OGN has nothing newer for this glider; phones send late when they regain reception
+ if(v.src==='phone'){if(now-q[0]>1800e3)continue;const i=out.findIndex(o=>o.id===dev);if(i>=0){if(out[i].age*1000<=now-q[0]+30e3)continue;out.splice(i,1)}if(irCovered(q,out))continue;out.push(Object.assign(adsObj(dev,v,now),{rx:'Phone',ads:false,ph:true}));continue}
  if(now-q[0]>1800e3||out.some(o=>o.id===dev))continue;if(irCovered(q,out))continue;out.push(irObj(dev,v,now))}return out}
 function adsObj(dev,v,now){const a=v.p,q=a[a.length-1],o=a.length>1?a[0]:q,dt=(q[0]-o[0])/1000||1,dy=(q[1]-o[1])*111200,dx=(q[2]-o[2])*111200*Math.cos(q[1]*Math.PI/180);
  return{id:dev,dev,la:q[1],lo:q[2],alt:q[3],age:Math.round((now-q[0])/1000),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:a.length>1?Math.round(Math.hypot(dx,dy)/dt*3.6):0,vz:a.length>1?+((q[3]-o[3])/dt).toFixed(1):0,ty:1,reg:v.r||'',cn:v.c||'',rx:'ADS-B',ads:true}}
@@ -1163,7 +1195,7 @@ function lvCard(){const c=document.getElementById('lvc'),o=LD.find(x=>x.id===LSE
  const dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  c.innerHTML=`<button class="grab" aria-label="${LXP?'Show less':'Show route and details'}" aria-expanded="${LXP}"></button>
  <div class="lvh"><b>${esc(o?lname(o):'Out of view')}${gtype(o)?` <small class="lty">${esc(gtype(o))}</small>`:''}</b><span><button class="mini" aria-label="${LMIN?'Show card':'Minimise card'}" aria-expanded="${!LMIN}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><button class="fav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button class="x" aria-label="Close">✕</button></span></div>`+
- (o&&o.ir?`<div class="lmod">Position from ${esc(o.irm)} (Garmin MapShare, about every 10 min)</div>`:'')+(o&&o.ads?`<div class="lmod">Position from ADS-B (adsb.lol): OGN has no recent position for this glider</div>`:'')+(OWN===LSEL?`<div class="lmod" style="color:#0b57d0;font-weight:700">Your glider</div>`:'')+(o&&o.gone?`<div class="l1"><b>Signal lost ${agoTxt(o.age)} ago</b> · last seen at ${Math.round(o.alt).toLocaleString(LOC)} m, ${Math.round(o.sp)} km/h</div>`:'')+(o&&!o.gone?`<div class="l1"><b>${Math.round(o.alt).toLocaleString(LOC)} m</b> · <b>${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</b> · ${Math.round(o.sp)} km/h${hasW?` · <b>${Math.round(w.d)} km</b> free`:''}${(()=>{if(o.id===OWN||!trk.length)return'';const me=trk[trk.length-1],q=P(o.la,o.lo),dk=Math.hypot(q[0]-me[0],q[1]-me[1]);return ` · <b>${dk<10?dk.toFixed(1):Math.round(dk)} km</b> from you`})()} · ${o.age<90?o.age+' s':Math.round(o.age/60)+' min'} ago</div>`:'')+
+ (o&&o.ir?`<div class="lmod">Position from ${esc(o.irm)} (${/^SPOT/i.test(o.irm||'')?'SPOT, every 5–10 min':'Garmin MapShare, about every 10 min'})</div>`:'')+(o&&o.ads?`<div class="lmod">Position from ADS-B (adsb.lol): OGN has no recent position for this glider</div>`:'')+(o&&o.ph?`<div class="lmod">Position from the pilot's phone (Traccar Client): OGN has nothing newer</div>`:'')+(OWN===LSEL?`<div class="lmod" style="color:#0b57d0;font-weight:700">Your glider</div>`:'')+(o&&o.gone?`<div class="l1"><b>Signal lost ${agoTxt(o.age)} ago</b> · last seen at ${Math.round(o.alt).toLocaleString(LOC)} m, ${Math.round(o.sp)} km/h</div>`:'')+(o&&!o.gone?`<div class="l1"><b>${Math.round(o.alt).toLocaleString(LOC)} m</b> · <b>${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</b> · ${Math.round(o.sp)} km/h${hasW?` · <b>${Math.round(w.d)} km</b> free`:''}${(()=>{if(o.id===OWN||!trk.length)return'';const me=trk[trk.length-1],q=P(o.la,o.lo),dk=Math.hypot(q[0]-me[0],q[1]-me[1]);return ` · <b>${dk<10?dk.toFixed(1):Math.round(dk)} km</b> from you`})()} · ${o.age<90?o.age+' s':Math.round(o.age/60)+' min'} ago</div>`:'')+
  (h.length>2?baro(h,LSEL):'')+
  `<div class="lvmore"${LXP?'':' hidden'}>`+
  (hasW?`<div class="lvs">Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), 5 turnpoints, finish (red). ${srv?'Based on today\'s track from your track server.':'Based only on the part of the track this device logged.'}</div>`:'')+
@@ -1307,23 +1339,28 @@ function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStr
  (stand||fsOK?'':`<div class="lrow"><span>Full screen<small>This browser can't hide its bars. On iPhone: Share → Add to Home Screen, then open Glidar from the home screen.</small></span></div>`)+
  sec('Live traffic')+
  tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.filter(o=>!o.gone).length} in range · every 5 s`):'')+
- (SRV?`<div class="lrow"><span>Your track server<small>${(a=>a==null?'No answer yet':a<60?'Answered '+a+' s ago':'Answered '+Math.round(a/60)+' min ago')(srvAgo())}${SERR?' · not reachable right now':''}</small></span><button class="chipb" id="l_srv">${SRV?'Change':'Set'}</button></div>`:`<button class="lbtn" id="l_srv">Track server<span>Not set</span></button>`)+
  tgl('keep',LKEEPON,'Keep lost planes',`Show the last position for ${KEEPH} h after the signal is lost`)+
- `<div class="lrow"><span>Garmin inReach<small>${MYSH?esc(MYSH.label||MYSH.name)+' · '+msInfo():'Your MapShare positions fill gaps where OGN has no coverage'}</small></span><button class="chipb" id="msb"${SRV?'':' disabled'}>${MYSH?(MSST&&MSST.gone?'Link again':'Remove'):'Add'}</button></div>`+
+ (CFG.cams?`<button class="lbtn" id="l_cam">Webcams<span>${CFG.cams.map(f=>esc(f.f)).join(', ')} ›</span></button>`:'')+
+ sec('Fill gaps in OGN coverage')+
+ `<div class="lnote">Where OGN has no receivers, these still show gliders on the map${SRV?'':', once a track server is set'}.</div>`+
+ (SRV?`<div class="lrow"><span>Your track server<small>${(a=>a==null?'No answer yet':a<60?'Answered '+a+' s ago':'Answered '+Math.round(a/60)+' min ago')(srvAgo())}${SERR?' · not reachable right now':''}</small></span><button class="chipb" id="l_srv">${SRV?'Change':'Set'}</button></div>`:`<button class="lbtn" id="l_srv">Track server<span>Not set</span></button>`)+
+ `<div class="lrow"><span>Garmin inReach / SPOT<small>${MYSH?esc(MYSH.label||MYSH.name)+' · '+msInfo():'Share your satellite tracker on this map'}</small></span><button class="chipb" id="msb"${SRV?'':' disabled'}>${MYSH?(MSST&&MSST.gone?'Link again':'Remove'):'Add'}</button></div>`+
+ (SRV?`<div class="lrow"><span>Your phone as tracker<small>Free Traccar app, sends whenever there is mobile reception</small></span><button class="chipb" id="l_phone">Set up</button></div>`:'')+
  sec('Your flight')+
  `<div class="lrow"><span>My glider<small>${OWN?esc(ownName())+(OWNM?'':' · recognised automatically')+' · hidden from traffic':'Recognised automatically in flight when GPS is on'}</small></span>${OWN?'<button class="chipb" id="ownx">Forget</button>':''}</div>`+
  `<div class="lrow"><span>Glider for final glide<small>MC 1.5. Green: arrive 500+ m above the field, amber: 0–500 m. Terrain is not checked.</small></span><select id="rgl" class="ssel" aria-label="Glider for final glide"><option value="auto"${RGL==='auto'?' selected':''}>Auto: ${esc(rPolar().name)}</option>${POLARS.map(x=>`<option${RGL===x[1]?' selected':''}>${x[1]}</option>`).join('')}<option${RGL==='Generic (L/D 40)'?' selected':''}>Generic (L/D 40)</option></select></div>`+
  `<div class="lrow" id="u2lockr"><span>Cockpit view in flight<small>Switches by itself when GPS shows you flying</small></span><button class="tg" id="u2lock" aria-pressed="${(()=>{try{return localStorage.getItem('u2lock')!=='1'}catch(e){return true}})()}" aria-label="Cockpit view in flight"></button></div>`+
  sec('Replay and files')+
  `<button class="lbtn" id="l_sim">${SIM?'Back to live':'Replay today'}<span>›</span></button>
- <button class="lbtn" id="l_igc">Load an IGC file<span>${IG?'Loaded':'›'}</span></button>
- <button class="lbtn" id="l_near">Zoom to ${esc(CFG.marker||CFG.name)}<span>›</span></button>
- <button class="lbtn" id="l_all">Zoom to all flights<span>›</span></button>`+(CFG.cams?`<button class="lbtn" id="l_cam">Webcams<span>${CFG.cams.map(f=>esc(f.f)).join(', ')} ›</span></button>`:'')+
- sec('Display')+
- `<div class="lrow"><span>Theme</span><div class="sg3" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${(document.documentElement.dataset.theme||'auto')===k}">${t}</button>`).join('')}</div></div>
- <div class="lrow"><span>Language</span><div class="sg3" role="group" aria-label="Language" data-notr>${Object.keys(LANGS).map(k=>`<button data-lng="${k}" aria-pressed="${LANG===k}" aria-label="${LANGS[k]}">${k.toUpperCase()}</button>`).join('')}</div></div>
+ <button class="lbtn" id="l_igc">Load an IGC file<span>${IG?'Loaded':'›'}</span></button>`+
+ sec('Map')+
+ `<button class="lbtn" id="l_near">Zoom to ${esc(CFG.marker||CFG.name)}<span>›</span></button>
+ <button class="lbtn" id="l_all">Zoom to all flights<span>›</span></button>
  <div class="lrow"><span>Move map with</span><div class="sg3" role="group" aria-label="Move map with">${[['0','1 finger'],['1','2 fingers']].map(([k,t])=>`<button data-twof="${k}" aria-pressed="${TWOF===(k==='1')}">${t}</button>`).join('')}</div></div>
  <div class="lnote">Map layers, the heatmap and its options, satellite and forecast are under the Layers button on the map.</div>`+
+ sec('Display')+
+ `<div class="lrow"><span>Theme</span><div class="sg3" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${(document.documentElement.dataset.theme||'auto')===k}">${t}</button>`).join('')}</div></div>
+ <div class="lrow"><span>Language</span><div class="sg3" role="group" aria-label="Language" data-notr>${Object.keys(LANGS).map(k=>`<button data-lng="${k}" aria-pressed="${LANG===k}" aria-label="${LANGS[k]}">${k.toUpperCase()}</button>`).join('')}</div></div>`+
  sec('Help')+
  `<button class="lbtn" id="l_tour">Take the tour<span>›</span></button>
  <button class="lbtn" id="l_about">About this map<span>›</span></button>
@@ -1339,10 +1376,10 @@ function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStr
  for(const b of lsh.querySelectorAll('[data-fc]'))b.onclick=()=>{FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lshRender()};
  for(const b of lsh.querySelectorAll('[data-fct]'))b.onclick=()=>{FCT=b.dataset.fct;draw();lshRender()};
  $('l_igc').onclick=()=>{lshOpen(false);$('igcb').click()};
- $('l_near').onclick=()=>{lshOpen(false);near()};if($('l_cam'))$('l_cam').onclick=()=>{lshOpen(false);if(typeof camOpen==='function')camOpen(0,0)};$('l_all').onclick=()=>{lshOpen(false);full()};
+ if($('l_phone'))$('l_phone').onclick=()=>typeof guideOpen==='function'?guideOpen('ph'):window.open(SRV+'/phone','_blank','noopener');for(const b of lsh.querySelectorAll('[data-guide]'))b.onclick=()=>typeof guideOpen==='function'&&guideOpen(b.dataset.guide);$('l_near').onclick=()=>{lshOpen(false);near()};if($('l_cam'))$('l_cam').onclick=()=>{lshOpen(false);if(typeof camOpen==='function')camOpen(0,0)};$('l_all').onclick=()=>{lshOpen(false);full()};
  $('l_about').onclick=()=>{lshOpen(false);$('sheet').hidden=false};
- $('msb').onclick=async()=>{try{if(MYSH&&MSST&&MSST.gone){MYSH=null;MSST=null;localStorage.removeItem('myshare')}if(MYSH){if(!confirm(I18.tr('Stop sharing your inReach positions on Glidar?')))return;await fetch(SRV+'/api/mapshare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({share:MYSH.name,remove:true})});MYSH=null;localStorage.removeItem('myshare');lshRender();return}
-  const u=prompt(I18.tr('Your Garmin MapShare link, e.g. https://share.garmin.com/YourName'));if(!u)return;const pw=prompt(I18.tr('MapShare password (leave empty if the map is public)'))||'';
+ $('msb').onclick=async()=>{try{if(MYSH&&MSST&&MSST.gone){MYSH=null;MSST=null;localStorage.removeItem('myshare')}if(MYSH){if(!confirm(I18.tr('Stop sharing your satellite tracker positions on Glidar?')))return;await fetch(SRV+'/api/mapshare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({share:MYSH.name,remove:true})});MYSH=null;localStorage.removeItem('myshare');lshRender();return}
+  const u=prompt(I18.tr('Your Garmin MapShare link (e.g. https://share.garmin.com/YourName) or SPOT XML feed ID'));if(!u)return;const pw=prompt(I18.tr('Password of the map or feed (leave empty if it is public)'))||'';
   const r=await fetch(SRV+'/api/mapshare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({share:u,password:pw})}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
   MYSH={name:j.name,dev:j.dev,label:j.label};MSST=null;MST=0;localStorage.setItem('myshare',JSON.stringify(MYSH));asInfo(`Linked ${j.label}: ${j.points_24h} inReach positions from the last 24 h.`);lshRender()}catch(e){asInfo('MapShare: '+e.message)}};
  $('rgl').onchange=e=>{RGL=e.target.value;try{localStorage.setItem('rglider',RGL)}catch(_){}reachUpd();e.target.blur()};
@@ -1429,6 +1466,15 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch()},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1737,6 +1783,37 @@ function camOpen(fi){const FS=CFG.cams||[];if(!FS.length)return;let f=Math.min(f
    for(const b of v.querySelectorAll('[data-f]'))b.onclick=()=>{f=+b.dataset.f;show()};
    clearInterval(CAMT);CAMT=setInterval(()=>{if(v.hidden||document.hidden)return;v.querySelectorAll('.cami img').forEach((im,j)=>{const n=new Image();n.onload=()=>{im.src=n.src};n.src=url(F.c[j])})},60000)};
  v.hidden=false;document.addEventListener('keydown',key);show()}
+// ---- phone tracker guide (Traccar Client), inside Glidar; back returns to the menu ----
+const GUIDE={
+ ph:{t:'Track your glider with your phone',b:()=>[
+  ['p','Where OGN has no receivers, your phone can fill the gaps. The free Traccar Client app sends your position in the background and keeps it while you have no mobile reception, sending it as soon as you do.'],
+  ['h','1. Install Traccar Client'],
+  ['links',[['Android (Google Play)','https://play.google.com/store/apps/details?id=org.traccar.client'],['iPhone (App Store)','https://apps.apple.com/app/traccar-client/id843156974']]],
+  ['h','2. Enter these settings'],
+  ['tbl',[['Server URL',['url',SRV+'/api/phone']],['Device identifier','Your glider\'s registration (e.g. D-KDTS) or FLARM ID'],['Location accuracy','High'],['Frequency','10 seconds'],['Distance and angle','0'],['Offline buffering','On']]],
+  ['h','3. Let it run in the background'],
+  ['p','Android: allow location all the time, and set the app to Unrestricted in the battery settings.'],
+  ['p','iPhone: allow location Always, with Precise Location on.'],
+  ['p','Switch the service on before take-off and off after landing. Your phone points join your glider\'s OGN track.'],
+  ['note','About 1 MB of mobile data per flight hour. A power bank helps on long flights.']]}};
+let GOPEN=false;
+function guideOpen(k){let v=$('u2guide');if(!v){v=document.createElement('div');v.id='u2guide';v.setAttribute('role','dialog');document.body.appendChild(v)}
+ const G=GUIDE[k]||GUIDE.ph,el_=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=T(txt);return e};
+ v.innerHTML='';const hd=el_('div','gh');const bk=el_('button','gbk');bk.textContent='‹ '+T('Settings');bk.onclick=()=>guideClose(true);const x=el_('button','gx');x.textContent='✕';x.setAttribute('aria-label',T('Close'));x.onclick=()=>guideClose(false);hd.append(bk,x);v.append(hd);
+ if(Object.keys(GUIDE).length>1){const tabs=el_('div','gtabs');for(const [kk,g] of Object.entries(GUIDE)){const b=el_('button','',g.t);b.setAttribute('aria-pressed',kk===k);b.onclick=()=>guideOpen(kk);tabs.append(b)}v.append(tabs);}
+ const bd=el_('div','gbody');bd.append(el_('h2','',G.t));
+ for(const [ty,c] of G.b()){
+  if(ty==='p')bd.append(el_('p','',c));else if(ty==='h')bd.append(el_('h3','',c));else if(ty==='note')bd.append(el_('p','gnote',c));
+  else if(ty==='links'){const p=el_('p','glinks');for(const [t,u] of c){const a=el_('a','',t);a.href=u;a.target='_blank';a.rel='noopener';p.append(a)}bd.append(p)}
+  else if(ty==='tbl'){const tb=el_('table');for(const [a,b] of c){const tr=document.createElement('tr');tr.append(el_('td','',a));const td=document.createElement('td');
+    if(Array.isArray(b)){const cd=el_('code');cd.textContent=b[1];const cp=el_('button','gcp','Copy');cp.onclick=()=>{try{navigator.clipboard.writeText(b[1]);cp.textContent=T('Copied')}catch(e){}};td.append(cd,cp)}else td.textContent=T(b);tr.append(td);tb.append(tr)}bd.append(tb)}
+  else if(ty==='add'){const b=el_('button','gadd',MYSH?'Your tracker is already linked':c);b.disabled=!!MYSH||!SRV;b.onclick=()=>{window.MSGO=true;guideClose(true);setTimeout(()=>{const m=$('msb');if(m)m.click()},60)};bd.append(b)}}
+ if(!SRV)bd.prepend(el_('p','gnote','This needs a track server. Set one under Settings first.'));
+ v.append(bd);v.hidden=false;bd.scrollTop=0;
+ if(!GOPEN){GOPEN=true;try{history.pushState({u2g:1},'')}catch(e){}}if(typeof lshOpen==='function')lshOpen(false)}
+function guideClose(back){const v=$('u2guide');if(v)v.hidden=true;if(GOPEN){GOPEN=false;try{if(history.state&&history.state.u2g)history.back()}catch(e){}}if(back&&typeof lshOpen==='function')lshOpen(true)}
+addEventListener('popstate',()=>{if(GOPEN){GOPEN=false;const v=$('u2guide');if(v)v.hidden=true;if(typeof lshOpen==='function')lshOpen(true)}});
+window.guideOpen=guideOpen;
 window.camOpen=camOpen;
 })();
 
