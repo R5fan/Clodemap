@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glidar · reset</title>
+<body style="font:18px system-ui;padding:24px">Clearing the stored copy of Glidar…
+<script>
+(async()=>{try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}
+try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+let to=new URLSearchParams(location.search).get('to')||'/';if(!/^\/(?!\/)/.test(to))to='/';
+location.replace(to+(to.includes('?')?'&':'?')+'fresh='+Date.now())})();
+</script>
