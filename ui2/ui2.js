@@ -75,8 +75,8 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
  if(LV){const og=LERR?'#c62828':LDEL?'#e8892a':'#2e7d32';h+=`<i style="background:${og}"></i><span>OGN</span>`;
   if(SRV&&!SIM){const sa=srvAgo(),sc=sa==null||sa>180?'#c62828':sa>40?'#e8892a':'#2e7d32';h+=`<i style="background:${sc}"></i><span>${T('Server')}</span>`}
   const n=LD.filter(o=>!o.gone&&inView(o)).length;if(!(RAIN&&!SIM&&rainAge()!=null))h+=`<span>· ${n} ${T(n===1?'glider':'gliders')}</span>`}
- if(RAIN&&!SIM){const ra=rainAgeTxt();if(ra)h+=`<i style="background:${ra.c};margin-left:4px"></i><span title="${T('Age of the rain data')}">${T('Rain')} ${ra.a>120?T('too old'):ra.txt}</span>`}
  else h=`<span>${T('Live traffic off')}</span>`;
+ if(RAIN&&!SIM){const ra=rainAgeTxt();if(ra)h+=`<i style="background:${ra.c};margin-left:4px"></i><span title="${T('Age of the rain data')}">${T('Rain')} ${ra.a>120?T('too old'):ra.txt}</span>`}
  if(SIM){let st='';if(typeof SIMERR!=='undefined'&&SIMERR)st=`<i style="background:#c62828"></i><span>${T('Track server not reachable, retrying')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD===null&&!DL.size)st=`<span>${T('Waiting for track server…')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)st=`<span>${T('No recorded traffic')}</span>`;else st=`<i style="background:#2e7d32"></i><span>${T('Replay')}</span>`;h=st}
  let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=1)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=1)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
