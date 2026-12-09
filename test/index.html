@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209151712';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1744"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209152216';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1745"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -239,6 +239,9 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -410,6 +413,7 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 #camv .camn button{flex:none;border:1px solid #3a4a53;background:transparent;color:#eef2f4;border-radius:20px;padding:9px 14px;font:inherit;font-weight:600}
 #camv .camn button[aria-pressed="true"]{background:#eef2f4;color:#0d1418;border-color:#eef2f4}
 #camv .camf{font-size:13px;color:#a9b6bd;flex:none}
+#lsh .chipb{white-space:nowrap;flex:none}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1312,23 +1316,28 @@ function lshRender_(){const RF=(D&&D.ref)||{},ct=CT?new Date(CT).toLocaleTimeStr
  (stand||fsOK?'':`<div class="lrow"><span>Full screen<small>This browser can't hide its bars. On iPhone: Share → Add to Home Screen, then open Glidar from the home screen.</small></span></div>`)+
  sec('Live traffic')+
  tgl('live',LV,'Gliders (OGN)',LV?(LERR?'Not reachable right now':`${LD.filter(o=>!o.gone).length} in range · every 5 s`):'')+
- (SRV?`<button class="lbtn" id="l_phone">Track your glider with your phone<span>›</span></button>`:'')+(SRV?`<div class="lrow"><span>Your track server<small>${(a=>a==null?'No answer yet':a<60?'Answered '+a+' s ago':'Answered '+Math.round(a/60)+' min ago')(srvAgo())}${SERR?' · not reachable right now':''}</small></span><button class="chipb" id="l_srv">${SRV?'Change':'Set'}</button></div>`:`<button class="lbtn" id="l_srv">Track server<span>Not set</span></button>`)+
  tgl('keep',LKEEPON,'Keep lost planes',`Show the last position for ${KEEPH} h after the signal is lost`)+
- `<div class="lrow"><span>Garmin inReach / SPOT<small>${MYSH?esc(MYSH.label||MYSH.name)+' · '+msInfo():'Your satellite tracker positions fill gaps where OGN has no coverage'}</small></span><button class="chipb" id="msb"${SRV?'':' disabled'}>${MYSH?(MSST&&MSST.gone?'Link again':'Remove'):'Add'}</button></div>`+
+ (CFG.cams?`<button class="lbtn" id="l_cam">Webcams<span>${CFG.cams.map(f=>esc(f.f)).join(', ')} ›</span></button>`:'')+
+ sec('Fill gaps in OGN coverage')+
+ `<div class="lnote">Where OGN has no receivers, these still show gliders on the map${SRV?'':', once a track server is set'}.</div>`+
+ (SRV?`<div class="lrow"><span>Your track server<small>${(a=>a==null?'No answer yet':a<60?'Answered '+a+' s ago':'Answered '+Math.round(a/60)+' min ago')(srvAgo())}${SERR?' · not reachable right now':''}</small></span><button class="chipb" id="l_srv">${SRV?'Change':'Set'}</button></div>`:`<button class="lbtn" id="l_srv">Track server<span>Not set</span></button>`)+
+ `<div class="lrow"><span>Garmin inReach / SPOT<small>${MYSH?esc(MYSH.label||MYSH.name)+' · '+msInfo():'Share your satellite tracker on this map'}</small></span><button class="chipb" id="msb"${SRV?'':' disabled'}>${MYSH?(MSST&&MSST.gone?'Link again':'Remove'):'Add'}</button></div>`+
+ (SRV?`<div class="lrow"><span>Your phone as tracker<small>Free Traccar app, sends whenever there is mobile reception</small></span><button class="chipb" id="l_phone">Set up</button></div>`:'')+
  sec('Your flight')+
  `<div class="lrow"><span>My glider<small>${OWN?esc(ownName())+(OWNM?'':' · recognised automatically')+' · hidden from traffic':'Recognised automatically in flight when GPS is on'}</small></span>${OWN?'<button class="chipb" id="ownx">Forget</button>':''}</div>`+
  `<div class="lrow"><span>Glider for final glide<small>MC 1.5. Green: arrive 500+ m above the field, amber: 0–500 m. Terrain is not checked.</small></span><select id="rgl" class="ssel" aria-label="Glider for final glide"><option value="auto"${RGL==='auto'?' selected':''}>Auto: ${esc(rPolar().name)}</option>${POLARS.map(x=>`<option${RGL===x[1]?' selected':''}>${x[1]}</option>`).join('')}<option${RGL==='Generic (L/D 40)'?' selected':''}>Generic (L/D 40)</option></select></div>`+
  `<div class="lrow" id="u2lockr"><span>Cockpit view in flight<small>Switches by itself when GPS shows you flying</small></span><button class="tg" id="u2lock" aria-pressed="${(()=>{try{return localStorage.getItem('u2lock')!=='1'}catch(e){return true}})()}" aria-label="Cockpit view in flight"></button></div>`+
  sec('Replay and files')+
  `<button class="lbtn" id="l_sim">${SIM?'Back to live':'Replay today'}<span>›</span></button>
- <button class="lbtn" id="l_igc">Load an IGC file<span>${IG?'Loaded':'›'}</span></button>
- <button class="lbtn" id="l_near">Zoom to ${esc(CFG.marker||CFG.name)}<span>›</span></button>
- <button class="lbtn" id="l_all">Zoom to all flights<span>›</span></button>`+(CFG.cams?`<button class="lbtn" id="l_cam">Webcams<span>${CFG.cams.map(f=>esc(f.f)).join(', ')} ›</span></button>`:'')+
- sec('Display')+
- `<div class="lrow"><span>Theme</span><div class="sg3" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${(document.documentElement.dataset.theme||'auto')===k}">${t}</button>`).join('')}</div></div>
- <div class="lrow"><span>Language</span><div class="sg3" role="group" aria-label="Language" data-notr>${Object.keys(LANGS).map(k=>`<button data-lng="${k}" aria-pressed="${LANG===k}" aria-label="${LANGS[k]}">${k.toUpperCase()}</button>`).join('')}</div></div>
+ <button class="lbtn" id="l_igc">Load an IGC file<span>${IG?'Loaded':'›'}</span></button>`+
+ sec('Map')+
+ `<button class="lbtn" id="l_near">Zoom to ${esc(CFG.marker||CFG.name)}<span>›</span></button>
+ <button class="lbtn" id="l_all">Zoom to all flights<span>›</span></button>
  <div class="lrow"><span>Move map with</span><div class="sg3" role="group" aria-label="Move map with">${[['0','1 finger'],['1','2 fingers']].map(([k,t])=>`<button data-twof="${k}" aria-pressed="${TWOF===(k==='1')}">${t}</button>`).join('')}</div></div>
  <div class="lnote">Map layers, the heatmap and its options, satellite and forecast are under the Layers button on the map.</div>`+
+ sec('Display')+
+ `<div class="lrow"><span>Theme</span><div class="sg3" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${(document.documentElement.dataset.theme||'auto')===k}">${t}</button>`).join('')}</div></div>
+ <div class="lrow"><span>Language</span><div class="sg3" role="group" aria-label="Language" data-notr>${Object.keys(LANGS).map(k=>`<button data-lng="${k}" aria-pressed="${LANG===k}" aria-label="${LANGS[k]}">${k.toUpperCase()}</button>`).join('')}</div></div>`+
  sec('Help')+
  `<button class="lbtn" id="l_tour">Take the tour<span>›</span></button>
  <button class="lbtn" id="l_about">About this map<span>›</span></button>
@@ -1434,6 +1443,9 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch()},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
+
 
 
 
