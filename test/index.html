@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209170857';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1752"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209171646';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1752"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -260,6 +260,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -325,7 +327,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .u2here{font:700 15px Overpass,sans-serif;padding:4px 0 10px}
 .u2here small{display:block;font:500 12px Overpass,sans-serif;color:var(--mute,#5c6b73)}
 .u2link{border:0;background:none;color:#0e7c86;font:700 14px Overpass,sans-serif;padding:10px 0;cursor:pointer}
-body.u2card #u2sheet,body.u2card #u2strip,body.u2card .simbar{display:none!important}
+body.u2card #u2strip,body.u2card .simbar{display:none!important}
 body.cardopen:not(.u2card) .simbar{display:block!important}
 /* replay: one timeline above the sheet */
 body .simbar,body .simbar.col{display:block!important;position:absolute!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(var(--u2sh) + 10px)!important;width:auto!important;border:0!important;border-radius:18px!important;padding:10px 12px 8px!important;box-shadow:0 4px 18px rgba(0,0,0,.18)!important;z-index:34!important;background:var(--land)!important}
@@ -455,6 +457,16 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 #u2rt{position:absolute;z-index:33;right:68px;bottom:calc(var(--u2sh) + 16px);pointer-events:none;display:flex;align-items:center;gap:6px;font:700 11px Overpass,sans-serif;padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.9);color:#13242e;box-shadow:0 1px 4px rgba(0,0,0,.25)}#u2rt[hidden]{display:none}#u2rt i{width:76px;height:8px;border-radius:4px;background:linear-gradient(90deg,#78b2fa,#4891f5,#2563eb,#1d40af,#1e207d,#581c87,#aa1eb4)}body.u2sim:not(.u2open) #u2rt{bottom:calc(var(--u2sh) + var(--u2tl,170px) + 22px)}html[data-theme=dark] #u2rt{background:rgba(19,36,46,.9);color:#eef2f4}
 .orleg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;color:var(--mute,#5c6b73);margin:0 0 6px}.orleg span{display:inline-flex;align-items:center;gap:4px}.orleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .orleg .orf{display:inline-flex;align-items:center;gap:5px;padding:4px 10px!important;min-height:32px;font-size:13px}.orleg .orf small{color:var(--mute,#5c6b73);font-weight:600}.orleg .orf[aria-pressed=true] small{color:inherit}
+
+/* collapsed sheet = a small row of tab pills at the bottom; it stays visible above a glider/field card */
+#u2sheet:not(.open){background:transparent;box-shadow:none;pointer-events:none;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+#u2sheet:not(.open) .u2grab{display:none}
+#u2sheet:not(.open) #u2tabs{justify-content:center;padding:0 10px;gap:6px;pointer-events:none}
+#u2sheet:not(.open) #u2tabs button{flex:0 0 auto;height:30px;padding:0 14px;border-radius:15px;font-size:12.5px;pointer-events:auto;background:color-mix(in srgb,var(--land) 92%,transparent);box-shadow:0 1px 6px rgba(0,0,0,.22);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+body.u2card #u2sheet{z-index:31}
+body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(42px + env(safe-area-inset-bottom))!important;border-radius:16px!important;margin:0 6px}
+@media (min-width:700px) and (orientation:landscape){body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:48px!important;margin:0}}
+#u2sheet:not(.open) #u2tabs button[aria-selected=true]{background:color-mix(in srgb,var(--land) 92%,transparent)}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1093,16 +1105,18 @@ function scaleIn(root){const u=vb.w/SVW();for(const d of root.querySelectorAll('
  for(const t of root.querySelectorAll('.sc')){t.style.fontSize=((t.classList.contains('ring')?14:t.classList.contains('aslab')||t.classList.contains('lvl')?11:t.classList.contains('reflab')||t.classList.contains('aflab')||t.classList.contains('aslab2')?12:14)*u)+'px';t.style.strokeWidth=(t.classList.contains('lab')?4:3)*u;if(t.dataset.dx){if(!t.dataset.x){t.dataset.x=t.getAttribute('x');t.dataset.y=t.getAttribute('y')}t.setAttribute('x',+t.dataset.x+t.dataset.dx*u);t.setAttribute('y',+t.dataset.y+t.dataset.dy*u)}}}
 // live updates (every 5 s, every second in a fast replay) only rebuild the aircraft layer, not the whole map
 function liveRedraw(){if(!g||!vb)return;drawLive();const lg=g.querySelector('#lvg');if(lg)scaleIn(lg);SCN=null}
+// with clouds or rain on, tracks get a dark edge and fade less, so they stay readable over white cloud and blue rain
+const WXON=()=>!!((typeof CL!=='undefined'&&CL)||(typeof RAIN!=='undefined'&&RAIN));
 function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v=>v.toFixed(3),pl=a=>{const q=a.map(p=>P(p[1],p[2]));let d='M'+f(q[0][0])+','+f(q[0][1]);for(let i=0;i<q.length-1;i++){const p0=q[i-1]||q[i],p1=q[i],p2=q[i+1],p3=q[i+2]||p2;d+=` C${f(p1[0]+(p2[0]-p0[0])/6)},${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)},${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])},${f(p2[1])}`}return d},
   // split at reception gaps (> 2 min): smooth curves only within each run, gaps as straight dotted lines
   trk_=(pts,at,gap)=>{let a=0;for(let i=1;i<=pts.length;i++){if(i===pts.length||pts[i][0]-pts[i-1][0]>120e3){const run=pts.slice(a,i);if(run.length>1)gg.appendChild(el('path',Object.assign({d:pl(run),fill:'none','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},at)));
    if(i<pts.length&&gap){const q0=P(pts[i-1][1],pts[i-1][2]),q1=P(pts[i][1],pts[i][2]);gg.appendChild(el('path',Object.assign({d:`M${f(q0[0])},${f(q0[1])}L${f(q1[0])},${f(q1[1])}`,fill:'none','vector-effect':'non-scaling-stroke','stroke-linecap':'round'},at,{'stroke-dasharray':'1 6','stroke-width':(+at['stroke-width']||2)*1.1})))}a=i}}};
  for(const o of LD){const h=TH(o.id);if(!h||h.length<2)continue;const sel=o.id===LSEL,fav=LFAV.has(o.id)||o.id===OWN;
   let pts=sel||fav||LTRK==='all'?h:LTRK==='off'?[]:h.filter(p=>p[0]>now-600e3);if(!sel&&pts.length>400){const k=Math.ceil(pts.length/400);pts=pts.filter((p,i)=>i%k===0||i===pts.length-1)}if(pts.length<2)continue;
-  if(sel){trk_(pts,{stroke:'#fff','stroke-width':5},false);trk_(pts,{stroke:lcol(o),'stroke-width':2.6},true)}
+  if(sel){if(WXON())trk_(pts,{stroke:'#13242e','stroke-width':7,opacity:.35},false);trk_(pts,{stroke:'#fff','stroke-width':5},false);trk_(pts,{stroke:lcol(o),'stroke-width':2.6},true)}
   else{const span=Math.max(60e3,LTRK==='all'||fav?now-pts[0][0]:600e3),N=Math.min(10,pts.length-1),cl=lcol(o);
    for(let c=0;c<N;c++){const a=Math.floor(c*(pts.length-1)/N),b=Math.floor((c+1)*(pts.length-1)/N);if(b<=a)continue;const ch=pts.slice(a,b+1),age=now-ch[ch.length-1][0];
-    trk_(ch,{stroke:cl,'stroke-width':1.7,opacity:(0.06+0.69*Math.max(0,1-age/span)).toFixed(2)},true)}}
+    const op=(WXON()?0.3:0.06)+(WXON()?0.6:0.69)*Math.max(0,1-age/span);if(WXON())trk_(ch,{stroke:'#13242e','stroke-width':3.4,opacity:(op*.45).toFixed(2)},false);trk_(ch,{stroke:cl,'stroke-width':1.7,opacity:op.toFixed(2)},true)}}
   if(sel&&LXP){const w=wgGet(o.id);if(w&&w.r&&w.d>=5){const q=w.r.map(p=>P(p[1],p[2]));gg.appendChild(el('path',{d:'M'+q.map(a=>a[0].toFixed(3)+','+a[1].toFixed(3)).join('L'),fill:'none',stroke:'#212529','stroke-width':1.8,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke'}));
    q.forEach((a,i)=>gg.appendChild(el('circle',{cx:a[0],cy:a[1],r:1,'data-r':i==0||i==q.length-1?4:3,class:'dot',fill:i==0?'#2b8a3e':i==q.length-1?'#c92a2a':'#212529',stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke'})))}}}
  for(const o of [...LD].filter(o=>SIM||o.id!==OWN||o.id===LSEL).sort((a,b)=>(LFAV.has(a.id)||a.id===LSEL)-(LFAV.has(b.id)||b.id===LSEL))){const[x,y]=P(o.la,o.lo),fav=LFAV.has(o.id),sel=o.id===LSEL,c=lcol(o),gnd=o.sp<30,old=o.gone||((o.age>60||gnd)&&!fav&&!sel);
@@ -1564,6 +1578,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1613,14 +1629,14 @@ thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legen
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
 $('u2leg').onclick=()=>{const s=$('sheet');if(s)s.hidden=false};
 let TAB=null;
-function setTab(k,open){TAB=k;for(const b of sh.querySelectorAll('[data-u2t]'))b.setAttribute('aria-selected',b.dataset.u2t===k);for(const p of sh.querySelectorAll('.u2pane'))p.hidden=p.dataset.u2p!==k;
+function setTab(k,open){TAB=k;if(open)for(const i of ['lvc','det','wpc']){const e=$(i);if(e&&!e.hidden){const x=e.querySelector('.x');if(x)x.click();else e.hidden=true}}for(const b of sh.querySelectorAll('[data-u2t]'))b.setAttribute('aria-selected',b.dataset.u2t===k);for(const p of sh.querySelectorAll('.u2pane'))p.hidden=p.dataset.u2p!==k;
  sh.classList.toggle('open',!!open);document.body.classList.toggle('u2open',!!open);if(k==='tr'&&open){if(tl&&tl.hidden)tlOpen(true);else if(typeof tlRender==='function')tlRender(true)}if(k==='as'&&open)asRender();sizeUpd()}
 for(const b of sh.querySelectorAll('[data-u2t]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2t;setTab(k,!(sh.classList.contains('open')&&TAB===k))};
 sh.querySelector('.u2grab').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',!sh.classList.contains('open'))};
 // the traffic list closes itself when a plane is picked: close the sheet with it
 if(tl)new MutationObserver(()=>{if(tl.hidden&&TAB==='tr'&&sh.classList.contains('open')){sh.classList.remove('open');sizeUpd()}}).observe(tl,{attributes:true,attributeFilter:['hidden']});
 function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);// a card that leaves the right side free (landscape, tablet) doesn't push the buttons up
- const side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,h=document.body.classList.contains('u2fm')?116:cd?(side?0:cd.offsetHeight):(sh.offsetHeight||64);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
+ const side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,h=document.body.classList.contains('u2fm')?116:cd?(side?(sh.offsetHeight||40):cd.offsetHeight+(sh.offsetHeight||40)):(sh.offsetHeight||40);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
 new ResizeObserver(sizeUpd).observe(sh);
 // ---- airspace tab ----
 function myXY(){if(typeof wid!=='undefined'&&wid!==null&&typeof trk!=='undefined'&&trk.length)return trk[trk.length-1];return null}

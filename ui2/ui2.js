@@ -46,14 +46,14 @@ thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legen
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
 $('u2leg').onclick=()=>{const s=$('sheet');if(s)s.hidden=false};
 let TAB=null;
-function setTab(k,open){TAB=k;for(const b of sh.querySelectorAll('[data-u2t]'))b.setAttribute('aria-selected',b.dataset.u2t===k);for(const p of sh.querySelectorAll('.u2pane'))p.hidden=p.dataset.u2p!==k;
+function setTab(k,open){TAB=k;if(open)for(const i of ['lvc','det','wpc']){const e=$(i);if(e&&!e.hidden){const x=e.querySelector('.x');if(x)x.click();else e.hidden=true}}for(const b of sh.querySelectorAll('[data-u2t]'))b.setAttribute('aria-selected',b.dataset.u2t===k);for(const p of sh.querySelectorAll('.u2pane'))p.hidden=p.dataset.u2p!==k;
  sh.classList.toggle('open',!!open);document.body.classList.toggle('u2open',!!open);if(k==='tr'&&open){if(tl&&tl.hidden)tlOpen(true);else if(typeof tlRender==='function')tlRender(true)}if(k==='as'&&open)asRender();sizeUpd()}
 for(const b of sh.querySelectorAll('[data-u2t]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2t;setTab(k,!(sh.classList.contains('open')&&TAB===k))};
 sh.querySelector('.u2grab').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',!sh.classList.contains('open'))};
 // the traffic list closes itself when a plane is picked: close the sheet with it
 if(tl)new MutationObserver(()=>{if(tl.hidden&&TAB==='tr'&&sh.classList.contains('open')){sh.classList.remove('open');sizeUpd()}}).observe(tl,{attributes:true,attributeFilter:['hidden']});
 function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);// a card that leaves the right side free (landscape, tablet) doesn't push the buttons up
- const side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,h=document.body.classList.contains('u2fm')?116:cd?(side?0:cd.offsetHeight):(sh.offsetHeight||64);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
+ const side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,h=document.body.classList.contains('u2fm')?116:cd?(side?(sh.offsetHeight||40):cd.offsetHeight+(sh.offsetHeight||40)):(sh.offsetHeight||40);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
 new ResizeObserver(sizeUpd).observe(sh);
 // ---- airspace tab ----
 function myXY(){if(typeof wid!=='undefined'&&wid!==null&&typeof trk!=='undefined'&&trk.length)return trk[trk.length-1];return null}
