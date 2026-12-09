@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209133212';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1740"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209134836';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1740"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -439,9 +441,12 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 <script>
 {
 const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+// the map's size and place on screen, read once and kept until it changes: reading them right after moving the map would make the browser lay out the whole map again on every finger movement
+let SVS=null;const SVM=()=>SVS||(SVS={w:svg.clientWidth,h:svg.clientHeight,r:svg.getBoundingClientRect()}),SVW=()=>SVM().w,SVH=()=>SVM().h,SVR=()=>SVM().r;
+try{new ResizeObserver(()=>{SVS=null}).observe(svg)}catch(e){}addEventListener('resize',()=>{SVS=null});addEventListener('scroll',()=>{SVS=null},true);
 
 const SITES={
- veronica:{name:'Veronica',home:[-23.4334,18.2714],asTap:false,cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'Airfield',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Webcam 1',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'Webcam 2',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'}]}],wclimb:2.5,tz:'Africa/Windhoek',marker:'Veronica',rings:true,afMinw:150,data:'sites/veronica.json',
+ veronica:{name:'Veronica',home:[-23.4334,18.2714],asTap:false,cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'Airfield',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'North-east',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'Webcam 2',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'}]}],wclimb:2.5,tz:'Africa/Windhoek',marker:'Veronica',rings:true,afMinw:150,data:'sites/veronica.json',
   near:()=>fit(-14,-22,14,6),rel:'of Veronica',hl:'Where thermals keep turning up around Veronica',
   heat:'Heatmap (selective: only climbs of at least 2.0 m/s and 300 m gain count): how often a glider passing within 1.5 km found a good climb (or, in Ground source view, a thermal starting from the ground below), compared with the average. Only shown where 3 or more flights passed in that time window.',
   how:"A climb is circling flight of at least 60 s with at least 80 m height gain, counted only after the engine stopped (detected with the logger's noise sensor). Flights from Kiripotib and Bitterwasser are included. Ground source: the wind is measured from how each glider's circles drift (median of all climbs within 45 min and 60 km), and each thermal is traced back down to the terrain using the climb rate plus 0.8 m/s glider sink. Climbs entered more than 2,500 m above ground are left out of the ground view. Typical shift is 1\u20133 km upwind; accuracy about 1 km. Climbs within 2.5 km of each other were grouped together, and a group counts as a hotspot when at least 7 flights, 3 pilots and 3 different days used it, so one pilot's habits or one busy day don't create a hotspot. The heatmap divides, for each 1 km square, the number of flights that climbed near it by the number that flew near it, smoothed and compared with the average for the whole area (about 7%). D-KJPL (two pilots) counts as one pilot. Time windows are by local clock time. Heights are GPS altitude MSL; Veronica is about 1,345 m. Times are local (UTC+2). With this many flights it's a pattern, not proof. Thermals drift downwind and depend on the day. Roads, towns and airfields come from the XCSoar Namibia map; airspace from your OpenSoar airspace file. Not for navigation.",
@@ -468,8 +473,8 @@ const P=(la,lo)=>[(lo-HOME[1])*K*S,-(la-HOME[0])*S];
 const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='src',PR='all',SE='y',L={heat:(()=>{try{return localStorage.getItem('heat')==='1'}catch(e){return false}})(),hs:false,dots:false,spots:false,ol:true,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TLT=0;function setVB(x,y,w,h){clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=svg.clientWidth/svg.clientHeight||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
-function fit(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,r=svg.clientWidth/svg.clientHeight||1;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB(cx-w/2,cy-h/2,w,h)}
+let TLT=0;function setVB(x,y,w,h){clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=SVW()/SVH()||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
+function fit(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,r=SVW()/SVH()||1;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB(cx-w/2,cy-h/2,w,h)}
 const near=()=>CFG.near();
 function full(){let a=[1e9,1e9,-1e9,-1e9];if(D.bb){const p1=P(D.bb[0],D.bb[1]),p2=P(D.bb[2],D.bb[3]);a=[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])]}else for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
 const XL={};
@@ -791,14 +796,14 @@ function ringsUpd_(){if(!RG)return;RG.innerHTML='';const c=ringC();if(!c||L.ring
  const far=Math.max(...[[vb.x,vb.y],[vb.x+vb.w,vb.y],[vb.x,vb.y+vb.h],[vb.x+vb.w,vb.y+vb.h]].map(q=>Math.hypot(q[0]-c[0],q[1]-c[1]))),
   near=Math.max(0,Math.max(vb.x-c[0],c[0]-vb.x-vb.w,0)**2+Math.max(vb.y-c[1],c[1]-vb.y-vb.h,0)**2)**.5,
   want=Math.min(vb.w,vb.h)/2/3.5,NS=[.1,.2,.5,1,2,5,10,20,50,100,200],st=NS.find(v=>v>=want)||200,
-  u=vb.w/svg.clientWidth,ix=vb.x+24*u,iy=vb.y+130*u,ax=vb.x+vb.w-70*u,ay=vb.y+vb.h-(document.querySelector('.fbar')?.offsetHeight||0)*u-30*u;
+  u=vb.w/SVW(),ix=vb.x+24*u,iy=vb.y+130*u,ax=vb.x+vb.w-70*u,ay=vb.y+vb.h-(document.querySelector('.fbar')?.offsetHeight||0)*u-30*u;
  for(let k=Math.max(1,Math.floor(near/st));k*st<=far&&k<60;k++){const r=k*st;
   RG.appendChild(el('circle',{cx:c[0],cy:c[1],r,fill:'none',stroke:'#fff','stroke-width':3.2,'vector-effect':'non-scaling-stroke',opacity:.55}));RG.appendChild(el('circle',{cx:c[0],cy:c[1],r,fill:'none',stroke:'#8a3f0e','stroke-width':1.6,'vector-effect':'non-scaling-stroke','stroke-dasharray':'7 5',opacity:.95}));
   let best=null;for(let d=0;d<=180&&!best;d+=6)for(const sg of d?[1,-1]:[1]){const a=(-45+sg*d)*Math.PI/180,x=c[0]+Math.cos(a)*r,y=c[1]+Math.sin(a)*r;if(x>ix&&x<ax&&y>iy&&y<ay){best=[x,y];break}}
   if(best){const t=el('text',{x:best[0],y:best[1],class:'ring sc','text-anchor':'middle','dominant-baseline':'middle'});t.textContent=r<1?Math.round(r*1000)+' m':r.toLocaleString(LOC)+' km';t.style.fontSize=11*u+'px';t.style.strokeWidth=3*u;RG.appendChild(t)}}}
 let SCN=null,SCG=null;
-function scaleMarks(){if(!vb||!g)return;ringsUpd();if(WPS.length)reachUpd();const u=vb.w/svg.clientWidth;const fresh=!SCN||SCG!==g;if(fresh){SCG=g;SCN={mw:[...g.querySelectorAll('[data-minw]')],dot:[...g.querySelectorAll('.dot')],sc:[...g.querySelectorAll('.sc')],u:0}}
- if(SCN.u===u){placeGl();return}SCN.u=u;
+function scaleMarks(){if(!vb||!g)return;ringsUpd();if(WPS.length)reachUpd();const u=vb.w/SVW();const fresh=!SCN||SCG!==g;if(fresh){SCG=g;SCN={mw:[...g.querySelectorAll('[data-minw]')],dot:[...g.querySelectorAll('.dot')],sc:[...g.querySelectorAll('.sc')],u:0}}
+ if(SCN.u&&Math.abs(SCN.u-u)<u*1e-6){placeGl();return}SCN.u=u;
  for(const e of SCN.mw){if(!e.isConnected)continue;const v=vb.w<+e.dataset.minw?'':'none';if(e.style.display!==v)e.style.display=v}placeGl();
  for(const d of SCN.dot)d.setAttribute('r',d.dataset.r*u);
  for(const t of SCN.sc){if(!t.isConnected)continue;t.style.fontSize=((t.classList.contains('ring')?14:t.classList.contains('aslab')||t.classList.contains('lvl')?11:t.classList.contains('reflab')||t.classList.contains('aflab')||t.classList.contains('aslab2')?12:14)*u)+'px';t.style.strokeWidth=(t.classList.contains('lab')?4:3)*u;if(t.dataset.dx){if(!t.dataset.x){t.dataset.x=t.getAttribute('x');t.dataset.y=t.getAttribute('y')}t.setAttribute('x',+t.dataset.x+t.dataset.dx*u);t.setAttribute('y',+t.dataset.y+t.dataset.dy*u)}}
@@ -816,11 +821,11 @@ function table(){const card=b=>C16[Math.round(b/22.5)%16];
  document.querySelector('#tbl tbody').innerHTML=HS().map(h=>`<tr data-id="${esc(h.id)}" class="${sel===h.id?'sel':''}"><td><b>${esc(h.id)}</b></td><td>${h.d_home} km ${card(h.brg)}</td><td class="n">${h.flights}</td><td class="n">${h.per.morning}</td><td class="n">${h.per.midday}</td><td class="n">${h.per.afternoon}</td><td class="n">${h.rate} m/s</td><td class="n">${h.base} → ${h.top} m</td></tr>`).join('');
  for(const tr of document.querySelectorAll('#tbl tbody tr'))tr.addEventListener('click',()=>{const h=HS().find(x=>x.id===tr.dataset.id);pick(h.id);const[x,y]=P(h.lat,h.lon);const w=Math.max(vb.w,24);setVB(x-w/2,y-vb.h*w/vb.w/2,w,vb.h*w/vb.w);document.getElementById('sheet').hidden=true})}
 function zoom(f,cx,cy){if(cx===undefined){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}setVB(cx-(cx-vb.x)*f,cy-(cy-vb.y)*f,vb.w*f,vb.h*f)}
-const pt=e=>{const r=svg.getBoundingClientRect();return[vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h]};
+const pt=e=>{const r=SVR();return[vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h]};
 const ptrs=new Map();let pinch=0,moved=false,p0=null,ast=null,TWOF=(()=>{try{return localStorage.getItem('twof')==='1'}catch(e){return false}})(),twoHint=0;
 function asInfo(n){const b=document.getElementById('asinfo');b.textContent=n;b.hidden=false;clearTimeout(ast);ast=setTimeout(()=>b.hidden=true,5000)}
 svg.addEventListener('pointerdown',e=>{if(e.isPrimary){ptrs.clear();pinch=0}moved=false;p0=[e.clientX,e.clientY];ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
-svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)){if(e.buttons&&ptrs.size<2){ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}}return}if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>6){moved=true;if(!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId)}const o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)){if(e.buttons&&ptrs.size<2){ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}}return}if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>6){moved=true;if(!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId)}const o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=SVR();
  if(ptrs.size===1){if(TWOF&&e.pointerType==='touch'){if(moved&&Date.now()-twoHint>4000){twoHint=Date.now();asInfo('Use two fingers to move the map')}return}setVB(vb.x-(e.clientX-o[0])/r.width*vb.w,vb.y-(e.clientY-o[1])/r.height*vb.h,vb.w,vb.h)}
  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(o){const dx=((e.clientX-o[0])/2),dy=((e.clientY-o[1])/2);if(dx||dy)setVB(vb.x-dx/r.width*vb.w,vb.y-dy/r.height*vb.h,vb.w,vb.h)}if(pinch){const c=pt({clientX:(a[0]+b[0])/2,clientY:(a[1]+b[1])/2});zoom(pinch/d,c[0],c[1])}pinch=d}});
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=0};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);{const mb=svg.closest('.mapbox')||svg;mb.addEventListener('touchmove',e=>{if(e.touches.length>1||ptrs.size)e.preventDefault()},{passive:false});for(const ev of ['gesturestart','gesturechange'])mb.addEventListener(ev,e=>e.preventDefault())}window.addEventListener('blur',()=>{ptrs.clear();pinch=0});
@@ -842,18 +847,18 @@ function drawGPS(){const old=svg.querySelector('#gpsg');if(old)old.remove();if(!
  gl.insertBefore(el('line',{x1:0,y1:-6,x2:0,y2:-48,stroke:'#fff','stroke-width':3.5,'vector-effect':'non-scaling-stroke','stroke-linecap':'round'}),gl.firstChild);
  gl.insertBefore(el('line',{x1:0,y1:-6,x2:0,y2:-48,stroke:'#5e1287','stroke-width':1.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':'6 4'}),gl.children[1]);
  gg.appendChild(gl);svg.appendChild(gg);placeGl()}
-function placeLv(){if(!vb)return;const u=vb.w/svg.clientWidth*1.7;for(const e of svg.querySelectorAll('.lv'))e.setAttribute('transform',`translate(${e.dataset.x},${e.dataset.y}) rotate(${e.dataset.r}) scale(${u*(+e.dataset.s||1)})`);if(!LVQ){LVQ=1;requestAnimationFrame(()=>{LVQ=0;lvDeclutter()})}}
-let LVQ=0;
+function placeLv(){if(!vb)return;const u=vb.w/SVW()*1.7;for(const e of svg.querySelectorAll('.lv'))e.setAttribute('transform',`translate(${e.dataset.x},${e.dataset.y}) rotate(${e.dataset.r}) scale(${u*(+e.dataset.s||1)})`);const k=(vb.w/SVW()).toPrecision(6)+'|'+(svg.querySelector('#lvg')||{}).childElementCount+'|'+LVN;if(k!==LVK){LVK=k;if(!LVQ){LVQ=1;requestAnimationFrame(()=>{LVQ=0;lvDeclutter()})}}else{clearTimeout(LVP);LVP=setTimeout(lvDeclutter,250)}}
+let LVQ=0,LVK='',LVP=null,LVN=0;
 // glider labels: never on top of each other. Most important first (selected, favourites, own club, then the best climbs);
 // each tries four spots around its glider, then just the callsign, and is left out when there is no room at all
 let LVM=null;
-function lvDeclutter(){const gg=svg.querySelector('#lvg');if(!gg||!vb||!svg.clientWidth)return;const u=vb.w/svg.clientWidth;
+function lvDeclutter(){const gg=svg.querySelector('#lvg');if(!gg||!vb||!SVW())return;const u=vb.w/SVW();
  if(!LVM){LVM=document.createElement('canvas').getContext('2d');LVM.font='700 11px Overpass,sans-serif'}
  const ts=[...gg.querySelectorAll('text.lvl')].filter(t=>t.dataset.full);if(!ts.length)return;
  const ic=[...gg.querySelectorAll('.lv')].map(e=>[(e.dataset.x-vb.x)/u,(e.dataset.y-vb.y)/u]);
  const box=[],hit=(a,ox,oy)=>{for(const b of box)if(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1])return true;for(const c of ic)if(Math.abs(c[0]-ox)+Math.abs(c[1]-oy)>1&&c[0]>a[0]-11&&c[0]<a[2]+11&&c[1]>a[1]-11&&c[1]<a[3]+11)return true;return false};
  ts.sort((a,b)=>(a.dataset.pr-b.dataset.pr)||(b.dataset.vz-a.dataset.vz));
- const W=svg.clientWidth,H=svg.clientHeight;
+ const W=SVW(),H=SVH();
  for(const t of ts){const bx=+(t.dataset.x||t.getAttribute('x')),by=+(t.dataset.y||t.getAttribute('y'));if(!t.dataset.x){t.dataset.x=bx;t.dataset.y=by}
   const px=(bx-vb.x)/u,py=(by-vb.y)/u,must=+t.dataset.pr<=1;
   if(px<-150||px>W+150||py<-50||py>H+50){t.style.display='none';continue}
@@ -865,12 +870,14 @@ function lvDeclutter(){const gg=svg.querySelector('#lvg');if(!gg||!vb||!svg.clie
    if(done)break}
   if(!done)t.style.display='none'}
  // place names that sit under a glider or its label step aside while the traffic is there
- const sr=svg.getBoundingClientRect(),ob=box.concat(ic.map(c=>[c[0]-11,c[1]-11,c[0]+11,c[1]+11]));
+ const ob=box.concat(ic.map(c=>[c[0]-11,c[1]-11,c[0]+11,c[1]+11]));
  for(const t of g.querySelectorAll('text.reflab,text.aflab')){if(t.style.display==='none'){if(t.style.visibility)t.style.visibility='';continue}
-  const r=t.getBoundingClientRect();if(!r.width){continue}const a=[r.left-sr.left,r.top-sr.top,r.right-sr.left,r.bottom-sr.top];
+  const tx=(+t.getAttribute('x')-vb.x)/u,ty=(+t.getAttribute('y')-vb.y)/u;if(tx<-300||tx>W+50||ty<-20||ty>H+20){continue}
+  if(!t.dataset.tw){LVM.font=(t.classList.contains('aflab')?'700':'600')+' 12px Overpass,sans-serif';t.dataset.tw=LVM.measureText(t.textContent).width;LVM.font='700 11px Overpass,sans-serif'}
+  const tw=+t.dataset.tw,an=t.getAttribute('text-anchor'),x0=an==='middle'?tx-tw/2:an==='end'?tx-tw:tx,a=[x0,ty-10,x0+tw,ty+3];
   if(a[2]<0||a[0]>W||a[3]<0||a[1]>H)continue;let h=false;for(const b of ob)if(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]){h=true;break}
   const v=h?'hidden':'';if(t.style.visibility!==v)t.style.visibility=v}}
-function placeGl(){placeLv();const gl=svg.querySelector('#gl');if(!gl||!vb)return;const u=vb.w/svg.clientWidth*2.0;gl.setAttribute('transform',`translate(${gl.dataset.x},${gl.dataset.y}) rotate(${hdg}) scale(${u})`)}
+function placeGl(){placeLv();const gl=svg.querySelector('#gl');if(!gl||!vb)return;const u=vb.w/SVW()*2.0;gl.setAttribute('transform',`translate(${gl.dataset.x},${gl.dataset.y}) rotate(${hdg}) scale(${u})`)}
 const info=document.getElementById('gpsinfo'),gb=document.getElementById('gps'),fb=document.getElementById('fol');
 let GLL=null,PRX=false,PRXK='';
 // 'This is my glider' chosen by hand: use that glider's OGN position as your own position (rings, reach, height, info line), even on the ground
@@ -930,7 +937,7 @@ function drawIGC(){if(!IG)return;const gg=el('g',{id:'igcg'}),p=IG.pts,pl=a=>a.m
  const hit=el('polyline',{points:pl(p),fill:'none',stroke:'transparent','stroke-width':22,'vector-effect':'non-scaling-stroke','pointer-events':'stroke',style:'cursor:pointer'});
  hit.addEventListener('click',e=>{if(moved)return;e.stopPropagation();const c=pt(e);let best=null,bd=1e18;for(const q of IG.pts){const d=(q.xy[0]-c[0])**2+(q.xy[1]-c[1])**2;if(d<bd){bd=d;best=q}}
   if(best){asInfo(`${hm(best.t)} · ${Math.round(best.alt).toLocaleString(LOC)} m · ${best.v>=0?'+':''}${best.v.toFixed(1)} m/s`);const m=svg.querySelector('#igcm');if(m)m.remove();
-   const mk=el('circle',{id:'igcm',cx:best.xy[0],cy:best.xy[1],r:6*vb.w/svg.clientWidth,fill:vcol(best.v),stroke:'#13242e','stroke-width':2,'vector-effect':'non-scaling-stroke'});mk.classList.add('dot');mk.dataset.r=6;gg.appendChild(mk)}});
+   const mk=el('circle',{id:'igcm',cx:best.xy[0],cy:best.xy[1],r:6*vb.w/SVW(),fill:vcol(best.v),stroke:'#13242e','stroke-width':2,'vector-effect':'non-scaling-stroke'});mk.classList.add('dot');mk.dataset.r=6;gg.appendChild(mk)}});
  gg.appendChild(hit);g.appendChild(gg)}
 function igcCard(){const dt=document.getElementById('det');dt.hidden=false;const h=Math.floor(IG.dur/3600),m=Math.round(IG.dur%3600/60);
  dt.innerHTML=`<div class="grab" aria-hidden="true"></div><button class="x" aria-label="Remove flight">✕</button><h2>${esc(IG.pil||'Flight')}${IG.date?', '+esc(IG.date):''}</h2>
@@ -1019,7 +1026,7 @@ async function liveFetch(){if(!LV||!vb)return;if(SIM)return simFetch();ddbLoad()
    if(o.sp>=30){const t=now-o.age*1000,h=LH[o.id]||(LH[o.id]=[]),l=h[h.length-1];if(!l||(t-l[0]>1500&&(l[1]!==+o.la.toFixed(5)||l[2]!==+o.lo.toFixed(5))))h.push([t,+o.la.toFixed(5),+o.lo.toFixed(5),Math.round(o.alt)]);if(h.length>2500)LH[o.id]=h.filter((q,i)=>i>=h.length-1000||i%2===0)}}
   irMerge(out,now);irFetch();LD=keepMerge(out,now);ownDetect();LERR=false;gapNote(now);LTS=now;ls.set('lvtr',LH);const mn=out.length?Math.min(...out.map(o=>o.age)):0;if(mn>120&&!LDEL){asInfo(`OGN data is running ${Math.round(mn/60)} min behind right now.`);LDEL=true}else if(mn<=120)LDEL=false}catch(e){if(!LERR)asInfo(/github\.io$|glidar\.org$/.test(location.hostname)?'Could not reach live.glidernet.org; will keep retrying.':'Live traffic is blocked in this preview. Open the GitHub page to see it.');LERR=true}
  liveBtn();liveRedraw();if(LSEL)lvCard();tlRender(false);srvSync()}
-function scaleIn(root){const u=vb.w/svg.clientWidth;for(const d of root.querySelectorAll('.dot'))d.setAttribute('r',d.dataset.r*u);
+function scaleIn(root){const u=vb.w/SVW();for(const d of root.querySelectorAll('.dot'))d.setAttribute('r',d.dataset.r*u);
  for(const t of root.querySelectorAll('.sc')){t.style.fontSize=((t.classList.contains('ring')?14:t.classList.contains('aslab')||t.classList.contains('lvl')?11:t.classList.contains('reflab')||t.classList.contains('aflab')||t.classList.contains('aslab2')?12:14)*u)+'px';t.style.strokeWidth=(t.classList.contains('lab')?4:3)*u;if(t.dataset.dx){if(!t.dataset.x){t.dataset.x=t.getAttribute('x');t.dataset.y=t.getAttribute('y')}t.setAttribute('x',+t.dataset.x+t.dataset.dx*u);t.setAttribute('y',+t.dataset.y+t.dataset.dy*u)}}}
 // live updates (every 5 s, every second in a fast replay) only rebuild the aircraft layer, not the whole map
 function liveRedraw(){if(!g||!vb)return;drawLive();const lg=g.querySelector('#lvg');if(lg)scaleIn(lg);SCN=null}
@@ -1046,7 +1053,7 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
   gg.appendChild(ic);
   if(gnd&&!fav&&!sel&&!o.gone)continue;
   const imp=fav||sel||(typeof isVer==='function'&&isVer(o)),t=el('text',{x,y,class:'lvl sc','data-dx':9,'data-dy':-7});t.setAttribute('style',fav?'fill:'+FAVC:isVer(o)?'fill:'+VERC:'');t.textContent=(o.cn&&!o.cn.startsWith('_')?o.cn+' ':'')+(o.gone?'lost '+agoTxt(o.age):Math.round(o.alt)+'m '+(o.vz>=0?'+':'')+o.vz.toFixed(1));t.dataset.full=t.textContent;if(o.cn&&!o.cn.startsWith('_'))t.dataset.short=o.cn;t.dataset.pr=sel?0:fav?1:isVer(o)?2:o.gone?5:old?4:3;t.dataset.vz=o.gone?-99:o.vz;gg.appendChild(t)}
- const old=g.querySelector('#lvg');if(old&&old!==gg){g.insertBefore(gg,old);old.remove()}else g.appendChild(gg);placeLv()}
+ const old=g.querySelector('#lvg');if(old&&old!==gg){g.insertBefore(gg,old);old.remove()}else g.appendChild(gg);LVN++;placeLv()}
 // ---- WeGlide Free estimate (distance: start+5 TP+finish, start alt <= finish alt+1000 m; area bonus: FAI 0.3/km, O&R 0.2/km, closed within 1 km) ----
 const WGC={};
 function hv(a,b){const r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[2]-a[2])*r,s=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(s))}
@@ -1137,7 +1144,7 @@ function baroWire(c,h,id){const b=c.querySelector('.baro');if(!b)return;const w=
   const p=Math.abs(h[lo][0]-t)<Math.abs(h[hi2][0]-t)?h[lo]:h[hi2],gr=gAt(G,p[0]);cur.setAttribute('d',`M${(f*300).toFixed(1)},0V120`);
   rd.textContent=`${tm(p[0])} · ${Math.round(p[3]).toLocaleString(LOC)} m${gr!=null?` · ${Math.round(p[3]-gr).toLocaleString(LOC)} m above ground`:''}`;
   let dot=svg.querySelector('#barodot');if(!dot){dot=el('circle',{id:'barodot',fill:'#d6336c',stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke'});svg.appendChild(dot)}
-  const q=P(p[1],p[2]);dot.setAttribute('cx',q[0]);dot.setAttribute('cy',q[1]);dot.setAttribute('r',6*vb.w/svg.clientWidth)};
+  const q=P(p[1],p[2]);dot.setAttribute('cx',q[0]);dot.setAttribute('cy',q[1]);dot.setAttribute('r',6*vb.w/SVW())};
  const hide=()=>{cur.setAttribute('d','M-10,0V120');rd.textContent=def;const dot=svg.querySelector('#barodot');if(dot)dot.remove()};
  w.addEventListener('pointerdown',e=>{w.setPointerCapture(e.pointerId);show(e)});w.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)show(e)});
  w.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(hide,1500)});w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()})}
@@ -1193,11 +1200,11 @@ const TRAMP_EU=[[-60,[196,218,232]],[-50,[203,224,186]],[20,[203,224,186]],[120,
 const TRAMP=CFG.home&&CFG.home[0]>35?TRAMP_EU:[[-50,[200,222,236]],[0,[238,236,214]],[200,[243,232,196]],[700,[242,224,178]],[1300,[238,214,160]],[1900,[228,198,140]],[2600,[214,180,124]],[3500,[196,163,118]],[5000,[230,226,222]]];
 function tCol(h){if(h<=TRAMP[0][0])return TRAMP[0][1];for(let i=1;i<TRAMP.length;i++)if(h<=TRAMP[i][0]){const[a,ca]=TRAMP[i-1],[b,cb]=TRAMP[i],f=(h-a)/(b-a);return[ca[0]+(cb[0]-ca[0])*f,ca[1]+(cb[1]-ca[1])*f,ca[2]+(cb[2]-ca[2])*f]}return TRAMP[TRAMP.length-1][1]}
 addEventListener('online',()=>{if(TOV)TOV.miss=true;if(TIMG)TIMG.miss=true;setTimeout(()=>{terrSoon();if(typeof draw==='function')draw()},1500)});
-function terrSoon(){if(!TERR)return;clearTimeout(TDEB);TDEB=setTimeout(()=>terrLoad(),200)}
+function terrSoon(){if(!TERR)return;clearTimeout(TDEB);TDEB=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){TDEB=setTimeout(f,250);return}terrLoad()},200)}
 // two passes: a quick coarse image first (few small tiles), then the sharper one; both at reduced resolution and smoothed by the browser
-async function terrLoad(coarse){if(!TERR||!vb||!svg.clientWidth)return;if(coarse===undefined){await terrLoad(true);return terrLoad(false)}const id=coarse?++TREQ:TREQ,m=coarse?1.6:.4,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
+async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(coarse===undefined){await terrLoad(true);return terrLoad(false)}const id=coarse?++TREQ:TREQ,m=coarse?1.6:.4,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
  const cur=coarse?TOV:TIMG,mm=coarse?.6:.12;if(cur&&!cur.miss&&cur.x<=vb.x-vb.w*mm&&cur.y<=vb.y-vb.h*mm&&cur.x+cur.w>=vb.x+vb.w*(1+mm)&&cur.y+cur.h>=vb.y+vb.h*(1+mm)&&cur.w<vb.w*(coarse?7:3))return;
- const W=Math.min(coarse?700:1100,Math.round(svg.clientWidth*(1+2*m)*(coarse?.25:.7))),H=Math.round(W*bh/bw);
+ const W=Math.min(coarse?700:1100,Math.round(SVW()*(1+2*m)*(coarse?.25:.7))),H=Math.round(W*bh/bw);
  const a=unP(bx,by),b=unP(bx+bw,by+bh),la1=a[0],la0=b[0],lo0=a[1],lo1=b[1],ppd=W/(lo1-lo0);
  let z=Math.max(3,Math.min(11,Math.round(Math.log2(ppd*360/256))));const tx=lo=>(lo+180)/360*Math.pow(2,z)*256,ty=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)*256};
  while(((Math.floor(tx(lo1)/256)-Math.floor(tx(lo0)/256)+1)*(Math.floor(ty(la0)/256)-Math.floor(ty(la1)/256)+1))>(coarse?9:20)&&z>3)z--;
@@ -1231,7 +1238,7 @@ function cloudOnly(im,m){try{const c=document.createElement('canvas');c.width=im
   const w=Math.min(255,Math.round(mx*1.08));p[i]=p[i+1]=p[i+2]=w;p[i+3]=Math.round(a*235)}
  x.putImageData(d,0,0);return c.toDataURL('image/png')}catch(e){return im.src}}
 function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:.95,style:'pointer-events:none'}))}
-function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(cloudLoad,700)}
+function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){CDEB=setTimeout(f,300);return}cloudLoad()},700)}
 async function satSet(m){if(m===CM)return;CM=m;CL=CM>0;clearInterval(CTI);CT='';CREQ='';satBtn();if(CL){await cloudTime();cloudLoad();CTI=setInterval(async()=>{await cloudTime();CREQ='';cloudLoad()},600000);
  asInfo(/github\.io$|glidar\.org$/.test(location.hostname)?`${CM==2?'Meteosat HD visible image (500 m, black and white).':'Meteosat true-colour image.'} ${CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' local':'latest'} (EUMETSAT). Updates every 10 min.`:'Satellite images are blocked in this preview. Open the GitHub page to see them.')}else{CIMG=null;CREQ='';draw()}}
 document.getElementById('satb').onclick=()=>satSet((CM+1)%3);
@@ -1413,6 +1420,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch()},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 

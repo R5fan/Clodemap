@@ -213,6 +213,7 @@ var X=[
 ['Webcams','Webcams','Webcams','Webcams'],
 ['Loading…','Laden…','Wird geladen…','Chargement…'],
 ['Previous','Vorige','Zurück','Précédente'],
+['North-east','Noordoost','Nordost','Nord-est'],
 ['South-west','Zuidwest','Südwest','Sud-ouest'],
 ['New picture every minute','Elke minuut een nieuw beeld','Jede Minute ein neues Bild','Nouvelle image chaque minute'],
 ['Timelapse, last 24 h','Timelapse, laatste 24 u','Zeitraffer, letzte 24 h','Accéléré, dernières 24 h'],
