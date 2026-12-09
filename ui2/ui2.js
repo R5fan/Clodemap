@@ -379,15 +379,16 @@ function wTick(){WRAF=0;if(!WIND||WSTY!=='flow'||!WDATA||!WDATA.U||document.hidd
  WCX.stroke();WRAF=requestAnimationFrame(wTick)}
 function wLeg(){let b=$('u2wl');if(!b){b=document.createElement('div');b.id='u2wl';b.innerHTML='<i></i><span></span>';($('u2bl')||mb).appendChild(b)}b.hidden=!(WIND&&WDATA)||document.body.classList.contains('u2fm');if(!b.hidden){const lv=(WLVS.find(x=>x[0]===WLV)||WLVS[0])[1].replace('Ground',T('Ground'));b.querySelector('i').style.display=WSTY==='flow'?'':'none';b.querySelector('span').textContent=WSTY==='flow'?T('Wind')+' '+lv+' · 0 → 90+ km/h':T('Wind barbs')+' '+lv+' · kt'}}
 // barbs are drawn for the area in view: redraw (once the map stops) when it moves out of that area or the zoom changes a lot
-let WBOX=null,WVT=0;window.WVIEW=()=>{if(!WIND||WSTY==='flow'||!WBOX||!vb)return;if(vb.x>=WBOX.x&&vb.y>=WBOX.y&&vb.x+vb.w<=WBOX.x+WBOX.w&&vb.y+vb.h<=WBOX.y+WBOX.h&&vb.w>WBOX.vw*.6)return;clearTimeout(WVT);WVT=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){WVT=setTimeout(f,250);return}WBOX=null;draw()},250)};
+let WBOX=null,WVT=0;window.WVIEW=()=>{if(!WIND||WSTY==='flow'||!WBOX||!vb)return;if(vb.x>=WBOX.x&&vb.y>=WBOX.y&&vb.x+vb.w<=WBOX.x+WBOX.w&&vb.y+vb.h<=WBOX.y+WBOX.h&&vb.w>WBOX.vw*.75)return;clearTimeout(WVT);WVT=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){WVT=setTimeout(f,250);return}WBOX=null;draw()},250)};
 WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA.lv!==WLV||WDATA.sty!==WSTY||WDATA.hr!==Math.floor(Date.now()/3600e3)||(!WDATA.grid&&!(vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h)))windSoon();if(!WDATA)return;
  if(WSTY==='flow'){if(WDATA.U)g.appendChild(el('image',{href:wImg(),x:WDATA.x,y:WDATA.y,width:WDATA.w,height:WDATA.h,preserveAspectRatio:'none',opacity:.7,style:'pointer-events:none'}));return}
  // traditional wind barbs: the staff points to where the wind comes from; per 5 kt a half feather, per 10 kt a feather,
  // per 50 kt a flag; feathers on the left in the southern hemisphere. Thin, on a denser grid (grid points and midpoints).
  WBOX={x:vb.x-vb.w*.1,y:vb.y-vb.h*.1,w:vb.w*1.2,h:vb.h*1.2,vw:vb.w};
  const wg=el('g',{class:'wind',style:'pointer-events:none'}),sh_=CFG.home&&CFG.home[0]<0?-1:1,pts_=[];
- if(WDATA.grid&&WDATA.U){const D_=WDATA,st=.35;for(let fj=0;fj<=D_.ny-1;fj+=st)for(let fi=0;fi<=D_.nx-1;fi+=st){const X=D_.x+(fi+.5)*D_.w/D_.nx,Y=D_.y+(fj+.5)*D_.h/D_.ny;
-   if(X<vb.x-vb.w*.1||X>vb.x+vb.w*1.1||Y<vb.y-vb.h*.1||Y>vb.y+vb.h*1.1)continue;const w_=wAt(X,Y);if(!w_)continue;const sp=Math.hypot(w_[0],w_[1]);pts_.push([X,Y,sp,(Math.atan2(-w_[0],-w_[1])*180/Math.PI+360)%360])}}
+ if(WDATA.grid&&WDATA.U){const D_=WDATA,sp_=54*vb.w/SVW(),x0=Math.max(D_.x+D_.w/D_.nx/2,WBOX.x),x1=Math.min(D_.x+D_.w-D_.w/D_.nx/2,WBOX.x+WBOX.w),y0=Math.max(D_.y+D_.h/D_.ny/2,WBOX.y),y1=Math.min(D_.y+D_.h-D_.h/D_.ny/2,WBOX.y+WBOX.h);
+  // a fixed spacing on screen (about 54 px), on a grid tied to the map so barbs don't jump while panning
+  for(let Y=Math.ceil(y0/sp_)*sp_;Y<=y1;Y+=sp_)for(let X=Math.ceil(x0/sp_)*sp_+((Math.round(Y/sp_)%2)?sp_/2:0);X<=x1;X+=sp_){const w_=wAt(X,Y);if(!w_)continue;const sp=Math.hypot(w_[0],w_[1]);pts_.push([X,Y,sp,(Math.atan2(-w_[0],-w_[1])*180/Math.PI+360)%360])}}
  else for(const[la,lo,sp,dr]of WDATA.a){const[x,y]=P(la,lo);pts_.push([x,y,sp,dr])}
  for(const[x,y,sp,dr]of pts_){const kt=Math.round(sp/1.852/5)*5,a=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':dr,'data-s':.7});let d='';
   if(kt<3){d='M-2.6,0a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0'}else{const L=14;d=`M0,0L0,${-L}`;let r=kt,yk=-L,fl='';
