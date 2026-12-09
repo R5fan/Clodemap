@@ -244,4 +244,21 @@ if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI()
 if(typeof TOUR!=='undefined'){for(const b of sh.querySelectorAll('[data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2area", "Area and status: tap to switch between areas. The dots show whether OGN live traffic and your track server are working, then the number of gliders in view."], ["u2t_tr", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["u2t_th", "Thermals: switch the heatmap on or off, pick the time of day, and let the wind move the thermals to your height."], ["u2t_as", "Airspace: what applies where you are, and the simplified view: no entry, call ATC, or free up to a height."], ["fabY", "Layers: terrain or satellite clouds, outlandings with reach, and more."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: settings, language, your glider, Garmin inReach and the track server."]])}
 setTab('tr',false);u2upd();sizeUpd();
 window._u2={setFly,setTab,u2upd,asTest:(la,lo)=>{const p=P(la,lo);return [((D.ref||{}).as||[]).length,asHere(p[0],p[1]),asAt(p[0],p[1],false).length,ASM,L.as,ASLIM]}};
+// ---- webcams: all cameras of a field below each other (two columns on wide screens), refreshed every minute ----
+let CAMT=null;
+function camOpen(fi){const FS=CFG.cams||[];if(!FS.length)return;let f=Math.min(fi||0,FS.length-1);
+ let v=$('camv');if(!v){v=document.createElement('div');v.id='camv';v.setAttribute('role','dialog');document.body.appendChild(v)}
+ const close=()=>{v.hidden=true;clearInterval(CAMT);CAMT=null;document.removeEventListener('keydown',key)},key=e=>{if(e.key==='Escape')close()},
+  url=c=>c.i+(c.i.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/60000),
+  show=()=>{const F=FS[f];
+   v.innerHTML=`<div class="camh"><span><b>${esc(T('Webcams'))}</b> · ${esc(F.f)}</span><button class="camx" aria-label="${T('Close')}">✕</button></div>`+
+   (FS.length>1?`<div class="camn">${FS.map((x,j)=>`<button data-f="${j}" aria-pressed="${j===f}">${esc(x.f)}</button>`).join('')}</div>`:'')+
+   `<div class="caml">${F.c.map(c=>`<figure class="cami"><div class="camw"><img alt="${esc(F.f+' · '+T(c.n))}" loading="lazy"><div class="camst">${T('Loading…')}</div></div><figcaption><b>${esc(T(c.n))}</b>${c.v?`<a href="${c.v}" target="_blank" rel="noopener">${T('Timelapse, last 24 h')}</a>`:''}</figcaption></figure>`).join('')}</div>`+
+   `<div class="camf">${T('New picture every minute')} · <a href="${F.url}" target="_blank" rel="noopener">${esc(F.src)}</a></div>`;
+   v.querySelectorAll('.cami img').forEach((im,j)=>{const st=im.nextElementSibling;im.onload=()=>{st.hidden=true};im.onerror=()=>{st.hidden=false;st.textContent=T('Camera not reachable right now')};im.src=url(F.c[j]);im.onclick=()=>window.open(F.c[j].i,'_blank','noopener')});
+   v.querySelector('.camx').onclick=close;
+   for(const b of v.querySelectorAll('[data-f]'))b.onclick=()=>{f=+b.dataset.f;show()};
+   clearInterval(CAMT);CAMT=setInterval(()=>{if(v.hidden||document.hidden)return;v.querySelectorAll('.cami img').forEach((im,j)=>{const n=new Image();n.onload=()=>{im.src=n.src};n.src=url(F.c[j])})},60000)};
+ v.hidden=false;document.addEventListener('keydown',key);show()}
+window.camOpen=camOpen;
 })();
