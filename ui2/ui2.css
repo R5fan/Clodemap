@@ -219,3 +219,5 @@ body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(42px + env(safe-a
 .wlab{font:700 11px Overpass,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 #u2wc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}#u2wc[hidden]{display:none}
 #u2wl i{background:linear-gradient(90deg,#5840aa,#4c5ccd,#4086d6,#48b4be,#6ecd8c,#dce15a,#f5a546,#e14b3c,#be288c)}
+/* no blue tap flash from the phone's browser when touching the map or its symbols */
+html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
