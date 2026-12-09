@@ -330,7 +330,17 @@ let WSTY=(()=>{try{return localStorage.getItem('wsty')||'flow'}catch(e){return '
 let WIND=(()=>{try{return localStorage.getItem('wind')==='1'}catch(e){return false}})(),WLV=(()=>{try{return localStorage.getItem('wlv')||(CFG.home&&CFG.home[0]<0?'700':'850')}catch(e){return '850'}})(),WDATA=null,WREQ=0,WDEB=0,WLD=0;
 function windSub(){if(!WIND)return T('Forecast wind at a chosen height');const lv=(WLVS.find(x=>x[0]===WLV)||WLVS[0])[1];if(WLD)return T('Loading wind…');if(!WDATA)return T(lv);return T(lv)+' · '+new Date(WDATA.t).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' · Open-Meteo'}
 function windSet(v){WIND=v;try{localStorage.setItem('wind',v?'1':'0')}catch(e){}if(v)windLoad();else if(typeof wFlow==='function')wFlow(false);draw();u2upd()}
+// with a track server: one shared grid for the whole area (all heights, refreshed hourly); without: points over the view
+async function windGrid(){const hr=Math.floor(Date.now()/3600e3);if(WDATA&&WDATA.grid&&WDATA.hr===hr&&WDATA.lv===WLV&&WDATA.sty===WSTY)return true;
+ const c=CFG.home,bb=[c[0]-5,c[1]-6,c[0]+5,c[1]+6].map(v=>v.toFixed(2)).join(',');let G=WGRID&&WGRID.hr===hr&&WGRID.bb===bb?WGRID.g:null;
+ if(!G){WLD=Date.now();if(!lpop.hidden)lpRender();const r=await fetch(SRV+'/api/wind?bbox='+bb,{cache:'no-store'});WLD=0;if(!r.ok)throw new Error(r.status);G=await r.json();WGRID={hr,bb,g:G}}
+ const L_=G.lv[WLV];if(!L_)throw new Error('no level');const nx=G.nx,ny=G.ny,d=G.d,p0=P(G.la1,G.lo0),p1=P(G.la1-d,G.lo0+d),dx=p1[0]-p0[0],dy=p1[1]-p0[1];
+ const U=new Float32Array(nx*ny),V=new Float32Array(nx*ny),a=[];for(let k=0;k<nx*ny;k++){const sp=L_.s[k],dr=L_.dir[k];if(sp==null||dr==null)continue;const r_=dr*Math.PI/180;U[k]=-Math.sin(r_)*sp;V[k]=-Math.cos(r_)*sp;
+  const j=Math.floor(k/nx),i=k%nx;if(WSTY!=='flow'&&i%2===0&&j%2===0)a.push([G.la1-j*d,G.lo0+i*d,sp,dr])}
+ WDATA={grid:true,lv:WLV,hr,x:p0[0]-dx/2,y:p0[1]-dy/2,w:nx*dx,h:ny*dy,t:G.t,a,nx,ny,U,V,img:null,sty:WSTY};return true}
+let WGRID=null;
 async function windLoad(){if(!WIND||!vb)return;const hr=Math.floor(Date.now()/3600e3);
+ if(SRV){try{await windGrid();WLD=0;draw();if(!lpop.hidden)lpRender();return}catch(e){WLD=0}}
  if(WDATA&&WDATA.lv===WLV&&WDATA.hr===hr&&vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h)return;
  const id=++WREQ,m=.3,x=vb.x-vb.w*m,y=vb.y-vb.h*m,w=vb.w*(1+2*m),h=vb.h*(1+2*m),nx=WSTY==='flow'?10:7,ny=Math.max(4,Math.min(WSTY==='flow'?15:11,Math.round(nx*h/w))),pts=[];
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const px=x+(i+.5)*w/nx,py=y+(j+.5)*h/ny,ll=unP(px,py);pts.push([+ll[0].toFixed(3),+ll[1].toFixed(3)])}
@@ -347,13 +357,13 @@ function windSoon(){if(!WIND)return;clearTimeout(WDEB);WDEB=setTimeout(function 
 setInterval(()=>{if(WIND)windLoad()},10*60e3);
 const wcol=s=>s<15?'#64748b':s<30?'#0f766e':s<45?'#d97706':'#dc2626';
 // windy-style: speed as a smooth colour field under the map symbols, and drifting streaks that follow the wind
-const WPAL=[[0,[98,113,183]],[10,[57,97,159]],[20,[74,148,169]],[30,[77,141,123]],[40,[83,165,83]],[50,[194,171,57]],[60,[211,111,53]],[75,[186,57,57]],[90,[156,46,113]],[120,[115,55,145]]];
+const WPAL=[[0,[88,64,170]],[10,[76,92,205]],[20,[64,134,214]],[30,[72,180,190]],[40,[110,205,140]],[55,[220,225,90]],[70,[245,165,70]],[90,[225,75,60]],[120,[190,40,140]]];
 function wpal(s){if(s<=WPAL[0][0])return WPAL[0][1];for(let k=1;k<WPAL.length;k++)if(s<=WPAL[k][0]){const[a,c0]=WPAL[k-1],[b,c1]=WPAL[k],f=(s-a)/(b-a);return c0.map((x,i)=>x+(c1[i]-x)*f)}return WPAL[WPAL.length-1][1]}
 function wAt(X,Y){const D_=WDATA;if(!D_||!D_.U)return null;let fi=(X-D_.x)/D_.w*D_.nx-.5,fj=(Y-D_.y)/D_.h*D_.ny-.5;fi=Math.max(0,Math.min(D_.nx-1.001,fi));fj=Math.max(0,Math.min(D_.ny-1.001,fj));
  const i=Math.floor(fi),j=Math.floor(fj),a=fi-i,b=fj-j,k=j*D_.nx+i,n=D_.nx;if(D_.nx<2||D_.ny<2)return[D_.U[0],D_.V[0]];
  const f=A=>(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+n]*(1-a)+A[k+n+1]*a)*b;return[f(D_.U),f(D_.V)]}
 function wImg(){const D_=WDATA;if(D_.img)return D_.img;const W_=D_.nx*12,H_=D_.ny*12,c=document.createElement('canvas');c.width=W_;c.height=H_;const cg=c.getContext('2d'),im=cg.createImageData(W_,H_);
- for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const w_=wAt(D_.x+(x+.5)/W_*D_.w,D_.y+(y+.5)/H_*D_.h),sp=Math.hypot(w_[0],w_[1]),col=wpal(sp),o=(y*W_+x)*4;im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=150}
+ for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const w_=wAt(D_.x+(x+.5)/W_*D_.w,D_.y+(y+.5)/H_*D_.h),sp=Math.hypot(w_[0],w_[1]),col=wpal(sp),o=(y*W_+x)*4;im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=170}
  cg.putImageData(im,0,0);return D_.img=c.toDataURL()}
 let WC=null,WCX=null,WP=[],WRAF=0,WVB='';
 function wFlow(on){if(!WC){WC=document.createElement('canvas');WC.id='u2wc';(svg.parentNode||mb).insertBefore(WC,svg.nextSibling);WCX=WC.getContext('2d')}
@@ -362,14 +372,14 @@ function wTick(){WRAF=0;if(!WIND||WSTY!=='flow'||!WDATA||!WDATA.U||document.hidd
  const W_=SVW(),H_=SVH();if(WC.width!==W_||WC.height!==H_){WC.width=W_;WC.height=H_;WP=[]}
  const key=vb.x.toFixed(3)+vb.y.toFixed(3)+vb.w.toFixed(3);if(key!==WVB){WVB=key;WCX.clearRect(0,0,W_,H_)}
  const N=Math.round(Math.min(1400,W_*H_/550));while(WP.length<N)WP.push({x:Math.random()*W_,y:Math.random()*H_,a:Math.random()*80|0});
- WCX.globalCompositeOperation='destination-in';WCX.fillStyle='rgba(0,0,0,.93)';WCX.fillRect(0,0,W_,H_);WCX.globalCompositeOperation='source-over';
- WCX.strokeStyle='rgba(255,255,255,.85)';WCX.lineWidth=1.3;WCX.beginPath();const sx=vb.w/W_,sy=vb.h/H_;
- for(const p of WP){const w_=wAt(vb.x+p.x*sx,vb.y+p.y*sy);if(!w_||++p.a>90){p.x=Math.random()*W_;p.y=Math.random()*H_;p.a=0;continue}
+ WCX.globalCompositeOperation='destination-in';WCX.fillStyle='rgba(0,0,0,.88)';WCX.fillRect(0,0,W_,H_);WCX.globalCompositeOperation='source-over';
+ WCX.strokeStyle='rgba(255,255,255,.9)';WCX.lineWidth=1.2;WCX.beginPath();const sx=vb.w/W_,sy=vb.h/H_;
+ for(const p of WP){const w_=wAt(vb.x+p.x*sx,vb.y+p.y*sy);if(!w_||++p.a>60){p.x=Math.random()*W_;p.y=Math.random()*H_;p.a=0;continue}
   const k=.045,nx_=p.x+w_[0]*k,ny_=p.y-w_[1]*k;WCX.moveTo(p.x,p.y);WCX.lineTo(nx_,ny_);p.x=nx_;p.y=ny_;if(p.x<0||p.y<0||p.x>W_||p.y>H_){p.x=Math.random()*W_;p.y=Math.random()*H_;p.a=0}}
  WCX.stroke();WRAF=requestAnimationFrame(wTick)}
 function wLeg(){let b=$('u2wl');if(!b){b=document.createElement('div');b.id='u2wl';b.innerHTML='<i></i><span></span>';($('u2bl')||mb).appendChild(b)}b.hidden=!(WIND&&WDATA)||document.body.classList.contains('u2fm');if(!b.hidden)b.querySelector('span').textContent=T('Wind')+' '+(WLVS.find(x=>x[0]===WLV)||WLVS[0])[1].replace('Ground',T('Ground'))+' · 0 → 90+ km/h'}
-WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA.lv!==WLV||WDATA.sty!==WSTY||!(vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h))windSoon();if(!WDATA)return;
- if(WSTY==='flow'){if(WDATA.U)g.appendChild(el('image',{href:wImg(),x:WDATA.x,y:WDATA.y,width:WDATA.w,height:WDATA.h,preserveAspectRatio:'none',opacity:.75,style:'pointer-events:none'}));return}
+WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA.lv!==WLV||WDATA.sty!==WSTY||WDATA.hr!==Math.floor(Date.now()/3600e3)||(!WDATA.grid&&!(vb.x>=WDATA.x&&vb.y>=WDATA.y&&vb.x+vb.w<=WDATA.x+WDATA.w&&vb.y+vb.h<=WDATA.y+WDATA.h)))windSoon();if(!WDATA)return;
+ if(WSTY==='flow'){if(WDATA.U)g.appendChild(el('image',{href:wImg(),x:WDATA.x,y:WDATA.y,width:WDATA.w,height:WDATA.h,preserveAspectRatio:'none',opacity:.7,style:'pointer-events:none'}));return}
  const wg=el('g',{class:'wind',style:'pointer-events:none'});
  for(const[la,lo,sp,dr]of WDATA.a){const[x,y]=P(la,lo),c=wcol(sp),a=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':(dr+180)%360,'data-s':1});
   a.innerHTML=`<path d="M0,8 L0,-8 M0,-8 L-4,-3 M0,-8 L4,-3" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M0,8 L0,-8 M0,-8 L-4,-3 M0,-8 L4,-3" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/>`;wg.appendChild(a);
