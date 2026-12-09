@@ -218,8 +218,14 @@ async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,
    rainColour(og,W,H,'radar');href=oc.toDataURL('image/png')}
   if(id!==RREQ)return;RIMG={href,x,y,w,h,t};RAINLD=0;draw();u2upd();if(!lpop.hidden)lpRender()}
  catch(e){if(id===RREQ){RAINLD=0;u2upd();asInfo(T('Rain data could not be loaded. Will try again in 5 min.'))}}}
-RAINDRAW=()=>{if(!RAIN)return;if(RIMG)g.appendChild(el('image',{href:RIMG.href,x:RIMG.x,y:RIMG.y,width:RIMG.w,height:RIMG.h,preserveAspectRatio:'none',opacity:.8,style:'pointer-events:none'}));if(!RIMG||!(vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h))rainSoon()};
-function rainSub(){if(!RAIN)return T(RSRC==='radar'?'Rain radar, every 10 min':'Satellite rain estimate, every 10 min');if(RAINLD)return T('Loading rain…');const src=RSRC==='radar'?T('Radar')+' · RainViewer':T('Satellite estimate')+' · EUMETSAT';if(!RIMG||!RIMG.t)return src;const age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-RIMG.t)/60000));return src+' · '+age+' '+T('min ago')}
+// rain fades as it gets older (rain moves on within the hour) and is left out after 2 h; a label on the map says when it is from
+const rainAge=()=>RIMG&&RIMG.t?Math.max(0,(performance.timeOrigin+performance.now()-RIMG.t)/60000):null;
+function rainTag(){let b=$('u2rt');if(!b){b=document.createElement('div');b.id='u2rt';(svg.closest('.mapbox')||document.body).appendChild(b)}
+ const a=rainAge();if(!RAIN||a==null||SIM){b.hidden=true;return}const tm=new Date(RIMG.t).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}),ag=a<90?Math.round(a)+' '+T('min ago'):(a/60).toFixed(1)+' '+T('h ago');
+ b.hidden=false;b.className=a>120?'old':a>45?'aging':'';b.textContent=(RSRC==='radar'?T('Rain radar'):T('Rain estimate'))+' '+tm+' · '+ag+(a>120?' · '+T('too old, hidden'):'')}
+setInterval(()=>{if(RAIN)rainTag()},60000);
+RAINDRAW=()=>{rainTag();if(!RAIN)return;const ra=rainAge();if(RIMG&&!(ra!=null&&ra>120))g.appendChild(el('image',{href:RIMG.href,x:RIMG.x,y:RIMG.y,width:RIMG.w,height:RIMG.h,preserveAspectRatio:'none',opacity:ra==null||ra<=30?.8:Math.max(.25,.8-(ra-30)/90*.55),style:'pointer-events:none'}));if(!RIMG||!(vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h))rainSoon()};
+function rainSub(){if(!RAIN)return T(RSRC==='radar'?'Rain radar':'Satellite rain estimate (EUMETSAT, often 1–2 h behind)');if(RAINLD)return T('Loading rain…');const src=RSRC==='radar'?T('Radar')+' · RainViewer':T('Satellite estimate')+' · EUMETSAT';if(!RIMG||!RIMG.t)return src;const age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-RIMG.t)/60000));return src+' · '+age+' '+T('min ago')}
 if(RAIN)setTimeout(()=>rainSet(true),1500);
 // RainViewer asks for a visible credit
 const rcr=document.createElement('a');rcr.id='u2rcr';rcr.href='https://www.rainviewer.com/';rcr.target='_blank';rcr.rel='noopener';rcr.textContent='Weather data by RainViewer';mb.appendChild(rcr);
