@@ -386,10 +386,10 @@ WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA
  // per 50 kt a flag; feathers on the left in the southern hemisphere. Thin, on a denser grid (grid points and midpoints).
  WBOX={x:vb.x-vb.w*.1,y:vb.y-vb.h*.1,w:vb.w*1.2,h:vb.h*1.2,vw:vb.w};
  const wg=el('g',{class:'wind',style:'pointer-events:none'}),sh_=CFG.home&&CFG.home[0]<0?-1:1,pts_=[];
- if(WDATA.grid&&WDATA.U){const D_=WDATA,st=.5;for(let fj=0;fj<=D_.ny-1;fj+=st)for(let fi=0;fi<=D_.nx-1;fi+=st){const X=D_.x+(fi+.5)*D_.w/D_.nx,Y=D_.y+(fj+.5)*D_.h/D_.ny;
+ if(WDATA.grid&&WDATA.U){const D_=WDATA,st=.35;for(let fj=0;fj<=D_.ny-1;fj+=st)for(let fi=0;fi<=D_.nx-1;fi+=st){const X=D_.x+(fi+.5)*D_.w/D_.nx,Y=D_.y+(fj+.5)*D_.h/D_.ny;
    if(X<vb.x-vb.w*.1||X>vb.x+vb.w*1.1||Y<vb.y-vb.h*.1||Y>vb.y+vb.h*1.1)continue;const w_=wAt(X,Y);if(!w_)continue;const sp=Math.hypot(w_[0],w_[1]);pts_.push([X,Y,sp,(Math.atan2(-w_[0],-w_[1])*180/Math.PI+360)%360])}}
  else for(const[la,lo,sp,dr]of WDATA.a){const[x,y]=P(la,lo);pts_.push([x,y,sp,dr])}
- for(const[x,y,sp,dr]of pts_){const kt=Math.round(sp/1.852/5)*5,a=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':dr,'data-s':.85});let d='';
+ for(const[x,y,sp,dr]of pts_){const kt=Math.round(sp/1.852/5)*5,a=el('g',{class:'lv','data-x':x,'data-y':y,'data-r':dr,'data-s':.7});let d='';
   if(kt<3){d='M-2.6,0a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0'}else{const L=14;d=`M0,0L0,${-L}`;let r=kt,yk=-L,fl='';
    while(r>=50){fl+=`M0,${yk}L${7*sh_},${yk+2}L0,${yk+4}Z`;yk+=5;r-=50}
    while(r>=10){d+=`M0,${yk}L${7*sh_},${yk-2.5}`;yk+=2.6;r-=10}
