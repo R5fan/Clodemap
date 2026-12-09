@@ -36,6 +36,11 @@ const strip=document.createElement('div');strip.id='u2strip';strip.hidden=true;m
 const sh=document.createElement('div');sh.id='u2sheet';
 sh.innerHTML=`<button class="u2grab" aria-label="Open or close"></button><div id="u2tabs" role="tablist"><button role="tab" data-u2t="tr" aria-selected="false">${T('Traffic')}</button><button role="tab" data-u2t="th" aria-selected="false">${T('Thermals')}</button><button role="tab" data-u2t="as" aria-selected="false">${T('Airspace')}</button></div><div class="u2pane" data-u2p="tr" hidden></div><div class="u2pane" data-u2p="th" hidden></div><div class="u2pane" data-u2p="as" hidden></div>`;
 mb.appendChild(sh);
+// the tab buttons live outside the sheet as small pills at the bottom; the sheet opens above them with only that item
+{const tbs=sh.querySelector('#u2tabs');mb.appendChild(tbs);sh.querySelector('.u2grab').insertAdjacentHTML('afterend','<div class="u2ph"><b></b><button class="u2px" aria-label="Close">✕</button></div>');}
+// bottom-left stack: status strip, map scales, credits — lined up above the pills
+const bl=document.createElement('div');bl.id='u2bl';mb.appendChild(bl);bl.appendChild(strip);
+const hleg=document.createElement('div');hleg.id='u2hl';hleg.hidden=true;hleg.innerHTML=`<i></i><span>${T('Climbs: rarer → more often')}</span>`;bl.appendChild(hleg);
 const pane=k=>sh.querySelector(`[data-u2p="${k}"]`);
 const tl=$('tlc');if(tl)pane('tr').appendChild(tl);
 const fbar=document.querySelector('.fbar');
@@ -46,14 +51,21 @@ thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legen
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
 $('u2leg').onclick=()=>{const s=$('sheet');if(s)s.hidden=false};
 let TAB=null;
-function setTab(k,open){TAB=k;if(open)for(const i of ['lvc','det','wpc']){const e=$(i);if(e&&!e.hidden){const x=e.querySelector('.x');if(x)x.click();else e.hidden=true}}for(const b of sh.querySelectorAll('[data-u2t]'))b.setAttribute('aria-selected',b.dataset.u2t===k);for(const p of sh.querySelectorAll('.u2pane'))p.hidden=p.dataset.u2p!==k;
+function setTab(k,open){TAB=k;{const n={tr:'Traffic',th:'Thermals',as:'Airspace'}[k];const hb=sh.querySelector('.u2ph b');if(hb)hb.textContent=T(n)}if(open)for(const i of ['lvc','det','wpc']){const e=$(i);if(e&&!e.hidden){const x=e.querySelector('.x');if(x)x.click();else e.hidden=true}}for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.setAttribute('aria-selected',!!open&&b.dataset.u2t===k);for(const p of sh.querySelectorAll('.u2pane'))p.hidden=p.dataset.u2p!==k;
  sh.classList.toggle('open',!!open);document.body.classList.toggle('u2open',!!open);if(k==='tr'&&open){if(tl&&tl.hidden)tlOpen(true);else if(typeof tlRender==='function')tlRender(true)}if(k==='as'&&open)asRender();sizeUpd()}
-for(const b of sh.querySelectorAll('[data-u2t]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2t;setTab(k,!(sh.classList.contains('open')&&TAB===k))};
-sh.querySelector('.u2grab').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',!sh.classList.contains('open'))};
+for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2t;setTab(k,!(sh.classList.contains('open')&&TAB===k))};
+sh.querySelector('.u2grab').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',!sh.classList.contains('open'))};sh.querySelector('.u2px').onclick=e=>{e.stopPropagation();setTab(TAB||'tr',false)};
 // the traffic list closes itself when a plane is picked: close the sheet with it
 if(tl)new MutationObserver(()=>{if(tl.hidden&&TAB==='tr'&&sh.classList.contains('open')){sh.classList.remove('open');sizeUpd()}}).observe(tl,{attributes:true,attributeFilter:['hidden']});
-function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);// a card that leaves the right side free (landscape, tablet) doesn't push the buttons up
- const side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,h=document.body.classList.contains('u2fm')?116:cd?(side?(sh.offsetHeight||40):cd.offsetHeight+(sh.offsetHeight||40)):(sh.offsetHeight||40);mb.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--u2sh',h+'px');document.documentElement.style.setProperty('--fbh',h+'px');document.documentElement.style.setProperty('--dockh',h+'px')}
+function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidden&&e.offsetHeight);
+ // one bottom line: pills on the left, GPS button on the right. Whatever is open (sheet, card, replay timeline) sits on top of
+ // the pills; buttons and scales then line up just above it. A card on the side (landscape) leaves the right side alone.
+ const PR=42,open=sh.classList.contains('open'),side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,fm=document.body.classList.contains('u2fm');
+ const sb=document.querySelector('.simbar'),sim=document.body.classList.contains('u2sim')&&sb&&sb.offsetHeight&&!open&&!cd;
+ let top=0;if(fm)top=116;else if(open)top=PR+sh.offsetHeight;else if(cd&&!side)top=PR+cd.offsetHeight;else if(sim)top=PR+sb.offsetHeight;
+ const fb=top?top+8:6,lb=top?top+8:PR+4,lbl=cd&&side?Math.max(lb,PR+cd.offsetHeight+8):lb;
+ for(const el_ of [mb,document.documentElement]){el_.style.setProperty('--u2sh',top+'px');el_.style.setProperty('--u2fb',fb+'px');el_.style.setProperty('--u2lb',lbl+'px')}
+ document.documentElement.style.setProperty('--fbh',top+'px');document.documentElement.style.setProperty('--dockh',top+'px')}
 new ResizeObserver(sizeUpd).observe(sh);
 // ---- airspace tab ----
 function myXY(){if(typeof wid!=='undefined'&&wid!==null&&typeof trk!=='undefined'&&trk.length)return trk[trk.length-1];return null}
@@ -80,7 +92,7 @@ function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textConte
  if(SIM){let st='';if(typeof SIMERR!=='undefined'&&SIMERR)st=`<i style="background:#c62828"></i><span>${T('Track server not reachable, retrying')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD===null&&!DL.size)st=`<span>${T('Waiting for track server…')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)st=`<span>${T('No recorded traffic')}</span>`;else st=`<i style="background:#2e7d32"></i><span>${T('Replay')}</span>`;h=st}
  let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=1)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=1)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
- const tb=sh.querySelector('[data-u2t="tr"]');if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
+ const tb=document.querySelector('#u2tabs [data-u2t="tr"]');{const hl=$('u2hl');if(hl)hl.hidden=!(typeof L!=='undefined'&&L.heat)||document.body.classList.contains('u2fm')}if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
  // strip: radio position + airspace, while GPS is on
  const gi=$('gpsinfo'),on=typeof wid!=='undefined'&&wid!==null&&gi&&!gi.hidden&&gi.textContent;
  strip.hidden=!on||SIM;if(on){const parts=gi.textContent.split(' · '),me=myXY();const as=me&&typeof asHere==='function'?asHere(me[0],me[1]):'';
@@ -229,14 +241,14 @@ async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,
 // rain fades as it gets older (rain moves on within the hour) and is left out after 2 h; a label on the map says when it is from
 const rainAge=()=>RIMG&&RIMG.t?Math.max(0,(performance.timeOrigin+performance.now()-RIMG.t)/60000):null;
 function rainAgeTxt(){const a=rainAge();if(a==null)return null;return{a,txt:a<90?Math.round(a)+'′':(a/60).toFixed(1)+'h',c:a>120?'#8a8a8a':a>45?'#e8892a':'#2e7d32'}}
-function rainTag(){let b=$('u2rt');if(!b){b=document.createElement('div');b.id='u2rt';b.innerHTML='<i></i><span>0.2 → 20+ mm/h</span>';(svg.closest('.mapbox')||document.body).appendChild(b)}
+function rainTag(){let b=$('u2rt');if(!b){b=document.createElement('div');b.id='u2rt';b.innerHTML='<i></i><span>0.2 → 20+ mm/h</span>';($('u2bl')||document.body).appendChild(b)}
  const a=rainAge();b.hidden=!RAIN||a==null||a>120;if(typeof u2upd==='function')u2upd()}
 setInterval(()=>{if(RAIN)rainTag()},60000);
 RAINDRAW=()=>{rainTag();if(!RAIN)return;const ra=rainAge();if(RIMG&&!(ra!=null&&ra>120))g.appendChild(el('image',{href:RIMG.href,x:RIMG.x,y:RIMG.y,width:RIMG.w,height:RIMG.h,preserveAspectRatio:'none',opacity:ra==null||ra<=30?1:Math.max(.35,1-(ra-30)/90*.65),style:'pointer-events:none'}));if(!RIMG||!(vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h))rainSoon()};
 function rainSub(){if(!RAIN)return T(RSRC==='radar'?'Rain radar':'Satellite rain estimate (EUMETSAT, often 1–2 h behind)');if(RAINLD)return T('Loading rain…');const src=RSRC==='radar'?T('Radar')+' · RainViewer':T('Satellite estimate')+' · EUMETSAT';if(!RIMG||!RIMG.t)return src;const age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-RIMG.t)/60000));return src+' · '+age+' '+T('min ago')}
 if(RAIN)setTimeout(()=>rainSet(true),1500);
 // RainViewer asks for a visible credit
-const rcr=document.createElement('a');rcr.id='u2rcr';rcr.href='https://www.rainviewer.com/';rcr.target='_blank';rcr.rel='noopener';rcr.textContent='Weather data by RainViewer';mb.appendChild(rcr);
+const rcr=document.createElement('a');rcr.id='u2rcr';rcr.href='https://www.rainviewer.com/';rcr.target='_blank';rcr.rel='noopener';rcr.textContent='Weather data by RainViewer';($('u2bl')||mb).appendChild(rcr);
 // ---- replay: one timeline ----
 function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)return!!b;b.dataset.u2='1';b.classList.remove('col');
  const sbh=b.querySelector('.sbh'),sbr=b.querySelector('.sbr'),sl=$('sims');if(!sbh||!sbr||!sl)return true;
@@ -249,13 +261,13 @@ function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)re
   const c=new Array(n).fill(0);for(const id in SIMD){const seen=new Set();for(const q of SIMD[id].p||[]){const k=Math.floor((q[0]-lo)/st);if(k>=0&&k<n&&!seen.has(k)){seen.add(k);c[k]++}}}
   const m=Math.max(1,...c),cur=Math.floor((+sl.value-lo)/st);b.querySelector('.u2hist').innerHTML=c.map((v,i)=>`<span class="${i<=cur?'p':''}" style="height:${Math.round(v/m*100)}%"></span>`).join('');
   const f=x=>new Date(x).toLocaleTimeString('en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'});const H=3600e3,o=(()=>{const d=new Date(lo);return 0})();ax.innerHTML=[0,1,2,3].map(i=>{const t=lo+(hi-lo)*i/3;return `<span>${f(Math.round(t/H)*H)}</span>`}).join('')}
- new ResizeObserver(()=>document.documentElement.style.setProperty('--u2tl',(b.offsetHeight||0)+'px')).observe(b);
+ new ResizeObserver(()=>{document.documentElement.style.setProperty('--u2tl',(b.offsetHeight||0)+'px');sizeUpd()}).observe(b);
  upd();setInterval(upd,1000);return true}
 if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI())clearInterval(iv)},300)}
 // a plane or field card hides the sheet; the traffic list inside it does not
 {const cu=()=>{document.body.classList.toggle('u2card',['lvc','det','wpc'].some(i=>{const e=$(i);return e&&!e.hidden}));sizeUpd()};const ro=new ResizeObserver(()=>sizeUpd());for(const i of ['lvc','det','wpc']){const e=$(i);if(e)ro.observe(e)}const mo=new MutationObserver(cu);for(const i of ['lvc','det','wpc']){const e=$(i);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})}}
 // guided tour for the new layout
-if(typeof TOUR!=='undefined'){for(const b of sh.querySelectorAll('[data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2area", "Area and status: tap to switch between areas. The dots show whether OGN live traffic and your track server are working, then the number of gliders in view."], ["u2t_tr", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["u2t_th", "Thermals: switch the heatmap on or off, pick the time of day, and let the wind move the thermals to your height."], ["u2t_as", "Airspace: what applies where you are, and the simplified view: no entry, call ATC, or free up to a height."], ["fabY", "Layers: terrain or satellite clouds, outlandings with reach, and more."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: settings, language, your glider, Garmin inReach and the track server."]])}
+if(typeof TOUR!=='undefined'){for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2area", "Area and status: tap to switch between areas. The dots show whether OGN live traffic and your track server are working, then the number of gliders in view."], ["u2t_tr", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["u2t_th", "Thermals: switch the heatmap on or off, pick the time of day, and let the wind move the thermals to your height."], ["u2t_as", "Airspace: what applies where you are, and the simplified view: no entry, call ATC, or free up to a height."], ["fabY", "Layers: terrain or satellite clouds, outlandings with reach, and more."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: settings, language, your glider, Garmin inReach and the track server."]])}
 setTab('tr',false);u2upd();sizeUpd();
 window._u2={setFly,setTab,u2upd,asTest:(la,lo)=>{const p=P(la,lo);return [((D.ref||{}).as||[]).length,asHere(p[0],p[1]),asAt(p[0],p[1],false).length,ASM,L.as,ASLIM]}};
 // ---- webcams: all cameras of a field below each other (two columns on wide screens), refreshed every minute ----
