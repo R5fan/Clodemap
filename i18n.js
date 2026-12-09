@@ -204,6 +204,7 @@ var X=[
 ['Radar','Radar','Radar','Radar'],
 ['Satellite estimate','Satellietschatting','Satellitenschätzung','Estimation satellite'],
 ['Rain data could not be loaded. Will try again in 5 min.','Regengegevens konden niet geladen worden. Nieuwe poging over 5 min.','Regendaten konnten nicht geladen werden. Neuer Versuch in 5 Min.','Données de pluie indisponibles. Nouvel essai dans 5 min.'],
+['GPS: shows where you are; tap again to stop.','GPS: toont waar je bent; tik nogmaals om te stoppen.','GPS: zeigt, wo du bist; nochmals tippen zum Beenden.','GPS : indique où vous êtes ; touchez à nouveau pour arrêter.'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],

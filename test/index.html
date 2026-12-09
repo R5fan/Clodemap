@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209070805';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1737"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261209070950';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD&&sessionStorage.getItem('glv')!==j.v){sessionStorage.setItem('glv',j.v);const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u)}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1737"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -439,7 +440,7 @@ const SIM=(()=>{try{const q=new URLSearchParams(location.search).get('sim'),m=q&
  Date.now=()=>S.now();return S}catch(e){return null}})();
 const HOME=CFG.home,K=Math.cos(HOME[0]*Math.PI/180),S=111.2; // km per deg
 const P=(la,lo)=>[(lo-HOME[1])*K*S,-(la-HOME[0])*S];
-const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='src',PR='all',SE='y',L={heat:true,hs:false,dots:false,spots:false,ol:true,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
+const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='src',PR='all',SE='y',L={heat:(()=>{try{return localStorage.getItem('heat')==='1'}catch(e){return false}})(),hs:false,dots:false,spots:false,ol:true,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TLT=0;function setVB(x,y,w,h){clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=svg.clientWidth/svg.clientHeight||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
@@ -708,6 +709,7 @@ const hs=HDBG!=null?`Debug height ${HDBG.toLocaleString(LOC)} m above ground (GP
  const hd=()=>{HDBG=$('hdbgon').checked?+$('hdbg').value:null;wndUI();draw()};$('hdbgon').onchange=hd;$('hdbg').oninput=hd;
  $('wfc').onclick=()=>{if(!WND.fc)return;WND.man=false;WND.dir=WND.fc.dir;WND.spd=WND.fc.spd;wndUI();draw()};$('wx').onclick=()=>wndPanel(false)}
 function draw(){
+ try{localStorage.setItem('heat',L.heat?'1':'0')}catch(e){}{const lb=document.querySelector('[data-l="heat"]');if(lb)lb.setAttribute('aria-pressed',!!L.heat)}
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.classList.toggle('noheat',!(L.heat||L.dots||L.spots));const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
  svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR&&TOV)g.appendChild(el('image',{href:TOV.href,x:TOV.x,y:TOV.y,width:TOV.w,height:TOV.h,preserveAspectRatio:'none',class:'terr terr0',style:'pointer-events:none'}));if(TERR&&TIMG)g.appendChild(el('image',{href:TIMG.href,x:TIMG.x,y:TIMG.y,width:TIMG.w,height:TIMG.h,preserveAspectRatio:'none',class:'terr',style:'pointer-events:none'}));
  {const wd=waterD();if(wd&&TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}
@@ -1336,6 +1338,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch()},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
