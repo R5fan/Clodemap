@@ -93,7 +93,7 @@ function u2upd(){
  // status at the bottom: only what needs attention (a connection that is down or slow, data that is old, something loading)
  let st=$('u2st');if(!st){st=document.createElement('div');st.id='u2st';mb.appendChild(st);
   // the status bar sits at the very bottom; everything that sits on the bottom edge (cards, lists, replay, buttons) starts above it
-  new ResizeObserver(()=>{const h=st.hidden?0:st.offsetHeight+6;for(const e_ of [mb,document.documentElement])e_.style.setProperty('--stb',h+'px')}).observe(st)}
+  new ResizeObserver(()=>{if(typeof lpStb==='function')lpStb();else{const h=st.hidden?0:st.offsetHeight+6;for(const e_ of [mb,document.documentElement])e_.style.setProperty('--stb',h+'px')}}).observe(st)}
  const it=[],add=(c,t,spin)=>it.push(`<span class="u2sti">${spin?'<i class="u2spin"></i>':`<i style="background:${c}"></i>`}${esc(t)}</span>`),RED='#c62828',ORG='#e8892a';
  if(!navigator.onLine)add(RED,T('No internet'));
  if(SIM){if(typeof SIMERR!=='undefined'&&SIMERR)add(RED,T('Track server not reachable, retrying'));else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)add(ORG,T('No recorded traffic'))}
@@ -130,7 +130,7 @@ function u2upd(){
  if(FLY)flyUpd()}
 if(typeof statUpd==='function'){const su=statUpd;statUpd=function(){const r=su.apply(this,arguments);try{u2upd()}catch(e){}return r}}
 new MutationObserver(()=>u2upd()).observe($('gpsinfo'),{childList:true,characterData:true,subtree:true,attributes:true});
-setInterval(u2upd,3000);{let pt=0;svg.addEventListener('pointerup',()=>{clearTimeout(pt);pt=setTimeout(u2upd,250)});svg.addEventListener('wheel',()=>{clearTimeout(pt);pt=setTimeout(u2upd,400)},{passive:true})}
+setInterval(u2upd,3000);setInterval(()=>{if(typeof lpBar==='function')lpBar()},3000);{let pt=0;svg.addEventListener('pointerup',()=>{clearTimeout(pt);pt=setTimeout(u2upd,250)});svg.addEventListener('wheel',()=>{clearTimeout(pt);pt=setTimeout(u2upd,400)},{passive:true})}
 // ---- fly mode ----
 // cockpit view is switched off for now: no Fly button, no automatic switch (set FLYON=true to bring it back)
 const FLYON=false;
@@ -180,6 +180,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   rain:['#1d4ed8','<path d="M7 15a4 4 0 0 1 .6-7.95A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 6.95"/><path d="M9 18l-1 3M13 18l-1 3M17 17l-1 3"/>'],
   ol:['#15803d','<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'],
   trk:['#0e7c86','<path d="M4 18c3-6 6 2 9-4s4-6 7-8"/><circle cx="20" cy="6" r="1.6"/>'],
+  rings:['#2563eb','<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>'],
   season:['#0e7c86','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>']};
  const ico=k=>{const [c,d]=IC[k];return `<i class="u2li" style="color:${c};background:color-mix(in srgb,${c} 14%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i>`};
  const more=k=>`<button class="u2more" data-u2sub="${k}" aria-expanded="${LPSUB===k}" aria-label="${T('More options')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
@@ -198,24 +199,24 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   terr:()=>`<div class="lrow"><span><small>${T(TSTY==='sat'?'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.':'Elevation from Mapterhorn, shaded from the north-west.')}</small></span><div class="sg3" role="group" aria-label="${T('Terrain')}">${[['relief','Shaded relief'],['sat','Satellite photo']].map(([k,t])=>`<button data-u2ts="${k}" aria-pressed="${TSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   as:()=>'<div id="u2asx"></div>',
   sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'Clouds on map','Just the clouds, over the map'],[2,'High detail','Black and white, sharper (500 m)'],[3,'Live satellite','The whole picture, ground included']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
-  map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'),
+  map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):''),
   wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Flow: colour = speed. Barbs: staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div><div class="sg3" role="group" aria-label="${T('Wind style')}" style="margin-top:6px">${[['flow','Flow'],['arrows','Wind barbs']].map(([k,t])=>`<button data-u2ws="${k}" aria-pressed="${WSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`+
    tg('saf',SAF,'Safety','Gliders that entered airspace or were low with no field in reach: their whole track, with a mark where it happened').replace(T('Safety')+'<small>',T('Safety')+' <span class="u2beta">BETA</span><small>')};
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
- let h=head('Map layers')+
-  R('lth',LTH,'Live thermals','Where gliders circled and climbed in the last 30 minutes').replace(T('Live thermals')+'<small>',T('Live thermals')+' <span class="u2beta">BETA</span><small>')+
-  R('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
-  (CFG.convek?R('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
-  (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Simplified':'Full chart'):'Controlled and restricted areas','as'):'')+
-  R('terr',TERR,'Terrain',TSTY==='sat'?'Satellite photo':'Shaded relief','terr')+
-  R('sat',CM>0,'Cloud cover',satSub(),'sat')+
-  R('rain',RAIN,'Rain',rainSub())+
-  R('wind',WIND,'Wind',windSub(),'wind')+
-  R('ol',L.ol,'Outlandings and reach','Green: arrive 500 m+ above the field · purple dashed: unverified pans','map')+
-  R('trk',0,'Glider tracks',trkSub+(SAF?' · '+T('Safety on'):''),'trk',1);
- lpop.innerHTML=h;ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}
+ // ---- bottom sheet: tiles switch layers with one tap; fully open it shows the settings of every layer that is on ----
+ const defs=LPDEFS();
+ const tile=([k,on,l,sk,beta])=>`<div class="u2tw"><button class="u2tile" data-u2l="${k}" aria-pressed="${!!on}">${ico(k)}<span>${T(l)}</span>${beta?'<em class="u2beta">BETA</em>':''}</button>${sk&&on?`<button class="u2tset" data-u2go="${sk}" aria-label="${T('Settings')}: ${T(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>`:''}</div>`;
+ const stat={heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
+ const sec=(k,l,sk)=>`<section class="u2sec" id="u2sec-${sk}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${stat[sk]?`<small>${T(stat[sk])}</small>`:''}</span></div>${subs[sk]()}</section>`;
+ let hint='';try{if(!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
+ let h=`<div class="u2bsh" id="u2bsh"><i class="u2hd" aria-hidden="true"></i><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2bsb" id="u2bsb"><div class="u2tiles">${defs.map(tile).join('')}</div>`;
+ if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm">${T('More settings')} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>`;
+ else h+=defs.filter(d=>d[3]&&d[1]).map(d=>sec(d[0],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map"><div class="u2sech">${ico('ol')}<span><b>${T('Map')}</b></span></div>${subs.map()}</section>`;
+ h+='</div>';
+ const st0=$('u2bsb')?$('u2bsb').scrollTop:0;
+ lpop.innerHTML=h;lpop.classList.add('u2bs');lpop.classList.toggle('u2full',LPST===2);if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}
  if($('lpss')){$('lpss').value=ss.value;$('lpss').onchange=e=>{ss.value=e.target.value;ss.dispatchEvent(new Event('change'))}}
  $('lpx').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false)};
  if($('u2lpb'))$('u2lpb').onclick=e=>{e.stopPropagation();LPSUB=null;lpRender()};
@@ -236,9 +237,46 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   else if(k==='rain')rainSet(!RAIN);
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
-  else if(k==='saf')safSet(!SAF);
+  else if(k==='saf'){if(!SAF&&LTRK==='off'){LTRK='10';ls.set('lvtrk',LTRK);draw();srvSync()}safSet(!SAF)}
+  else if(k==='trk'){if(LTRK==='off'){LTRK=ls.get('lvtrkl')||'10';let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}else{ls.set('lvtrkl',LTRK);try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false);LTRK='off'}ls.set('lvtrk',LTRK);draw();srvSync()}
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
+// ---- layer sheet: 0 closed (a small tab above the status bar), 1 half (tiles), 2 full (tiles and settings) ----
+let LPST=0;
+// [key, on, label, settings section, beta]
+function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Live thermals','',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
+ ['sat',CM>0,'Clouds','sat'],['rain',RAIN,'Rain',''],['wind',WIND,'Wind','wind'],...(RF.as?[['as',L.as,'Airspace','as']]:[]),
+ ['trk',LTRK!=='off','Tracks','trk'],['saf',SAF,'Safety','',1],['ol',L.ol,'Fields',''],['rings',L.rings!==false,'Rings',''],['terr',TERR,'Terrain','terr']]}
+window.LPSET=function(v){const was=LPST;LPST=v;lpop.hidden=!v;lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
+ for(const id of ['dlay','fabY']){const b=$(id);if(b)b.setAttribute('aria-expanded',!!v)}
+ if(v){if(!was){if(typeof wndPanel==='function')wndPanel(false);if(typeof lshOpen==='function')lshOpen(false);if(typeof menuOpen==='function')menuOpen(false);if(sh.classList.contains('open'))setTab(TAB,false)}lpRender()}
+ else if(was){try{localStorage.setItem('lphint','1')}catch(e){}}
+ try{localStorage.setItem('lpst',v?'1':'0')}catch(e){}lpBar()};
+window.LPST_=()=>LPST;
+function lpGo(sk){LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(e&&b)b.scrollTop=e.offsetTop-b.offsetTop-4}
+function lpBind(){const m=$('u2bsm');if(m)m.onclick=e=>{e.stopPropagation();LPSET(2)};
+ for(const b of lpop.querySelectorAll('[data-u2go]'))b.onclick=e=>{e.stopPropagation();lpGo(b.dataset.u2go)};
+ const hd=$('u2bsh');if(hd)lpDrag(hd,true)}
+// drag the sheet by its top (or the closed tab) and let it snap to closed, half or full
+function lpDrag(el,open){el.onpointerdown=e=>{if(e.target.closest('button')&&e.target.closest('button')!==el)return;const y0=e.clientY,h0=open?lpop.offsetHeight:0,mx=innerHeight*.86;let mv=false;
+ const half=Math.min(innerHeight*.5,440);
+ const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>6)mv=true;if(!mv)return;if(!open&&!LPST){LPSET(1)}lpop.style.transition='none';lpop.style.height=Math.max(60,Math.min(mx,open?h0-dy:-dy))+'px'};
+ const up=ev=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);lpop.style.transition='';
+  if(!mv){if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}const h=lpop.offsetHeight;lpop.style.height='';
+  LPSET(h<half*.55?0:h<(half+mx)/2?1:2)};
+ addEventListener('pointermove',mvf);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
+// closed: a small tab above the status bar that says which layers are on; tap or drag it up to open
+function lpBar(){let b=$('u2lbar');if(!b){b=document.createElement('button');b.id='u2lbar';b.type='button';mb.appendChild(b);lpDrag(b,false);
+  const st=$('u2st');new ResizeObserver(()=>lpStb()).observe(b)}
+ const on=LPDEFS().filter(d=>d[1]);b.hidden=!!LPST;
+ const IC2={lth:'#ee5a24',heat:'#c2410c',fc:'#b45309',sat:'#475569',rain:'#1d4ed8',wind:'#0f766e',as:'#6d28d9',trk:'#0e7c86',saf:'#c62828',ol:'#15803d',rings:'#2563eb',terr:'#8a5a2b'};
+ const html=`<i class="u2hd" aria-hidden="true"></i><span class="u2lbt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>${T('Layers')}</span><span class="u2lbd">${on.slice(0,6).map(d=>`<i style="background:${IC2[d[0]]}"></i>`).join('')}</span><span class="u2lbn">${on.length}</span><svg class="u2lbc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>`;if(b._h!==html){b._h=html;b.innerHTML=html}
+ b.setAttribute('aria-label',T('Layers')+': '+on.map(d=>T(d[2])).join(', '));lpStb()}
+function lpStb(){const st=$('u2st'),b=$('u2lbar');const h=(st&&!st.hidden?st.offsetHeight+6:0),hb=(b&&!b.hidden?b.offsetHeight+6:0);for(const e_ of [mb,document.documentElement]){e_.style.setProperty('--stb0',h+'px');e_.style.setProperty('--stb',(h+hb)+'px')}}
+setTimeout(()=>{lpBar();let s0=null;try{s0=localStorage.getItem('lpst')}catch(e){}
+ // first visit: open the sheet halfway once the tour is done, with a one-line hint
+ if(s0===null){const t0=Date.now(),w=setInterval(()=>{let tr=null;try{tr=localStorage.getItem('tour')}catch(e){}if(tr==='1'&&!$('tourb')){clearInterval(w);if(!LPST)LPSET(1)}else if(Date.now()-t0>600e3)clearInterval(w)},1500)}
+ else if(s0==='1')LPSET(1)},900);
 // ---- rain: radar (RainViewer) in Europe, satellite estimate (EUMETSAT) elsewhere ----
 let RAIN=(()=>{try{return localStorage.getItem('rain')==='1'}catch(e){return false}})(),RIMG=null,RREQ=0,RTI=null,RDEB=0,RNOFR=0;
 const RSRC=CFG.home&&CFG.home[0]>35?'radar':'sat';
@@ -319,7 +357,7 @@ if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI()
 // a plane or field card hides the sheet; the traffic list inside it does not
 {const cu=()=>{document.body.classList.toggle('u2card',['lvc','det','wpc'].some(i=>{const e=$(i);return e&&!e.hidden}));sizeUpd()};const ro=new ResizeObserver(()=>sizeUpd());for(const i of ['lvc','det','wpc']){const e=$(i);if(e)ro.observe(e)}const mo=new MutationObserver(cu);for(const i of ['lvc','det','wpc']){const e=$(i);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})}}
 // guided tour for the new layout
-if(typeof TOUR!=='undefined'){for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2trb", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["fabY", "Layers: live thermals, the thermal heatmap with time of day, airspace, terrain, clouds, rain, wind and outlandings. Tap a layer's arrow for its options."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: choose the area, settings, language, your glider, trackers and the track server. If a connection is down or data is old, a note appears at the bottom left."]])}
+if(typeof TOUR!=='undefined'){for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2trb", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["fabY", "Layers: opens the layer sheet. One tap on a tile switches live thermals, clouds, rain, wind, airspace and more; More settings shows the details. Drag it down or tap Done to hide it."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: choose the area, settings, language, your glider, trackers and the track server. If a connection is down or data is old, a note appears at the bottom left."]])}
 setTab('tr',false);u2upd();sizeUpd();
 window._u2={setFly,setTab,u2upd,asTest:(la,lo)=>{const p=P(la,lo);return [((D.ref||{}).as||[]).length,asHere(p[0],p[1]),asAt(p[0],p[1],false).length,ASM,L.as,ASLIM]}};
 // ---- webcams: all cameras of a field below each other (two columns on wide screens), refreshed every minute ----
