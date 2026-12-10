@@ -292,6 +292,8 @@ var X=[
 ['best','beste','beste','meilleure'],
 ['drifts','drijft','driftet','dérive'],
 ['now','nu','jetzt','maint.'],
+['Detected automatically from OGN tracks; can miss or misplace thermals.','Automatisch herkend uit OGN-sporen; kan thermiek missen of verkeerd plaatsen.','Automatisch aus OGN-Spuren erkannt; kann Thermik verpassen oder falsch platzieren.','Détecté automatiquement à partir des traces OGN ; peut manquer ou mal placer des thermiques.'],
+['Beta: detected automatically from OGN tracks. Thermals move and die; not for navigation.','Beta: automatisch herkend uit OGN-sporen. Thermiek verplaatst en sterft uit; niet voor navigatie.','Beta: automatisch aus OGN-Spuren erkannt. Thermik wandert und vergeht; nicht zur Navigation.','Bêta : détecté automatiquement à partir des traces OGN. Les thermiques bougent et meurent ; pas pour la navigation.'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],

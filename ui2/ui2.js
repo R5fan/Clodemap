@@ -45,7 +45,7 @@ const pane=k=>sh.querySelector(`[data-u2p="${k}"]`);
 const tl=$('tlc');if(tl)pane('tr').appendChild(tl);
 const fbar=document.querySelector('.fbar');
 const thp=pane('th');
-thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div><div class="u2row" id="u2lthr"><span>${T('Live thermals')}<small>${T('Where gliders circled and climbed in the last 90 minutes')}</small></span><button class="u2tg" id="u2lth" aria-label="${T('Live thermals')}"></button></div>`;
+thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div><div class="u2row" id="u2lthr"><span>${T('Live thermals')} <span class="u2beta">BETA</span><small>${T('Where gliders circled and climbed in the last 90 minutes')} ${T('Detected automatically from OGN tracks; can miss or misplace thermals.')}</small></span><button class="u2tg" id="u2lth" aria-label="${T('Live thermals')}"></button></div>`;
 if(fbar)thp.appendChild(fbar);
 thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legend and hotspot table')} ›</button>`);
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
@@ -176,7 +176,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
  let h=head('Map layers')+
-  R('lth',LTH,'Live thermals','Where gliders circled and climbed in the last 90 minutes')+
+  R('lth',LTH,'Live thermals','Where gliders circled and climbed in the last 90 minutes').replace(T('Live thermals')+'<small>',T('Live thermals')+' <span class="u2beta">BETA</span><small>')+
   R('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
   (CFG.convek?R('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
   (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Simplified · change it in the Airspace tab':'Full chart · change it in the Airspace tab'):'Controlled and restricted areas'):'')+
@@ -435,10 +435,10 @@ window.LTDECL=()=>{if(!LTH||LTQ)return;LTQ=setTimeout(()=>{LTQ=0;ltDecl()},120)}
 function ltClose(){LTSEL=null;const b=$('u2ltc');if(b)b.hidden=true}
 function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2ltc');if(!b){b=document.createElement('div');b.id='u2ltc';b.className='u2ltc';mb.appendChild(b)}
  const live=t.live&&ltAge(t.t1)<1.5,dur=Math.round((t.t1-t.t0)/60e3);
- b.innerHTML=`<div class="u2lth"><i style="background:${ltCol(t.r)}"></i><b>${T('Thermal')} ${t.r.toFixed(1)} m/s</b><button class="x" aria-label="${T('Close')}">✕</button></div>`+
+ b.innerHTML=`<div class="u2lth"><i style="background:${ltCol(t.r)}"></i><b>${T('Thermal')} ${t.r.toFixed(1)} m/s <span class="u2beta">BETA</span></b><button class="x" aria-label="${T('Close')}">✕</button></div>`+
   `<div class="u2ltl">${live?`<span class="u2ltn">${T('circling now')}</span> · `:`${T('last climb')} ${ltAgo(t.t1)} · `}${T('best')} ${t.rmax.toFixed(1)} m/s</div>`+
   `<div class="u2ltl">${Math.round(t.a0/10)*10} → ${Math.round(t.a1/10)*10} m · ${t.n} ${T(t.n===1?'glider':'gliders')}${t.w&&Math.hypot(t.w[0],t.w[1])>1.5?` · ${T('drifts')} ${Math.round(Math.hypot(t.w[0],t.w[1])*3.6)} km/h ${C16[Math.round(((Math.atan2(t.w[0],t.w[1])*180/Math.PI+360)%360)/22.5)%16]}`:''}</div>`+
-  `<div class="u2ltg">${t.c.map(x=>`<button data-dev="${esc(x.dev)}">${esc(ltName(x.dev))} <small>${x.r.toFixed(1)} m/s · ${Math.round(x.a0/10)*10}→${Math.round(x.a1/10)*10} m${x.live&&ltAge(x.t1)<1.5?' · '+T('now'):' · '+ltAgo(x.t1)}</small></button>`).join('')}</div>`;
+  `<div class="u2ltg">${t.c.map(x=>`<button data-dev="${esc(x.dev)}">${esc(ltName(x.dev))} <small>${x.r.toFixed(1)} m/s · ${Math.round(x.a0/10)*10}→${Math.round(x.a1/10)*10} m${x.live&&ltAge(x.t1)<1.5?' · '+T('now'):' · '+ltAgo(x.t1)}</small></button>`).join('')}</div><div class="u2ltw">${T('Beta: detected automatically from OGN tracks. Thermals move and die; not for navigation.')}</div>`;
  b.hidden=false;b.querySelector('.x').onclick=e=>{e.stopPropagation();ltClose()};
  for(const q of b.querySelectorAll('[data-dev]'))q.onclick=e=>{e.stopPropagation();const o=LD.find(z=>z.dev===q.dataset.dev||z.id===q.dataset.dev);if(o){LSEL=o.id;ltClose();draw();lvCard()}}}
 svg.addEventListener('click',()=>{if(!(typeof moved!=='undefined'&&moved))ltClose()});

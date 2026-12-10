@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210091646';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1757"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210091854';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1758"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -511,6 +512,7 @@ html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outli
 .u2lth{display:flex;align-items:center;gap:8px}.u2lth i{width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}.u2lth b{font-size:16px;flex:1}.u2lth .x{border:0;background:none;color:inherit;font-size:18px;padding:4px 6px;cursor:pointer}
 .u2ltl{color:var(--mute,#5c6b73);font-size:13px;margin-top:3px}.u2ltn{color:#c81d25;font-weight:800}
 .u2ltg{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:150px;overflow:auto}.u2ltg button{all:unset;cursor:pointer;padding:5px 2px;border-top:1px solid var(--line,#eee);font-weight:700;font-size:13.5px}.u2ltg small{font-weight:400;color:var(--mute,#5c6b73);margin-left:4px}
+.u2beta{display:inline-block;font:800 10px Overpass,sans-serif;letter-spacing:.06em;color:#fff;background:#d97706;border-radius:5px;padding:2px 5px 1px;vertical-align:middle;margin-left:4px}.u2ltw{font-size:12px;color:#b45309;margin-top:6px}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1655,6 +1657,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1703,7 +1706,7 @@ const pane=k=>sh.querySelector(`[data-u2p="${k}"]`);
 const tl=$('tlc');if(tl)pane('tr').appendChild(tl);
 const fbar=document.querySelector('.fbar');
 const thp=pane('th');
-thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div><div class="u2row" id="u2lthr"><span>${T('Live thermals')}<small>${T('Where gliders circled and climbed in the last 90 minutes')}</small></span><button class="u2tg" id="u2lth" aria-label="${T('Live thermals')}"></button></div>`;
+thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div><div class="u2row" id="u2lthr"><span>${T('Live thermals')} <span class="u2beta">BETA</span><small>${T('Where gliders circled and climbed in the last 90 minutes')} ${T('Detected automatically from OGN tracks; can miss or misplace thermals.')}</small></span><button class="u2tg" id="u2lth" aria-label="${T('Live thermals')}"></button></div>`;
 if(fbar)thp.appendChild(fbar);
 thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legend and hotspot table')} ›</button>`);
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
@@ -1834,7 +1837,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
  let h=head('Map layers')+
-  R('lth',LTH,'Live thermals','Where gliders circled and climbed in the last 90 minutes')+
+  R('lth',LTH,'Live thermals','Where gliders circled and climbed in the last 90 minutes').replace(T('Live thermals')+'<small>',T('Live thermals')+' <span class="u2beta">BETA</span><small>')+
   R('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
   (CFG.convek?R('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
   (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Simplified · change it in the Airspace tab':'Full chart · change it in the Airspace tab'):'Controlled and restricted areas'):'')+
@@ -2093,10 +2096,10 @@ window.LTDECL=()=>{if(!LTH||LTQ)return;LTQ=setTimeout(()=>{LTQ=0;ltDecl()},120)}
 function ltClose(){LTSEL=null;const b=$('u2ltc');if(b)b.hidden=true}
 function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2ltc');if(!b){b=document.createElement('div');b.id='u2ltc';b.className='u2ltc';mb.appendChild(b)}
  const live=t.live&&ltAge(t.t1)<1.5,dur=Math.round((t.t1-t.t0)/60e3);
- b.innerHTML=`<div class="u2lth"><i style="background:${ltCol(t.r)}"></i><b>${T('Thermal')} ${t.r.toFixed(1)} m/s</b><button class="x" aria-label="${T('Close')}">✕</button></div>`+
+ b.innerHTML=`<div class="u2lth"><i style="background:${ltCol(t.r)}"></i><b>${T('Thermal')} ${t.r.toFixed(1)} m/s <span class="u2beta">BETA</span></b><button class="x" aria-label="${T('Close')}">✕</button></div>`+
   `<div class="u2ltl">${live?`<span class="u2ltn">${T('circling now')}</span> · `:`${T('last climb')} ${ltAgo(t.t1)} · `}${T('best')} ${t.rmax.toFixed(1)} m/s</div>`+
   `<div class="u2ltl">${Math.round(t.a0/10)*10} → ${Math.round(t.a1/10)*10} m · ${t.n} ${T(t.n===1?'glider':'gliders')}${t.w&&Math.hypot(t.w[0],t.w[1])>1.5?` · ${T('drifts')} ${Math.round(Math.hypot(t.w[0],t.w[1])*3.6)} km/h ${C16[Math.round(((Math.atan2(t.w[0],t.w[1])*180/Math.PI+360)%360)/22.5)%16]}`:''}</div>`+
-  `<div class="u2ltg">${t.c.map(x=>`<button data-dev="${esc(x.dev)}">${esc(ltName(x.dev))} <small>${x.r.toFixed(1)} m/s · ${Math.round(x.a0/10)*10}→${Math.round(x.a1/10)*10} m${x.live&&ltAge(x.t1)<1.5?' · '+T('now'):' · '+ltAgo(x.t1)}</small></button>`).join('')}</div>`;
+  `<div class="u2ltg">${t.c.map(x=>`<button data-dev="${esc(x.dev)}">${esc(ltName(x.dev))} <small>${x.r.toFixed(1)} m/s · ${Math.round(x.a0/10)*10}→${Math.round(x.a1/10)*10} m${x.live&&ltAge(x.t1)<1.5?' · '+T('now'):' · '+ltAgo(x.t1)}</small></button>`).join('')}</div><div class="u2ltw">${T('Beta: detected automatically from OGN tracks. Thermals move and die; not for navigation.')}</div>`;
  b.hidden=false;b.querySelector('.x').onclick=e=>{e.stopPropagation();ltClose()};
  for(const q of b.querySelectorAll('[data-dev]'))q.onclick=e=>{e.stopPropagation();const o=LD.find(z=>z.dev===q.dataset.dev||z.id===q.dataset.dev);if(o){LSEL=o.id;ltClose();draw();lvCard()}}}
 svg.addEventListener('click',()=>{if(!(typeof moved!=='undefined'&&moved))ltClose()});
