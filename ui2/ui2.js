@@ -432,11 +432,15 @@ function ltAge(t){return Math.max(0,(Date.now()-t)/60e3)}
 function ltAgo(t){const m=Math.round(ltAge(t));return m<1?T('just now'):m+' '+T('min ago')}
 function ltName(dev){const o=typeof LD!=='undefined'&&LD.find(x=>x.dev===dev||x.id===dev);return o?lname(o):T('a glider')}
 async function ltLoad(){if(!LTH||LTB||typeof SRV==='undefined'||!SRV)return;LTB=1;const at=Date.now();
- try{const r=await fetch(SRV+'/api/thermals'+(SIM?'?t='+Math.round(at):''),{cache:'no-store'});if(r.ok){const j=await r.json();LTD=j&&Array.isArray(j.th)?j:{th:[]};LTT=at;draw();if(LTSEL)ltCard()}}catch(e){}finally{LTB=0}}
+ try{const r=await fetch(SRV+'/api/thermals'+(SIM?'?t='+Math.round(at):''),{cache:'no-store'});if(r.ok){const j=await r.json();LTD=j&&Array.isArray(j.th)?j:{th:[]};LTT=at;ltRefresh();if(LTSEL)ltCard()}}catch(e){}finally{LTB=0}}
 function ltSet(v){LTH=v;try{localStorage.setItem('lth',v?'1':'0')}catch(e){}if(v)ltLoad();else ltClose();draw();const b=$('u2lth');if(b)b.setAttribute('aria-pressed',v)}
 $('u2lth').setAttribute('aria-pressed',LTH);$('u2lth').onclick=()=>ltSet(!LTH);
 setInterval(()=>{if(LTH&&!document.hidden&&!SIM)ltLoad()},30e3);
-window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?20e3:35e3))ltLoad();if(!LTD)return;
+window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?60e3:35e3))ltLoad();const lg=ltBuild();if(lg){g.appendChild(lg);LTU=0;ltDecl()}};
+// new data: swap only the thermal markers, not the whole map
+function ltRefresh(){const old=svg.querySelector('.u2lt');if(!old||!LTH){draw();return}const lg=ltBuild();if(lg){old.replaceWith(lg);LTU=0;ltDecl()}else old.remove()}
+if(SIM)setInterval(()=>{if(LTH&&SRV&&Math.abs(Date.now()-LTT)>60e3)ltLoad()},1000);
+function ltBuild(){if(!LTD)return null;
  const lg=el('g',{class:'u2lt'}),now=Date.now();
  for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>60||(age>30&&t.r<1.5&&t.n<2))continue;
   const live=t.live&&age<1.5,op=age<8?1:Math.max(.3,1-(age-8)/55),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
@@ -449,7 +453,7 @@ window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?
   h+='<circle r="14" fill="transparent"/>';m.innerHTML=h;
   m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/90)*(1+.3*(t.n-1))).toFixed(3);
   m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
- g.appendChild(lg);LTU=0;ltDecl()};
+ return lg}
 // with many thermals, keep the best one where markers would overlap (live, strong, recent, used by several)
 let LTU=0,LTQ=0;function ltDecl(){if(!vb||!SVW())return;const u=vb.w/SVW();if(LTU&&Math.abs(LTU-u)<u*1e-6)return;LTU=u;
  const ms=[...svg.querySelectorAll('.u2ltm')].sort((a,b)=>b.dataset.sc-a.dataset.sc),kept=[],D2=(u*1.7*34)**2;
