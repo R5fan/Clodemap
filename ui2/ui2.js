@@ -91,7 +91,7 @@ function inView(o){if(!vb)return true;const q=P(o.la,o.lo);return q[0]>=vb.x&&q[
 function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';
  const s=a.querySelector('.u2s');let h='';
  if(LV){const og=LERR?'#c62828':LDEL?'#e8892a':'#2e7d32';h+=`<i style="background:${og}"></i><span>OGN</span>`;
-  if(SRV&&!SIM){const sa=srvAgo(),sc=sa==null||sa>180?'#c62828':sa>40?'#e8892a':'#2e7d32';h+=`<i style="background:${sc}"></i><span>${T('Server')}</span>`}
+  if(SRV&&!SIM){const sa=srvAgo(),sc=sa==null||sa>180?'#c62828':sa>40?'#e8892a':'#2e7d32';h+=`<i style="background:${sc}"></i><span>${T('Server')}${typeof SRVBK!=='undefined'&&SRVBK?' ('+T('backup')+')':''}</span>`}
   const n=LD.filter(o=>!o.gone&&inView(o)).length;if(!(RAIN&&!SIM&&rainAge()!=null))h+=`<span>· ${n} ${T(n===1?'glider':'gliders')}</span>`}
  else h=`<span>${T('Live traffic off')}</span>`;
  if(RAIN&&!SIM){const ra=rainAgeTxt();if(ra)h+=`<i style="background:${ra.c};margin-left:4px"></i><span title="${T('Age of the rain data')}">${T('Rain')} ${ra.a>120?T('too old'):ra.txt}</span>`}
