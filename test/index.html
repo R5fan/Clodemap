@@ -406,6 +406,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -1173,7 +1174,9 @@ function draw(){layersSave();
   for(const z of RF.as){if(!z.gld)continue;const op=gsecOpen(z),col=op?'#2e8b3a':'#c62828';const pg=el('polygon',{points:z.p.join(','),fill:op?'transparent':'#c62828','fill-opacity':op?0:.05,stroke:col,'stroke-width':1.8,'vector-effect':'non-scaling-stroke','stroke-dasharray':'10 5',opacity:.9,style:'cursor:pointer'});pg.addEventListener('click',tap);g.appendChild(pg);
    if(z.l){const nm=(z.n.match(/Sector\s+(\w+)/)||[])[1]||'';const t=el('text',{x:z.l[0],y:z.l[1],class:'aslab2 sc '+(op?'asfree':'asno'),'data-minw':asSize(z)*4,'text-anchor':'middle'});t.textContent=(op?'Glider sector '+nm+' · open':'Glider sector '+nm+' · closed');g.appendChild(t)}}}
  else if(L.as&&RF.as)for(const z of RF.as){const col=z.gld?'#2e8b3a':/^(R|P|Q|D)$/.test(z.c)?'#c8323c':'#2a5fc8';const pg=el('polygon',{points:z.p.join(','),fill:z.gld?'transparent':col,'fill-opacity':z.gld?0:.06,stroke:col,'stroke-width':z.gld?1.6:1.3,'vector-effect':'non-scaling-stroke','stroke-dasharray':z.gld?'10 5':'none',opacity:.85,style:'cursor:pointer'});pg.addEventListener('click',e=>{if(moved)return;e.stopPropagation();const q=pt(e);asCard(q[0],q[1])});g.appendChild(pg)}
- if(L.roads&&RF.roads){for(const r of RF.roads)g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:'#8a6a4a','stroke-width':r[0]===1?2.2:1.1,'vector-effect':'non-scaling-stroke',opacity:.75,'stroke-linecap':'round'}));
+ if(L.roads&&RF.roads){const SAT_=TERR&&TSTY==='sat';  // on the satellite photo brown roads vanish: pale yellow with a dark edge
+  for(const r of RF.roads){const w_=r[0]===1?2.2:1.1;if(SAT_)g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:'#1b1206','stroke-width':w_+1.8,'vector-effect':'non-scaling-stroke',opacity:.55,'stroke-linecap':'round'}));
+   g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:SAT_?'#ffe7a8':'#8a6a4a','stroke-width':w_,'vector-effect':'non-scaling-stroke',opacity:SAT_?.95:.75,'stroke-linecap':'round'}))}
   for(const t of RF.towns){const sq=el('circle',{cx:t[2],cy:t[3],'data-r':t[0]===1?4:t[0]===2?3:2,fill:'#4a3a2a',class:'dot','data-minw':[0,1e9,180,70][t[0]]});g.appendChild(sq);const tx=el('text',{x:t[2],y:t[3],class:'reflab sc','data-dx':6,'data-dy':4,'data-minw':[0,1e9,180,70][t[0]]});tx.textContent=t[1];g.appendChild(tx)}}
  if(L.ol&&RF.ol)for(const o of RF.ol)wpDraw(o,o.k==='road'?'#9a6b2f':o.k==='pan'?'#7d8fa3':o.c==='A'?'#1e7b34':o.c==='B'?'#5aa043':'#8a9a5b',3.5,150,'ol');
  if(L.ol&&RF.pan)for(const o of RF.pan)wpDraw(o,'#7a4fc4',4,90,'pan');
@@ -2048,6 +2051,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
