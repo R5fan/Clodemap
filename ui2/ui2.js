@@ -207,11 +207,11 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
  // ---- bottom sheet: tiles switch layers with one tap; fully open it shows the settings of every layer that is on ----
  const defs=LPDEFS();
- const tile=([k,on,l,sk,beta])=>`<div class="u2tw"><button class="u2tile" data-u2l="${k}" aria-pressed="${!!on}">${ico(k)}<span>${T(l)}</span>${beta?'<em class="u2beta">BETA</em>':''}</button>${sk&&on?`<button class="u2tset" data-u2go="${sk}" aria-label="${T('Settings')}: ${T(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>`:''}</div>`;
+ const tile=([k,on,l,sk,beta])=>{const [c,d]=IC[k];return `<div class="u2tw"><button class="u2tile" data-u2l="${k}" data-sk="${sk||''}" aria-pressed="${!!on}" style="--c:${c}"><i class="u2ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i><span>${T(l)}</span>${beta?'<em class="u2tb">β</em>':''}</button>${sk&&on?`<button class="u2tset" data-u2go="${sk}" style="--c:${c}" aria-label="${T('Settings')}: ${T(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>`:''}</div>`};
  const stat={heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
  const sec=(k,l,sk)=>`<section class="u2sec" id="u2sec-${sk}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${stat[sk]?`<small>${T(stat[sk])}</small>`:''}</span></div>${subs[sk]()}</section>`;
  let hint='';try{if(!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
- let h=`<div class="u2bsh" id="u2bsh"><i class="u2hd" aria-hidden="true"></i><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2bsb" id="u2bsb"><div class="u2tiles">${defs.map(tile).join('')}</div>`;
+ let h=`<div class="u2bsh" id="u2bsh"><i class="u2hd" aria-hidden="true"></i><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${defs.map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
  if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm">${T('More settings')} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>`;
  else h+=defs.filter(d=>d[3]&&d[1]).map(d=>sec(d[0],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map"><div class="u2sech">${ico('ol')}<span><b>${T('Map')}</b></span></div>${subs.map()}</section>`;
  h+='</div>';
@@ -244,7 +244,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
 // ---- layer sheet: 0 closed (a small tab above the status bar), 1 half (tiles), 2 full (tiles and settings) ----
 let LPST=0;
 // [key, on, label, settings section, beta]
-function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Live thermals','',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
+function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
  ['sat',CM>0,'Clouds','sat'],['rain',RAIN,'Rain',''],['wind',WIND,'Wind','wind'],...(RF.as?[['as',L.as,'Airspace','as']]:[]),
  ['trk',LTRK!=='off','Tracks','trk'],['saf',SAF,'Safety','',1],['ol',L.ol,'Fields',''],['rings',L.rings!==false,'Rings',''],['terr',TERR,'Terrain','terr']]}
 window.LPSET=function(v){const was=LPST;LPST=v;lpop.hidden=!v;lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
@@ -253,13 +253,16 @@ window.LPSET=function(v){const was=LPST;LPST=v;lpop.hidden=!v;lpop.style.height=
  else if(was){try{localStorage.setItem('lphint','1')}catch(e){}}
  try{localStorage.setItem('lpst',v?'1':'0')}catch(e){}lpBar()};
 window.LPST_=()=>LPST;
-function lpGo(sk){LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(e&&b)b.scrollTop=e.offsetTop-b.offsetTop-4}
-function lpBind(){const m=$('u2bsm');if(m)m.onclick=e=>{e.stopPropagation();LPSET(2)};
+function lpGo(sk,already){if(!already&&LPST!==2)LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(!e||!b)return;b.scrollTo({top:e.offsetTop-b.offsetTop-2,behavior:'smooth'});e.classList.remove('u2flash');void e.offsetWidth;e.classList.add('u2flash')}
+let LPJ=null;
+function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventListener('click',()=>{LPJ=t.getAttribute('aria-pressed')!=='true'&&t.dataset.sk?t.dataset.sk:null});
+ if(LPJ&&LPST===2){const sk=LPJ;LPJ=null;requestAnimationFrame(()=>lpGo(sk,true))}else LPJ=null;
+ const m=$('u2bsm');if(m)m.onclick=e=>{e.stopPropagation();LPSET(2)};
  for(const b of lpop.querySelectorAll('[data-u2go]'))b.onclick=e=>{e.stopPropagation();lpGo(b.dataset.u2go)};
  const hd=$('u2bsh');if(hd)lpDrag(hd,true)}
 // drag the sheet by its top (or the closed tab) and let it snap to closed, half or full
 function lpDrag(el,open){el.onpointerdown=e=>{if(e.target.closest('button')&&e.target.closest('button')!==el)return;const y0=e.clientY,h0=open?lpop.offsetHeight:0,mx=innerHeight*.86;let mv=false;
- const half=Math.min(innerHeight*.5,440);
+ const half=Math.min(innerHeight*.48,330);
  const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>6)mv=true;if(!mv)return;if(!open&&!LPST){LPSET(1)}lpop.style.transition='none';lpop.style.height=Math.max(60,Math.min(mx,open?h0-dy:-dy))+'px'};
  const up=ev=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);lpop.style.transition='';
   if(!mv){if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}const h=lpop.offsetHeight;lpop.style.height='';
