@@ -200,6 +200,8 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
    tg('tracks',L.tracks,'Past flight tracks','Every logged flight in the statistics')+
    (ss&&!ss.hidden?`<div class="lrow"><span>${T('Season')}</span><select class="ssel" id="lpss" aria-label="${T('Season')}">${ss.innerHTML}</select></div>`:'')+
    `<button class="u2link" id="u2leg2">${T('Legend and hotspot table')} ›</button>`,
+  lth:()=>`<div class="lrow"><span><small>${T('Where gliders circled and climbed recently, from the Glidar server. The number is the average climb in m/s.')}</small></span><div class="sg3" role="group" aria-label="${T('Show thermals for')}">${[15,30,60].map(m=>`<button data-u2ltm="${m}" aria-pressed="${LTMAX===m}">${T('Last')} ${m} min</button>`).join('')}</div></div>`+
+   tg('ltfade',LTFADE,'Fade with age','Older thermals get paler until they disappear; off: all equally strong'),
   fc:()=>fcSection(),
   terr:()=>`<div class="lrow"><span><small>${T(TSTY==='sat'?'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.':'Elevation from Mapterhorn, shaded from the north-west.')}</small></span><div class="sg3" role="group" aria-label="${T('Terrain')}">${[['relief','Shaded relief'],['sat','Satellite photo']].map(([k,t])=>`<button data-u2ts="${k}" aria-pressed="${TSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   as:()=>'<div id="u2asx"></div>',
@@ -213,7 +215,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  // ---- bottom sheet: tiles switch layers with one tap; fully open it shows the settings of every layer that is on ----
  const defs=LPDEFS();
  const tile=([k,on,l,sk,beta])=>{const [c,d]=IC[k];return `<div class="u2tw"><button class="u2tile" data-u2l="${k}" data-sk="${sk||''}" aria-pressed="${!!on}" style="--c:${c}"><i class="u2ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i><span>${T(l)}</span>${beta?'<em class="u2tb">β</em>':''}</button>${sk&&on?`<button class="u2tset" data-u2go="${sk}" style="--c:${c}" aria-label="${T('Settings')}: ${T(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>`:''}</div>`};
- const stat={heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
+ const stat={lth:`${T('Last')} ${LTMAX} min`+(LTFADE?' · '+T('fading'):''),heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
  const sec=(k,on,l,sk)=>`<section class="u2sec${on?'':' u2off'}" id="u2sec-${sk}" style="--c:${IC[k][0]}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${on&&stat[sk]?`<small>${T(stat[sk])}</small>`:on?'':`<small>${T('Off')}</small>`}</span><button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div><div class="u2secb"${on?'':' inert'}>${subs[sk]()}</div></section>`;
  let hint='';try{if(!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
  let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${defs.map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
@@ -228,6 +230,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  if($('u2leg2'))$('u2leg2').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false);const s_=$('sheet');if(s_)s_.hidden=false};
  for(const b of lpop.querySelectorAll('[data-u2sub]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2sub;LPSUB=LPSUB===k?null:k;lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2trk]'))b.onclick=e=>{e.stopPropagation();const was=LTRK;LTRK=b.dataset.u2trk;if(LTRK==='off'&&was!=='off'){try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false)}else if(was==='off'&&LTRK!=='off'){let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}ls.set('lvtrk',LTRK);draw();srvSync();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2ltm]'))b.onclick=e=>{e.stopPropagation();LTMAX=+b.dataset.u2ltm;try{localStorage.setItem('ltmax',LTMAX)}catch(_){}ltRefresh();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();terrStyle(b.dataset.u2ts);lpRender()};
@@ -242,6 +245,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='rain')rainSet(!RAIN);
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
+  else if(k==='ltfade'){LTFADE=!LTFADE;try{localStorage.setItem('ltfade',LTFADE?'1':'0')}catch(_){}ltRefresh()}
   else if(k==='saf'){if(!SAF&&LTRK==='off'){LTRK='10';ls.set('lvtrk',LTRK);draw();srvSync()}safSet(!SAF)}
   else if(k==='trk'){if(LTRK==='off'){LTRK=ls.get('lvtrkl')||'10';let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}else{ls.set('lvtrkl',LTRK);try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false);LTRK='off'}ls.set('lvtrk',LTRK);draw();srvSync()}
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
@@ -249,7 +253,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
 // ---- layer sheet: 0 closed (a small tab above the status bar), 1 half (tiles), 2 full (tiles and settings) ----
 let LPST=0;
 // [key, on, label, settings section, beta]
-function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
+function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','lth',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
  ['sat',CM>0||RAIN,'Clouds','sat'],['wind',WIND,'Wind','wind'],...(RF.as?[['as',L.as,'Airspace','as']]:[]),
  ['trk',LTRK!=='off','Tracks','trk'],['saf',SAF,'Safety','',1],['ol',L.ol,'Fields',''],['rings',L.rings!==false,'Rings',''],['terr',TERR,'Terrain','terr']]}
 let LPHALF=300,LPLAST=null;
@@ -608,6 +612,8 @@ svg.addEventListener('click',()=>{if(!(typeof moved!=='undefined'&&moved))safClo
 if(SAF)setTimeout(safRun,2500);
 
 // ---- live thermals: where other gliders circled and climbed recently (track server /api/thermals) ----
+// how long a thermal stays on the map (min) and whether it fades out as it gets older
+let LTMAX=(()=>{try{return +localStorage.getItem('ltmax')||30}catch(e){return 30}})(),LTFADE=(()=>{try{return localStorage.getItem('ltfade')!=='0'}catch(e){return true}})();
 let LTH=(()=>{try{return localStorage.getItem('lth')!=='0'}catch(e){return true}})(),LTD=null,LTT=0,LTB=0,LTSEL=null;
 const ltCol=r=>r>=3?'#c81d25':r>=2?'#ee5a24':r>=1.2?'#f6a019':'#f3d046';
 function ltAge(t){return Math.max(0,(Date.now()-t)/60e3)}
@@ -624,8 +630,8 @@ function ltRefresh(){const old=svg.querySelector('.u2lt');if(!old||!LTH){draw();
 if(SIM)setInterval(()=>{if(LTH&&SRV&&Math.abs(Date.now()-LTT)>60e3)ltLoad()},1000);
 function ltBuild(){if(!LTD)return null;
  const lg=el('g',{class:'u2lt'}),now=Date.now();
- for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>30)continue;
-  const live=t.live&&age<1.5,op=age<5?1:Math.max(.35,1-(age-5)/30),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
+ for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>LTMAX)continue;
+  const live=t.live&&age<1.5,f0=LTMAX*.15,op=!LTFADE||age<f0?1:Math.max(.22,1-.78*(age-f0)/(LTMAX-f0)),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
   const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,transform:`translate(${x},${y}) scale(${vb.w/SVW()*1.7})`,opacity:op.toFixed(2),style:'cursor:pointer'});
   let h='';
   // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
@@ -633,7 +639,7 @@ function ltBuild(){if(!LTD)return null;
   h+=`<g class="ltb"><circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
   if(!live)h+=`<text class="ltx" x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text class="ltx" x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
   h+=`</g><text class="ltu" y="22" text-anchor="middle" style="display:none;font:800 9px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.6px">${t.r.toFixed(1)}</text><circle r="14" fill="transparent"/>`;m.innerHTML=h;
-  m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/40)*(1+.3*(t.n-1))).toFixed(3);
+  m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/(LTMAX*1.34))*(1+.3*(t.n-1))).toFixed(3);
   m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
  return lg}
 // with many thermals, keep the best one where markers would overlap (live, strong, recent, used by several)
