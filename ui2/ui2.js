@@ -170,7 +170,11 @@ if(typeof lshRender_==='function'){const lr=lshRender_;lshRender_=function(){con
 // ---- layers: one list of equal switches, details in sub-panels ----
 let LPSUB=null;
 function satSub(){if(!CL)return T('Satellite image, every 10 min');if(typeof SATLD!=='undefined'&&SATLD)return T('Loading satellite image…');if(!CT)return T(CM==2?'High detail':CM==3?'Live satellite':'Clouds on map');const t=new Date(CT),age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-t.getTime())/60000));return T(CM==2?'High detail':CM==3?'Live satellite':'Clouds on map')+' · '+T('image from')+' '+t.toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' ('+age+' '+T('min ago')+')'}
-lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
+// no re-render under a finger: a button replaced between press and release never gets its click (Done, tiles)
+var LPDN=0,LPPEND=0,LPFORCE=0;
+lpop.addEventListener('pointerdown',()=>{LPDN=1},true);
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>{if(!LPDN)return;LPDN=0;if(LPPEND){LPPEND=0;setTimeout(()=>{if(!lpop.hidden)lpRender()},0)}},true);
+lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},ss=$('ssel');
  const IC={saf:['#c62828','<path d="M12 3 22 20H2Z"/><path d="M12 10v4M12 17v.5"/>'],lth:['#ee5a24','<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v3M12 19.5v1.5M5 13H3.5M20.5 13H19"/><path d="M8.5 5.5 12 2.5l3.5 3"/>'],heat:['#c2410c','<path d="M4 6h16"/><path d="M6 10h12"/><path d="M8 14h8"/><path d="M10 18h4"/>'],
   fc:['#b45309','<circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.8 4.8l1 1M13.2 4.8l-1 1"/><path d="M10 19h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 10 19z"/>'],
   as:['#6d28d9','<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'],
@@ -255,7 +259,7 @@ window.LPSET=function(v,keep){const was=LPST;LPST=v;lpop.hidden=!v;if(!keep)lpop
  if(v){if(!was){if(typeof wndPanel==='function')wndPanel(false);if(typeof lshOpen==='function')lshOpen(false);if(typeof menuOpen==='function')menuOpen(false);if(sh.classList.contains('open'))setTab(TAB,false)}lpRender();if(v===1&&!keep)lpFit()}
  else if(was){try{localStorage.setItem('lphint','1')}catch(e){}}
  try{localStorage.setItem('lpst',v?'1':'0')}catch(e){}lpBar()};
-window.LPST_=()=>LPST;
+window.LPST_=()=>LPST;window.LPR=()=>lpRender();
 function lpGo(sk,already){if(!already&&LPST!==2)LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(!e||!b)return;const go=()=>{const b2=$('u2bsb'),e2=$('u2sec-'+sk);if(b2&&e2)b2.scrollTop+=e2.getBoundingClientRect().top-b2.getBoundingClientRect().top-6};go();clearTimeout(lpGo.t);lpGo.t=setTimeout(go,450);e.classList.remove('u2flash');void e.offsetWidth;e.classList.add('u2flash')}
 let LPJ=null;
 function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventListener('click',()=>{if(t.dataset.sk)LPLAST=t.dataset.sk;LPJ=t.getAttribute('aria-pressed')!=='true'&&t.dataset.sk?t.dataset.sk:null});
@@ -268,7 +272,7 @@ function lpDrag(el,open){el.onpointerdown=e=>{if(e.target.closest('button')&&e.t
  const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>6)mv=true;if(!mv)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
   const h=Math.max(60,Math.min(mx,open?h0-dy:-dy));lpop.style.height=h+'px';
   // a peek into the settings as soon as it is pulled above the buttons
-  if(h>LPHALF+24&&LPST===1){LPST=2;lpRender()}else if(h<=LPHALF+24&&LPST===2){LPST=1;lpRender()}};
+  if(h>LPHALF+24&&LPST===1){LPST=2;LPFORCE=1;lpRender();LPFORCE=0}else if(h<=LPHALF+24&&LPST===2){LPST=1;LPFORCE=1;lpRender();LPFORCE=0}};
  const up=ev=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);lpop.style.transition='';
   if(!mv){if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}const h=lpop.offsetHeight;
   if(h<LPHALF*.6)LPSET(0);else if(h<LPHALF+40)LPSET(1);else LPSET(2,true)};
