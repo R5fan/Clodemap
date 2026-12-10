@@ -1527,7 +1527,7 @@ const TZN=CFG.tz;
 let CL=false,CM=0,CIMG=null,CT='',CTI=null,CDEB=null,CREQ='';
 const CLY=['','rgb_truecolour','vis06_hrfi','rgb_truecolour'],cbase=()=>`https://view.eumetsat.int/geoserver/mtg_fd/${CLY[CM]}/ows`;
 const satBtn=()=>{typeof statUpd==='function'&&setTimeout(statUpd);const b=document.getElementById('satb');b.setAttribute('aria-pressed',CL);b.textContent=CL&&CT?(CM==2?'HD ':'Sat ')+new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):CM==2?'HD':'Sat'};
-let SATLD=0;const SATFIX=true;  // TEMP (test only): show today's 14:00 local satellite image
+let SATLD=0;const SATFIX=false;  // test only: true shows today's 14:00 local satellite image
 
 // replay: the satellite image of the replayed time (one every 10 minutes)
 const simCT=()=>new Date(Math.floor((Date.now()-60e3)/600e3)*600e3).toISOString();
