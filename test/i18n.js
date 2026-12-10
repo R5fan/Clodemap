@@ -344,6 +344,7 @@ var X=[
 ['old','oud','alt','d’âge'],
 ['Satellite image','Satellietbeeld','Satellitenbild','Image satellite'],
 ['Menu: choose the area, settings, language, your glider, trackers and the track server. If a connection is down or data is old, a note appears at the bottom left.','Menu: kies het gebied, instellingen, taal, je zweefvliegtuig, trackers en de trackserver. Valt een verbinding weg of zijn gegevens oud, dan verschijnt linksonder een melding.','Menü: Gebiet wählen, Einstellungen, Sprache, dein Segelflugzeug, Tracker und der Trackserver. Fällt eine Verbindung aus oder sind Daten alt, erscheint unten links ein Hinweis.','Menu : choisir la zone, réglages, langue, ton planeur, balises et serveur de traces. Si une connexion tombe ou si des données sont anciennes, un avis apparaît en bas à gauche.'],
+['Glidar server','Glidar-server','Glidar-Server','Serveur Glidar'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],

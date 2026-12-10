@@ -259,7 +259,8 @@ svg#map.dense .reflab,svg#map.dense .u2ltm .ltx{display:none!important}
 @keyframes u2flash{0%{opacity:0}6%{opacity:1}10%{opacity:.2}14%{opacity:1}24%{opacity:0}100%{opacity:0}}
 /* the area choice lives in the menu now; status moved to the bottom */
 #u2area{display:none!important}#u2top #u2rep{margin-left:auto}
-#u2st{display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}#u2st[hidden]{display:none}
+#u2st{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;pointer-events:none}#u2st[hidden]{display:none}
 .u2sti{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:13px;background:color-mix(in srgb,var(--land) 95%,transparent);color:var(--ink);font:700 12px Overpass,sans-serif;box-shadow:0 1px 6px rgba(0,0,0,.22);white-space:nowrap}
 .u2sti i{width:8px;height:8px;border-radius:50%;flex:none}.u2sti i.u2spin{width:10px;height:10px;border:2px solid #0e7c86;border-right-color:transparent;background:none;animation:u2r .8s linear infinite;box-sizing:border-box}
 .lsites{flex-wrap:wrap}
+.u2st0{gap:5px!important}.u2st0 i{margin-right:-1px}#u2rt{display:none!important}
