@@ -239,4 +239,5 @@ html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outli
 #tlc .orleg{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px;align-items:center;padding-bottom:2px}#tlc .orleg::-webkit-scrollbar{display:none}#tlc .orleg>*{flex:none}
 /* dragging moves this wrapper on the GPU (see panPx); the map's own colour shows at the edges until it redraws */
 #mapw{position:absolute;inset:0;will-change:transform}
+.mapbox #mapw>svg#map{inset:auto;left:-35%;top:-35%;width:170%;height:170%}
 html.terron .mapbox{background:#f1e2bc}html.terron.eu .mapbox{background:#d4e3bd}html.terron[data-theme=dark] .mapbox{background:#5b5140}html.terron.eu[data-theme=dark] .mapbox{background:#3f4a38}
