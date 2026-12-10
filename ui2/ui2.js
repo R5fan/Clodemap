@@ -115,6 +115,7 @@ function u2upd(){
   // never opens by itself (that would push cards and lists up): a fresh message shows in the one line instead
   const n=it.length,msg=window.STMSG&&Date.now()<STMSG.until,open=STOPEN;
   if(!st._dr){st._dr=1;lpDrag(st,false)}
+  {const sl=$('u2stslot');if(sl&&!lpop.hidden&&st.parentNode!==sl)sl.appendChild(st)}
   {const sh_=`<i class="u2hd u2sthd" aria-hidden="true"></i><div class="u2st0"><button class="u2stt" aria-expanded="${open}">${ln}${msg&&!open?`<span class="u2stm">${esc(STMSG.txt)}</span>`:n&&!open?`<b class="u2stn">+${n}</b>`:''}${n?'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>':''}</button>${sfb}</div>`+(open&&n?`<div class="u2str">${it.join('')}</div>`:'');if(st._h!==sh_){st._h=sh_;st.innerHTML=sh_}}}
  st.hidden=document.body.classList.contains('u2fm');st.onclick=e=>{if(e.target.closest('.u2stsf')){e.stopPropagation();if(window.SAFLIST)SAFLIST()}else if(e.target.closest('.u2stt')){e.stopPropagation();STOPEN=!STOPEN;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}};
  const a=$('u2area'),s={set innerHTML(v){}};if(a)a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';let h='';
@@ -259,7 +260,7 @@ function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','lth',1]
 let LPHALF=300,LPLAST=null;
 // half open: exactly as tall as the buttons and the More settings button
 function lpFit(){if(LPST!==1||lpop.hidden)return;const a=$('u2bsh'),t=lpop.querySelector('.u2tiles'),m=$('u2bsm');if(!a||!t||!m)return;LPHALF=a.offsetHeight+t.offsetHeight+m.offsetHeight+26+(parseFloat(getComputedStyle(lpop).paddingBottom)||0);lpop.style.height=LPHALF+'px'}
-window.LPSET=function(v,keep){const was=LPST;LPST=v;if(!v){const st_=$('u2st');if(st_&&st_.parentNode!==mb)mb.appendChild(st_)}lpop.hidden=!v;if(!keep)lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
+window.LPSET=function(v,keep){const was=LPST;LPST=v;if(!v)lpop.classList.remove('u2full');if(!v){const st_=$('u2st');if(st_&&st_.parentNode!==mb)mb.appendChild(st_)}lpop.hidden=!v;if(!keep)lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
  for(const id of ['dlay','fabY']){const b=$(id);if(b)b.setAttribute('aria-expanded',!!v)}
  if(v){if(!was){if(typeof wndPanel==='function')wndPanel(false);if(typeof lshOpen==='function')lshOpen(false);if(typeof menuOpen==='function')menuOpen(false);if(sh.classList.contains('open'))setTab(TAB,false)}lpRender();if(v===1&&!keep)lpFit()}
  else if(was){try{localStorage.setItem('lphint','1')}catch(e){}}
@@ -280,7 +281,8 @@ let LPNOCLK=0;addEventListener('click',e=>{if(Date.now()-LPNOCLK<400){e.stopProp
 function lpDrag(el,open){el.onpointerdown=e=>{if(!open&&LPST)return;   // the status bar inside the open sheet: the sheet top handles it
  if(e.button>0)return;const onB=!!(e.target.closest('button')&&e.target.closest('button')!==el);const y0=e.clientY,h0=open?lpop.offsetHeight:el.offsetHeight,mx=innerHeight*.92;let mv=false;
  // on the closed status bar: a short pull up or down shows or hides its extra lines; a longer pull up opens the layers
- const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>8)mv=true;if(!mv)return;if(!open&&dy>-50)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
+ // a finger on a button (Done) wobbles: only a clear pull counts as a drag there
+ const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>(onB?28:8))mv=true;if(!mv)return;if(!open&&dy>-50)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
   const h=Math.max(60,Math.min(mx,h0-dy));lpop.style.height=h+'px';
   // a peek into the settings as soon as it is pulled above the buttons
   if(h>LPHALF+24&&LPST===1){LPST=2;LPFORCE=1;lpRender();LPFORCE=0}else if(h<=LPHALF+24&&LPST===2){LPST=1;LPFORCE=1;lpRender();LPFORCE=0}};
