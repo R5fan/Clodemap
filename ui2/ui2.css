@@ -253,3 +253,5 @@ body .simbar.u2c .u2tt{order:2;flex:none}body .simbar.u2c .u2tt b{font-size:17px
 body .simbar.u2c .u2tl{order:3;height:28px}
 body .simbar.u2c #simx{order:4;padding:0 12px!important;min-height:36px}
 svg#map.dense .reflab,svg#map.dense .u2ltm .ltx{display:none!important}
+.u2sfp{pointer-events:auto;display:flex;align-items:center;gap:6px;border:0;border-radius:15px;padding:5px 11px;background:#c62828;color:#fff;font:800 12.5px Overpass,sans-serif;box-shadow:0 1px 6px rgba(0,0,0,.25);cursor:pointer}.u2sfp[hidden]{display:none}.u2sfp.none{background:color-mix(in srgb,var(--land) 94%,transparent);color:var(--mute,#5c6b73)}.u2sfp i{font-style:normal}
+.u2sfd{max-height:min(60vh,460px);display:flex;flex-direction:column}.u2sfd[hidden]{display:none}.u2sfd .u2ltg{max-height:none;flex:1;overflow:auto}.u2sfd .sfd{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}.u2sfd .u2ltg small{display:block;margin:2px 0 0 16px}

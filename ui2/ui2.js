@@ -489,21 +489,36 @@ async function safRun(){if(!SAF||SAFB||!D||!D.ref)return;SAFB=1;try{
  const Z=safZones(),F=safFields(),out=[];for(const id in data){const v=data[id];if(v.src==='inreach'||v.src==='spot'||v.src==='phone')continue;if((v.y||1)!==1)continue;
   try{out.push(...await safGlider(id,v,Z,F))}catch(e){}await new Promise(r=>setTimeout(r,0))}
  SAFD=data;SAFEV=out;SAFT=Date.now();safRefresh()}finally{SAFB=0}}
-function safSet(v){SAF=v;try{localStorage.setItem('saf',v?'1':'0')}catch(e){}if(v)safRun();else{const o=svg.querySelector('.u2saf');if(o)o.remove();safClose()}if(!lpop.hidden)lpRender()}
+function safSet(v){SAF=v;try{localStorage.setItem('saf',v?'1':'0')}catch(e){}if(v)safRun();else{const o=svg.querySelector('.u2saf');if(o)o.remove();safClose()}safPill();if(!lpop.hidden)lpRender()}
 setInterval(()=>{if(SAF&&!document.hidden&&!SIM)safRun()},180e3);window.SAFST=()=>[SAF,SAFB,SAFT,SAFD?Object.keys(SAFD).length:-1,SAFEV.length];window.SAFINFO=()=>SAFEV.map(e=>[e.k,e.sure,SAFD&&SAFD[e.id]&&(SAFD[e.id].c||SAFD[e.id].r),Math.round((e.t1-e.t0)/60e3),e.z?asLim(e.z).nm:'',e.agl!=null?Math.round(e.agl):null,e.best?e.best.n+' '+e.best.d.toFixed(1):'']);if(SIM)setInterval(()=>{if(SAF){if(!SAFD&&SIMD)safRun();else safRefresh()}},2000);
 window.SAFDRAW=()=>{if(!SAF)return;if(!SAFD&&!SAFB)safRun();const sg=safBuild();if(sg)g.appendChild(sg)};
-function safRefresh(){const old=svg.querySelector('.u2saf');if(!SAF){if(old)old.remove();return}const sg=safBuild();if(!sg)return;if(old)old.replaceWith(sg);else draw()}
+function safRefresh(){safPill();const old=svg.querySelector('.u2saf');if(!SAF){if(old)old.remove();return}const sg=safBuild();if(!sg)return;if(old){old.replaceWith(sg);if(typeof placeLv==='function')placeLv()}else draw()}
 function safBuild(){if(!SAFD)return null;const sg=el('g',{class:'u2saf'}),now=Date.now(),f=v=>v.toFixed(3),evs=SAFEV.filter(e=>e.t0<=now),by={};for(const e of evs)(by[e.id]=by[e.id]||[]).push(e);
  for(const id in by){const a=(SAFD[id].p||[]).filter(q=>q[3]>0&&q[0]<=now);if(a.length<2)continue;const k=Math.max(1,Math.ceil(a.length/700));let d='';a.forEach((q,i)=>{if(i%k&&i!==a.length-1)return;const p_=P(q[1],q[2]);d+=(d?'L':'M')+f(p_[0])+','+f(p_[1])});
   sg.appendChild(el('path',{d,fill:'none',stroke:'#13242e','stroke-width':1.6,opacity:.55,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}));
   for(const e of by[id]){const seg=a.filter(q=>q[0]>=e.t0&&q[0]<=Math.min(e.t1,now));if(seg.length<2)continue;let d2='';for(const q of seg){const p_=P(q[1],q[2]);d2+=(d2?'L':'M')+f(p_[0])+','+f(p_[1])}
    sg.appendChild(el('path',{d:d2,fill:'none',stroke:safCol(e.k),'stroke-width':4,opacity:e.k==='low'||e.sure?.9:.55,'vector-effect':'non-scaling-stroke','stroke-linecap':'round','stroke-dasharray':e.k!=='low'&&!e.sure?'6 4':''}))}}
  evs.forEach((e,i)=>{const v=SAFD[e.id],q=v.p.filter(q=>q[3]>0)[e.iw]||v.p[0],[x,y]=P(q[1],q[2]),c=safCol(e.k);
-  const m=el('g',{class:'lv u2sfm','data-x':x,'data-y':y,'data-r':0,'data-s':1,style:'cursor:pointer',opacity:e.k==='low'||e.sure?1:.75});
+  const m=el('g',{class:'lv u2sfm','data-x':x,'data-y':y,'data-r':0,'data-s':1,transform:`translate(${x},${y}) scale(${vb.w/SVW()*1.7})`,style:'cursor:pointer',opacity:e.k==='low'||e.sure?1:.75});
   m.innerHTML=`<path d="M0 -11L10 7H-10Z" fill="${c}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><text y="5" text-anchor="middle" style="font:900 10px Overpass,sans-serif;fill:#fff">${e.k==='low'?'↓':'!'}</text><circle r="13" fill="transparent"/>`;
   m.addEventListener('click',ev=>{if(typeof moved!=='undefined'&&moved)return;ev.stopPropagation();SAFSEL=e;safCard()});sg.appendChild(m)});
  return sg}
 function safClose(){SAFSEL=null;const b=$('u2sfc');if(b)b.hidden=true}
+// a pill bottom-left with the number of events; tapping it lists them, a row takes the map there
+const safNow=()=>SAFEV.filter(e=>e.t0<=Date.now()).sort((a,b)=>b.t0-a.t0);
+function safPill(){let b=$('u2sfp');if(!b){b=document.createElement('button');b.id='u2sfp';b.className='u2sfp';b.onclick=e=>{e.stopPropagation();safListOpen()};($('u2bl')||mb).appendChild(b)}
+ const n=SAF?safNow().length:0;b.hidden=!SAF||!SAFD;if(b.hidden){safListClose();return}b.innerHTML=`<i>⚠</i>${n?n+' '+T(n===1?'safety event':'safety events'):T('No safety events')}`;b.classList.toggle('none',!n);{const d=$('u2sfd');if(d&&!d.hidden)safListOpen(true)}}
+function safListClose(){const d=$('u2sfd');if(d)d.hidden=true}
+function safListOpen(keep){let d=$('u2sfd');if(!d){d=document.createElement('div');d.id='u2sfd';d.className='u2ltc u2sfd';d.hidden=true;mb.appendChild(d)}if(!keep&&!d.hidden){d.hidden=true;return}
+ const tm=t=>new Date(t).toLocaleTimeString(typeof LOC!=='undefined'?LOC:'en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'}),evs=safNow();
+ const nm=e=>{const v=SAFD[e.id]||{};return[v.c&&!String(v.c).startsWith('_')?v.c:'',v.r||''].filter(Boolean).join(' · ')||e.id},
+  what=e=>e.k==='low'?T('Low, no field in reach')+' · '+Math.round(e.agl)+' m':(e.sure?'':T('Possible')+': ')+(asLim(e.z).nm||e.z.n);
+ d.innerHTML=`<div class="u2lth"><i style="background:#c62828"></i><b>${T('Safety')} <span class="u2beta">BETA</span></b><button class="x" aria-label="${T('Close')}">✕</button></div>`+
+  (evs.length?`<div class="u2ltg">${evs.map((e,i)=>`<button data-i="${i}"><span class="sfd" style="background:${safCol(e.k)}"></span>${esc(nm(e))} <small>${tm(e.t0)} · ${esc(what(e))}</small></button>`).join('')}</div>`:`<div class="u2ltl">${T('No safety events')}</div>`)+
+  `<div class="u2ltw">${T('From public OGN data, for learning, not proof. Gaps in coverage and GPS height can mislead.')}</div>`;
+ d.hidden=false;d.querySelector('.x').onclick=x=>{x.stopPropagation();d.hidden=true};
+ for(const b of d.querySelectorAll('[data-i]'))b.onclick=x=>{x.stopPropagation();const e=evs[+b.dataset.i],v=SAFD[e.id],q=v.p.filter(q=>q[3]>0)[e.iw]||v.p[0],[px,py]=P(q[1],q[2]),w=Math.min(vb.w,30),h=vb.h*w/vb.w;
+  d.hidden=true;setVB(px-w/2,py-h*.3,w,h);SAFSEL=e;safCard()}}
 function safCard(){const e=SAFSEL;if(!e)return safClose();let b=$('u2sfc');if(!b){b=document.createElement('div');b.id='u2sfc';b.className='u2ltc';mb.appendChild(b)}
  const v=SAFD[e.id]||{},nm=[v.c&&!String(v.c).startsWith('_')?v.c:'',v.r||''].filter(Boolean).join(' · ')||e.id,tm=t=>new Date(t).toLocaleTimeString(typeof LOC!=='undefined'?LOC:'en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'}),
   dur=Math.max(1,Math.round((e.t1-e.t0)/60e3)),q=(v.p||[]).filter(q=>q[3]>0)[e.iw],h=q?Math.round(q[3]):null;let head,lines=[];
@@ -533,13 +548,13 @@ $('u2lth').setAttribute('aria-pressed',LTH);$('u2lth').onclick=()=>ltSet(!LTH);
 setInterval(()=>{if(LTH&&!document.hidden&&!SIM)ltLoad()},30e3);
 window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?60e3:35e3))ltLoad();const lg=ltBuild();if(lg){g.appendChild(lg);LTU=0;ltDecl()}};
 // new data: swap only the thermal markers, not the whole map
-function ltRefresh(){const old=svg.querySelector('.u2lt');if(!old||!LTH){draw();return}const lg=ltBuild();if(lg){old.replaceWith(lg);LTU=0;ltDecl()}else old.remove()}
+function ltRefresh(){const old=svg.querySelector('.u2lt');if(!old||!LTH){draw();return}const lg=ltBuild();if(lg){old.replaceWith(lg);if(typeof placeLv==='function')placeLv();LTU=0;ltDecl()}else old.remove()}
 if(SIM)setInterval(()=>{if(LTH&&SRV&&Math.abs(Date.now()-LTT)>60e3)ltLoad()},1000);
 function ltBuild(){if(!LTD)return null;
  const lg=el('g',{class:'u2lt'}),now=Date.now();
  for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>30)continue;
   const live=t.live&&age<1.5,op=age<5?1:Math.max(.35,1-(age-5)/30),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
-  const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,opacity:op.toFixed(2),style:'cursor:pointer'});
+  const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,transform:`translate(${x},${y}) scale(${vb.w/SVW()*1.7})`,opacity:op.toFixed(2),style:'cursor:pointer'});
   let h='';
   // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
   if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path class="ltd" d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
