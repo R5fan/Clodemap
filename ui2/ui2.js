@@ -261,8 +261,8 @@ async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,
  catch(e){if(id===RREQ&&SIM){RAINLD=0;RNOFR=rainSlot();u2upd();return}if(id===RREQ){RAINLD=0;u2upd();asInfo(T('Rain data could not be loaded. Will try again in 5 min.'))}}}
 // rain fades as it gets older (rain moves on within the hour) and is left out after 2 h; a label on the map says when it is from
 const rainAge=()=>RIMG&&RIMG.t?Math.max(0,((SIM?Date.now():performance.timeOrigin+performance.now())-RIMG.t)/60000):null;
-// replay: rain of the replayed time. Satellite estimate every 15 min (any time); radar only for the last 2 hours or so
-function rainSlot(){const st=RSRC==='sat'?900e3:600e3;return Math.floor((Date.now()-60e3)/st)*st}
+// replay: rain of the replayed time. Satellite estimate every 10 min (any time); radar only for the last 2 hours or so
+function rainSlot(){const st=600e3;return Math.floor((Date.now()-60e3)/st)*st}
 if(SIM)setInterval(()=>{if(RAIN&&(!RIMG||RIMG.slot!==rainSlot())&&RNOFR!==rainSlot()&&!RAINLD)rainLoad();if(WIND&&WDATA&&WDATA.hr!==Math.floor(Date.now()/3600e3))draw()},1000);
 function rainAgeTxt(){const a=rainAge();if(a==null)return null;return{a,txt:a<90?Math.round(a)+'′':(a/60).toFixed(1)+'h',c:a>120?'#8a8a8a':a>45?'#e8892a':'#2e7d32'}}
 function rainTag(){let b=$('u2rt');if(!b){b=document.createElement('div');b.id='u2rt';b.innerHTML='<i></i><span>0.2 → 20+ mm/h</span>';($('u2bl')||document.body).appendChild(b)}
