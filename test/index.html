@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210101436';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1758"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210102243';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1758"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -143,7 +143,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 #tlc .chip{border:1px solid #c9d1d6;background:none;color:inherit;border-radius:999px;padding:6px 11px;font:600 13px Overpass,sans-serif;min-height:34px;cursor:pointer}#tlc .chip[aria-pressed=true]{background:#13242e;color:#fff;border-color:#13242e}
 #tlc ul{list-style:none;margin:0;padding:0}#tlc li{display:flex;align-items:center;gap:6px;border-top:1px solid rgba(128,128,128,.2);min-height:48px}#tlc li.gone{opacity:.55}#tlc li.sel{background:rgba(214,51,108,.08)}
 #tlc .st{border:0;background:none;font-size:20px;min-width:40px;min-height:44px;cursor:pointer;color:#d6336c}#tlc .rw{flex:1;min-width:0;border:0;background:none;text-align:left;color:inherit;font:14px/1.3 Overpass,sans-serif;padding:6px 0;cursor:pointer}
-#tlc .rw b{font-size:15px}#tlc .rw small{display:block;color:var(--mute,#5c6b73);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tlc .nv{color:var(--mute,#5c6b73);font-size:13px;text-align:right;white-space:nowrap;padding-right:4px}#tlc .empty{color:var(--mute,#5c6b73);padding:14px 0}.mapbox .wndb svg{position:static!important;inset:auto!important;width:16px!important;height:16px!important;flex:none}.wndb{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:0 10px;min-height:34px;font:700 13px Overpass,sans-serif;cursor:pointer;white-space:nowrap}
+#tlc .rw b{font-size:15px}#tlc .rw small{display:block;color:var(--mute,#5c6b73);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tlc .nv{color:var(--mute,#5c6b73);font-size:13px;text-align:right;white-space:nowrap;padding-right:4px;min-width:46px}#tlc .al{text-align:right;white-space:nowrap;min-width:72px;padding-right:12px;font:14px/1.25 Overpass,sans-serif;font-variant-numeric:tabular-nums}#tlc .al b{display:block;font-size:15px}#tlc .al small{display:block;font-size:12px;color:var(--mute,#5c6b73)}#tlc .al small.up{color:#15803d}#tlc .al small.dn{color:#b91c1c}#tlc .empty{color:var(--mute,#5c6b73);padding:14px 0}.mapbox .wndb svg{position:static!important;inset:auto!important;width:16px!important;height:16px!important;flex:none}.wndb{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:0 10px;min-height:34px;font:700 13px Overpass,sans-serif;cursor:pointer;white-space:nowrap}
 .wndp{background:var(--land);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:6px;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:auto;max-width:560px;font:14px/1.4 Overpass,sans-serif}
 .wndp .wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}.wndp input[type=range]{flex:1;max-width:260px}.wndp small{color:var(--mute)}.wndp .wnote{display:block;margin-top:4px;font-size:12px}
 .wndp .wdial{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0}.wndp .wdial svg{touch-action:none;cursor:crosshair;color:var(--ink);position:static!important;width:200px!important;height:200px!important}.wndp .wdial small{text-align:center}.wndp .chipb{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Overpass,sans-serif;min-height:34px;cursor:pointer}
@@ -201,6 +201,9 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
+
 
 
 
@@ -517,9 +520,14 @@ html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outli
 .u2ltg{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:150px;overflow:auto}.u2ltg button{all:unset;cursor:pointer;padding:5px 2px;border-top:1px solid var(--line,#eee);font-weight:700;font-size:13.5px}.u2ltg small{font-weight:400;color:var(--mute,#5c6b73);margin-left:4px}
 .u2beta{display:inline-block;font:800 10px Overpass,sans-serif;letter-spacing:.06em;color:#fff;background:#d97706;border-radius:5px;padding:2px 5px 1px;vertical-align:middle;margin-left:4px}.u2ltw{font-size:12px;color:#b45309;margin-top:6px}
 #u2tabs{display:none!important}
-.mapbox .fabs #u2trb{order:-1;position:relative}.mapbox .fabs #u2trb[aria-expanded=true]{background:var(--ink)!important;color:var(--land)!important}
+.mapbox .fabs #u2trb{order:5;position:relative}.mapbox .fabs #u2trb[aria-expanded=true]{background:var(--ink)!important;color:var(--land)!important}
 .u2bdg{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#0e7c86;color:#fff;font:800 11px/19px Overpass,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--land,#fff)}.u2bdg[hidden]{display:none}
 #u2fbx .fbar{position:static!important;border:0!important;border-radius:0!important;min-height:0!important;width:auto!important;display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:4px 0 10px!important;background:none!important;box-shadow:none!important}
+/* button column: GPS on top, then Layers, then Traffic; it stays put while the traffic list is open */
+.mapbox .fabs #fabG{order:-2!important}.mapbox .fabs #fabY{order:0}
+#u2sheet.open{right:72px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;max-height:min(62vh,520px)!important}
+@media (min-width:700px) and (orientation:landscape){#u2sheet.open{right:auto!important;width:440px}}
+#tlc .orleg{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px;align-items:center;padding-bottom:2px}#tlc .orleg::-webkit-scrollbar{display:none}#tlc .orleg>*{flex:none}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -771,7 +779,7 @@ function tlRender(full){const b=document.getElementById('tlc');if(b.hidden)retur
  L_.sort((a,b)=>((b.o.id===OWN)-(a.o.id===OWN))||(b.f-a.f)||((a.o.gone?1:0)-(b.o.gone?1:0))||a.d-b.d);
  const nf=VIS.filter(o=>LFAV.has(o.id)).length,nv=VIS.filter(o=>!o.gone).length;
  const row=r=>{const o=r.o,ty=r.t||TYN[o.ty]||'Aircraft',st=o.gone?'lost '+agoTxt(o.age)+' ago':`${Math.round(o.alt).toLocaleString(LOC)} m · ${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s`;
-  return `<li class="${o.gone?'gone':''}${o.id===LSEL?' sel':''}" data-id="${esc(o.id)}"><button class="st" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button><button class="rw"><b>${orig(o)?`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${orig(o).c};margin-right:6px;vertical-align:1px" title="${esc(orig(o).n)}"></i>`:""}${esc(lname(o))}</b><small>${esc(ty)} · ${st}</small></button><span class="nv">${Math.round(r.d)} km</span></li>`};
+  return `<li class="${o.gone?'gone':''}${o.id===LSEL?' sel':''}" data-id="${esc(o.id)}"><button class="st" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button><button class="rw"><b>${orig(o)?`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${orig(o).c};margin-right:6px;vertical-align:1px" title="${esc(orig(o).n)}"></i>`:""}${esc(lname(o))}</b><small>${esc(ty)}${o.gone?' · '+st:''}</small></button><span class="al">${o.gone?'':`<b>${Math.round(o.alt).toLocaleString(LOC)} m</b><small class="${o.vz>=0.3?'up':o.vz<=-0.3?'dn':''}">${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</small>`}</span><span class="nv">${Math.round(r.d)} km</span></li>`};
  const list=L_.length?`<ul>${L_.map(row).join('')}</ul>`:`<div class="empty">${TLF==='fav'?'None of your favourites are in view. Tap ☆ on a plane to add it.':/^o\d$/.test(TLF)?'No gliders from this field in view.':q?'No match.':'No traffic in view.'}</div>`;
  if(full||!b.querySelector('ul,.empty')){b.innerHTML=`<button class="grab" aria-label="Close"></button><div class="lvh"><b>Traffic · ${nv}</b><span><button class="x" aria-label="Close">✕</button></span></div>
   <div class="tlf"><input type="search" placeholder="Search name, reg, type" aria-label="Search traffic" value="${esc(TLQ)}"><button class="chip" data-f="all" aria-pressed="${TLF==='all'}">All</button><button class="chip" data-f="gl" aria-pressed="${TLF==='gl'}">Gliders</button><button class="chip" data-f="fav" aria-pressed="${TLF==='fav'}">★ ${nf}</button></div>
@@ -1668,6 +1676,9 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1690,13 +1701,15 @@ function dlTxt(){let big=null;for(const d of DL.values())if(d.big||Date.now()-d.
  if(!big.b)return T('Waiting for track server…')+' '+sec+' s';const kb=big.b/1024,s_=kb<1024?Math.round(kb)+' kB':(kb/1024).toFixed(1)+' MB';return T('Loading tracks…')+' '+s_+(big.tot?' / '+(big.tot/1048576).toFixed(1)+' MB':'')}
 // ---- top bar ----
 const top=document.createElement('div');top.id='u2top';
-top.innerHTML=`<button class="u2b" id="u2menu" aria-label="Menu">${ic.menu}</button><button class="u2b" id="u2area" aria-haspopup="true" aria-label="Choose area"><span class="u2n"><b></b><span class="u2s"></span></span>${ic.chev}</button><button class="u2b" id="u2fly" hidden>Fly</button><button class="u2b" id="u2rep" aria-label="Replay">${ic.clock}</button>`;
+top.innerHTML=`<button class="u2b" id="u2menu" aria-label="Menu">${ic.menu}</button><button class="u2b" id="u2area" aria-haspopup="true" aria-label="Choose area"><span class="u2n"><b></b><span class="u2s"></span></span>${ic.chev}</button><button class="u2b" id="u2fly" hidden>Fly</button><button class="u2b" id="u2rep" aria-label="Replay">${ic.clock}</button><button class="u2b" id="u2fs" aria-label="${T('Full screen')}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="u2fsi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="u2fso" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg></button>`;
 mb.appendChild(top);
 const sm=$('smenu');if(sm)top.appendChild(sm);
 $('u2menu').onclick=e=>{e.stopPropagation();$('menub').click()};
 $('u2area').onclick=e=>{e.stopPropagation();$('site').click()};
 $('u2rep').onclick=e=>{e.stopPropagation();if(!SIM)replayGo(0)};
 if(SIM)$('u2rep').hidden=true;
+// full screen: mirrors the original button (hidden where the browser can't, or when installed as an app)
+{const f=$('fsb'),u=$('u2fs');if(f&&u){const sy=()=>{u.hidden=f.hidden;const on=f.getAttribute('aria-pressed')==='true';u.setAttribute('aria-pressed',on);u.querySelector('.u2fsi').style.display=on?'none':'';u.querySelector('.u2fso').style.display=on?'':'none'};new MutationObserver(sy).observe(f,{attributes:true,attributeFilter:['hidden','aria-pressed']});sy();u.onclick=e=>{e.stopPropagation();f.click()}}}
 // toasts (hints) below the top bar
 const ts=document.querySelector('.toasts');if(ts){ts.id='u2toasts';ts.className='';mb.appendChild(ts)}
 // map buttons: layers and GPS on the right, above the sheet
@@ -1736,7 +1749,7 @@ function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidde
  // the pills; buttons and scales then line up just above it. A card on the side (landscape) leaves the right side alone.
  const PR=8,open=sh.classList.contains('open'),side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,fm=document.body.classList.contains('u2fm');
  const sb=document.querySelector('.simbar'),sim=document.body.classList.contains('u2sim')&&sb&&sb.offsetHeight&&!open&&!cd;
- let top=0;if(fm)top=116;else if(open)top=PR+sh.offsetHeight;else if(cd&&!side)top=PR+cd.offsetHeight;else if(sim)top=PR+sb.offsetHeight;
+ let top=0;if(fm)top=116;else if(open)top=0;else if(cd&&!side)top=PR+cd.offsetHeight;else if(sim)top=PR+sb.offsetHeight;
  const fb=top?top+8:6,lb=top?top+8:PR+4,lbl=cd&&side?Math.max(lb,PR+cd.offsetHeight+8):lb;
  for(const el_ of [mb,document.documentElement]){el_.style.setProperty('--u2sh',top+'px');el_.style.setProperty('--u2fb',fb+'px');el_.style.setProperty('--u2lb',lbl+'px')}
  document.documentElement.style.setProperty('--fbh',top+'px');document.documentElement.style.setProperty('--dockh',top+'px')}

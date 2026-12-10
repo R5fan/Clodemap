@@ -19,13 +19,15 @@ function dlTxt(){let big=null;for(const d of DL.values())if(d.big||Date.now()-d.
  if(!big.b)return T('Waiting for track server…')+' '+sec+' s';const kb=big.b/1024,s_=kb<1024?Math.round(kb)+' kB':(kb/1024).toFixed(1)+' MB';return T('Loading tracks…')+' '+s_+(big.tot?' / '+(big.tot/1048576).toFixed(1)+' MB':'')}
 // ---- top bar ----
 const top=document.createElement('div');top.id='u2top';
-top.innerHTML=`<button class="u2b" id="u2menu" aria-label="Menu">${ic.menu}</button><button class="u2b" id="u2area" aria-haspopup="true" aria-label="Choose area"><span class="u2n"><b></b><span class="u2s"></span></span>${ic.chev}</button><button class="u2b" id="u2fly" hidden>Fly</button><button class="u2b" id="u2rep" aria-label="Replay">${ic.clock}</button>`;
+top.innerHTML=`<button class="u2b" id="u2menu" aria-label="Menu">${ic.menu}</button><button class="u2b" id="u2area" aria-haspopup="true" aria-label="Choose area"><span class="u2n"><b></b><span class="u2s"></span></span>${ic.chev}</button><button class="u2b" id="u2fly" hidden>Fly</button><button class="u2b" id="u2rep" aria-label="Replay">${ic.clock}</button><button class="u2b" id="u2fs" aria-label="${T('Full screen')}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="u2fsi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="u2fso" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg></button>`;
 mb.appendChild(top);
 const sm=$('smenu');if(sm)top.appendChild(sm);
 $('u2menu').onclick=e=>{e.stopPropagation();$('menub').click()};
 $('u2area').onclick=e=>{e.stopPropagation();$('site').click()};
 $('u2rep').onclick=e=>{e.stopPropagation();if(!SIM)replayGo(0)};
 if(SIM)$('u2rep').hidden=true;
+// full screen: mirrors the original button (hidden where the browser can't, or when installed as an app)
+{const f=$('fsb'),u=$('u2fs');if(f&&u){const sy=()=>{u.hidden=f.hidden;const on=f.getAttribute('aria-pressed')==='true';u.setAttribute('aria-pressed',on);u.querySelector('.u2fsi').style.display=on?'none':'';u.querySelector('.u2fso').style.display=on?'':'none'};new MutationObserver(sy).observe(f,{attributes:true,attributeFilter:['hidden','aria-pressed']});sy();u.onclick=e=>{e.stopPropagation();f.click()}}}
 // toasts (hints) below the top bar
 const ts=document.querySelector('.toasts');if(ts){ts.id='u2toasts';ts.className='';mb.appendChild(ts)}
 // map buttons: layers and GPS on the right, above the sheet
@@ -65,7 +67,7 @@ function sizeUpd(){const cd=['lvc','det','wpc'].map(i=>$(i)).find(e=>e&&!e.hidde
  // the pills; buttons and scales then line up just above it. A card on the side (landscape) leaves the right side alone.
  const PR=8,open=sh.classList.contains('open'),side=cd&&cd.getBoundingClientRect().right<mb.getBoundingClientRect().right-90,fm=document.body.classList.contains('u2fm');
  const sb=document.querySelector('.simbar'),sim=document.body.classList.contains('u2sim')&&sb&&sb.offsetHeight&&!open&&!cd;
- let top=0;if(fm)top=116;else if(open)top=PR+sh.offsetHeight;else if(cd&&!side)top=PR+cd.offsetHeight;else if(sim)top=PR+sb.offsetHeight;
+ let top=0;if(fm)top=116;else if(open)top=0;else if(cd&&!side)top=PR+cd.offsetHeight;else if(sim)top=PR+sb.offsetHeight;
  const fb=top?top+8:6,lb=top?top+8:PR+4,lbl=cd&&side?Math.max(lb,PR+cd.offsetHeight+8):lb;
  for(const el_ of [mb,document.documentElement]){el_.style.setProperty('--u2sh',top+'px');el_.style.setProperty('--u2fb',fb+'px');el_.style.setProperty('--u2lb',lbl+'px')}
  document.documentElement.style.setProperty('--fbh',top+'px');document.documentElement.style.setProperty('--dockh',top+'px')}
