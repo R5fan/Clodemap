@@ -278,3 +278,7 @@ button.u2sti{border:0;cursor:pointer;pointer-events:auto;font:inherit;font:700 1
 #u2st .u2str{border-top:1px solid var(--line);padding:4px 0 6px}
 #u2st .u2str .u2sti{background:none!important;box-shadow:none!important;border-radius:0;padding:4px 12px;white-space:normal;max-width:none}
 #u2st svg{position:static!important;inset:auto!important;width:14px!important;height:14px!important}
+/* Layers opens beside the buttons like the traffic list; the button column stays put: GPS, traffic, layers */
+.lpop{left:8px!important;right:72px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border-radius:18px!important;padding:4px 14px 12px!important;max-height:min(72dvh,640px)!important;box-shadow:0 4px 22px rgba(0,0,0,.25)!important}
+@media (min-width:700px) and (orientation:landscape){.lpop{right:auto!important;width:440px!important}}
+.mapbox .fabs #u2trb{order:0!important}.mapbox .fabs #fabY{order:5!important}
