@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210121749';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1760"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210122510';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1760"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -900,7 +901,7 @@ function draw(){
  if(RAINDRAW)RAINDRAW();
  if(WINDDRAW)WINDDRAW();
  if(FCF&&FCD&&FCD.fields)drawFc();
- RG=el('g',{});g.appendChild(RG);
+ RG=el('g',{});RGK='';g.appendChild(RG);
  const RF=D.ref||{};
  if(RF.br)for(const b of RF.br)g.appendChild(el('polyline',{points:b.join(','),fill:'none',stroke:'#3a3a3a','stroke-width':1.6,'vector-effect':'non-scaling-stroke','stroke-dasharray':'7 3 2 3',opacity:.75}));
  if(L.as&&RF.as&&ASM==='glider'){const df=el('defs',{});df.innerHTML='<pattern id="ashatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#c62828" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="8" stroke="#c62828" stroke-width="2" stroke-opacity=".5"/></pattern>';g.appendChild(df);
@@ -945,15 +946,31 @@ function draw(){
  drawIGC();drawLive();drawGPS();scaleMarks()}
 let RG=null;
 function ringC(){if((wid!==null||PRX)&&trk.length)return trk[trk.length-1];return CFG.rings?[0,0]:null}
-let RGF=0,RGBOT=0;setInterval(()=>{const f=document.querySelector('.mapbox>.fbar');RGBOT=f&&f.offsetParent?f.offsetHeight:0},3000);function ringsUpd(){if(!RG)return;if(RGF)return;RGF=requestAnimationFrame(()=>{RGF=0;ringsUpd_()})}
-function ringsUpd_(){if(!RG)return;RG.innerHTML='';const c=ringC();if(!c||L.rings===false)return;
- const far=Math.max(...[[vb.x,vb.y],[vb.x+vb.w,vb.y],[vb.x,vb.y+vb.h],[vb.x+vb.w,vb.y+vb.h]].map(q=>Math.hypot(q[0]-c[0],q[1]-c[1]))),
-  near=Math.max(0,Math.max(vb.x-c[0],c[0]-vb.x-vb.w,0)**2+Math.max(vb.y-c[1],c[1]-vb.y-vb.h,0)**2)**.5,
+let RGF=0,RGBOT=0;setInterval(()=>{const f=document.querySelector('.mapbox>.fbar');RGBOT=f&&f.offsetParent?f.offsetHeight:0},3000);function ringsUpd(){if(!RG)return;if(RGF)return;RGF=requestAnimationFrame(function f(){
+ // while a finger is on the map the rings already drawn (also in the margin beyond the screen) are enough: redraw once it lets go
+ if(typeof ptrs!=='undefined'&&ptrs.size){RGF=setTimeout(()=>{RGF=requestAnimationFrame(f)},200);return}RGF=0;ringsUpd_()})}
+let RGK='';
+function ringsUpd_(){if(!RG)return;const c=ringC();if(!c||L.rings===false){RG.innerHTML='';RGK='';return}
+ // the area drawn: the screen plus the margin beyond it (OVS)
+ const X0=vb.x-vb.w*OVS,Y0=vb.y-vb.h*OVS,X1=vb.x+vb.w*(1+OVS),Y1=vb.y+vb.h*(1+OVS),cs=[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]];
+ const far=Math.max(...cs.map(q=>Math.hypot(q[0]-c[0],q[1]-c[1]))),
+  near=Math.max(0,Math.max(X0-c[0],c[0]-X1,0)**2+Math.max(Y0-c[1],c[1]-Y1,0)**2)**.5,
   want=Math.min(vb.w,vb.h)/2/3.5,NS=[.1,.2,.5,1,2,5,10,20,50,100,200],st=NS.find(v=>v>=want)||200,
   u=vb.w/SVW(),ix=vb.x+24*u,iy=vb.y+130*u,ax=vb.x+vb.w-70*u,ay=vb.y+vb.h-RGBOT*u-30*u;
- for(let k=Math.max(1,Math.floor(near/st));k*st<=far&&k<60;k++){const r=k*st;
-  RG.appendChild(el('circle',{cx:c[0],cy:c[1],r,fill:'none',stroke:'#fff','stroke-width':3.2,'vector-effect':'non-scaling-stroke',opacity:.55}));RG.appendChild(el('circle',{cx:c[0],cy:c[1],r,fill:'none',stroke:'#8a3f0e','stroke-width':1.6,'vector-effect':'non-scaling-stroke','stroke-dasharray':'7 5',opacity:.95}));
-  let best=null;for(let d=0;d<=180&&!best;d+=6)for(const sg of d?[1,-1]:[1]){const a=(-45+sg*d)*Math.PI/180,x=c[0]+Math.cos(a)*r,y=c[1]+Math.sin(a)*r;if(x>ix&&x<ax&&y>iy&&y<ay){best=[x,y];break}}
+ // only the part of each ring that crosses the drawn area: a dashed circle hundreds of km round, zoomed in, costs the
+ // browser every dash of the whole circle on each redraw
+ const inside=c[0]>=X0&&c[0]<=X1&&c[1]>=Y0&&c[1]<=Y1;let a0=0,a1=0;
+ if(!inside){const m=Math.atan2((Y0+Y1)/2-c[1],(X0+X1)/2-c[0]),rel=cs.map(q=>{let d=Math.atan2(q[1]-c[1],q[0]-c[0])-m;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d});a0=m+Math.min(...rel)-.02;a1=m+Math.max(...rel)+.02}
+ const k0=Math.max(1,Math.floor(near/st)),key=[c[0],c[1],st,k0,far.toFixed(3),a0.toFixed(3),a1.toFixed(3)].join('|');
+ const geo=[];for(let k=k0;k*st<=far&&k<60;k++){const r=k*st;let d;
+  if(inside)d=`M${c[0]-r} ${c[1]}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+  else{const p0=[c[0]+Math.cos(a0)*r,c[1]+Math.sin(a0)*r],p1=[c[0]+Math.cos(a1)*r,c[1]+Math.sin(a1)*r];d=`M${p0[0]} ${p0[1]}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${p1[0]} ${p1[1]}`}
+  geo.push([r,d])}
+ if(key!==RGK){RGK=key;RG.innerHTML='';const ds=geo.map(q=>q[1]).join('');
+  RG.appendChild(el('path',{d:ds,fill:'none',stroke:'#fff','stroke-width':3.2,'vector-effect':'non-scaling-stroke',opacity:.55}));
+  RG.appendChild(el('path',{d:ds,fill:'none',stroke:'#8a3f0e','stroke-width':1.6,'vector-effect':'non-scaling-stroke','stroke-dasharray':'7 5',opacity:.95}))}
+ else for(const t of [...RG.querySelectorAll('text')])t.remove();
+ for(const[r]of geo){let best=null;for(let d=0;d<=180&&!best;d+=6)for(const sg of d?[1,-1]:[1]){const a=(-45+sg*d)*Math.PI/180,x=c[0]+Math.cos(a)*r,y=c[1]+Math.sin(a)*r;if(x>ix&&x<ax&&y>iy&&y<ay){best=[x,y];break}}
   if(best){const t=el('text',{x:best[0],y:best[1],class:'ring sc','text-anchor':'middle','dominant-baseline':'middle'});t.textContent=r<1?Math.round(r*1000)+' m':r.toLocaleString(LOC)+' km';t.style.fontSize=11*u+'px';t.style.strokeWidth=3*u;RG.appendChild(t)}}}
 let SCN=null,SCG=null;
 function scaleMarks(){if(!vb||!g)return;if(window.WVIEW)WVIEW();if(window.LTDECL)LTDECL();ringsUpd();if(WPS.length)reachUpd();const u=vb.w/SVW();const fresh=!SCN||SCG!==g;if(fresh){SCG=g;SCN={mw:[...g.querySelectorAll('[data-minw]')],dot:[...g.querySelectorAll('.dot')],sc:[...g.querySelectorAll('.sc')],u:0}}
@@ -1613,6 +1630,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch()},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
