@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210141415';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1766"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210141539';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1766"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -1461,7 +1462,7 @@ function cloudLoad(){if(!CL||!vb)return;
  const half=Math.max(250,vb.w*.75,vb.h*.75),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half,a=unP(x,y),b=unP(x+w,y+h);
  const W=Math.min(1600,Math.round(w*2)),H=W;
  const url=`${cbase()}?service=WMS&version=1.3.0&request=GetMap&layers=${CLY[CM]}&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${H}&format=image/jpeg${CT?'&time='+CT:''}`;
- if(url===CREQ)return;CREQ=url;SATLD=Date.now();const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(CREQ!==url)return;SATLD=0;CIMG={href:cloudOnly(im,CM),x,y,w,h,t:CT,m:CM};draw()};let tr=0;im.onerror=()=>{if(CREQ!==url)return;if(++tr<3){setTimeout(()=>{if(CREQ===url)im.src=url+'&r='+tr},4000*tr)}else{SATLD=0;asInfo('The satellite server is busy. Will try again in 10 min.')}};im.src=url}
+ if(url===CREQ)return;CREQ=url;SATLD=Date.now();const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(CREQ!==url)return;SATLD=0;CIMG={href:cloudOnly(im,CM,sunVec(CT?Date.parse(CT):Date.now(),(a[0]+b[0])/2,(a[1]+b[1])/2,W*(CM===2||W>1000?1:2)/w)),x,y,w,h,t:CT,m:CM};draw()};let tr=0;im.onerror=()=>{if(CREQ!==url)return;if(++tr<3){setTimeout(()=>{if(CREQ===url)im.src=url+'&r='+tr},4000*tr)}else{SATLD=0;asInfo('The satellite server is busy. Will try again in 10 min.')}};im.src=url}
 
 // ---- terrain base map: shaded relief with a warm elevation tint (Mapterhorn elevation tiles, decoded in the browser) ----
 let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})();document.documentElement.classList.toggle('terron',TERR);let TIMG=null,TOV=null,TDEB=0,TREQ=0;const TCACHE=new Map();
@@ -1506,15 +1507,32 @@ const gsecKey=z=>(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'');
 function gsecOpen(z){const k=gsecKey(z);if(k in GSEC)return!!GSEC[k];return!/Sector\s+(N|NE|NW)\b/.test(z.n)}
 function gsecSet(z,v){GSEC[gsecKey(z)]=v;try{localStorage.setItem('gsec',JSON.stringify(GSEC))}catch(e){}draw()}
 // keep only the clouds: bright, colourless pixels stay, the ground (darker or coloured, like the orange desert) becomes see-through
-function cloudOnly(im,m){try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
- const d=x.getImageData(0,0,c.width,c.height),p=d.data,lo=m===2?.42:.36,rg=.22;
+function cloudOnly(im,m,sun){try{const W0=im.naturalWidth,H0=im.naturalHeight,UP=m===2||W0>1000?1:2,W=W0*UP,H=H0*UP;
+ // 1) upscale smoothly (the satellite pixels are 1 km squares) and soften the JPEG blocks
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ try{x.filter=`blur(${UP*1.1}px)`}catch(e){}x.drawImage(im,0,0,W,H);try{x.filter='none'}catch(e){}
+ const d=x.getImageData(0,0,W,H),p=d.data,lo=m===2?.42:.36,rg=.22;
  // low sun (morning, evening) makes the whole image dark: brighten by up to 2.5× so the brightest 1 % reaches cloud white
  const hist=new Uint32Array(256);for(let i=0;i<p.length;i+=16)hist[(p[i]+p[i+1]+p[i+2])/3|0]++;let tot=0,acc=0;for(const v of hist)tot+=v;let p99=255;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>tot*.01){p99=v;break}}
- const gain=Math.min(2.5,Math.max(1,.8*255/Math.max(1,p99)));
- for(let i=0;i<p.length;i+=4){const r=Math.min(255,p[i]*gain),g_=Math.min(255,p[i+1]*gain),b=Math.min(255,p[i+2]*gain),mx=Math.max(r,g_,b),mn=Math.min(r,g_,b),L=(r+g_+b)/765,S=mx?(mx-mn)/mx:0;
-  let a=Math.min(1,Math.max(0,(L-lo)/rg))*Math.min(1,Math.max(0,1-(S-.12)/.25));a=a*a*(3-2*a);
-  const w=Math.min(255,Math.round(mx*1.08));p[i]=p[i+1]=p[i+2]=w;p[i+3]=Math.round(a*252)}
- x.putImageData(d,0,0);return c.toDataURL('image/png')}catch(e){return im.src}}
+ const gain=Math.min(2.5,Math.max(1,.8*255/Math.max(1,p99))),A=new Float32Array(W*H);
+ for(let i=0,k=0;i<p.length;i+=4,k++){const r=Math.min(255,p[i]*gain),g_=Math.min(255,p[i+1]*gain),b=Math.min(255,p[i+2]*gain),mx=Math.max(r,g_,b),mn=Math.min(r,g_,b),L=(r+g_+b)/765,S=mx?(mx-mn)/mx:0;
+  let a=Math.min(1,Math.max(0,(L-lo)/rg))*Math.min(1,Math.max(0,1-(S-.12)/.25));A[k]=a*a*(3-2*a);p[i]=Math.min(255,Math.round(mx*1.08))}
+ // 2) light and shade: a cloud is lit from the sun's side and darker on the far side; thin cloud is greyer, thick cloud white
+ const sx=sun?sun[0]:-.6,sy=sun?sun[1]:-.6,o=Math.max(1,Math.round(1.5*UP)),ox=Math.round(sx*o),oy=Math.round(sy*o);
+ for(let yy=0,k=0;yy<H;yy++)for(let xx=0;xx<W;xx++,k++){const a=A[k],i=k*4;if(a<.01){p[i+3]=0;continue}
+  const x2=Math.min(W-1,Math.max(0,xx+ox)),y2=Math.min(H-1,Math.max(0,yy+oy)),sl=(a-A[y2*W+x2]);  // >0: this side faces away from the sun
+  let v=p[i]+10-40*Math.max(0,sl)+25*Math.max(0,-sl);v=Math.max(120,Math.min(255,v));
+  p[i]=Math.round(v*.97);p[i+1]=Math.round(v*.985);p[i+2]=Math.min(255,Math.round(v*1.01+5));p[i+3]=Math.round(a*252)}
+ x.putImageData(d,0,0);
+ // 3) soft shadow on the ground, away from the sun
+ const out=document.createElement('canvas');out.width=W;out.height=H;const y_=out.getContext('2d');
+ if(sun&&sun[2]>0){const sd=Math.min(W*.012,sun[2]);y_.save();try{y_.filter=`blur(${Math.max(2,sd*.35)}px) brightness(0)`}catch(e){}y_.globalAlpha=.28;y_.drawImage(c,-sx*sd,-sy*sd);y_.restore()}
+ y_.drawImage(c,0,0);return out.toDataURL('image/png')}catch(e){return im.src}}
+// direction to the sun on the image (x right, y down) and the shadow length in image pixels, for the image's time and place
+function sunVec(t,la,lo,pxPerKm){const d=new Date(t),doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5,
+  dec=-23.44*Math.cos(2*Math.PI/365*(doy+10))*Math.PI/180,ha=((d.getUTCHours()+d.getUTCMinutes()/60+lo/15)-12)*15*Math.PI/180,phi=la*Math.PI/180,
+  el=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(ha)),az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(phi)-Math.sin(phi)*Math.cos(ha));
+  if(el<.05)return null;const len=Math.min(8,2/Math.tan(el))*pxPerKm;return[Math.sin(az),-Math.cos(az),len]}
 function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:1,style:'pointer-events:none'}))}
 function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){CDEB=setTimeout(f,300);return}cloudLoad()},700)}
 async function satSet(m){if(m===CM)return;CM=m;CL=CM>0;try{localStorage.setItem('cm',CM);if(CM)localStorage.setItem('cmlast',CM)}catch(e){}clearInterval(CTI);CT='';CREQ='';satBtn();if(CL){await cloudTime();cloudLoad();CTI=setInterval(async()=>{await cloudTime();CREQ='';cloudLoad()},600000);
@@ -1707,6 +1725,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
