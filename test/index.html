@@ -395,6 +395,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -1130,6 +1132,7 @@ function draw(){layersSave();
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.classList.toggle('noheat',!(L.heat||L.dots||L.spots));const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
  // the base map pictures are big: keep the same <image> elements across redraws, so the browser never decodes them again (that flashed)
  const tOld={};for(const im of svg.querySelectorAll('image.terr'))tOld[im.getAttribute('href')]=im;
+ KEEPI={};for(const im of svg.querySelectorAll('image.keep'))KEEPI[im.getAttribute('href')]=im;
  const tImg=(T_,cl)=>{let im=tOld[T_.href];if(im&&im.getAttribute('class')===cl){for(const[k,v]of[['x',T_.x],['y',T_.y],['width',T_.w],['height',T_.h]])im.setAttribute(k,v);delete tOld[T_.href];return im}return el('image',{href:T_.href,x:T_.x,y:T_.y,width:T_.w,height:T_.h,preserveAspectRatio:'none',class:cl,style:'pointer-events:none'})};
  svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR&&TOV)g.appendChild(tImg(TOV,'terr terr0'));if(TERR&&TIMG)g.appendChild(tImg(TIMG,'terr'));
  {const wd=waterD();if(wd&&TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}
@@ -1672,8 +1675,8 @@ function cloudLoadSrv(){const r=Math.min(2,devicePixelRatio||1),need=SVW()*r/vb.
  const url=`${SRV}/api/sat?mode=${CM===3?'photo':'clouds'}&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&w=${W}&h=${H}${CT?'&t='+CT:''}`;
  if(url===CREQ)return;CREQ=url;SATLD=Date.now();const M=CM,ac=new AbortController(),to=setTimeout(()=>ac.abort(),150e3);
  fetch(url,{signal:ac.signal}).then(async r=>{if(!r.ok)throw new Error(r.status);SATNIGHT=r.headers.get('X-Sat-Night')==='1';const bb=(r.headers.get('X-Sat-Bbox')||'').split(',').map(Number),bl=await r.blob();if(CREQ!==url)return;if(bb.length!==4||bb.some(isNaN))throw new Error('bbox');
-  const p0=P(bb[2],bb[1]),p1=P(bb[0],bb[3]),old=CIMG&&CIMG.srv?CIMG.href:null;SATLD=0;
-  CIMG={href:URL.createObjectURL(bl),x:p0[0],y:p0[1],w:p1[0]-p0[0],h:p1[1]-p0[1],t:CT,m:M,srv:1,ppu:W/w,rx:x,ry:y,rw:w,rh:h};if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old);draw();
+  const ou=URL.createObjectURL(bl);{const pre=new Image();pre.src=ou;await pre.decode().catch(()=>{})}if(CREQ!==url){URL.revokeObjectURL(ou);return}const p0=P(bb[2],bb[1]),p1=P(bb[0],bb[3]),old=CIMG&&CIMG.srv?CIMG.href:null;SATLD=0;
+  CIMG={href:ou,x:p0[0],y:p0[1],w:p1[0]-p0[0],h:p1[1]-p0[1],t:CT,m:M,srv:1,ppu:W/w,rx:x,ry:y,rw:w,rh:h};if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old);draw();
   if(SIM&&SIM.play&&CT){const nx=new Date(Date.parse(CT)+satStep()).toISOString();fetch(url.replace(/&t=[^&]*/,'&t='+nx)).catch(()=>{})}})
   .catch(()=>{if(CREQ!==url)return;SATLD=0;SATSBAD=Date.now();CREQ='';cloudLoad()}).finally(()=>clearTimeout(to))}
 function cloudLoad(){if(!CL||!vb)return;if(satSrvOk())return cloudLoadSrv();
@@ -1790,7 +1793,9 @@ function sunVec(t,la,lo,pxPerKm){const d=new Date(t),doy=(Date.UTC(d.getUTCFullY
   dec=-23.44*Math.cos(2*Math.PI/365*(doy+10))*Math.PI/180,ha=((d.getUTCHours()+d.getUTCMinutes()/60+lo/15)-12)*15*Math.PI/180,phi=la*Math.PI/180,
   el=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(ha)),az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(phi)-Math.sin(phi)*Math.cos(ha));
   if(el<.05)return null;const len=Math.min(8,2/Math.tan(el))*pxPerKm;return[Math.sin(az),-Math.cos(az),len]}
-function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:1,style:'pointer-events:none'}));
+// overlay pictures (clouds, rain) reuse their <image> element across redraws: no new decode, no flash
+var KEEPI={};function keepImg(I,extra){let im=KEEPI[I.href];if(im){delete KEEPI[I.href];for(const[k,v]of[['x',I.x],['y',I.y],['width',I.w],['height',I.h]])im.setAttribute(k,v);return im}return el('image',Object.assign({href:I.href,x:I.x,y:I.y,width:I.w,height:I.h,preserveAspectRatio:'none',class:'keep',style:'pointer-events:none'},extra||{}))}
+function drawSat(){if(!CL||!CIMG)return;g.appendChild(keepImg(CIMG));
 }
 // the previous lightning stays until the new one is ready (each image knows where it belongs on the map)
 function drawLight(){boltPos();if(!lightOn())return;lightSoon();if(!LIMG)return;g.appendChild(el('image',{href:LIMG.href,x:LIMG.x,y:LIMG.y,width:LIMG.w,height:LIMG.h,preserveAspectRatio:'none',style:'pointer-events:none'}))}
@@ -2015,6 +2020,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
@@ -2575,7 +2582,7 @@ function rainAgeTxt(){const a=rainAge();if(a==null)return null;return{a,txt:a<90
 function rainTag(){const rt_=$('u2rt');if(rt_)rt_.hidden=true;return;let b=$('u2rt');if(!b){b=document.createElement('div');b.id='u2rt';b.innerHTML='<i></i><span>0.2 → 20+ mm/h</span>';($('u2bl')||document.body).appendChild(b)}
  const a=rainAge();b.hidden=!RAIN||a==null||a>120;if(typeof u2upd==='function')u2upd()}
 setInterval(()=>{if(RAIN)rainTag()},60000);
-RAINDRAW=()=>{rainTag();if(!RAIN)return;const ra=rainAge();if(RIMG&&!(ra!=null&&ra>120))g.appendChild(el('image',{href:RIMG.href,x:RIMG.x,y:RIMG.y,width:RIMG.w,height:RIMG.h,preserveAspectRatio:'none',opacity:ra==null||ra<=30?1:Math.max(.35,1-(ra-30)/90*.65),style:'pointer-events:none'}));if(!RIMG||!(vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h))rainSoon()};
+RAINDRAW=()=>{rainTag();if(!RAIN)return;const ra=rainAge();if(RIMG&&!(ra!=null&&ra>120)){const im=keepImg(RIMG);im.setAttribute('opacity',ra==null||ra<=30?1:Math.max(.35,1-(ra-30)/90*.65));g.appendChild(im)};if(!RIMG||!(vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h))rainSoon()};
 function rainSub(){if(!RAIN)return T(RSRC==='radar'?'Rain radar':'Satellite rain estimate (EUMETSAT, often 1–2 h behind)');if(SIM&&RNOFR===rainSlot())return T(RSRC==='radar'?'No radar for this time (radar keeps about 2 hours)':'No rain estimate for this time');if(RAINLD)return T('Loading rain…');const src=RSRC==='radar'?T('Radar')+' · RainViewer':T('Satellite estimate')+' · EUMETSAT';if(!RIMG||!RIMG.t)return src;const age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-RIMG.t)/60000));return src+' · '+age+' '+T('min ago')}
 if(RAIN)setTimeout(()=>rainSet(true),1500);
 // RainViewer asks for a visible credit
