@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210142126';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1767"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210142743';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1767"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -589,6 +591,8 @@ body .simbar.u2c #simx{order:4;padding:0 12px!important;min-height:36px}
 svg#map.dense .reflab,svg#map.dense .u2ltm .ltx{display:none!important}
 .u2sfp{pointer-events:auto;display:flex;align-items:center;gap:6px;border:0;border-radius:15px;padding:5px 11px;background:#c62828;color:#fff;font:800 12.5px Overpass,sans-serif;box-shadow:0 1px 6px rgba(0,0,0,.25);cursor:pointer}.u2sfp[hidden]{display:none}.u2sfp.none{background:color-mix(in srgb,var(--land) 94%,transparent);color:var(--mute,#5c6b73)}.u2sfp i{font-style:normal}
 .u2sfd{max-height:min(60vh,460px);display:flex;flex-direction:column}.u2sfd[hidden]{display:none}.u2sfd .u2ltg{max-height:none;flex:1;overflow:auto}.u2sfd .sfd{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}.u2sfd .u2ltg small{display:block;margin:2px 0 0 16px}
+#u2bolt{position:absolute;inset:0;pointer-events:none;z-index:1}#u2bolt[hidden]{display:none}#u2bolt i{position:absolute;transform:translate(-50%,-60%);opacity:0;animation:u2flash 2.6s steps(1,end) infinite;filter:drop-shadow(0 0 4px rgba(255,230,80,.9))}
+@keyframes u2flash{0%{opacity:0}6%{opacity:1}10%{opacity:.2}14%{opacity:1}24%{opacity:0}100%{opacity:0}}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -950,6 +954,7 @@ function draw(){layersSave();
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',style:'image-rendering:optimizeSpeed'}))}}
  drawSat();
  if(RAINDRAW)RAINDRAW();
+ drawLight();
  if(WINDDRAW)WINDDRAW();
  if(FCF&&FCD&&FCD.fields)drawFc();
  RG=el('g',{});RGK='';g.appendChild(RG);
@@ -1025,7 +1030,7 @@ function ringsUpd_(){if(!RG)return;const c=ringC();if(!c||L.rings===false){RG.in
  for(const[r]of geo){let best=null;for(let d=0;d<=180&&!best;d+=6)for(const sg of d?[1,-1]:[1]){const a=(-45+sg*d)*Math.PI/180,x=c[0]+Math.cos(a)*r,y=c[1]+Math.sin(a)*r;if(x>ix&&x<ax&&y>iy&&y<ay){best=[x,y];break}}
   if(best){const t=el('text',{x:best[0],y:best[1],class:'ring sc','text-anchor':'middle','dominant-baseline':'middle'});t.textContent=r<1?Math.round(r*1000)+' m':r.toLocaleString(LOC)+' km';t.style.fontSize=11*u+'px';t.style.strokeWidth=3*u;RG.appendChild(t)}}}
 let SCN=null,SCG=null;
-function scaleMarks(){if(!vb||!g)return;if(window.WVIEW)WVIEW();if(window.LTDECL)LTDECL();ringsUpd();if(WPS.length)reachUpd();const u=vb.w/SVW();const fresh=!SCN||SCG!==g;if(fresh){SCG=g;SCN={mw:[...g.querySelectorAll('[data-minw]')],dot:[...g.querySelectorAll('.dot')],sc:[...g.querySelectorAll('.sc')],u:0}}
+function scaleMarks(){if(!vb||!g)return;if(typeof boltPos==='function')boltPos();if(window.WVIEW)WVIEW();if(window.LTDECL)LTDECL();ringsUpd();if(WPS.length)reachUpd();const u=vb.w/SVW();const fresh=!SCN||SCG!==g;if(fresh){SCG=g;SCN={mw:[...g.querySelectorAll('[data-minw]')],dot:[...g.querySelectorAll('.dot')],sc:[...g.querySelectorAll('.sc')],u:0}}
  if(SCN.u&&Math.abs(SCN.u-u)<u*1e-6){placeGl();return}SCN.u=u;
  for(const e of SCN.mw){if(!e.isConnected)continue;const v=vb.w<+e.dataset.minw?'':'none';if(e.style.display!==v)e.style.display=v}placeGl();
  for(const d of SCN.dot)d.setAttribute('r',d.dataset.r*u);
@@ -1537,7 +1542,15 @@ function sunVec(t,la,lo,pxPerKm){const d=new Date(t),doy=(Date.UTC(d.getUTCFullY
   el=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(ha)),az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(phi)-Math.sin(phi)*Math.cos(ha));
   if(el<.05)return null;const len=Math.min(8,2/Math.tan(el))*pxPerKm;return[Math.sin(az),-Math.cos(az),len]}
 function drawSat(){if(!CL||!CIMG)return;g.appendChild(el('image',{href:CIMG.href,x:CIMG.x,y:CIMG.y,width:CIMG.w,height:CIMG.h,preserveAspectRatio:'none',opacity:1,style:'pointer-events:none'}));
- if(LIMG&&LIMG.x===CIMG.x&&LIMG.y===CIMG.y&&LIMG.w===CIMG.w)g.appendChild(el('image',{href:LIMG.href,x:LIMG.x,y:LIMG.y,width:LIMG.w,height:LIMG.h,preserveAspectRatio:'none',style:'pointer-events:none'}))}
+}
+function drawLight(){boltPos();if(!CL||!CIMG||!LIMG||LIMG.x!==CIMG.x||LIMG.y!==CIMG.y||LIMG.w!==CIMG.w)return;g.appendChild(el('image',{href:LIMG.href,x:LIMG.x,y:LIMG.y,width:LIMG.w,height:LIMG.h,preserveAspectRatio:'none',style:'pointer-events:none'}))}
+// flashing bolts where it is lightning: HTML on top of the map (an animation inside the map would make it redraw all the time)
+let LBOLT=[],BOLTL=null;
+function boltPos(){if(!BOLTL){BOLTL=document.createElement('div');BOLTL.id='u2bolt';(svg.parentNode).appendChild(BOLTL)}const on=CL&&LIMG&&LBOLT.length&&vb;BOLTL.hidden=!on;if(!on){BOLTL.innerHTML='';return}
+ const W=SVW(),r=W/vb.w,X0=vb.x-vb.w*OVS,Y0=vb.y-vb.h*OVS,X1=vb.x+vb.w*(1+OVS),Y1=vb.y+vb.h*(1+OVS);
+ const want=LBOLT.filter(b=>b.x>X0&&b.x<X1&&b.y>Y0&&b.y<Y1).slice(0,40);
+ if(BOLTL.childElementCount!==want.length){BOLTL.innerHTML=want.map((b,i)=>`<i style="width:${Math.round(16+10*b.k)}px;height:${Math.round(16+10*b.k)}px;animation-delay:${(i*0.37%2.3).toFixed(2)}s;animation-duration:${(2.2+(i*0.53)%1.6).toFixed(2)}s"><svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h5.5L9 22l9.5-12.5H13z" fill="#ffe14a" stroke="#5a2a00" stroke-width="1.4" stroke-linejoin="round"/></svg></i>`).join('')}
+ [...BOLTL.children].forEach((e,i)=>{const b=want[i];e.style.left=((b.x-vb.x)*r)+'px';e.style.top=((b.y-vb.y)*r)+'px'})}
 // lightning with the clouds: MTG Lightning Imager flash area of the last minutes (about 10 minutes behind), yellow → orange → red with flash density
 let LIMG=null,LREQ='',LLT=0;
 const liT=()=>SIM?new Date(Math.floor((Date.now()-60e3)/300e3)*300e3).toISOString():'';
@@ -1547,8 +1560,11 @@ function lightLoad(force){if(!CL||!CIMG)return;const t=liT();if(!force&&LIMG&&LI
  im.onload=()=>{if(LREQ!==url)return;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g2=c.getContext('2d');g2.drawImage(im,0,0);const d=g2.getImageData(0,0,c.width,c.height),p=d.data;let n=0;
    for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;n++;const k=Math.min(1,Math.max(0,(250-p[i+2])/200));  // 0 = few flashes (pale), 1 = many (red)
     const r=255,gg=Math.round(225-175*k),bb=Math.round(40-40*k);p[i]=r;p[i+1]=gg;p[i+2]=bb;p[i+3]=Math.round(150+105*Math.min(1,k*1.5))}
+   {const cs=Math.max(16,Math.round(c.width/30)),pts=[];for(let cy=0;cy<c.height;cy+=cs)for(let cx=0;cx<c.width;cx+=cs){let best=0,bx=0,by=0;
+     for(let yy=cy;yy<Math.min(c.height,cy+cs);yy+=2)for(let xx=cx;xx<Math.min(c.width,cx+cs);xx+=2){const i=(yy*c.width+xx)*4;if(p[i+3]&&(255-p[i+1])>best){best=255-p[i+1];bx=xx;by=yy}}
+     if(best>60)pts.push({x:x+bx/c.width*w,y:y+by/c.height*h,k:Math.min(1,best/205)})}LBOLT=pts.sort((a,b)=>b.k-a.k)}
    g2.putImageData(d,0,0);const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const og=o.getContext('2d');og.shadowColor='rgba(60,0,40,.75)';og.shadowBlur=3;og.drawImage(c,0,0);
-   LIMG=n?{href:o.toDataURL('image/png'),x,y,w,h,t}:{href:'data:,',x,y,w,h,t};draw()}catch(e){}};im.onerror=()=>{};im.src=url}
+   if(!n)LBOLT=[];LIMG=n?{href:o.toDataURL('image/png'),x,y,w,h,t}:{href:'data:,',x,y,w,h,t};draw()}catch(e){}};im.onerror=()=>{};im.src=url}
 setInterval(()=>{if(CL&&!document.hidden){if(SIM){if(!LIMG||LIMG.t!==liT())lightLoad()}else if(Date.now()-LLT>=300e3)lightLoad(true)}},SIM?2000:60e3);
 function cloudSoon(){if(!CL)return;clearTimeout(CDEB);CDEB=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){CDEB=setTimeout(f,300);return}cloudLoad()},700)}
 async function satSet(m){if(m===CM)return;CM=m;CL=CM>0;try{localStorage.setItem('cm',CM);if(CM)localStorage.setItem('cmlast',CM)}catch(e){}clearInterval(CTI);CT='';CREQ='';satBtn();if(CL){await cloudTime();cloudLoad();CTI=setInterval(async()=>{await cloudTime();CREQ='';cloudLoad()},600000);
@@ -1741,6 +1757,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
