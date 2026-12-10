@@ -387,6 +387,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -755,6 +757,8 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 #tlc .tlsg{border:0;border-radius:12px;background:#0e7c86;color:#fff;font:800 14px Overpass,sans-serif;padding:10px 16px;cursor:pointer}
 #tlc .tlsg[aria-disabled=true]{opacity:.45}
 #tlc .tlf{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#tlc .tlf::-webkit-scrollbar{display:none}#tlc .tlf input{min-width:130px;flex:1 0 130px!important}#tlc .tlf .chip{flex:none!important}
+#tlc .chip.seldone{background:#0e7c86!important;color:#fff!important;border-color:#0e7c86!important}
+#tlc .tlsh{margin:2px 0 6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#0e7c86 10%,transparent);color:#0b5f66;font:700 13px Overpass,sans-serif}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1019,18 +1023,17 @@ function tlRender(full){const b=document.getElementById('tlc');if(b.hidden)retur
   return `<li class="${o.gone?'gone':''}${o.id===LSEL?' sel':''}${TLSM?' picking':''}${TLSM&&TLPICK.has(o.id)?' picked':''}" data-id="${esc(o.id)}">${TLSM?`<span class="pk" aria-hidden="true"></span>`:''}<button class="st" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button><button class="rw"><b>${orig(o)?`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${orig(o).c};margin-right:6px;vertical-align:1px" title="${esc(orig(o).n)}"></i>`:""}${esc(lname(o))}</b><small>${esc(ty)}${o.gone?' · '+st:''}</small></button><span class="al">${o.gone?'':`<b>${Math.round(o.alt).toLocaleString(LOC)} m</b>`}</span><span class="nv">${FLOWN[o.id]>=1?`<b>${Math.round(FLOWN[o.id])} km</b>`:''}</span></li>`};
  const list=L_.length?`<ul>${L_.map(row).join('')}</ul>`:`<div class="empty">${TLF==='fav'?'None of your favourites are in view. Tap ☆ on a plane to add it.':/^o\d$/.test(TLF)?'No gliders from this field in view.':q?'No match.':'No traffic in view.'}</div>`;
  if(full||!b.querySelector('ul,.empty')){b.innerHTML=`<button class="grab" aria-label="Close"></button><div class="lvh"><b>Traffic · ${nv}</b><span><button class="x" aria-label="Close">✕</button></span></div>
-  <div class="tlf"><input type="search" placeholder="Search name, reg, type" aria-label="Search traffic" value="${esc(TLQ)}"><button class="chip" data-f="all" aria-pressed="${TLF==='all'}">All</button><button class="chip" data-f="gl" aria-pressed="${TLF==='gl'}">Gliders</button><button class="chip" data-f="fav" aria-pressed="${TLF==='fav'}">★ ${nf}</button><button class="chip" data-sel="1" aria-pressed="${TLSM}">${TLSM?'Cancel':'Select'}</button>${LONLY.size&&!TLSM?`<button class="chip only" data-only="1" aria-pressed="true">Only ${LONLY.size} ✕</button>`:''}</div>
-  <div class="lvs" style="margin:0 0 4px;color:var(--mute,#5c6b73);font-size:12.5px">Planes in the current map view · altitude · distance flown today</div>${CFG.fields?`<div class="orleg"><span>Took off from</span>${CFG.fields.map((f,i)=>`<button class="chip orf" data-f="${TLF==='o'+i?'all':'o'+i}" aria-pressed="${TLF==='o'+i}"><i style="background:${f.c}"></i>${esc(f.n)} <small>${VIS.filter(o=>ORIG[o.id]===i).length}</small></button>`).join('')}</div>`:''}<div class="tll">${list}</div>${TLSM?`<div class="tlsb"><span>${TLPICK.size} selected</span><button class="tlsg"${TLPICK.size?'':' aria-disabled="true"'}>Show only these</button></div>`:''}`;
+  <div class="tlf"><input type="search" placeholder="Search name, reg, type" aria-label="Search traffic" value="${esc(TLQ)}"><button class="chip${TLSM?' seldone':''}" data-sel="1" aria-pressed="${TLSM}">${TLSM?`Done${TLPICK.size?' · '+TLPICK.size:''}`:'Select'}</button>${LONLY.size?`<button class="chip only" data-only="1" aria-pressed="true">${TLSM?'Show all':`Only ${LONLY.size} ✕`}</button>`:''}<button class="chip" data-f="all" aria-pressed="${TLF==='all'}">All</button><button class="chip" data-f="gl" aria-pressed="${TLF==='gl'}">Gliders</button><button class="chip" data-f="fav" aria-pressed="${TLF==='fav'}">★ ${nf}</button></div>${TLSM?`<div class="tlsh">Tap planes to show only those on the map. Tap Done when ready.</div>`:''}
+  <div class="lvs" style="margin:0 0 4px;color:var(--mute,#5c6b73);font-size:12.5px">Planes in the current map view · altitude · distance flown today</div>${CFG.fields?`<div class="orleg"><span>Took off from</span>${CFG.fields.map((f,i)=>`<button class="chip orf" data-f="${TLF==='o'+i?'all':'o'+i}" aria-pressed="${TLF==='o'+i}"><i style="background:${f.c}"></i>${esc(f.n)} <small>${VIS.filter(o=>ORIG[o.id]===i).length}</small></button>`).join('')}</div>`:''}<div class="tll">${list}</div>`;
   for(const x of b.querySelectorAll('.x,.grab'))x.onclick=()=>tlOpen(false);
   {const sb=b.querySelector('[data-sel]');if(sb)sb.onclick=e=>{e.stopPropagation();TLSM=!TLSM;TLPICK=new Set(TLSM?LONLY:[]);tlRender(true)}}
-  {const ob=b.querySelector('[data-only]');if(ob)ob.onclick=e=>{e.stopPropagation();LONLY.clear();ls.set('lvonly',[]);draw();tlRender(true)}}
-  {const g_=b.querySelector('.tlsg');if(g_)g_.onclick=e=>{e.stopPropagation();if(!TLPICK.size)return;LONLY=new Set(TLPICK);ls.set('lvonly',[...LONLY]);TLSM=false;TLPICK.clear();draw();tlRender(true)}}
+  {const ob=b.querySelector('[data-only]');if(ob)ob.onclick=e=>{e.stopPropagation();LONLY.clear();TLPICK.clear();ls.set('lvonly',[]);draw();tlRender(true)}}
   const inp=b.querySelector('input');inp.oninput=()=>{TLQ=inp.value;tlRender(false)};
   for(const c of b.querySelectorAll('.chip[data-f]'))c.onclick=()=>{TLF=c.dataset.f;ls.set('tlf',TLF);tlRender(true)};
  }else if(TLSM){return tlRender(true)}else{b.querySelector('.tll').innerHTML=list;b.querySelector('.lvh b').textContent='Traffic · '+nv;const fc=b.querySelector('.chip[data-f=fav]');if(fc)fc.textContent='★ '+nf}
  for(const li of b.querySelectorAll('li')){const id=li.dataset.id;
   li.querySelector('.st').onclick=e=>{e.stopPropagation();LFAV.has(id)?LFAV.delete(id):LFAV.add(id);ls.set('lvfav',[...LFAV]);draw();if(LSEL===id)lvCard();tlRender(false)};
-  li.querySelector('.rw').onclick=()=>{if(TLSM){TLPICK.has(id)?TLPICK.delete(id):TLPICK.add(id);tlRender(true);return}const o=LD.find(x=>x.id===id);if(!o)return;LSEL=id;const p=P(o.la,o.lo);if(vb){const w=Math.min(vb.w,60),h=vb.h*w/vb.w;setVB(p[0]-w/2,p[1]-h/2,w,h)}tlOpen(false);draw();lvCard();srvSync()}}}
+  li.querySelector('.rw').onclick=()=>{if(TLSM){TLPICK.has(id)?TLPICK.delete(id):TLPICK.add(id);LONLY=new Set(TLPICK);ls.set('lvonly',[...LONLY]);draw();tlRender(true);return}const o=LD.find(x=>x.id===id);if(!o)return;LSEL=id;const p=P(o.la,o.lo);if(vb){const w=Math.min(vb.w,60),h=vb.h*w/vb.w;setVB(p[0]-w/2,p[1]-h/2,w,h)}tlOpen(false);draw();lvCard();srvSync()}}}
 
 // ---- Convek forecast (via the track server) ----
 let FCF='',FCT='',FCD=null,FCL=0,FCC={};try{const o=JSON.parse(localStorage.getItem('layers')||'null');if(o&&o.FCF&&CFG.convek){FCF=o.FCF;setTimeout(()=>{if(FCF&&!FCD&&typeof fcLoad==='function')fcLoad(true)},1500)}}catch(e){}
@@ -1999,6 +2002,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 

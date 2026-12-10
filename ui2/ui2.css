@@ -366,3 +366,5 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 #tlc .tlsg{border:0;border-radius:12px;background:#0e7c86;color:#fff;font:800 14px Overpass,sans-serif;padding:10px 16px;cursor:pointer}
 #tlc .tlsg[aria-disabled=true]{opacity:.45}
 #tlc .tlf{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#tlc .tlf::-webkit-scrollbar{display:none}#tlc .tlf input{min-width:130px;flex:1 0 130px!important}#tlc .tlf .chip{flex:none!important}
+#tlc .chip.seldone{background:#0e7c86!important;color:#fff!important;border-color:#0e7c86!important}
+#tlc .tlsh{margin:2px 0 6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#0e7c86 10%,transparent);color:#0b5f66;font:700 13px Overpass,sans-serif}
