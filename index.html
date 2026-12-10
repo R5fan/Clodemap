@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210164552';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1771"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210165324';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1771"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -716,7 +718,7 @@ const HOME=CFG.home,K=Math.cos(HOME[0]*Math.PI/180),S=111.2; // km per deg
 const P=(la,lo)=>[(lo-HOME[1])*K*S,-(la-HOME[0])*S];
 const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='src',PR='all',SE='y',L={heat:(()=>{try{return localStorage.getItem('heat')==='1'}catch(e){return false}})(),hs:false,dots:false,spots:false,ol:true,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
 // layer choices are remembered on this device: which overlays are on, the heatmap's time of day, season and view, the forecast field
-let LSAVE='';try{const o=JSON.parse(localStorage.getItem('layers')||'null');if(o){for(const k of ['ol','rings','af','roads','dots','spots','tracks','as'])if(k in (o.L||{}))L[k]=o.L[k];if(o.PR)PR=o.PR;if(o.SE)SE=o.SE;if(o.VW)VW=o.VW}}catch(e){}
+let LSAVE='';try{const o=JSON.parse(localStorage.getItem('layers')||'null');if(o){for(const k of ['ol','rings','af','roads','dots','spots','tracks','as'])if(k in (o.L||{}))L[k]=o.L[k];if(o.PR)PR=o.PR;if(o.SE)SE=o.SE;if(o.VW)VW=o.VW}}catch(e){}L.rings=false;
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Dragging moves the drawn map with a CSS transform (the GPU just shifts the picture) and only redraws it now and then,
@@ -1175,9 +1177,10 @@ function onPos(e,own){if(PRX&&!own)return;const c=e.coords,pv=GLL,tn=Date.now();
  info.textContent=`${ref||(d.toFixed(1)+' km '+C16[Math.round(b/22.5)%16]+' of '+(CFG.marker||'centre'))}`;if(L.as&&ASM==='glider'&&D&&D.ref&&D.ref.as){const ah=asHere(p[0],p[1]);if(ah)info.textContent+=' · '+ah;if(ASLIM==='gps'){const hb=Math.round((rAlt()??0)/100);if(hb!==window.__ashb){window.__ashb=hb;draw()}}}
  if(follow&&vb)setVB(p[0]-vb.w/2,p[1]-vb.h/2,vb.w,vb.h);drawGPS();scaleMarks()}
 function onErr(e){info.hidden=false;info.textContent=e.code===1?'Location blocked: allow location for this site in your browser settings.':'No GPS fix yet…'}
-gb.onclick=()=>{if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null;gb.setAttribute('aria-pressed','false');return}
+// distance rings go with GPS: on when it starts, off when it stops (they can still be switched by hand under Layers)
+gb.onclick=()=>{if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null;gb.setAttribute('aria-pressed','false');L.rings=false;draw();return}
  if(!navigator.geolocation){info.hidden=false;info.textContent='This browser has no location access';return}
- try{wid=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});gb.setAttribute('aria-pressed','true');info.hidden=false;info.textContent='Waiting for GPS…'}catch(err){onErr({code:1})}};
+ try{wid=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});gb.setAttribute('aria-pressed','true');L.rings=true;draw();info.hidden=false;info.textContent='Waiting for GPS…'}catch(err){onErr({code:1})}};
 fb.onclick=()=>{follow=!follow;fb.setAttribute('aria-pressed',follow)};
 svg.addEventListener('pointerdown',()=>{if(follow&&wid!==null){follow=false;fb.setAttribute('aria-pressed','false')}});
 document.getElementById('info').onclick=()=>{const sh=document.getElementById('sheet');sh.hidden=!sh.hidden};document.getElementById('shx').onclick=()=>document.getElementById('sheet').hidden=true;
@@ -1647,7 +1650,7 @@ document.getElementById('satb').onclick=()=>satSet((CM+1)%3);
 setTimeout(()=>{let m=0;try{m=+localStorage.getItem('cm')||0}catch(e){}if(m&&!CM)satSet(m)},1200);
 
 // ---- Glidar UI: site menu, status pill, FABs, time slider, layers sheet ----
-L.rings=true;
+L.rings=false;   // distance rings come on with GPS
 const $=id=>document.getElementById(id);
 $('siten').textContent=CFG.name;document.title='Glidar · '+CFG.name;
 const smenu=$('smenu');
@@ -1832,6 +1835,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
