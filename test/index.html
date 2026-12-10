@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210103507';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1759"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210113804';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1759"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,9 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
+
 
 
 
@@ -515,7 +518,7 @@ body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(8px + env(safe-ar
 /* no blue tap flash from the phone's browser when touching the map or its symbols */
 html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
-.u2ltp{transform-box:fill-box;transform-origin:center;animation:u2ltp 1.6s ease-out infinite}@keyframes u2ltp{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.3);opacity:0}}
+/* no animation inside the map: any moving part makes the browser repaint the whole map on every frame */
 .u2ltc{position:absolute;left:10px;bottom:calc(var(--u2lb,60px) + 14px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 96px));box-sizing:border-box;background:var(--land,#fff);color:var(--ink,#13242e);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px 8px;z-index:30;font:14px Overpass,sans-serif}.u2ltc[hidden]{display:none}
 .u2lth{display:flex;align-items:center;gap:8px}.u2lth i{width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}.u2lth b{font-size:16px;flex:1}.u2lth .x{border:0;background:none;color:inherit;font-size:18px;padding:4px 6px;cursor:pointer}
 .u2ltl{color:var(--mute,#5c6b73);font-size:13px;margin-top:3px}.u2ltn{color:#c81d25;font-weight:800}
@@ -530,6 +533,9 @@ html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outli
 #u2sheet.open{right:72px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;max-height:min(62vh,520px)!important}
 @media (min-width:700px) and (orientation:landscape){#u2sheet.open{right:auto!important;width:440px}}
 #tlc .orleg{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px;align-items:center;padding-bottom:2px}#tlc .orleg::-webkit-scrollbar{display:none}#tlc .orleg>*{flex:none}
+/* dragging moves this wrapper on the GPU (see panPx); the map's own colour shows at the edges until it redraws */
+#mapw{position:absolute;inset:0;will-change:transform}
+html.terron .mapbox{background:#f1e2bc}html.terron.eu .mapbox{background:#d4e3bd}html.terron[data-theme=dark] .mapbox{background:#5b5140}html.terron.eu[data-theme=dark] .mapbox{background:#3f4a38}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -603,8 +609,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // Dragging moves the drawn map with a CSS transform (the GPU just shifts the picture) and only redraws it now and then,
 // instead of redrawing every layer on every finger movement.
 let PXo=0,PYo=0,PCT=0,PCL=0;
-function panTf(t){svg.style.transform=t;const wc=document.getElementById('u2wc');if(wc)wc.style.transform=t}
-function panPx(dx,dy){if(!svg.classList.contains('panning'))svg.classList.add('panning');PXo+=dx;PYo+=dy;panTf(`translate3d(${PXo}px,${PYo}px,0)`);const r=SVR();if(Math.abs(PXo)>r.width*.25||Math.abs(PYo)>r.height*.25||performance.now()-PCL>500)panCommit();else{clearTimeout(PCT);PCT=setTimeout(panCommit,120)}}
+let PANW=null;function panTf(t){if(!PANW){PANW=document.createElement('div');PANW.id='mapw';svg.parentNode.insertBefore(PANW,svg);PANW.appendChild(svg)}PANW.style.transform=t;const wc=document.getElementById('u2wc');if(wc&&wc.parentNode!==PANW)wc.style.transform=t}
+function panPx(dx,dy){if(!svg.classList.contains('panning'))svg.classList.add('panning');PXo+=dx;PYo+=dy;panTf(`translate3d(${PXo}px,${PYo}px,0)`);const r=SVR();if(Math.abs(PXo)>r.width*.35||Math.abs(PYo)>r.height*.35||performance.now()-PCL>900)panCommit();else{clearTimeout(PCT);PCT=setTimeout(panCommit,150)}}
 function panCommit(){clearTimeout(PCT);PCT=0;if(!PXo&&!PYo)return;PCL=performance.now();const r=SVR(),dx=PXo,dy=PYo;PXo=PYo=0;panTf('');setVB(vb.x-dx/r.width*vb.w,vb.y-dy/r.height*vb.h,vb.w,vb.h)}
 let TLT=0;function setVB(x,y,w,h){if(PXo||PYo){PXo=PYo=0;clearTimeout(PCT);PCT=0;panTf('')}clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=SVW()/SVH()||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);scaleMarks()}
 function fit(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,r=SVW()/SVH()||1;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB(cx-w/2,cy-h/2,w,h)}
@@ -929,12 +935,12 @@ function draw(){
  drawIGC();drawLive();drawGPS();scaleMarks()}
 let RG=null;
 function ringC(){if((wid!==null||PRX)&&trk.length)return trk[trk.length-1];return CFG.rings?[0,0]:null}
-let RGF=0;function ringsUpd(){if(!RG)return;if(RGF)return;RGF=requestAnimationFrame(()=>{RGF=0;ringsUpd_()})}
+let RGF=0,RGBOT=0;setInterval(()=>{const f=document.querySelector('.mapbox>.fbar');RGBOT=f&&f.offsetParent?f.offsetHeight:0},3000);function ringsUpd(){if(!RG)return;if(RGF)return;RGF=requestAnimationFrame(()=>{RGF=0;ringsUpd_()})}
 function ringsUpd_(){if(!RG)return;RG.innerHTML='';const c=ringC();if(!c||L.rings===false)return;
  const far=Math.max(...[[vb.x,vb.y],[vb.x+vb.w,vb.y],[vb.x,vb.y+vb.h],[vb.x+vb.w,vb.y+vb.h]].map(q=>Math.hypot(q[0]-c[0],q[1]-c[1]))),
   near=Math.max(0,Math.max(vb.x-c[0],c[0]-vb.x-vb.w,0)**2+Math.max(vb.y-c[1],c[1]-vb.y-vb.h,0)**2)**.5,
   want=Math.min(vb.w,vb.h)/2/3.5,NS=[.1,.2,.5,1,2,5,10,20,50,100,200],st=NS.find(v=>v>=want)||200,
-  u=vb.w/SVW(),ix=vb.x+24*u,iy=vb.y+130*u,ax=vb.x+vb.w-70*u,ay=vb.y+vb.h-(document.querySelector('.fbar')?.offsetHeight||0)*u-30*u;
+  u=vb.w/SVW(),ix=vb.x+24*u,iy=vb.y+130*u,ax=vb.x+vb.w-70*u,ay=vb.y+vb.h-RGBOT*u-30*u;
  for(let k=Math.max(1,Math.floor(near/st));k*st<=far&&k<60;k++){const r=k*st;
   RG.appendChild(el('circle',{cx:c[0],cy:c[1],r,fill:'none',stroke:'#fff','stroke-width':3.2,'vector-effect':'non-scaling-stroke',opacity:.55}));RG.appendChild(el('circle',{cx:c[0],cy:c[1],r,fill:'none',stroke:'#8a3f0e','stroke-width':1.6,'vector-effect':'non-scaling-stroke','stroke-dasharray':'7 5',opacity:.95}));
   let best=null;for(let d=0;d<=180&&!best;d+=6)for(const sg of d?[1,-1]:[1]){const a=(-45+sg*d)*Math.PI/180,x=c[0]+Math.cos(a)*r,y=c[1]+Math.sin(a)*r;if(x>ix&&x<ax&&y>iy&&y<ay){best=[x,y];break}}
@@ -1692,6 +1698,9 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2120,7 +2129,7 @@ window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?
  for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>60||(age>30&&t.r<1.5&&t.n<2))continue;
   const live=t.live&&age<1.5,op=age<8?1:Math.max(.3,1-(age-8)/55),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
   const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,opacity:op.toFixed(2),style:'cursor:pointer'});
-  let h='';if(live)h+=`<circle r="9" fill="none" stroke="${c}" stroke-width="2.4" class="u2ltp"/>`;
+  let h='';if(live)h+=`<circle r="15" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.6" stroke-opacity=".7"/>`;
   // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
   if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
   h+=`<circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
