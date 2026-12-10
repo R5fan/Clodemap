@@ -88,6 +88,7 @@ function asRender(tg){const p=tg||ASX||pane('as'),RF=(typeof D!=='undefined'&&D&
 let ASX=null;   // the airspace options, when they are open inside the Layers list
 // ---- status in the area button, strip ----
 function inView(o){if(!vb)return true;const q=P(o.la,o.lo);return q[0]>=vb.x&&q[0]<=vb.x+vb.w&&q[1]>=vb.y&&q[1]<=vb.y+vb.h}
+let STOPEN=(()=>{try{return localStorage.getItem('stopen')==='1'}catch(e){return false}})();
 function u2upd(){
  // status at the bottom: only what needs attention (a connection that is down or slow, data that is old, something loading)
  let st=$('u2st');if(!st){st=document.createElement('div');st.id='u2st';const bl=$('u2bl');if(bl)bl.insertBefore(st,bl.firstChild);else mb.appendChild(st)}
@@ -101,15 +102,17 @@ function u2upd(){
  if(RAIN&&!SIM){const ra=rainAgeTxt();if(ra&&ra.a>45)add(ra.a>120?RED:ORG,T('Rain data')+' '+(ra.a>120?T('too old'):ra.txt+' '+T('old')))}
  if(typeof CL!=='undefined'&&CL&&!SIM&&typeof CT!=='undefined'&&CT){const a=(Date.now()-Date.parse(CT))/60e3;if(a>45)add(a>90?RED:ORG,T('Satellite image')+' '+Math.round(a)+'′ '+T('old'))}
  if(window.STMSG&&Date.now()<STMSG.until)add('#0e7c86',STMSG.txt);
- {const sf=window.SAFSUM&&SAFSUM();if(sf)it.push(`<button class="u2sti u2stsf${sf.n?'':' none'}"><i style="background:${sf.n?RED:'#9aa5ab'}"></i>⚠ ${sf.n?sf.n+' '+T(sf.n===1?'safety event':'safety events'):T('No safety events')}</button>`)}
+ let sfb='';{const sf=window.SAFSUM&&SAFSUM();if(sf)sfb=`<button class="u2stsf${sf.n?'':' none'}">⚠ ${sf.n?sf.n:'0'}</button>`}
  let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=2)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=2)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)add('',dt,true);
  // always: one compact line with the live connections (OGN, the Glidar track server and its backup)
  {const col=a=>a==null||a>180?RED:a>75?ORG:'#2e7d32';let ln='';
   if(SIM)ln=`<i style="background:${typeof SIMERR!=='undefined'&&SIMERR?RED:'#2e7d32'}"></i>${T('Replay')}`;
   else{ln=`<i style="background:${!LV?'#9aa5ab':LERR?RED:LDEL?ORG:'#2e7d32'}"></i>OGN`;
    if(SRV){const s2=window.SRVAGO2&&SRVAGO2();ln+=s2?`<i style="background:${col(s2.m)};margin-left:8px"></i><i style="background:${col(s2.b)};margin-left:-3px"></i>${T('Glidar server')}${s2.bk?' ('+T('backup')+')':''}`:`<i style="background:${col(srvAgo())};margin-left:8px"></i>${T('Glidar server')}`}}
-  it.unshift(`<span class="u2sti u2st0">${ln}</span>`)}
- st.innerHTML=it.join('');st.hidden=document.body.classList.contains('u2fm');st.onclick=e=>{if(e.target.closest('.u2stsf')){e.stopPropagation();if(window.SAFLIST)SAFLIST()}};
+  // one panel along the bottom: the connections line (tap to open or close), safety count on the right, other notes below it
+  const n=it.length,msg=window.STMSG&&Date.now()<STMSG.until,open=STOPEN||msg;
+  st.innerHTML=`<div class="u2st0"><button class="u2stt" aria-expanded="${open}">${ln}${n&&!open?`<b class="u2stn">+${n}</b>`:''}${n?'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>':''}</button>${sfb}</div>`+(open&&n?`<div class="u2str">${it.join('')}</div>`:'')}
+ st.hidden=document.body.classList.contains('u2fm');st.onclick=e=>{if(e.target.closest('.u2stsf')){e.stopPropagation();if(window.SAFLIST)SAFLIST()}else if(e.target.closest('.u2stt')){e.stopPropagation();STOPEN=!STOPEN;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}};
  const a=$('u2area'),s={set innerHTML(v){}};if(a)a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';let h='';
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
  const tb=document.querySelector('#u2tabs [data-u2t="tr"]');{const hl=$('u2hl');if(hl)hl.hidden=!(typeof L!=='undefined'&&L.heat)||document.body.classList.contains('u2fm')}{const bd=document.querySelector('#u2trb .u2bdg');if(bd){const n_=LV?LD.filter(o=>!o.gone&&inView(o)).length:0;bd.hidden=!n_;bd.textContent=n_>99?'99+':n_}}if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
