@@ -350,6 +350,8 @@ var X=[
 ['Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.','Sentinel-2 cloudless 2023 van EOX (s2maps.eu), bevat bewerkte Copernicus Sentinel-gegevens. Een wolkenvrije foto, niet van vandaag.','Sentinel-2 cloudless 2023 von EOX (s2maps.eu), enthält veränderte Copernicus-Sentinel-Daten. Ein wolkenfreies Foto, nicht von heute.','Sentinel-2 cloudless 2023 par EOX (s2maps.eu), contient des données Copernicus Sentinel modifiées. Une photo sans nuages, pas d’aujourd’hui.'],
 ['Elevation from Mapterhorn, shaded from the north-west.','Hoogte van Mapterhorn, belicht vanuit het noordwesten.','Höhen von Mapterhorn, von Nordwesten beleuchtet.','Altitudes de Mapterhorn, éclairées du nord-ouest.'],
 ['Satellite photo base map: Sentinel-2 cloudless 2023 by EOX IT Services (s2maps.eu), contains modified Copernicus Sentinel data 2023.','Satellietfoto als achtergrond: Sentinel-2 cloudless 2023 van EOX IT Services (s2maps.eu), bevat bewerkte Copernicus Sentinel-gegevens 2023.','Satellitenfoto als Hintergrund: Sentinel-2 cloudless 2023 von EOX IT Services (s2maps.eu), enthält veränderte Copernicus-Sentinel-Daten 2023.','Fond photo satellite : Sentinel-2 cloudless 2023 par EOX IT Services (s2maps.eu), contient des données Copernicus Sentinel 2023 modifiées.'],
+['Photo','Foto','Foto','Photo'],
+['The whole picture, ground included','Het volledige beeld, met de grond','Das ganze Bild, mit dem Boden','L’image entière, sol compris'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
