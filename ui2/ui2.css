@@ -344,3 +344,8 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 .u2sec.u2off .u2sech .u2li{background:color-mix(in srgb,var(--ink) 10%,transparent)!important;color:var(--mute,#5c6b73)!important}
 .u2sec.u2off .u2secb{opacity:.42;filter:grayscale(1)}
 .lpop .u2tset{color:var(--c)!important}
+/* the status bar is the top of the layer sheet: a handle, drag it up to open the layers */
+#u2st .u2sthd{width:34px;height:4px;margin:3px auto -2px}
+#u2st{touch-action:none}
+.lpop #u2st{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;margin:0 -14px 4px!important;z-index:auto}
+.u2bs .u2bsh{padding-top:0!important}

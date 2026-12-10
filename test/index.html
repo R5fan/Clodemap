@@ -373,6 +373,10 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -719,6 +723,11 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 .u2sec.u2off .u2sech .u2li{background:color-mix(in srgb,var(--ink) 10%,transparent)!important;color:var(--mute,#5c6b73)!important}
 .u2sec.u2off .u2secb{opacity:.42;filter:grayscale(1)}
 .lpop .u2tset{color:var(--c)!important}
+/* the status bar is the top of the layer sheet: a handle, drag it up to open the layers */
+#u2st .u2sthd{width:34px;height:4px;margin:3px auto -2px}
+#u2st{touch-action:none}
+.lpop #u2st{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;margin:0 -14px 4px!important;z-index:auto}
+.u2bs .u2bsh{padding-top:0!important}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -2129,6 +2138,10 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2246,7 +2259,8 @@ function u2upd(){
   // one panel along the bottom: the connections line (tap to open or close), safety count on the right, other notes below it
   // never opens by itself (that would push cards and lists up): a fresh message shows in the one line instead
   const n=it.length,msg=window.STMSG&&Date.now()<STMSG.until,open=STOPEN;
-  st.innerHTML=`<div class="u2st0"><button class="u2stt" aria-expanded="${open}">${ln}${msg&&!open?`<span class="u2stm">${esc(STMSG.txt)}</span>`:n&&!open?`<b class="u2stn">+${n}</b>`:''}${n?'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>':''}</button>${sfb}</div>`+(open&&n?`<div class="u2str">${it.join('')}</div>`:'')}
+  if(!st._dr){st._dr=1;lpDrag(st,false)}
+  {const sh_=`<i class="u2hd u2sthd" aria-hidden="true"></i><div class="u2st0"><button class="u2stt" aria-expanded="${open}">${ln}${msg&&!open?`<span class="u2stm">${esc(STMSG.txt)}</span>`:n&&!open?`<b class="u2stn">+${n}</b>`:''}${n?'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>':''}</button>${sfb}</div>`+(open&&n?`<div class="u2str">${it.join('')}</div>`:'');if(st._h!==sh_){st._h=sh_;st.innerHTML=sh_}}}
  st.hidden=document.body.classList.contains('u2fm');st.onclick=e=>{if(e.target.closest('.u2stsf')){e.stopPropagation();if(window.SAFLIST)SAFLIST()}else if(e.target.closest('.u2stt')){e.stopPropagation();STOPEN=!STOPEN;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}};
  const a=$('u2area'),s={set innerHTML(v){}};if(a)a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';let h='';
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
@@ -2347,12 +2361,12 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  const stat={heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
  const sec=(k,on,l,sk)=>`<section class="u2sec${on?'':' u2off'}" id="u2sec-${sk}" style="--c:${IC[k][0]}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${on&&stat[sk]?`<small>${T(stat[sk])}</small>`:on?'':`<small>${T('Off')}</small>`}</span><button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div><div class="u2secb"${on?'':' inert'}>${subs[sk]()}</div></section>`;
  let hint='';try{if(!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
- let h=`<div class="u2bsh" id="u2bsh"><i class="u2hd" aria-hidden="true"></i><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${defs.map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
+ let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${defs.map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
  if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${T('More settings')}</button>`;
  else h+=defs.filter(d=>d[3]).map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Map')}</b></span></div>${subs.map()}</section>`;
  h+='</div>';
  const st0=$('u2bsb')?$('u2bsb').scrollTop:0;
- lpop.innerHTML=h;lpop.classList.add('u2bs');lpop.classList.toggle('u2full',LPST===2);ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();
+ {const st_=$('u2st');if(st_&&lpop.contains(st_))mb.appendChild(st_)}lpop.innerHTML=h;lpop.classList.add('u2bs');{const st_=$('u2st'),sl=$('u2stslot');if(st_&&sl)sl.appendChild(st_)}lpop.classList.toggle('u2full',LPST===2);ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();
  if($('lpss')){$('lpss').value=ss.value;$('lpss').onchange=e=>{ss.value=e.target.value;ss.dispatchEvent(new Event('change'))}}
  $('lpx').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false)};
  if($('u2lpb'))$('u2lpb').onclick=e=>{e.stopPropagation();LPSUB=null;lpRender()};
@@ -2386,7 +2400,7 @@ function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','',1],['
 let LPHALF=300,LPLAST=null;
 // half open: exactly as tall as the buttons and the More settings button
 function lpFit(){if(LPST!==1||lpop.hidden)return;const a=$('u2bsh'),t=lpop.querySelector('.u2tiles'),m=$('u2bsm');if(!a||!t||!m)return;LPHALF=a.offsetHeight+t.offsetHeight+m.offsetHeight+26+(parseFloat(getComputedStyle(lpop).paddingBottom)||0);lpop.style.height=LPHALF+'px'}
-window.LPSET=function(v,keep){const was=LPST;LPST=v;lpop.hidden=!v;if(!keep)lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
+window.LPSET=function(v,keep){const was=LPST;LPST=v;if(!v){const st_=$('u2st');if(st_&&st_.parentNode!==mb)mb.appendChild(st_)}lpop.hidden=!v;if(!keep)lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
  for(const id of ['dlay','fabY']){const b=$(id);if(b)b.setAttribute('aria-expanded',!!v)}
  if(v){if(!was){if(typeof wndPanel==='function')wndPanel(false);if(typeof lshOpen==='function')lshOpen(false);if(typeof menuOpen==='function')menuOpen(false);if(sh.classList.contains('open'))setTab(TAB,false)}lpRender();if(v===1&&!keep)lpFit()}
  else if(was){try{localStorage.setItem('lphint','1')}catch(e){}}
@@ -2403,13 +2417,15 @@ function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventList
  for(const b of lpop.querySelectorAll('[data-u2go]'))b.onclick=e=>{e.stopPropagation();LPLAST=b.dataset.u2go;lpGo(b.dataset.u2go)};
  const hd=$('u2bsh');if(hd)lpDrag(hd,true)}
 // drag the sheet by its top (or the closed tab) and let it snap to closed, half or full
-function lpDrag(el,open){el.onpointerdown=e=>{if(e.target.closest('button')&&e.target.closest('button')!==el)return;const y0=e.clientY,h0=open?lpop.offsetHeight:0,mx=innerHeight*.92;let mv=false;
- const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>6)mv=true;if(!mv)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
-  const h=Math.max(60,Math.min(mx,open?h0-dy:-dy));lpop.style.height=h+'px';
+let LPNOCLK=0;addEventListener('click',e=>{if(Date.now()-LPNOCLK<400){e.stopPropagation();e.preventDefault()}},true);
+function lpDrag(el,open){el.onpointerdown=e=>{if(!open&&LPST)return;   // the status bar inside the open sheet: the sheet top handles it
+ if(e.button>0)return;const onB=!!(e.target.closest('button')&&e.target.closest('button')!==el);const y0=e.clientY,h0=open?lpop.offsetHeight:el.offsetHeight,mx=innerHeight*.92;let mv=false;
+ const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>8)mv=true;if(!mv)return;if(!open&&dy>0)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
+  const h=Math.max(60,Math.min(mx,h0-dy));lpop.style.height=h+'px';
   // a peek into the settings as soon as it is pulled above the buttons
   if(h>LPHALF+24&&LPST===1){LPST=2;LPFORCE=1;lpRender();LPFORCE=0}else if(h<=LPHALF+24&&LPST===2){LPST=1;LPFORCE=1;lpRender();LPFORCE=0}};
  const up=ev=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);lpop.style.transition='';
-  if(!mv){if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}const h=lpop.offsetHeight;
+  if(!mv){if(onB)return;if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}LPNOCLK=Date.now();if(!LPST)return;const h=lpop.offsetHeight;
   if(h<LPHALF*.6)LPSET(0);else if(h<LPHALF+40)LPSET(1);else LPSET(2,true)};
  addEventListener('pointermove',mvf);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
 function lpBar(){lpStb()}
