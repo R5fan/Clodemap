@@ -145,7 +145,7 @@ if(typeof lshRender_==='function'){const lr=lshRender_;lshRender_=function(){con
 let LPSUB=null;
 function satSub(){if(!CL)return T('Satellite image, every 10 min');if(typeof SATLD!=='undefined'&&SATLD)return T('Loading satellite image…');if(!CT)return T(CM==2?'High detail':'True colour');const t=new Date(CT),age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-t.getTime())/60000));return T(CM==2?'High detail':'True colour')+' · '+T('image from')+' '+t.toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' ('+age+' '+T('min ago')+')'}
 lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
- const IC={heat:['#c2410c','<path d="M4 6h16"/><path d="M6 10h12"/><path d="M8 14h8"/><path d="M10 18h4"/>'],
+ const IC={lth:['#ee5a24','<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v3M12 19.5v1.5M5 13H3.5M20.5 13H19"/><path d="M8.5 5.5 12 2.5l3.5 3"/>'],heat:['#c2410c','<path d="M4 6h16"/><path d="M6 10h12"/><path d="M8 14h8"/><path d="M10 18h4"/>'],
   fc:['#b45309','<circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.8 4.8l1 1M13.2 4.8l-1 1"/><path d="M10 19h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 10 19z"/>'],
   as:['#6d28d9','<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>'],
   terr:['#8a5a2b','<path d="m3 19 6.5-11 4 6.5 2.5-4L21 19z"/>'],
@@ -176,6 +176,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
  let h=head('Map layers')+
+  R('lth',LTH,'Live thermals','Where gliders circled and climbed in the last 90 minutes')+
   R('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
   (CFG.convek?R('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
   (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Simplified · change it in the Airspace tab':'Full chart · change it in the Airspace tab'):'Controlled and restricted areas'):'')+
@@ -204,6 +205,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   else if(k==='sat')await satSet(CM>0?0:1);
   else if(k==='rain')rainSet(!RAIN);
   else if(k==='wind')windSet(!WIND);
+  else if(k==='lth')ltSet(!LTH);
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
 // ---- rain: radar (RainViewer) in Europe, satellite estimate (EUMETSAT) elsewhere ----
@@ -413,17 +415,23 @@ $('u2lth').setAttribute('aria-pressed',LTH);$('u2lth').onclick=()=>ltSet(!LTH);
 setInterval(()=>{if(LTH&&!document.hidden&&!SIM)ltLoad()},30e3);
 window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?20e3:35e3))ltLoad();if(!LTD)return;
  const lg=el('g',{class:'u2lt'}),now=Date.now();
- for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>75)continue;
-  const live=t.live&&age<1.5,op=age<10?1:Math.max(.3,1-(age-10)/65),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
+ for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>60||(age>30&&t.r<1.5&&t.n<2))continue;
+  const live=t.live&&age<1.5,op=age<8?1:Math.max(.3,1-(age-8)/55),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
   const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,opacity:op.toFixed(2),style:'cursor:pointer'});
   let h='';if(live)h+=`<circle r="9" fill="none" stroke="${c}" stroke-width="2.4" class="u2ltp"/>`;
   // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
   if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
   h+=`<circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
-  h+=`<text x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
+  if(!live)h+=`<text x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
   h+='<circle r="14" fill="transparent"/>';m.innerHTML=h;
+  m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/90)*(1+.3*(t.n-1))).toFixed(3);
   m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
- g.appendChild(lg)};
+ g.appendChild(lg);LTU=0;ltDecl()};
+// with many thermals, keep the best one where markers would overlap (live, strong, recent, used by several)
+let LTU=0,LTQ=0;function ltDecl(){if(!vb||!SVW())return;const u=vb.w/SVW();if(LTU&&Math.abs(LTU-u)<u*1e-6)return;LTU=u;
+ const ms=[...svg.querySelectorAll('.u2ltm')].sort((a,b)=>b.dataset.sc-a.dataset.sc),kept=[],D2=(u*1.7*34)**2;
+ for(const m of ms){const x=+m.dataset.x,y=+m.dataset.y,ok=!kept.some(k=>(k[0]-x)**2+(k[1]-y)**2<D2);m.style.display=ok?'':'none';if(ok)kept.push([x,y])}}
+window.LTDECL=()=>{if(!LTH||LTQ)return;LTQ=setTimeout(()=>{LTQ=0;ltDecl()},120)};
 function ltClose(){LTSEL=null;const b=$('u2ltc');if(b)b.hidden=true}
 function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2ltc');if(!b){b=document.createElement('div');b.id='u2ltc';b.className='u2ltc';mb.appendChild(b)}
  const live=t.live&&ltAge(t.t1)<1.5,dur=Math.round((t.t1-t.t0)/60e3);
