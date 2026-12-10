@@ -244,7 +244,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  for(const b of lpop.querySelectorAll('[data-u2ltm]'))b.onclick=e=>{e.stopPropagation();LTMAX=+b.dataset.u2ltm;try{localStorage.setItem('ltmax',LTMAX)}catch(_){}ltRefresh();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
- for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();terrStyle(b.dataset.u2ts);lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();try{localStorage.removeItem('tsatheat')}catch(_){}terrStyle(b.dataset.u2ts);lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};

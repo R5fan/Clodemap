@@ -402,6 +402,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -1130,6 +1131,8 @@ const hs=HDBG!=null?`Debug height ${HDBG.toLocaleString(LOC)} m above ground (GP
  $('wfc').onclick=()=>{if(!WND.fc)return;WND.man=false;WND.dir=WND.fc.dir;WND.spd=WND.fc.spd;wndUI();draw()};$('wx').onclick=()=>wndPanel(false)}
 // switching the heatmap off switches its extras (climbs, repeat spots, past flight tracks) off too; switching it on brings back those that were on
 let HEATW=null;function heatSubs(){if(HEATW===null){HEATW=!!L.heat;return}if(!!L.heat===HEATW)return;HEATW=!!L.heat;
+ // the heatmap is hard to read on the satellite photo: switch the base map to relief while it is on, and back after
+ try{if(L.heat&&TERR&&TSTY==='sat'){localStorage.setItem('tsatheat','1');setTimeout(()=>terrStyle('relief'),0)}else if(!L.heat&&localStorage.getItem('tsatheat')==='1'){localStorage.removeItem('tsatheat');if(TSTY!=='sat')setTimeout(()=>terrStyle('sat'),0)}}catch(e){}
  try{if(!L.heat){localStorage.setItem('heatsub',JSON.stringify({dots:L.dots,spots:L.spots,tracks:L.tracks}));L.dots=L.spots=L.tracks=false}else{const o=JSON.parse(localStorage.getItem('heatsub')||'{}');for(const k of ['dots','spots','tracks'])if(o[k])L[k]=true}}catch(e){}}
 function layersSave(){heatSubs();try{const st=JSON.stringify({L:{ol:L.ol,rings:L.rings,af:L.af,roads:L.roads,dots:L.dots,spots:L.spots,tracks:L.tracks,as:L.as},PR,SE,VW,FCF:typeof FCF!=='undefined'?FCF:''});if(st!==LSAVE){LSAVE=st;localStorage.setItem('layers',st)}}catch(e){}}
 function draw(){layersSave();
@@ -2252,6 +2255,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2499,7 +2503,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  for(const b of lpop.querySelectorAll('[data-u2ltm]'))b.onclick=e=>{e.stopPropagation();LTMAX=+b.dataset.u2ltm;try{localStorage.setItem('ltmax',LTMAX)}catch(_){}ltRefresh();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
- for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();terrStyle(b.dataset.u2ts);lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();try{localStorage.removeItem('tsatheat')}catch(_){}terrStyle(b.dataset.u2ts);lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
