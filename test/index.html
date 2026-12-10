@@ -401,6 +401,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -1560,19 +1561,22 @@ function TH(id){const a=SH[id],b=LH[id];if(!a||!a.length)return b;if(!b||!b.leng
  const m=[...a,...b].sort((x,y)=>x[0]-y[0]),v=[];for(const p of m){const l=v[v.length-1];if(!l||p[0]-l[0]>1500)v.push(p)}THC[id]={k,v};return v}
 // Backup track server: the main server names it in a header on every answer. When the main server doesn't answer (or Cloudflare
 // says it is gone), reads go to the backup for 2 minutes, then the main server is tried again. Changes (adding trackers) stay on the main one.
-let SRVF0=window.fetch.bind(window),SRVT=0,SRVTM=0,SRVTB=0,SRVBK=false,SRVB=(()=>{try{return localStorage.getItem('trkbak:'+SRV)||''}catch(e){return''}})(),SRVDN=0;
+let SRVF1=0,SRVF0=window.fetch.bind(window),SRVT=0,SRVTM=0,SRVTB=0,SRVBK=false,SRVB=(()=>{try{return localStorage.getItem('trkbak:'+SRV)||''}catch(e){return''}})(),SRVDN=0;
 {const f0=window.fetch.bind(window),now_=()=>performance.timeOrigin+performance.now();
- const ok=(r,bk)=>{try{if(r.ok){SRVT=now_();SRVBK=bk;if(bk)SRVTB=SRVT;else SRVTM=SRVT;if(!bk){const h=r.headers.get('X-Glidar-Backup')||'';if(h!==SRVB&&/^https:\/\//.test(h)||(!h&&SRVB)){SRVB=h;try{h?localStorage.setItem('trkbak:'+SRV,h):localStorage.removeItem('trkbak:'+SRV)}catch(e){}}}}}catch(e){}return r};
+ const ok=(r,bk)=>{try{if(r.ok){SRVT=now_();SRVBK=bk;if(bk)SRVTB=SRVT;else{SRVTM=SRVT;SRVDN=0;SRVF1=0}if(!bk){const h=r.headers.get('X-Glidar-Backup')||'';if(h!==SRVB&&/^https:\/\//.test(h)||(!h&&SRVB)){SRVB=h;try{h?localStorage.setItem('trkbak:'+SRV,h):localStorage.removeItem('trkbak:'+SRV)}catch(e){}}}}}catch(e){}return r};
  window.fetch=(u,o)=>{if(!SRV||typeof u!=='string'||!u.startsWith(SRV))return f0(u,o);
 window.SRVINFO=()=>({SRVB,SRVBK,SRVDN});
 // both servers' health for the top bar: one that hasn't answered for a minute is asked for its (tiny) tracker list, directly
 const srvPing=()=>{if(!SRV||!SRVB||document.hidden||SIM)return;const n=performance.timeOrigin+performance.now();
  for(const[b,bk]of[[SRV,false],[SRVB,true]])if(n-(bk?SRVTB:SRVTM)>55e3){const c=new AbortController();setTimeout(()=>c.abort(),15e3);
-  SRVF0(b+'/api/mapshare',{cache:'no-store',signal:c.signal}).then(r=>{if(r.ok){if(bk)SRVTB=performance.timeOrigin+performance.now();else SRVTM=performance.timeOrigin+performance.now()}}).catch(()=>{})}};setInterval(srvPing,60e3);setTimeout(srvPing,4e3);setTimeout(srvPing,12e3);
+  SRVF0(b+'/api/mapshare',{cache:'no-store',signal:c.signal}).then(r=>{if(r.ok){if(bk)SRVTB=performance.timeOrigin+performance.now();else{SRVTM=performance.timeOrigin+performance.now();SRVDN=0;SRVF1=0}}}).catch(()=>{})}};setInterval(srvPing,60e3);setTimeout(srvPing,4e3);setTimeout(srvPing,12e3);
 window.SRVAGO2=()=>{const n=performance.timeOrigin+performance.now(),a=t=>t?Math.round((n-t)/1000):null;return SRVB?{m:n<SRVDN?null:a(SRVTM),b:a(SRVTB),bk:SRVBK}:null};
   const rd=!o||!o.method||o.method.toUpperCase()==='GET',alt=SRVB&&rd&&!/\/admin|\/api\/sync/.test(u)?SRVB+u.slice(SRV.length):null,toBk=()=>f0(alt,o).then(r=>ok(r,true));
   if(alt&&now_()<SRVDN)return toBk();
-  return f0(u,o).then(r=>{if(alt&&[502,503,504,520,521,522,523,524,530].includes(r.status)){SRVDN=now_()+120e3;return toBk()}return ok(r,false)},e=>{if(alt){SRVDN=now_()+120e3;if(!(o&&o.signal&&o.signal.aborted))return toBk()}throw e})}}
+  // the main server counts as down only after two failures within a minute (a phone loses a request now and then),
+  // never for a request we cancelled ourselves, and not for its own 'busy, try again' (503): those go to the backup once
+  const fail=()=>{const n=now_();if(n-SRVF1<60e3)SRVDN=n+120e3;SRVF1=n};
+  return f0(u,o).then(r=>{if(alt&&[502,503,504,520,521,522,523,524,530].includes(r.status)){if(r.status!==503)fail();return toBk()}return ok(r,false)},e=>{if(alt&&!(o&&o.signal&&o.signal.aborted)){fail();return toBk()}throw e})}}
 // real clock time: in replay Date.now() runs on the replay clock
 const srvAgo=()=>SRVT?Math.max(0,Math.round((performance.timeOrigin+performance.now()-SRVT)/1000)):null;
 // a time limit, so a request lost when the phone's connection drops can't block later updates
@@ -2037,6 +2041,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
