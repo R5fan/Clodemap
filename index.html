@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210233211';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1776"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210234215';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1776"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -1130,6 +1132,8 @@ const hs=HDBG!=null?`Debug height ${HDBG.toLocaleString(LOC)} m above ground (GP
  $('wfc').onclick=()=>{if(!WND.fc)return;WND.man=false;WND.dir=WND.fc.dir;WND.spd=WND.fc.spd;wndUI();draw()};$('wx').onclick=()=>wndPanel(false)}
 // switching the heatmap off switches its extras (climbs, repeat spots, past flight tracks) off too; switching it on brings back those that were on
 let HEATW=null;function heatSubs(){if(HEATW===null){HEATW=!!L.heat;return}if(!!L.heat===HEATW)return;HEATW=!!L.heat;
+ // the heatmap is hard to read on the satellite photo: switch the base map to relief while it is on, and back after
+ try{if(L.heat&&TERR&&TSTY==='sat'){localStorage.setItem('tsatheat','1');setTimeout(()=>terrStyle('relief'),0)}else if(!L.heat&&localStorage.getItem('tsatheat')==='1'){localStorage.removeItem('tsatheat');if(TSTY!=='sat')setTimeout(()=>terrStyle('sat'),0)}}catch(e){}
  try{if(!L.heat){localStorage.setItem('heatsub',JSON.stringify({dots:L.dots,spots:L.spots,tracks:L.tracks}));L.dots=L.spots=L.tracks=false}else{const o=JSON.parse(localStorage.getItem('heatsub')||'{}');for(const k of ['dots','spots','tracks'])if(o[k])L[k]=true}}catch(e){}}
 function layersSave(){heatSubs();try{const st=JSON.stringify({L:{ol:L.ol,rings:L.rings,af:L.af,roads:L.roads,dots:L.dots,spots:L.spots,tracks:L.tracks,as:L.as},PR,SE,VW,FCF:typeof FCF!=='undefined'?FCF:''});if(st!==LSAVE){LSAVE=st;localStorage.setItem('layers',st)}}catch(e){}}
 function draw(){layersSave();
@@ -1202,7 +1206,8 @@ function ringsUpd_(){if(!RG)return;const c=ringC();if(!c||L.rings===false){RG.in
  const X0=vb.x-vb.w*OVS,Y0=vb.y-vb.h*OVS,X1=vb.x+vb.w*(1+OVS),Y1=vb.y+vb.h*(1+OVS),cs=[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]];
  const far=Math.max(...cs.map(q=>Math.hypot(q[0]-c[0],q[1]-c[1]))),
   near=Math.max(0,Math.max(X0-c[0],c[0]-X1,0)**2+Math.max(Y0-c[1],c[1]-Y1,0)**2)**.5,
-  want=Math.min(vb.w,vb.h)/2/3.5,NS=[.1,.2,.5,1,2,5,10,20,50,100,200],st=NS.find(v=>v>=want)||200,
+  // about two rings across the view; far from the centre, where they are almost straight lines, wider apart still
+  want=Math.max(Math.min(vb.w,vb.h)/2/2,near/10),NS=[.1,.2,.5,1,2,5,10,20,50,100,200],st=NS.find(v=>v>=want)||200,
   u=vb.w/SVW(),ix=vb.x+24*u,iy=vb.y+130*u,ax=vb.x+vb.w-70*u,ay=vb.y+vb.h-RGBOT*u-30*u;
  // only the part of each ring that crosses the drawn area: a dashed circle hundreds of km round, zoomed in, costs the
  // browser every dash of the whole circle on each redraw
@@ -2252,6 +2257,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2499,7 +2506,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  for(const b of lpop.querySelectorAll('[data-u2ltm]'))b.onclick=e=>{e.stopPropagation();LTMAX=+b.dataset.u2ltm;try{localStorage.setItem('ltmax',LTMAX)}catch(_){}ltRefresh();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
- for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();terrStyle(b.dataset.u2ts);lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();try{localStorage.removeItem('tsatheat')}catch(_){}terrStyle(b.dataset.u2ts);lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
