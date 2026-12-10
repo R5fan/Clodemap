@@ -212,7 +212,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   if(k==='rings'){L.rings=L.rings===false;draw()}
   else if(['heat','as','ol','af','roads','dots','spots','tracks'].includes(k)){const lb=document.querySelector(`[data-l="${k}"]`);if(lb&&k!=='heat'&&k!=='as'&&k!=='ol')lb.click();else{L[k]=!L[k];if(lb)lb.setAttribute('aria-pressed',L[k]);draw()}}
   else if(k==='terr')terrSet(!TERR);
-  else if(k==='sat')await satSet(CM>0?0:1);
+  else if(k==='sat'){let last=1;try{last=+localStorage.getItem('cmlast')||1}catch(_){}await satSet(CM>0?0:last)}
   else if(k==='rain')rainSet(!RAIN);
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
