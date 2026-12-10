@@ -1525,10 +1525,13 @@ const TZN=CFG.tz;
 let CL=false,CM=0,CIMG=null,CT='',CTI=null,CDEB=null,CREQ='';
 const CLY=['','rgb_truecolour','vis06_hrfi','rgb_truecolour'],cbase=()=>`https://view.eumetsat.int/geoserver/mtg_fd/${CLY[CM]}/ows`;
 const satBtn=()=>{typeof statUpd==='function'&&setTimeout(statUpd);const b=document.getElementById('satb');b.setAttribute('aria-pressed',CL);b.textContent=CL&&CT?(CM==2?'HD ':'Sat ')+new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'}):CM==2?'HD':'Sat'};
-let SATLD=0;
+let SATLD=0;const SATFIX=true;  // TEMP (test only): show today's 14:00 local satellite image
+
 // replay: the satellite image of the replayed time (one every 10 minutes)
 const simCT=()=>new Date(Math.floor((Date.now()-60e3)/600e3)*600e3).toISOString();
-async function cloudTime(){if(SIM){CT=simCT();satBtn();return}SATLD=SATLD||Date.now();try{const r=await fetch(cbase()+'?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'});const m=(await r.text()).match(/<Dimension name="time" default="([^"]+)"/);if(m)CT=m[1]}catch(e){}SATLD=0;satBtn()}
+async function cloudTime(){if(SIM){CT=simCT();satBtn();return}
+ if(SATFIX){CT=new Date(new Date().toISOString().slice(0,10)+'T12:00:00Z').toISOString();satBtn();return}  // TEMP test: today's 14:00 image
+SATLD=SATLD||Date.now();try{const r=await fetch(cbase()+'?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'});const m=(await r.text()).match(/<Dimension name="time" default="([^"]+)"/);if(m)CT=m[1]}catch(e){}SATLD=0;satBtn()}
 function cloudLoad(){if(!CL||!vb)return;
  if(CIMG&&CIMG.t===CT&&CIMG.m===CM&&vb.x>=CIMG.x&&vb.y>=CIMG.y&&vb.x+vb.w<=CIMG.x+CIMG.w&&vb.y+vb.h<=CIMG.y+CIMG.h)return;
  const half=Math.max(250,vb.w*.75,vb.h*.75),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half,a=unP(x,y),b=unP(x+w,y+h);
