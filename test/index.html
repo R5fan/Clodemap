@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210125102';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1763"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210125514';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1763"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -1799,6 +1801,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2247,12 +2251,12 @@ function ltBuild(){if(!LTD)return null;
  for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>30)continue;
   const live=t.live&&age<1.5,op=age<5?1:Math.max(.35,1-(age-5)/30),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
   const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,opacity:op.toFixed(2),style:'cursor:pointer'});
-  let h='';if(live)h+=`<circle r="15" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.6" stroke-opacity=".7"/>`;
+  let h='';
   // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
-  if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
-  h+=`<g class="ltb"><path class="ltk" d="M0 -9V-15" stroke="${c}" stroke-width="2" style="display:none"/><circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
+  if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path class="ltd" d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
+  h+=`<g class="ltb"><circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
   if(!live)h+=`<text class="ltx" x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text class="ltx" x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
-  h+='</g><circle r="14" fill="transparent"/>';m.innerHTML=h;
+  h+=`</g><text class="ltu" y="22" text-anchor="middle" style="display:none;font:800 9px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.6px">${t.r.toFixed(1)}</text><circle r="14" fill="transparent"/>`;m.innerHTML=h;
   m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/40)*(1+.3*(t.n-1))).toFixed(3);
   m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
  return lg}
@@ -2260,10 +2264,10 @@ function ltBuild(){if(!LTD)return null;
 let LTU=0,LTQ=0;function ltDecl(){if(!vb||!SVW())return;const u=vb.w/SVW();if(LTU&&Math.abs(LTU-u)<u*1e-6)return;LTU=u;
  const ms=[...svg.querySelectorAll('.u2ltm')].sort((a,b)=>b.dataset.sc-a.dataset.sc),kept=[],D2=(u*1.7*(svg.classList.contains('dense')?48:34))**2;
  for(const m of ms){const x=+m.dataset.x,y=+m.dataset.y,ok=!kept.some(k=>(k[0]-x)**2+(k[1]-y)**2<D2);m.style.display=ok?'':'none';if(ok)kept.push([x,y])}ltAvoid()}
-// a glider circling in a thermal hides its number: then the number (with its side text) moves just below the circle
+// a glider circling in a thermal hides its number: then the number is also written just below the circle
 function ltAvoid(){const lg=svg.querySelector('.u2lt');if(!lg||!vb)return;const u=vb.w/SVW(),gl=[...svg.querySelectorAll('#lvg .lv[data-id]')].map(e=>[+e.dataset.x,+e.dataset.y]),R2=(u*1.7*16)**2;
  for(const m of lg.querySelectorAll('.u2ltm')){if(m.style.display==='none')continue;const x=+m.dataset.x,y=+m.dataset.y,hid=gl.some(q=>(q[0]-x)**2+(q[1]-y)**2<R2),b=m.querySelector('.ltb');if(!b)continue;
-  const want=hid?'translate(0 24)':'';if((b.getAttribute('transform')||'')!==want){if(want)b.setAttribute('transform',want);else b.removeAttribute('transform');b.querySelector('.ltk').style.display=hid?'':'none'}}}
+  const lu=m.querySelector('.ltu');if(lu){const v=hid?'':'none';if(lu.style.display!==v)lu.style.display=v}const ld_=m.querySelector('.ltd');if(ld_)ld_.style.display=hid?'none':''}}
 window.LTAVOID=ltAvoid;
 window.LTDECL=f=>{if(f)LTU=0;if(!LTH||LTQ)return;LTQ=setTimeout(()=>{LTQ=0;ltDecl()},120)};
 function ltClose(){LTSEL=null;const b=$('u2ltc');if(b)b.hidden=true}

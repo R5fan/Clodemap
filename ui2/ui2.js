@@ -445,12 +445,12 @@ function ltBuild(){if(!LTD)return null;
  for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>30)continue;
   const live=t.live&&age<1.5,op=age<5?1:Math.max(.35,1-(age-5)/30),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
   const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,opacity:op.toFixed(2),style:'cursor:pointer'});
-  let h='';if(live)h+=`<circle r="15" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.6" stroke-opacity=".7"/>`;
+  let h='';
   // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
-  if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
-  h+=`<g class="ltb"><path class="ltk" d="M0 -9V-15" stroke="${c}" stroke-width="2" style="display:none"/><circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
+  if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path class="ltd" d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
+  h+=`<g class="ltb"><circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
   if(!live)h+=`<text class="ltx" x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text class="ltx" x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
-  h+='</g><circle r="14" fill="transparent"/>';m.innerHTML=h;
+  h+=`</g><text class="ltu" y="22" text-anchor="middle" style="display:none;font:800 9px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.6px">${t.r.toFixed(1)}</text><circle r="14" fill="transparent"/>`;m.innerHTML=h;
   m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/40)*(1+.3*(t.n-1))).toFixed(3);
   m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
  return lg}
@@ -458,10 +458,10 @@ function ltBuild(){if(!LTD)return null;
 let LTU=0,LTQ=0;function ltDecl(){if(!vb||!SVW())return;const u=vb.w/SVW();if(LTU&&Math.abs(LTU-u)<u*1e-6)return;LTU=u;
  const ms=[...svg.querySelectorAll('.u2ltm')].sort((a,b)=>b.dataset.sc-a.dataset.sc),kept=[],D2=(u*1.7*(svg.classList.contains('dense')?48:34))**2;
  for(const m of ms){const x=+m.dataset.x,y=+m.dataset.y,ok=!kept.some(k=>(k[0]-x)**2+(k[1]-y)**2<D2);m.style.display=ok?'':'none';if(ok)kept.push([x,y])}ltAvoid()}
-// a glider circling in a thermal hides its number: then the number (with its side text) moves just below the circle
+// a glider circling in a thermal hides its number: then the number is also written just below the circle
 function ltAvoid(){const lg=svg.querySelector('.u2lt');if(!lg||!vb)return;const u=vb.w/SVW(),gl=[...svg.querySelectorAll('#lvg .lv[data-id]')].map(e=>[+e.dataset.x,+e.dataset.y]),R2=(u*1.7*16)**2;
  for(const m of lg.querySelectorAll('.u2ltm')){if(m.style.display==='none')continue;const x=+m.dataset.x,y=+m.dataset.y,hid=gl.some(q=>(q[0]-x)**2+(q[1]-y)**2<R2),b=m.querySelector('.ltb');if(!b)continue;
-  const want=hid?'translate(0 24)':'';if((b.getAttribute('transform')||'')!==want){if(want)b.setAttribute('transform',want);else b.removeAttribute('transform');b.querySelector('.ltk').style.display=hid?'':'none'}}}
+  const lu=m.querySelector('.ltu');if(lu){const v=hid?'':'none';if(lu.style.display!==v)lu.style.display=v}const ld_=m.querySelector('.ltd');if(ld_)ld_.style.display=hid?'none':''}}
 window.LTAVOID=ltAvoid;
 window.LTDECL=f=>{if(f)LTU=0;if(!LTH||LTQ)return;LTQ=setTimeout(()=>{LTQ=0;ltDecl()},120)};
 function ltClose(){LTSEL=null;const b=$('u2ltc');if(b)b.hidden=true}
