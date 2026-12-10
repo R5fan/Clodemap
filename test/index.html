@@ -392,6 +392,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -1819,6 +1820,8 @@ async function satSet(m){if(m===CM)return;CM=m;CL=CM>0;try{localStorage.setItem(
  asInfo(/github\.io$|glidar\.org$/.test(location.hostname)?`${CM==2?'Meteosat HD visible image (500 m, black and white).':'Meteosat true-colour image.'} ${CT?new Date(CT).toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' local':'latest'} (EUMETSAT). Updates every 10 min.`:'Satellite images are blocked in this preview. Open the GitHub page to see them.')}else{CIMG=null;CREQ='';draw()}}
 document.getElementById('satb').onclick=()=>satSet((CM+1)%3);
 // clouds come back the way they were left (true colour or high detail)
+// High detail (2) is no longer offered: whoever had it gets Clouds on map
+try{for(const k of ['cm','cmlast'])if(localStorage.getItem(k)==='2')localStorage.setItem(k,'1')}catch(e){}
 setTimeout(()=>{let m=0;try{m=+localStorage.getItem('cm')||0}catch(e){}if(m&&!CM)satSet(m)},1200);
 
 // ---- Glidar UI: site menu, status pill, FABs, time slider, layers sheet ----
@@ -2007,6 +2010,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
@@ -2425,7 +2429,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   fc:()=>fcSection(),
   terr:()=>`<div class="lrow"><span><small>${T(TSTY==='sat'?'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.':'Elevation from Mapterhorn, shaded from the north-west.')}</small></span><div class="sg3" role="group" aria-label="${T('Terrain')}">${[['relief','Shaded relief'],['sat','Satellite photo']].map(([k,t])=>`<button data-u2ts="${k}" aria-pressed="${TSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   as:()=>'<div id="u2asx"></div>',
-  sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[1,'Clouds on map','Just the clouds, over the map'],[2,'High detail','Black and white, sharper (500 m)'],[3,'Live satellite','The whole picture, ground included']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`+tg('rain',RAIN,'Rain',RSRC==='sat'?'Satellite rain estimate (EUMETSAT, every 15 min). Not very reliable in Namibia: it often misses showers or shows rain where there is none.':'Rain radar (RainViewer), every 10 minutes'),
+  sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[1,'Clouds on map','Just the clouds, over the map'],[3,'Live satellite','The whole picture, ground included']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`+tg('rain',RAIN,'Rain',RSRC==='sat'?'Satellite rain estimate (EUMETSAT, every 15 min). Not very reliable in Namibia: it often misses showers or shows rain where there is none.':'Rain radar (RainViewer), every 10 minutes'),
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):''),
   wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Flow: colour = speed. Barbs: staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div><div class="sg3" role="group" aria-label="${T('Wind style')}" style="margin-top:6px">${[['flow','Flow'],['arrows','Wind barbs']].map(([k,t])=>`<button data-u2ws="${k}" aria-pressed="${WSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`+
