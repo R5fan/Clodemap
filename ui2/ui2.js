@@ -91,7 +91,9 @@ function inView(o){if(!vb)return true;const q=P(o.la,o.lo);return q[0]>=vb.x&&q[
 let STOPEN=(()=>{try{return localStorage.getItem('stopen')==='1'}catch(e){return false}})();
 function u2upd(){
  // status at the bottom: only what needs attention (a connection that is down or slow, data that is old, something loading)
- let st=$('u2st');if(!st){st=document.createElement('div');st.id='u2st';const bl=$('u2bl');if(bl)bl.insertBefore(st,bl.firstChild);else mb.appendChild(st)}
+ let st=$('u2st');if(!st){st=document.createElement('div');st.id='u2st';mb.appendChild(st);
+  // the status bar sits at the very bottom; everything that sits on the bottom edge (cards, lists, replay, buttons) starts above it
+  new ResizeObserver(()=>{const h=st.hidden?0:st.offsetHeight+6;for(const e_ of [mb,document.documentElement])e_.style.setProperty('--stb',h+'px')}).observe(st)}
  const it=[],add=(c,t,spin)=>it.push(`<span class="u2sti">${spin?'<i class="u2spin"></i>':`<i style="background:${c}"></i>`}${esc(t)}</span>`),RED='#c62828',ORG='#e8892a';
  if(!navigator.onLine)add(RED,T('No internet'));
  if(SIM){if(typeof SIMERR!=='undefined'&&SIMERR)add(RED,T('Track server not reachable, retrying'));else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)add(ORG,T('No recorded traffic'))}
