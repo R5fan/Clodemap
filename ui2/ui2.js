@@ -112,8 +112,9 @@ function u2upd(){
   else{ln=`<i style="background:${!LV?'#9aa5ab':LERR?RED:LDEL?ORG:'#2e7d32'}"></i>OGN`;
    if(SRV){const s2=window.SRVAGO2&&SRVAGO2();ln+=s2?`<i style="background:${col(s2.m)};margin-left:8px"></i><i style="background:${col(s2.b)};margin-left:-3px"></i>${T('Glidar server')}${s2.bk?' ('+T('backup')+')':''}`:`<i style="background:${col(srvAgo())};margin-left:8px"></i>${T('Glidar server')}`}}
   // one panel along the bottom: the connections line (tap to open or close), safety count on the right, other notes below it
-  const n=it.length,msg=window.STMSG&&Date.now()<STMSG.until,open=STOPEN||msg;
-  st.innerHTML=`<div class="u2st0"><button class="u2stt" aria-expanded="${open}">${ln}${n&&!open?`<b class="u2stn">+${n}</b>`:''}${n?'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>':''}</button>${sfb}</div>`+(open&&n?`<div class="u2str">${it.join('')}</div>`:'')}
+  // never opens by itself (that would push cards and lists up): a fresh message shows in the one line instead
+  const n=it.length,msg=window.STMSG&&Date.now()<STMSG.until,open=STOPEN;
+  st.innerHTML=`<div class="u2st0"><button class="u2stt" aria-expanded="${open}">${ln}${msg&&!open?`<span class="u2stm">${esc(STMSG.txt)}</span>`:n&&!open?`<b class="u2stn">+${n}</b>`:''}${n?'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>':''}</button>${sfb}</div>`+(open&&n?`<div class="u2str">${it.join('')}</div>`:'')}
  st.hidden=document.body.classList.contains('u2fm');st.onclick=e=>{if(e.target.closest('.u2stsf')){e.stopPropagation();if(window.SAFLIST)SAFLIST()}else if(e.target.closest('.u2stt')){e.stopPropagation();STOPEN=!STOPEN;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}};
  const a=$('u2area'),s={set innerHTML(v){}};if(a)a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';let h='';
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
