@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210234215';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1776"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210235237';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1777"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,9 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
+
 
 
 
@@ -1171,7 +1174,9 @@ function draw(){layersSave();
   for(const z of RF.as){if(!z.gld)continue;const op=gsecOpen(z),col=op?'#2e8b3a':'#c62828';const pg=el('polygon',{points:z.p.join(','),fill:op?'transparent':'#c62828','fill-opacity':op?0:.05,stroke:col,'stroke-width':1.8,'vector-effect':'non-scaling-stroke','stroke-dasharray':'10 5',opacity:.9,style:'cursor:pointer'});pg.addEventListener('click',tap);g.appendChild(pg);
    if(z.l){const nm=(z.n.match(/Sector\s+(\w+)/)||[])[1]||'';const t=el('text',{x:z.l[0],y:z.l[1],class:'aslab2 sc '+(op?'asfree':'asno'),'data-minw':asSize(z)*4,'text-anchor':'middle'});t.textContent=(op?'Glider sector '+nm+' · open':'Glider sector '+nm+' · closed');g.appendChild(t)}}}
  else if(L.as&&RF.as)for(const z of RF.as){const col=z.gld?'#2e8b3a':/^(R|P|Q|D)$/.test(z.c)?'#c8323c':'#2a5fc8';const pg=el('polygon',{points:z.p.join(','),fill:z.gld?'transparent':col,'fill-opacity':z.gld?0:.06,stroke:col,'stroke-width':z.gld?1.6:1.3,'vector-effect':'non-scaling-stroke','stroke-dasharray':z.gld?'10 5':'none',opacity:.85,style:'cursor:pointer'});pg.addEventListener('click',e=>{if(moved)return;e.stopPropagation();const q=pt(e);asCard(q[0],q[1])});g.appendChild(pg)}
- if(L.roads&&RF.roads){for(const r of RF.roads)g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:'#8a6a4a','stroke-width':r[0]===1?2.2:1.1,'vector-effect':'non-scaling-stroke',opacity:.75,'stroke-linecap':'round'}));
+ if(L.roads&&RF.roads){const SAT_=TERR&&TSTY==='sat';  // on the satellite photo brown roads vanish: pale yellow with a dark edge
+  for(const r of RF.roads){const w_=r[0]===1?2.2:1.1;if(SAT_)g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:'#1b1206','stroke-width':w_+1.8,'vector-effect':'non-scaling-stroke',opacity:.55,'stroke-linecap':'round'}));
+   g.appendChild(el('polyline',{points:r[1].join(','),fill:'none',stroke:SAT_?'#ffe7a8':'#8a6a4a','stroke-width':w_,'vector-effect':'non-scaling-stroke',opacity:SAT_?.95:.75,'stroke-linecap':'round'}))}
   for(const t of RF.towns){const sq=el('circle',{cx:t[2],cy:t[3],'data-r':t[0]===1?4:t[0]===2?3:2,fill:'#4a3a2a',class:'dot','data-minw':[0,1e9,180,70][t[0]]});g.appendChild(sq);const tx=el('text',{x:t[2],y:t[3],class:'reflab sc','data-dx':6,'data-dy':4,'data-minw':[0,1e9,180,70][t[0]]});tx.textContent=t[1];g.appendChild(tx)}}
  if(L.ol&&RF.ol)for(const o of RF.ol)wpDraw(o,o.k==='road'?'#9a6b2f':o.k==='pan'?'#7d8fa3':o.c==='A'?'#1e7b34':o.c==='B'?'#5aa043':'#8a9a5b',3.5,150,'ol');
  if(L.ol&&RF.pan)for(const o of RF.pan)wpDraw(o,'#7a4fc4',4,90,'pan');
@@ -2259,6 +2264,9 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2493,7 +2501,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  let hint='';try{if(!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
  let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${defs.map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
  if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${T('More settings')}</button>`;
- else h+=defs.filter(d=>d[3]).map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Map')}</b></span></div>${subs.map()}</section>`;
+ else h+=defs.filter(d=>d[3]&&d[3]!=='map').map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Fields and map')}</b><small>${T('Green: arrive 500 m+ above the field · purple dashed: unverified pans')}</small></span></div>${subs.map()}</section>`;
  h+='</div>';
  const st0=$('u2bsb')?$('u2bsb').scrollTop:0;
  {const st_=$('u2st');if(st_&&lpop.contains(st_))mb.appendChild(st_)}lpop.innerHTML=h;lpop.classList.add('u2bs');{const st_=$('u2st'),sl=$('u2stslot');if(st_&&sl)sl.appendChild(st_)}lpop.classList.toggle('u2full',LPST===2);ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();
@@ -2528,7 +2536,7 @@ let LPST=0;
 // [key, on, label, settings section, beta]
 function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','lth',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
  ['sat',CM>0||RAIN,'Clouds','sat'],['wind',WIND,'Wind','wind'],...(RF.as?[['as',L.as,'Airspace','as']]:[]),
- ['trk',LTRK!=='off','Tracks','trk'],['saf',SAF,'Safety','',1],['ol',L.ol,'Fields',''],['rings',L.rings!==false,'Rings',''],['terr',TERR,'Terrain','terr']]}
+ ['trk',LTRK!=='off','Tracks','trk'],['saf',SAF,'Safety','',1],['ol',L.ol,'Fields','map'],['rings',L.rings!==false,'Rings',''],['terr',TERR,'Terrain','terr']]}
 let LPHALF=300,LPLAST=null;
 // half open: exactly as tall as the buttons and the More settings button
 function lpFit(){if(LPST!==1||lpop.hidden)return;const a=$('u2bsh'),t=lpop.querySelector('.u2tiles'),m=$('u2bsm');if(!a||!t||!m)return;LPHALF=a.offsetHeight+t.offsetHeight+m.offsetHeight+26+(parseFloat(getComputedStyle(lpop).paddingBottom)||0);lpop.style.height=LPHALF+'px'}
@@ -2541,8 +2549,8 @@ window.LPST_=()=>LPST;window.LPR=()=>lpRender();
 function lpGo(sk,already){if(!already&&LPST!==2)LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(!e||!b)return;const go=()=>{const b2=$('u2bsb'),e2=$('u2sec-'+sk);if(b2&&e2)b2.scrollTop+=e2.getBoundingClientRect().top-b2.getBoundingClientRect().top-6};go();clearTimeout(lpGo.t);lpGo.t=setTimeout(go,450);e.classList.remove('u2flash');void e.offsetWidth;e.classList.add('u2flash')}
 let LPJ=null,LPPEEK=null;
 function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventListener('click',()=>{const sk=t.dataset.sk;if(sk)LPLAST=sk;LPJ=t.getAttribute('aria-pressed')!=='true'&&sk?sk:null;
-  // the first time a layer with settings is switched on, pull the sheet up a little to show them
-  if(LPJ&&LPST===1){let seen=null;try{seen=localStorage.getItem('lpseen_'+sk)}catch(e){}if(!seen){LPPEEK=sk;try{localStorage.setItem('lpseen_'+sk,'1')}catch(e){}}}});
+  // switching on a layer that has settings pulls the sheet up a little to show them
+  if(LPJ&&LPST===1)LPPEEK=sk});
  if(LPPEEK&&LPST===1){const sk=LPPEEK;LPPEEK=null;LPJ=null;lpop.style.height=Math.min(innerHeight*.9,LPHALF+260)+'px';LPSET(2,true);lpGo(sk,true);return}LPPEEK=null;
  if(LPJ&&LPST===2){const sk=LPJ;LPJ=null;requestAnimationFrame(()=>lpGo(sk,true))}else LPJ=null;
  const m=$('u2bsm');if(m)m.onclick=e=>{e.stopPropagation();LPSET(2);if(LPLAST)lpGo(LPLAST,true)};
