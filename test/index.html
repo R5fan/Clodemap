@@ -393,6 +393,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -1126,7 +1128,10 @@ function layersSave(){heatSubs();try{const st=JSON.stringify({L:{ol:L.ol,rings:L
 function draw(){layersSave();
  try{localStorage.setItem('heat',L.heat?'1':'0')}catch(e){}{const lb=document.querySelector('[data-l="heat"]');if(lb)lb.setAttribute('aria-pressed',!!L.heat)}
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.classList.toggle('noheat',!(L.heat||L.dots||L.spots));const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
- svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR&&TOV)g.appendChild(el('image',{href:TOV.href,x:TOV.x,y:TOV.y,width:TOV.w,height:TOV.h,preserveAspectRatio:'none',class:'terr terr0',style:'pointer-events:none'}));if(TERR&&TIMG)g.appendChild(el('image',{href:TIMG.href,x:TIMG.x,y:TIMG.y,width:TIMG.w,height:TIMG.h,preserveAspectRatio:'none',class:'terr',style:'pointer-events:none'}));
+ // the base map pictures are big: keep the same <image> elements across redraws, so the browser never decodes them again (that flashed)
+ const tOld={};for(const im of svg.querySelectorAll('image.terr'))tOld[im.getAttribute('href')]=im;
+ const tImg=(T_,cl)=>{let im=tOld[T_.href];if(im&&im.getAttribute('class')===cl){for(const[k,v]of[['x',T_.x],['y',T_.y],['width',T_.w],['height',T_.h]])im.setAttribute(k,v);delete tOld[T_.href];return im}return el('image',{href:T_.href,x:T_.x,y:T_.y,width:T_.w,height:T_.h,preserveAspectRatio:'none',class:cl,style:'pointer-events:none'})};
+ svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR&&TOV)g.appendChild(tImg(TOV,'terr terr0'));if(TERR&&TIMG)g.appendChild(tImg(TIMG,'terr'));
  {const wd=waterD();if(wd&&TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',style:'image-rendering:optimizeSpeed'}))}}
  drawSat();
@@ -1734,8 +1739,8 @@ async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(coarse===undefin
   await Promise.all([...Array((X1-X0+1)*(Y1-Y0+1)).keys()].map(k=>new Promise(ok=>{const X=X0+k%(X1-X0+1),Y=Y0+Math.floor(k/(X1-X0+1)),im=new Image();im.crossOrigin='anonymous';im.onload=()=>{mg.drawImage(im,(X-X0)*256,(Y-Y0)*256);ok()};im.onerror=()=>{miss=true;ok()};im.src=`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${z}/${Y}/${X}.jpg`})));
   if(id!==TREQ)return;const c=document.createElement('canvas');c.width=W2;c.height=H2;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;const sx0=tx(lo0)-X0*256,sw=tx(lo1)-tx(lo0);
   for(let j=0;j<H2;j++){const yy=ty(la1+(j+.5)/H2*(la0-la1))-Y0*256;ctx.drawImage(mc,sx0,Math.max(0,Math.floor(yy)),sw,1,0,j,W2,1)}
-  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(id!==TREQ||!bl)return;const old=coarse?TOV:TIMG;if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old.href);const NI={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh,miss};if(coarse)TOV=NI;else TIMG=NI;if(miss&&!coarse)setTimeout(terrSoon,15000);
-  const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw();return}
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(id!==TREQ||!bl)return;const old=coarse?TOV:TIMG;if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old.href);const NI={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh,miss};if(coarse)TOV=NI;else TIMG=NI;if(!coarse){if(!miss)window.TMISSN=0;else if((window.TMISSN=(window.TMISSN||0)+1)<=3)setTimeout(terrSoon,15000*window.TMISSN)}
+  {const pre=new Image();pre.src=NI.href;await pre.decode().catch(()=>{})}const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw();return}
  for(let X=X0;X<=X1;X++)for(let Y=Y0;Y<=Y1;Y++)jobs.push(tTile(z,X,Y).then(e=>{T[X+','+Y]=e}));await Promise.all(jobs);const miss=Object.values(T).some(e=>!e);if(id!==TREQ)return;
  const cx=new Float64Array(W),cy=new Float64Array(H);for(let i=0;i<W;i++)cx[i]=tx(lo0+(i+.5)/W*(lo1-lo0));for(let j=0;j<H;j++)cy[j]=ty(la1+(j+.5)/H*(la0-la1));
  const E=new Float32Array(W*H);for(let j=0;j<H;j++){const Y=cy[j]-.5,ty0=Math.floor((Y+.5)/256),fy=Math.min(254.999,Math.max(0,Y-ty0*256)),py=Math.floor(fy),wy=fy-py;for(let i=0;i<W;i++){const Xp=cx[i]-.5,tx0=Math.floor((Xp+.5)/256),t=T[tx0+','+ty0];if(!t){E[j*W+i]=0;continue}const fx=Math.min(254.999,Math.max(0,Xp-tx0*256)),px=Math.floor(fx),wx=fx-px,q=py*256+px;E[j*W+i]=(t[q]*(1-wx)+t[q+1]*wx)*(1-wy)+(t[q+256]*(1-wx)+t[q+257]*wx)*wy}}
@@ -1744,8 +1749,8 @@ async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(coarse===undefin
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,h=E[k],l=E[k-(i>0)],r=E[k+(i<W-1)],u=E[k-(j>0)*W],d=E[k+(j<H-1)*W],dzx=(r-l)/(sx*((i>0)+(i<W-1)))*ex,dzy=(d-u)/(sy*((j>0)+(j<H-1)))*ex,
   sl=Math.atan(Math.hypot(dzx,dzy)),asp=Math.atan2(dzy,-dzx),sh=Math.max(0,Math.cos(Math.PI/2-al)*Math.cos(sl)+Math.sin(Math.PI/2-al)*Math.sin(sl)*Math.cos(az-Math.PI/2-asp)),f=Math.max(.5,Math.min(1.12,1+1.1*(sh-.707))),col=tCol(h);
   o[k*4]=Math.min(255,col[0]*f);o[k*4+1]=Math.min(255,col[1]*f);o[k*4+2]=Math.min(255,col[2]*f);o[k*4+3]=255}
- ctx.putImageData(img,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(id!==TREQ||!bl)return;const old=coarse?TOV:TIMG;if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old.href);const NI={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh,miss};if(coarse)TOV=NI;else TIMG=NI;if(miss&&!coarse)setTimeout(terrSoon,15000);
- const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw()}
+ ctx.putImageData(img,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(id!==TREQ||!bl)return;const old=coarse?TOV:TIMG;if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old.href);const NI={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh,miss};if(coarse)TOV=NI;else TIMG=NI;if(!coarse){if(!miss)window.TMISSN=0;else if((window.TMISSN=(window.TMISSN||0)+1)<=3)setTimeout(terrSoon,15000*window.TMISSN)}
+ {const pre=new Image();pre.src=NI.href;await pre.decode().catch(()=>{})}const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw()}
 document.documentElement.classList.toggle('eu',!!(CFG.home&&CFG.home[0]>35));
 function terrStyle(v){TSTY=v;try{localStorage.setItem('tsty',v)}catch(e){}document.documentElement.classList.toggle('tsat',v==='sat');TIMG=TOV=null;if(!TERR)terrSet(true);else{draw();terrLoad()}}
 document.documentElement.classList.toggle('tsat',TSTY==='sat');
@@ -2010,6 +2015,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
