@@ -100,6 +100,8 @@ function u2upd(){
    else{const sa=srvAgo();if(sa==null||sa>180)add(RED,T('Track server not reachable'));else if(sa>75)add(ORG,T('Track server slow'))}}}
  if(RAIN&&!SIM){const ra=rainAgeTxt();if(ra&&ra.a>45)add(ra.a>120?RED:ORG,T('Rain data')+' '+(ra.a>120?T('too old'):ra.txt+' '+T('old')))}
  if(typeof CL!=='undefined'&&CL&&!SIM&&typeof CT!=='undefined'&&CT){const a=(Date.now()-Date.parse(CT))/60e3;if(a>45)add(a>90?RED:ORG,T('Satellite image')+' '+Math.round(a)+'′ '+T('old'))}
+ if(window.STMSG&&Date.now()<STMSG.until)add('#0e7c86',STMSG.txt);
+ {const sf=window.SAFSUM&&SAFSUM();if(sf)it.push(`<button class="u2sti u2stsf${sf.n?'':' none'}"><i style="background:${sf.n?RED:'#9aa5ab'}"></i>⚠ ${sf.n?sf.n+' '+T(sf.n===1?'safety event':'safety events'):T('No safety events')}</button>`)}
  let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=2)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=2)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)add('',dt,true);
  // always: one compact line with the live connections (OGN, the Glidar track server and its backup)
  {const col=a=>a==null||a>180?RED:a>75?ORG:'#2e7d32';let ln='';
@@ -107,7 +109,7 @@ function u2upd(){
   else{ln=`<i style="background:${!LV?'#9aa5ab':LERR?RED:LDEL?ORG:'#2e7d32'}"></i>OGN`;
    if(SRV){const s2=window.SRVAGO2&&SRVAGO2();ln+=s2?`<i style="background:${col(s2.m)};margin-left:8px"></i><i style="background:${col(s2.b)};margin-left:-3px"></i>${T('Glidar server')}${s2.bk?' ('+T('backup')+')':''}`:`<i style="background:${col(srvAgo())};margin-left:8px"></i>${T('Glidar server')}`}}
   it.unshift(`<span class="u2sti u2st0">${ln}</span>`)}
- st.innerHTML=it.join('');st.hidden=document.body.classList.contains('u2fm');
+ st.innerHTML=it.join('');st.hidden=document.body.classList.contains('u2fm');st.onclick=e=>{if(e.target.closest('.u2stsf')){e.stopPropagation();if(window.SAFLIST)SAFLIST()}};
  const a=$('u2area'),s={set innerHTML(v){}};if(a)a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';let h='';
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
  const tb=document.querySelector('#u2tabs [data-u2t="tr"]');{const hl=$('u2hl');if(hl)hl.hidden=!(typeof L!=='undefined'&&L.heat)||document.body.classList.contains('u2fm')}{const bd=document.querySelector('#u2trb .u2bdg');if(bd){const n_=LV?LD.filter(o=>!o.gone&&inView(o)).length:0;bd.hidden=!n_;bd.textContent=n_>99?'99+':n_}}if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
@@ -447,7 +449,8 @@ WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA
   a.innerHTML=`<path d="${d}${a._fl||''}" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/><path d="${d}" stroke="#13242e" stroke-width="1.1" stroke-linecap="round" fill="none"/>${a._fl?`<path d="${a._fl}" fill="#13242e" stroke="none"/>`:''}${kt>=3?'<circle r="1.3" fill="#13242e" stroke="#fff" stroke-width=".8"/>':''}`;wg.appendChild(a)}
  g.appendChild(wg)};
 if(WIND)setTimeout(windLoad,1500);
-window.camOpen=camOpen;window.RAINON=()=>RAIN;addEventListener('online',u2upd);addEventListener('offline',u2upd);
+window.camOpen=camOpen;
+if(typeof asInfo==='function'){asInfo=function(n){window.STMSG={txt:String(n),until:Date.now()+6000};const b=$('asinfo');if(b)b.hidden=true;u2upd();setTimeout(u2upd,6100)}}window.ASINFO=n=>asInfo(n);window.RAINON=()=>RAIN;addEventListener('online',u2upd);addEventListener('offline',u2upd);
 // ---- safety (BETA): airspace entries and low points with no field in reach, worked out in the browser from the day's tracks ----
 // Thresholds: airspace counts when the glider is 150 m (vertically) and 300 m (sideways) inside for 30 s, otherwise "possible";
 // low = under 400 m above ground for 20 s with no outlanding field or airfield reachable even at L/D 30 arriving 50 m above it,
@@ -515,8 +518,9 @@ function safBuild(){if(!SAFD)return null;const sg=el('g',{class:'u2saf'}),now=Da
 function safClose(){SAFSEL=null;const b=$('u2sfc');if(b)b.hidden=true}
 // a pill bottom-left with the number of events; tapping it lists them, a row takes the map there
 const safNow=()=>SAFEV.filter(e=>e.t0<=Date.now()).sort((a,b)=>b.t0-a.t0);
-function safPill(){let b=$('u2sfp');if(!b){b=document.createElement('button');b.id='u2sfp';b.className='u2sfp';b.onclick=e=>{e.stopPropagation();safListOpen()};($('u2bl')||mb).appendChild(b)}
- const n=SAF?safNow().length:0;b.hidden=!SAF||!SAFD;if(b.hidden){safListClose();return}b.innerHTML=`<i>⚠</i>${n?n+' '+T(n===1?'safety event':'safety events'):T('No safety events')}`;b.classList.toggle('none',!n);{const d=$('u2sfd');if(d&&!d.hidden)safListOpen(true)}}
+{const bl_=$('u2bl');if(bl_)new ResizeObserver(()=>mb.style.setProperty('--u2blh',bl_.offsetHeight+'px')).observe(bl_)}
+window.SAFSUM=()=>SAF&&SAFD?{n:safNow().length}:null;window.SAFLIST=()=>safListOpen();
+function safPill(){u2upd();if(!SAF||!SAFD){safListClose();return}{const d=$('u2sfd');if(d&&!d.hidden)safListOpen(true)}}
 function safListClose(){const d=$('u2sfd');if(d)d.hidden=true}
 function safListOpen(keep){let d=$('u2sfd');if(!d){d=document.createElement('div');d.id='u2sfd';d.className='u2ltc u2sfd';d.hidden=true;mb.appendChild(d)}if(!keep&&!d.hidden){d.hidden=true;return}
  const tm=t=>new Date(t).toLocaleTimeString(typeof LOC!=='undefined'?LOC:'en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'}),evs=safNow();
