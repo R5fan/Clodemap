@@ -279,8 +279,8 @@ window.LPST_=()=>LPST;window.LPR=()=>lpRender();
 function lpGo(sk,already){if(!already&&LPST!==2)LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(!e||!b)return;const go=()=>{const b2=$('u2bsb'),e2=$('u2sec-'+sk);if(b2&&e2)b2.scrollTop+=e2.getBoundingClientRect().top-b2.getBoundingClientRect().top-6};go();clearTimeout(lpGo.t);lpGo.t=setTimeout(go,450);e.classList.remove('u2flash');void e.offsetWidth;e.classList.add('u2flash')}
 let LPJ=null,LPPEEK=null;
 function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventListener('click',()=>{const sk=t.dataset.sk;if(sk)LPLAST=sk;LPJ=t.getAttribute('aria-pressed')!=='true'&&sk?sk:null;
-  // the first time a layer with settings is switched on, pull the sheet up a little to show them
-  if(LPJ&&LPST===1){let seen=null;try{seen=localStorage.getItem('lpseen_'+sk)}catch(e){}if(!seen){LPPEEK=sk;try{localStorage.setItem('lpseen_'+sk,'1')}catch(e){}}}});
+  // switching on a layer that has settings pulls the sheet up a little to show them
+  if(LPJ&&LPST===1)LPPEEK=sk});
  if(LPPEEK&&LPST===1){const sk=LPPEEK;LPPEEK=null;LPJ=null;lpop.style.height=Math.min(innerHeight*.9,LPHALF+260)+'px';LPSET(2,true);lpGo(sk,true);return}LPPEEK=null;
  if(LPJ&&LPST===2){const sk=LPJ;LPJ=null;requestAnimationFrame(()=>lpGo(sk,true))}else LPJ=null;
  const m=$('u2bsm');if(m)m.onclick=e=>{e.stopPropagation();LPSET(2);if(LPLAST)lpGo(LPLAST,true)};
