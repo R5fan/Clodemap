@@ -195,6 +195,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
    (ss&&!ss.hidden?`<div class="lrow"><span>${T('Season')}</span><select class="ssel" id="lpss" aria-label="${T('Season')}">${ss.innerHTML}</select></div>`:'')+
    `<button class="u2link" id="u2leg2">${T('Legend and hotspot table')} ›</button>`,
   fc:()=>fcSection(),
+  terr:()=>`<div class="lrow"><span><small>${T(TSTY==='sat'?'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.':'Elevation from Mapterhorn, shaded from the north-west.')}</small></span><div class="sg3" role="group" aria-label="${T('Terrain')}">${[['relief','Shaded relief'],['sat','Satellite photo']].map(([k,t])=>`<button data-u2ts="${k}" aria-pressed="${TSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   as:()=>'<div id="u2asx"></div>',
   sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'True colour','Like a photo from space'],[2,'High detail','Black and white, sharper (500 m)']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'),
@@ -208,7 +209,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   R('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
   (CFG.convek?R('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
   (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Simplified':'Full chart'):'Controlled and restricted areas','as'):'')+
-  R('terr',TERR,'Terrain','Shaded relief')+
+  R('terr',TERR,'Terrain',TSTY==='sat'?'Satellite photo':'Shaded relief','terr')+
   R('sat',CM>0,'Cloud cover',satSub(),'sat')+
   R('rain',RAIN,'Rain',rainSub())+
   R('wind',WIND,'Wind',windSub(),'wind')+
@@ -223,6 +224,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  for(const b of lpop.querySelectorAll('[data-u2trk]'))b.onclick=e=>{e.stopPropagation();const was=LTRK;LTRK=b.dataset.u2trk;if(LTRK==='off'&&was!=='off'){try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false)}else if(was==='off'&&LTRK!=='off'){let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}ls.set('lvtrk',LTRK);draw();srvSync();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();terrStyle(b.dataset.u2ts);lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
@@ -344,6 +346,7 @@ const GUIDE={
   ['p','Live gliders from the Open Glider Network (FLARM and OGN trackers), topped up with ADS-B and with satellite and phone trackers where OGN has no coverage. A thermal heatmap built from logged flights, live thermals found in today\'s tracks, airspace in a simplified glider view, outlanding fields with your reach, satellite clouds, rain, wind and airfield webcams.'],
   ['h','Where the data comes from'],
   ['p','Open Glider Network and its device database; ADS-B from adsb.lol; Garmin inReach MapShare, SPOT and Traccar Client for trackers; EUMETSAT satellite images and rain estimates; RainViewer radar; Open-Meteo wind; Mapterhorn terrain; airspace and airfields from OpenAIP and published OpenAir files; roads and towns from XCSoar maps and OpenStreetMap. Thanks to all of them.'],
+  ['p','Satellite photo base map: Sentinel-2 cloudless 2023 by EOX IT Services (s2maps.eu), contains modified Copernicus Sentinel data 2023.'],
   ['p','Pilots who set "no tracking" or "no identification" in their FLARM or in the OGN device database are not stored or not named.'],
   ['h','Not for navigation'],
   ['note','Glidar is for information and learning. It can be late, incomplete or wrong: coverage has gaps, heights are GPS heights and airspace is simplified. Always use your certified instruments, the official charts and NOTAMs. Glidar has no authority and judges no one.'],

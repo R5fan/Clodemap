@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210154413';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1770"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210154916';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1771"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -1521,7 +1523,7 @@ function cloudLoad(){if(!CL||!vb)return;
  if(url===CREQ)return;CREQ=url;SATLD=Date.now();const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(CREQ!==url)return;SATLD=0;CIMG={href:cloudOnly(im,CM,sunVec(CT?Date.parse(CT):Date.now(),(a[0]+b[0])/2,(a[1]+b[1])/2,W*(CM===2||W>1000?1:2)/w)),x,y,w,h,t:CT,m:CM};draw()};let tr=0;im.onerror=()=>{if(CREQ!==url)return;if(++tr<3){setTimeout(()=>{if(CREQ===url)im.src=url+'&r='+tr},4000*tr)}else{SATLD=0;asInfo('The satellite server is busy. Will try again in 10 min.')}};im.src=url}
 
 // ---- terrain base map: shaded relief with a warm elevation tint (Mapterhorn elevation tiles, decoded in the browser) ----
-let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})();document.documentElement.classList.toggle('terron',TERR);let TIMG=null,TOV=null,TDEB=0,TREQ=0;const TCACHE=new Map();
+let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})(),TSTY=(()=>{try{return localStorage.getItem('tsty')||'relief'}catch(e){return'relief'}})();document.documentElement.classList.toggle('terron',TERR);let TIMG=null,TOV=null,TDEB=0,TREQ=0;const TCACHE=new Map();
 function tTile(z,x,y){const k=z+'/'+x+'/'+y;if(TCACHE.has(k))return TCACHE.get(k);
  const pr=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';let alt=false;
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x2=c.getContext('2d',{willReadFrequently:true});x2.drawImage(im,0,0,256,256);const d=x2.getImageData(0,0,256,256).data,e=new Float32Array(65536);for(let i=0;i<65536;i++)e[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;res(e)}catch(_){res(null)}};
@@ -1541,9 +1543,16 @@ async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(coarse===undefin
  const cur=coarse?TOV:TIMG,mm=coarse?.6:.12;if(cur&&!cur.miss&&cur.x<=vb.x-vb.w*mm&&cur.y<=vb.y-vb.h*mm&&cur.x+cur.w>=vb.x+vb.w*(1+mm)&&cur.y+cur.h>=vb.y+vb.h*(1+mm)&&cur.w<vb.w*(coarse?7:3))return;
  const W=Math.min(coarse?700:1100,Math.round(SVW()*(1+2*m)*(coarse?.25:.7))),H=Math.round(W*bh/bw);
  const a=unP(bx,by),b=unP(bx+bw,by+bh),la1=a[0],la0=b[0],lo0=a[1],lo1=b[1],ppd=W/(lo1-lo0);
- let z=Math.max(3,Math.min(11,Math.round(Math.log2(ppd*360/256))));const tx=lo=>(lo+180)/360*Math.pow(2,z)*256,ty=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)*256};
- while(((Math.floor(tx(lo1)/256)-Math.floor(tx(lo0)/256)+1)*(Math.floor(ty(la0)/256)-Math.floor(ty(la1)/256)+1))>(coarse?9:20)&&z>3)z--;
+ let z=Math.max(3,Math.min(TSTY==='sat'?15:11,Math.round(Math.log2(ppd*360/256*(TSTY==='sat'?1.4:1)))));const tx=lo=>(lo+180)/360*Math.pow(2,z)*256,ty=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)*256};
+ while(((Math.floor(tx(lo1)/256)-Math.floor(tx(lo0)/256)+1)*(Math.floor(ty(la0)/256)-Math.floor(ty(la1)/256)+1))>(coarse?9:TSTY==='sat'?36:20)&&z>3)z--;
  const X0=Math.floor(tx(lo0)/256),X1=Math.floor(tx(lo1)/256),Y0=Math.floor(ty(la1)/256),Y1=Math.floor(ty(la0)/256),T={};const jobs=[];
+ // satellite photo instead of relief: Sentinel-2 cloudless mosaic (EOX), web-mercator tiles bent onto the map row by row
+ if(TSTY==='sat'){const W2=Math.min(coarse?700:1800,Math.round(SVW()*(1+2*m)*(coarse?.3:1.1))),H2=Math.round(W2*bh/bw),mc=document.createElement('canvas');mc.width=(X1-X0+1)*256;mc.height=(Y1-Y0+1)*256;const mg=mc.getContext('2d');let miss=false;
+  await Promise.all([...Array((X1-X0+1)*(Y1-Y0+1)).keys()].map(k=>new Promise(ok=>{const X=X0+k%(X1-X0+1),Y=Y0+Math.floor(k/(X1-X0+1)),im=new Image();im.crossOrigin='anonymous';im.onload=()=>{mg.drawImage(im,(X-X0)*256,(Y-Y0)*256);ok()};im.onerror=()=>{miss=true;ok()};im.src=`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${z}/${Y}/${X}.jpg`})));
+  if(id!==TREQ)return;const c=document.createElement('canvas');c.width=W2;c.height=H2;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;const sx0=tx(lo0)-X0*256,sw=tx(lo1)-tx(lo0);
+  for(let j=0;j<H2;j++){const yy=ty(la1+(j+.5)/H2*(la0-la1))-Y0*256;ctx.drawImage(mc,sx0,Math.max(0,Math.floor(yy)),sw,1,0,j,W2,1)}
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(id!==TREQ||!bl)return;const old=coarse?TOV:TIMG;if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old.href);const NI={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh,miss};if(coarse)TOV=NI;else TIMG=NI;if(miss&&!coarse)setTimeout(terrSoon,15000);
+  const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw();return}
  for(let X=X0;X<=X1;X++)for(let Y=Y0;Y<=Y1;Y++)jobs.push(tTile(z,X,Y).then(e=>{T[X+','+Y]=e}));await Promise.all(jobs);const miss=Object.values(T).some(e=>!e);if(id!==TREQ)return;
  const cx=new Float64Array(W),cy=new Float64Array(H);for(let i=0;i<W;i++)cx[i]=tx(lo0+(i+.5)/W*(lo1-lo0));for(let j=0;j<H;j++)cy[j]=ty(la1+(j+.5)/H*(la0-la1));
  const E=new Float32Array(W*H);for(let j=0;j<H;j++){const Y=cy[j]-.5,ty0=Math.floor((Y+.5)/256),fy=Math.min(254.999,Math.max(0,Y-ty0*256)),py=Math.floor(fy),wy=fy-py;for(let i=0;i<W;i++){const Xp=cx[i]-.5,tx0=Math.floor((Xp+.5)/256),t=T[tx0+','+ty0];if(!t){E[j*W+i]=0;continue}const fx=Math.min(254.999,Math.max(0,Xp-tx0*256)),px=Math.floor(fx),wx=fx-px,q=py*256+px;E[j*W+i]=(t[q]*(1-wx)+t[q+1]*wx)*(1-wy)+(t[q+256]*(1-wx)+t[q+257]*wx)*wy}}
@@ -1555,6 +1564,8 @@ async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(coarse===undefin
  ctx.putImageData(img,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(id!==TREQ||!bl)return;const old=coarse?TOV:TIMG;if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old.href);const NI={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh,miss};if(coarse)TOV=NI;else TIMG=NI;if(miss&&!coarse)setTimeout(terrSoon,15000);
  const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw()}
 document.documentElement.classList.toggle('eu',!!(CFG.home&&CFG.home[0]>35));
+function terrStyle(v){TSTY=v;try{localStorage.setItem('tsty',v)}catch(e){}document.documentElement.classList.toggle('tsat',v==='sat');TIMG=TOV=null;if(!TERR)terrSet(true);else{draw();terrLoad()}}
+document.documentElement.classList.toggle('tsat',TSTY==='sat');
 function terrSet(v){TERR=v;document.documentElement.classList.toggle('terron',v);try{localStorage.setItem('terr',v?'1':'0')}catch(e){}if(!v){TIMG=TOV=null;draw()}else terrLoad()}
 var RAINDRAW=null,RAINLD=0,WINDDRAW=null;
 // glider sectors (Namibia): open or closed, kept on this device. Northern sectors closed until someone opens them.
@@ -1973,6 +1984,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2171,6 +2184,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
    (ss&&!ss.hidden?`<div class="lrow"><span>${T('Season')}</span><select class="ssel" id="lpss" aria-label="${T('Season')}">${ss.innerHTML}</select></div>`:'')+
    `<button class="u2link" id="u2leg2">${T('Legend and hotspot table')} ›</button>`,
   fc:()=>fcSection(),
+  terr:()=>`<div class="lrow"><span><small>${T(TSTY==='sat'?'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.':'Elevation from Mapterhorn, shaded from the north-west.')}</small></span><div class="sg3" role="group" aria-label="${T('Terrain')}">${[['relief','Shaded relief'],['sat','Satellite photo']].map(([k,t])=>`<button data-u2ts="${k}" aria-pressed="${TSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   as:()=>'<div id="u2asx"></div>',
   sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'True colour','Like a photo from space'],[2,'High detail','Black and white, sharper (500 m)']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'),
@@ -2184,7 +2198,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   R('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
   (CFG.convek?R('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
   (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Simplified':'Full chart'):'Controlled and restricted areas','as'):'')+
-  R('terr',TERR,'Terrain','Shaded relief')+
+  R('terr',TERR,'Terrain',TSTY==='sat'?'Satellite photo':'Shaded relief','terr')+
   R('sat',CM>0,'Cloud cover',satSub(),'sat')+
   R('rain',RAIN,'Rain',rainSub())+
   R('wind',WIND,'Wind',windSub(),'wind')+
@@ -2199,6 +2213,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  for(const b of lpop.querySelectorAll('[data-u2trk]'))b.onclick=e=>{e.stopPropagation();const was=LTRK;LTRK=b.dataset.u2trk;if(LTRK==='off'&&was!=='off'){try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false)}else if(was==='off'&&LTRK!=='off'){let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}ls.set('lvtrk',LTRK);draw();srvSync();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();terrStyle(b.dataset.u2ts);lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
@@ -2320,6 +2335,7 @@ const GUIDE={
   ['p','Live gliders from the Open Glider Network (FLARM and OGN trackers), topped up with ADS-B and with satellite and phone trackers where OGN has no coverage. A thermal heatmap built from logged flights, live thermals found in today\'s tracks, airspace in a simplified glider view, outlanding fields with your reach, satellite clouds, rain, wind and airfield webcams.'],
   ['h','Where the data comes from'],
   ['p','Open Glider Network and its device database; ADS-B from adsb.lol; Garmin inReach MapShare, SPOT and Traccar Client for trackers; EUMETSAT satellite images and rain estimates; RainViewer radar; Open-Meteo wind; Mapterhorn terrain; airspace and airfields from OpenAIP and published OpenAir files; roads and towns from XCSoar maps and OpenStreetMap. Thanks to all of them.'],
+  ['p','Satellite photo base map: Sentinel-2 cloudless 2023 by EOX IT Services (s2maps.eu), contains modified Copernicus Sentinel data 2023.'],
   ['p','Pilots who set "no tracking" or "no identification" in their FLARM or in the OGN device database are not stored or not named.'],
   ['h','Not for navigation'],
   ['note','Glidar is for information and learning. It can be late, incomplete or wrong: coverage has gaps, heights are GPS heights and airspace is simplified. Always use your certified instruments, the official charts and NOTAMs. Glidar has no authority and judges no one.'],
