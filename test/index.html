@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210165324';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1772"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210165324';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1773"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -1529,11 +1531,27 @@ let SATLD=0;const SATFIX=true;  // TEMP (test only): show today's 14:00 local sa
 
 // replay: the satellite image of the replayed time (one every 10 minutes)
 const simCT=()=>new Date(Math.floor((Date.now()-60e3)/600e3)*600e3).toISOString();
-async function cloudTime(){if(SIM){CT=simCT();satBtn();return}
- if(SATFIX){CT=new Date(new Date().toISOString().slice(0,10)+'T12:00:00Z').toISOString();satBtn();return}  // TEMP test: today's 14:00 image
+async function cloudTime(){const fix=SIM?simCT():SATFIX?new Date(new Date().toISOString().slice(0,10)+'T12:00:00Z').toISOString():'';  // SATFIX: TEMP test, today's 14:00 image
+ if(fix){CT=fix;satBtn();if(SATS===null||Date.now()-SATSI>300e3)satSrvInfo().then(()=>{CT=fix;CREQ='';cloudLoad()});return}
+ if(await satSrvInfo()){satBtn();return}
 SATLD=SATLD||Date.now();try{const r=await fetch(cbase()+'?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'});const m=(await r.text()).match(/<Dimension name="time" default="([^"]+)"/);if(m)CT=m[1]}catch(e){}SATLD=0;satBtn()}
-function cloudLoad(){if(!CL||!vb)return;
- if(CIMG&&CIMG.t===CT&&CIMG.m===CM&&vb.x>=CIMG.x&&vb.y>=CIMG.y&&vb.x+vb.w<=CIMG.x+CIMG.w&&vb.y+vb.h<=CIMG.y+CIMG.h)return;
+// Clouds on map and Live satellite come ready-made from the Glidar server when it covers the area (one fetch, no work on the phone);
+// otherwise, or when it fails, straight from EUMETSAT as before
+let SATS=null,SATSBAD=0,SATSA=null,SATSI=0;
+const satSrvOk=()=>(CM===1||CM===3)&&SATS&&Date.now()-SATSBAD>600e3;
+async function satSrvInfo(){if(!(CM===1||CM===3)||Date.now()-SATSBAD<600e3||!vb)return false;SATSI=Date.now();try{const c=unP(vb.x+vb.w/2,vb.y+vb.h/2),r=await fetch(SRV+`/api/sat/info?la=${c[0].toFixed(3)}&lo=${c[1].toFixed(3)}`,{cache:'no-store'});
+ const j=r.ok?await r.json():null;SATS=!!(j&&j.ok&&j.t);if(SATS){SATSA=j.area;CT=j.t}return SATS}catch(e){SATS=false;return false}}
+function cloudLoadSrv(){const r=Math.min(2,devicePixelRatio||1),need=SVW()*r/vb.w;
+ if(CIMG&&CIMG.srv&&CIMG.t===CT&&CIMG.m===CM&&vb.x>=CIMG.rx&&vb.y>=CIMG.ry&&vb.x+vb.w<=CIMG.rx+CIMG.rw&&vb.y+vb.h<=CIMG.ry+CIMG.rh&&CIMG.ppu>=need*.55)return;
+ const x=vb.x-vb.w*.5,y=vb.y-vb.h*.5,w=vb.w*2,h=vb.h*2,a=unP(x,y),b=unP(x+w,y+h),W=Math.min(2048,Math.round(w*need)),H=Math.min(2048,Math.round(h*need));
+ const url=`${SRV}/api/sat?mode=${CM===3?'photo':'clouds'}&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&w=${W}&h=${H}${CT?'&t='+CT:''}`;
+ if(url===CREQ)return;CREQ=url;SATLD=Date.now();const M=CM,ac=new AbortController(),to=setTimeout(()=>ac.abort(),150e3);
+ fetch(url,{signal:ac.signal}).then(async r=>{if(!r.ok)throw new Error(r.status);const bb=(r.headers.get('X-Sat-Bbox')||'').split(',').map(Number),bl=await r.blob();if(CREQ!==url)return;if(bb.length!==4||bb.some(isNaN))throw new Error('bbox');
+  const p0=P(bb[2],bb[1]),p1=P(bb[0],bb[3]),old=CIMG&&CIMG.srv?CIMG.href:null;SATLD=0;
+  CIMG={href:URL.createObjectURL(bl),x:p0[0],y:p0[1],w:p1[0]-p0[0],h:p1[1]-p0[1],t:CT,m:M,srv:1,ppu:W/w,rx:x,ry:y,rw:w,rh:h};if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old);draw()})
+  .catch(()=>{if(CREQ!==url)return;SATLD=0;SATSBAD=Date.now();CREQ='';cloudLoad()}).finally(()=>clearTimeout(to))}
+function cloudLoad(){if(!CL||!vb)return;if(satSrvOk())return cloudLoadSrv();
+ if(CIMG&&!CIMG.srv&&CIMG.t===CT&&CIMG.m===CM&&vb.x>=CIMG.x&&vb.y>=CIMG.y&&vb.x+vb.w<=CIMG.x+CIMG.w&&vb.y+vb.h<=CIMG.y+CIMG.h)return;
  const half=Math.max(250,vb.w*.75,vb.h*.75),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half,a=unP(x,y),b=unP(x+w,y+h);
  const W=Math.min(1600,Math.round(w*2)),H=W;
  const url=`${cbase()}?service=WMS&version=1.3.0&request=GetMap&layers=${CLY[CM]}&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${H}&format=image/jpeg${CT?'&time='+CT:''}`;
@@ -2029,6 +2047,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2201,7 +2221,7 @@ let fast=0,slow=0;setInterval(()=>{if(!FLYON||SIM||LOCK()||typeof wid==='undefin
 if(typeof lshRender_==='function'){const lr=lshRender_;lshRender_=function(){const r=lr.apply(this,arguments);try{const ab=$('l_about');if(ab&&!$('u2lockr')){ab.insertAdjacentHTML('beforebegin',`<div class="lrow" id="u2lockr"><span>${T('Cockpit view in flight')}<small>${T('Switches by itself when GPS shows you flying')}</small></span><button class="tg" id="u2lock" aria-pressed="${!LOCK()}" aria-label="${T('Cockpit view in flight')}"></button></div>`);$('u2lock').onclick=e=>{e.stopPropagation();try{localStorage.setItem('u2lock',LOCK()?'0':'1')}catch(_){}e.currentTarget.setAttribute('aria-pressed',!LOCK())}}}catch(e){}return r}}
 // ---- layers: one list of equal switches, details in sub-panels ----
 let LPSUB=null;
-function satSub(){if(!CL)return T('Satellite image, every 10 min');if(typeof SATLD!=='undefined'&&SATLD)return T('Loading satellite image…');if(!CT)return T(CM==2?'High detail':CM==3?'Photo':'True colour');const t=new Date(CT),age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-t.getTime())/60000));return T(CM==2?'High detail':CM==3?'Photo':'True colour')+' · '+T('image from')+' '+t.toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' ('+age+' '+T('min ago')+')'}
+function satSub(){if(!CL)return T('Satellite image, every 10 min');if(typeof SATLD!=='undefined'&&SATLD)return T('Loading satellite image…');if(!CT)return T(CM==2?'High detail':CM==3?'Live satellite':'Clouds on map');const t=new Date(CT),age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-t.getTime())/60000));return T(CM==2?'High detail':CM==3?'Live satellite':'Clouds on map')+' · '+T('image from')+' '+t.toLocaleTimeString(LOC,{timeZone:TZN,hour:'2-digit',minute:'2-digit'})+' ('+age+' '+T('min ago')+')'}
 lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const IC={saf:['#c62828','<path d="M12 3 22 20H2Z"/><path d="M12 10v4M12 17v.5"/>'],lth:['#ee5a24','<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v3M12 19.5v1.5M5 13H3.5M20.5 13H19"/><path d="M8.5 5.5 12 2.5l3.5 3"/>'],heat:['#c2410c','<path d="M4 6h16"/><path d="M6 10h12"/><path d="M8 14h8"/><path d="M10 18h4"/>'],
   fc:['#b45309','<circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.5M3.5 9H2M4.8 4.8l1 1M13.2 4.8l-1 1"/><path d="M10 19h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.6A2.8 2.8 0 0 0 10 19z"/>'],
@@ -2229,7 +2249,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   fc:()=>fcSection(),
   terr:()=>`<div class="lrow"><span><small>${T(TSTY==='sat'?'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.':'Elevation from Mapterhorn, shaded from the north-west.')}</small></span><div class="sg3" role="group" aria-label="${T('Terrain')}">${[['relief','Shaded relief'],['sat','Satellite photo']].map(([k,t])=>`<button data-u2ts="${k}" aria-pressed="${TSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   as:()=>'<div id="u2asx"></div>',
-  sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'True colour','Like a photo from space'],[2,'High detail','Black and white, sharper (500 m)'],[3,'Photo','The whole picture, ground included']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
+  sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'Clouds on map','Just the clouds, over the map'],[2,'High detail','Black and white, sharper (500 m)'],[3,'Live satellite','The whole picture, ground included']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('rings',L.rings!==false,'Distance rings',CFG.rings?`Around ${CFG.marker}, or around you when GPS is on`:'Around you when GPS is on'),
   wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Flow: colour = speed. Barbs: staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div><div class="sg3" role="group" aria-label="${T('Wind style')}" style="margin-top:6px">${[['flow','Flow'],['arrows','Wind barbs']].map(([k,t])=>`<button data-u2ws="${k}" aria-pressed="${WSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`+
