@@ -88,18 +88,21 @@ function asRender(tg){const p=tg||ASX||pane('as'),RF=(typeof D!=='undefined'&&D&
 let ASX=null;   // the airspace options, when they are open inside the Layers list
 // ---- status in the area button, strip ----
 function inView(o){if(!vb)return true;const q=P(o.la,o.lo);return q[0]>=vb.x&&q[0]<=vb.x+vb.w&&q[1]>=vb.y&&q[1]<=vb.y+vb.h}
-function u2upd(){const a=$('u2area');if(!a)return;a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';
- const s=a.querySelector('.u2s');let h='';
- if(LV){const og=LERR?'#c62828':LDEL?'#e8892a':'#2e7d32';h+=`<i style="background:${og}"></i><span>OGN</span>`;
-  if(SRV&&!SIM){const s2=window.SRVAGO2&&SRVAGO2(),col=a=>a==null||a>180?'#c62828':a>75?'#e8892a':'#2e7d32';
-   // two dots side by side: main server, backup server; the label says which one Glidar is using
-   if(s2)h+=`<i style="background:${col(s2.m)}" title="${T('Server')}"></i><i style="background:${col(s2.b)};margin-left:-3px" title="${T('Backup')}"></i><span>${T(s2.bk?'Backup':'Server')}</span>`;
-   else{const sa=srvAgo(),sc=sa==null||sa>180?'#c62828':sa>40?'#e8892a':'#2e7d32';h+=`<i style="background:${sc}"></i><span>${T('Server')}</span>`}}
-  const n=LD.filter(o=>!o.gone&&inView(o)).length;if(!(RAIN&&!SIM&&rainAge()!=null))h+=`<span>· ${n} ${T(n===1?'glider':'gliders')}</span>`}
- else h=`<span>${T('Live traffic off')}</span>`;
- if(RAIN&&!SIM){const ra=rainAgeTxt();if(ra)h+=`<i style="background:${ra.c};margin-left:4px"></i><span title="${T('Age of the rain data')}">${T('Rain')} ${ra.a>120?T('too old'):ra.txt}</span>`}
- if(SIM){let st='';if(typeof SIMERR!=='undefined'&&SIMERR)st=`<i style="background:#c62828"></i><span>${T('Track server not reachable, retrying')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD===null&&!DL.size)st=`<span>${T('Waiting for track server…')}</span>`;else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)st=`<span>${T('No recorded traffic')}</span>`;else st=`<i style="background:#2e7d32"></i><span>${T('Replay')}</span>`;h=st}
- let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=1)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=1)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)h=`<i class="u2spin"></i><span>${esc(dt)}</span>`;
+function u2upd(){
+ // status at the bottom: only what needs attention (a connection that is down or slow, data that is old, something loading)
+ let st=$('u2st');if(!st){st=document.createElement('div');st.id='u2st';const bl=$('u2bl');if(bl)bl.insertBefore(st,bl.firstChild);else mb.appendChild(st)}
+ const it=[],add=(c,t,spin)=>it.push(`<span class="u2sti">${spin?'<i class="u2spin"></i>':`<i style="background:${c}"></i>`}${esc(t)}</span>`),RED='#c62828',ORG='#e8892a';
+ if(!navigator.onLine)add(RED,T('No internet'));
+ if(SIM){if(typeof SIMERR!=='undefined'&&SIMERR)add(RED,T('Track server not reachable, retrying'));else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)add(ORG,T('No recorded traffic'))}
+ else if(LV){if(LERR)add(RED,T('OGN not reachable'));else if(LDEL)add(ORG,T('OGN data delayed'));
+  if(SRV){const s2=window.SRVAGO2&&SRVAGO2(),bad=a=>a==null||a>180;
+   if(s2){if(bad(s2.m)&&bad(s2.b))add(RED,T('Track servers not reachable'));else if(s2.bk)add(ORG,T('Track server down, using the backup'));else if(bad(s2.b))add(ORG,T('Backup track server not reachable'))}
+   else{const sa=srvAgo();if(sa==null||sa>180)add(RED,T('Track server not reachable'));else if(sa>75)add(ORG,T('Track server slow'))}}}
+ if(RAIN&&!SIM){const ra=rainAgeTxt();if(ra&&ra.a>45)add(ra.a>120?RED:ORG,T('Rain data')+' '+(ra.a>120?T('too old'):ra.txt+' '+T('old')))}
+ if(typeof CL!=='undefined'&&CL&&!SIM&&typeof CT!=='undefined'&&CT){const a=(Date.now()-Date.parse(CT))/60e3;if(a>45)add(a>90?RED:ORG,T('Satellite image')+' '+Math.round(a)+'′ '+T('old'))}
+ let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=2)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=2)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)add('',dt,true);
+ st.innerHTML=it.join('');st.hidden=!it.length||document.body.classList.contains('u2fm');
+ const a=$('u2area'),s={set innerHTML(v){}};if(a)a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';let h='';
  s.innerHTML=h;const ht=$('u2heat');if(ht&&typeof L!=='undefined')ht.setAttribute('aria-pressed',!!L.heat);
  const tb=document.querySelector('#u2tabs [data-u2t="tr"]');{const hl=$('u2hl');if(hl)hl.hidden=!(typeof L!=='undefined'&&L.heat)||document.body.classList.contains('u2fm')}{const bd=document.querySelector('#u2trb .u2bdg');if(bd){const n_=LV?LD.filter(o=>!o.gone&&inView(o)).length:0;bd.hidden=!n_;bd.textContent=n_>99?'99+':n_}}if(tb&&LV)tb.textContent=T('Traffic')+' '+LD.filter(o=>!o.gone&&inView(o)).length;
  // strip: radio position + airspace, while GPS is on
@@ -300,7 +303,7 @@ if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI()
 // a plane or field card hides the sheet; the traffic list inside it does not
 {const cu=()=>{document.body.classList.toggle('u2card',['lvc','det','wpc'].some(i=>{const e=$(i);return e&&!e.hidden}));sizeUpd()};const ro=new ResizeObserver(()=>sizeUpd());for(const i of ['lvc','det','wpc']){const e=$(i);if(e)ro.observe(e)}const mo=new MutationObserver(cu);for(const i of ['lvc','det','wpc']){const e=$(i);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})}}
 // guided tour for the new layout
-if(typeof TOUR!=='undefined'){for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2area", "Area and status: tap to switch between areas. The dots show whether OGN live traffic and your track server are working, then the number of gliders in view."], ["u2trb", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["fabY", "Layers: live thermals, the thermal heatmap with time of day, airspace, terrain, clouds, rain, wind and outlandings. Tap a layer's arrow for its options."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: settings, language, your glider, Garmin inReach and the track server."]])}
+if(typeof TOUR!=='undefined'){for(const b of document.querySelectorAll('#u2tabs [data-u2t]'))b.id='u2t_'+b.dataset.u2t;TOUR.splice(0,TOUR.length,...[["u2trb", "Traffic: every glider on the map, nearest first. Tap one to follow it; the star makes it a favourite with its full track."], ["fabY", "Layers: live thermals, the thermal heatmap with time of day, airspace, terrain, clouds, rain, wind and outlandings. Tap a layer's arrow for its options."], ["fabG", "GPS: shows where you are; tap again to stop."], ["u2rep", "Replay: play back today or yesterday on a timeline. Tap Live to come back."], ["u2menu", "Menu: choose the area, settings, language, your glider, trackers and the track server. If a connection is down or data is old, a note appears at the bottom left."]])}
 setTab('tr',false);u2upd();sizeUpd();
 window._u2={setFly,setTab,u2upd,asTest:(la,lo)=>{const p=P(la,lo);return [((D.ref||{}).as||[]).length,asHere(p[0],p[1]),asAt(p[0],p[1],false).length,ASM,L.as,ASLIM]}};
 // ---- webcams: all cameras of a field below each other (two columns on wide screens), refreshed every minute ----
@@ -438,7 +441,7 @@ WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA
   a.innerHTML=`<path d="${d}${a._fl||''}" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/><path d="${d}" stroke="#13242e" stroke-width="1.1" stroke-linecap="round" fill="none"/>${a._fl?`<path d="${a._fl}" fill="#13242e" stroke="none"/>`:''}${kt>=3?'<circle r="1.3" fill="#13242e" stroke="#fff" stroke-width=".8"/>':''}`;wg.appendChild(a)}
  g.appendChild(wg)};
 if(WIND)setTimeout(windLoad,1500);
-window.camOpen=camOpen;
+window.camOpen=camOpen;window.RAINON=()=>RAIN;addEventListener('online',u2upd);addEventListener('offline',u2upd);
 // ---- safety (BETA): airspace entries and low points with no field in reach, worked out in the browser from the day's tracks ----
 // Thresholds: airspace counts when the glider is 150 m (vertically) and 300 m (sideways) inside for 30 s, otherwise "possible";
 // low = under 400 m above ground for 20 s with no outlanding field or airfield reachable even at L/D 30 arriving 50 m above it,
