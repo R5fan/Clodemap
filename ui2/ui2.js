@@ -219,7 +219,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
 // ---- rain: radar (RainViewer) in Europe, satellite estimate (EUMETSAT) elsewhere ----
-let RAIN=(()=>{try{return localStorage.getItem('rain')==='1'}catch(e){return false}})(),RIMG=null,RREQ=0,RTI=null,RDEB=0;
+let RAIN=(()=>{try{return localStorage.getItem('rain')==='1'}catch(e){return false}})(),RIMG=null,RREQ=0,RTI=null,RDEB=0,RNOFR=0;
 const RSRC=CFG.home&&CFG.home[0]>35?'radar':'sat';
 function rainSet(v){RAIN=v;try{localStorage.setItem('rain',v?'1':'0')}catch(e){}clearInterval(RTI);RIMG=null;if(v){rainLoad();RTI=setInterval(()=>{RIMG=null;rainLoad()},300000)}draw();u2upd()}
 // one rain palette for both sources, kept clear of the heatmap's blue and orange: light green → green → purple
@@ -238,12 +238,13 @@ function rainColour(cg,W,H,src){const d=cg.getImageData(0,0,W,H),p=d.data;for(le
  const c=rainRGB(mm);p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2];p[i+3]=Math.round(255*(mm<1?.68:mm<3?.85:.96))}cg.putImageData(d,0,0)}
 function rainSoon(){clearTimeout(RDEB);RDEB=setTimeout(rainLoad,700)}
 async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,vb.h*1.5),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half;
- if(RIMG&&vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h)return;
+ if(RIMG&&(!SIM||RIMG.slot===rainSlot())&&vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h)return;if(SIM&&RNOFR===rainSlot())return;
  const id=++RREQ;RAINLD=Date.now();u2upd();const a=unP(x,y),b=unP(x+w,y+h);// a = top-left [lat,lon], b = bottom-right
  try{let href='',t=0;
-  if(RSRC==='sat'){const r=await fetch('https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'});const m=(await r.text()).match(/<Dimension name="time" default="([^"]+)"/);const tm=m?m[1]:'';t=tm?Date.parse(tm):0;
+  if(RSRC==='sat'){let tm='';if(SIM)tm=new Date(rainSlot()).toISOString();else{const r=await fetch('https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'});const m=(await r.text()).match(/<Dimension name="time" default="([^"]+)"/);tm=m?m[1]:''}t=tm?Date.parse(tm):0;
    const W=Math.min(1600,Math.round(w*1.2));href=await new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const cg=c.getContext('2d');cg.drawImage(im,0,0);rainColour(cg,c.width,c.height,'sat');ok(c.toDataURL('image/png'))};im.onerror=no;im.src=`https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${W}&format=image/png&transparent=true${tm?'&time='+tm:''}`})}
-  else{const mj=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),fr=mj.radar&&mj.radar.past&&mj.radar.past[mj.radar.past.length-1];if(!fr)throw new Error('no radar frame');t=fr.time*1000;
+  else{const mj=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),past=(mj.radar&&mj.radar.past)||[],fr=SIM?past.filter(f=>f.time*1000<=Date.now()&&Date.now()-f.time*1000<=15*60e3).pop():past[past.length-1];
+   if(!fr){if(SIM){if(id===RREQ){RIMG=null;RAINLD=0;RNOFR=rainSlot();draw();u2upd()}return}throw new Error('no radar frame')}t=fr.time*1000;
    const mx=(lon,z)=>(lon+180)/360*256*2**z,my=(lat,z)=>{const s_=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s_)/(1-s_))/(4*Math.PI))*256*2**z};
    let z=7;for(;z>2;z--){const n=(Math.floor(mx(b[1],z)/256)-Math.floor(mx(a[1],z)/256)+1)*(Math.floor(my(b[0],z)/256)-Math.floor(my(a[0],z)/256)+1);if(n<=16)break}
    const tx0=Math.floor(mx(a[1],z)/256),tx1=Math.floor(mx(b[1],z)/256),ty0=Math.floor(my(a[0],z)/256),ty1=Math.floor(my(b[0],z)/256);
@@ -254,16 +255,19 @@ async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,
    const sx0=mx(a[1],z)-tx0*256,sw=mx(b[1],z)-mx(a[1],z);
    for(let j=0;j<H;j++){const lat=a[0]+(b[0]-a[0])*(j+.5)/H,sy=my(lat,z)-ty0*256;og.drawImage(mc,sx0,Math.floor(sy),sw,1,0,j,W,1)}
    rainColour(og,W,H,'radar');href=oc.toDataURL('image/png')}
-  if(id!==RREQ)return;RIMG={href,x,y,w,h,t};RAINLD=0;draw();u2upd();if(!lpop.hidden)lpRender()}
- catch(e){if(id===RREQ){RAINLD=0;u2upd();asInfo(T('Rain data could not be loaded. Will try again in 5 min.'))}}}
+  if(id!==RREQ)return;RIMG={href,x,y,w,h,t,slot:SIM?rainSlot():0};RAINLD=0;draw();u2upd();if(!lpop.hidden)lpRender()}
+ catch(e){if(id===RREQ&&SIM){RAINLD=0;RNOFR=rainSlot();u2upd();return}if(id===RREQ){RAINLD=0;u2upd();asInfo(T('Rain data could not be loaded. Will try again in 5 min.'))}}}
 // rain fades as it gets older (rain moves on within the hour) and is left out after 2 h; a label on the map says when it is from
-const rainAge=()=>RIMG&&RIMG.t?Math.max(0,(performance.timeOrigin+performance.now()-RIMG.t)/60000):null;
+const rainAge=()=>RIMG&&RIMG.t?Math.max(0,((SIM?Date.now():performance.timeOrigin+performance.now())-RIMG.t)/60000):null;
+// replay: rain of the replayed time. Satellite estimate every 15 min (any time); radar only for the last 2 hours or so
+function rainSlot(){const st=RSRC==='sat'?900e3:600e3;return Math.floor((Date.now()-60e3)/st)*st}
+if(SIM)setInterval(()=>{if(RAIN&&(!RIMG||RIMG.slot!==rainSlot())&&RNOFR!==rainSlot()&&!RAINLD)rainLoad();if(WIND&&WDATA&&WDATA.hr!==Math.floor(Date.now()/3600e3))draw()},1000);
 function rainAgeTxt(){const a=rainAge();if(a==null)return null;return{a,txt:a<90?Math.round(a)+'′':(a/60).toFixed(1)+'h',c:a>120?'#8a8a8a':a>45?'#e8892a':'#2e7d32'}}
 function rainTag(){let b=$('u2rt');if(!b){b=document.createElement('div');b.id='u2rt';b.innerHTML='<i></i><span>0.2 → 20+ mm/h</span>';($('u2bl')||document.body).appendChild(b)}
  const a=rainAge();b.hidden=!RAIN||a==null||a>120;if(typeof u2upd==='function')u2upd()}
 setInterval(()=>{if(RAIN)rainTag()},60000);
 RAINDRAW=()=>{rainTag();if(!RAIN)return;const ra=rainAge();if(RIMG&&!(ra!=null&&ra>120))g.appendChild(el('image',{href:RIMG.href,x:RIMG.x,y:RIMG.y,width:RIMG.w,height:RIMG.h,preserveAspectRatio:'none',opacity:ra==null||ra<=30?1:Math.max(.35,1-(ra-30)/90*.65),style:'pointer-events:none'}));if(!RIMG||!(vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h))rainSoon()};
-function rainSub(){if(!RAIN)return T(RSRC==='radar'?'Rain radar':'Satellite rain estimate (EUMETSAT, often 1–2 h behind)');if(RAINLD)return T('Loading rain…');const src=RSRC==='radar'?T('Radar')+' · RainViewer':T('Satellite estimate')+' · EUMETSAT';if(!RIMG||!RIMG.t)return src;const age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-RIMG.t)/60000));return src+' · '+age+' '+T('min ago')}
+function rainSub(){if(!RAIN)return T(RSRC==='radar'?'Rain radar':'Satellite rain estimate (EUMETSAT, often 1–2 h behind)');if(SIM&&RNOFR===rainSlot())return T(RSRC==='radar'?'No radar for this time (radar keeps about 2 hours)':'No rain estimate for this time');if(RAINLD)return T('Loading rain…');const src=RSRC==='radar'?T('Radar')+' · RainViewer':T('Satellite estimate')+' · EUMETSAT';if(!RIMG||!RIMG.t)return src;const age=Math.max(0,Math.round((performance.timeOrigin+performance.now()-RIMG.t)/60000));return src+' · '+age+' '+T('min ago')}
 if(RAIN)setTimeout(()=>rainSet(true),1500);
 // RainViewer asks for a visible credit
 const rcr=document.createElement('a');rcr.id='u2rcr';rcr.href='https://www.rainviewer.com/';rcr.target='_blank';rcr.rel='noopener';rcr.textContent='Weather data by RainViewer';($('u2bl')||mb).appendChild(rcr);
@@ -279,6 +283,15 @@ function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)re
   const c=new Array(n).fill(0);for(const id in SIMD){const seen=new Set();for(const q of SIMD[id].p||[]){const k=Math.floor((q[0]-lo)/st);if(k>=0&&k<n&&!seen.has(k)){seen.add(k);c[k]++}}}
   const m=Math.max(1,...c),cur=Math.floor((+sl.value-lo)/st);b.querySelector('.u2hist').innerHTML=c.map((v,i)=>`<span class="${i<=cur?'p':''}" style="height:${Math.round(v/m*100)}%"></span>`).join('');
   const f=x=>new Date(x).toLocaleTimeString('en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'});const H=3600e3,o=(()=>{const d=new Date(lo);return 0})();ax.innerHTML=[0,1,2,3].map(i=>{const t=lo+(hi-lo)*i/3;return `<span>${f(Math.round(t/H)*H)}</span>`}).join('')}
+ // pull the panel down to a single row (play · time · timeline · Live) or up for day, speed and the traffic histogram, like WeGlide;
+ // remembered separately for portrait and landscape (landscape starts small)
+ const gr=document.createElement('button');gr.className='u2tlg';gr.setAttribute('aria-label',T('Show or hide replay controls'));b.insertBefore(gr,b.firstChild);
+ const ok_=()=>innerWidth>innerHeight&&innerHeight<600?'u2tlcL':'u2tlcP',getc=()=>{try{const v=localStorage.getItem(ok_());return v==null?ok_()==='u2tlcL':v==='1'}catch(e){return false}};
+ const setc=(v,save)=>{b.classList.toggle('u2c',v);gr.setAttribute('aria-expanded',!v);if(save)try{localStorage.setItem(ok_(),v?'1':'0')}catch(e){}};
+ setc(getc());addEventListener('resize',()=>setc(getc()));
+ let gy=null;gr.addEventListener('pointerdown',e=>{gy=e.clientY;try{gr.setPointerCapture(e.pointerId)}catch(_){}});
+ gr.addEventListener('pointerup',e=>{if(gy==null)return;const dy=e.clientY-gy;gy=null;setc(dy>15?true:dy<-15?false:!b.classList.contains('u2c'),true)});
+ gr.addEventListener('click',e=>e.stopPropagation());
  new ResizeObserver(()=>{document.documentElement.style.setProperty('--u2tl',(b.offsetHeight||0)+'px');sizeUpd()}).observe(b);
  upd();setInterval(upd,1000);return true}
 if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI())clearInterval(iv)},300)}
@@ -345,7 +358,7 @@ function windSet(v){WIND=v;try{localStorage.setItem('wind',v?'1':'0')}catch(e){}
 // with a track server: one shared grid for the whole area (all heights, refreshed hourly); without: points over the view
 async function windGrid(){const hr=Math.floor(Date.now()/3600e3);if(WDATA&&WDATA.grid&&WDATA.hr===hr&&WDATA.lv===WLV&&WDATA.sty===WSTY)return true;
  const c=CFG.home,bb=[c[0]-5,c[1]-6,c[0]+5,c[1]+6].map(v=>v.toFixed(2)).join(',');let G=WGRID&&WGRID.hr===hr&&WGRID.bb===bb?WGRID.g:null;
- if(!G){WLD=Date.now();if(!lpop.hidden)lpRender();const r=await fetch(SRV+'/api/wind?bbox='+bb,{cache:'no-store'});WLD=0;if(!r.ok)throw new Error(r.status);G=await r.json();WGRID={hr,bb,g:G}}
+ if(!G){WLD=Date.now();if(!lpop.hidden)lpRender();const r=await fetch(SRV+'/api/wind?bbox='+bb+(SIM?'&t='+hr*3600e3:''),{cache:'no-store'});WLD=0;if(!r.ok)throw new Error(r.status);G=await r.json();WGRID={hr,bb,g:G}}
  const L_=G.lv[WLV];if(!L_)throw new Error('no level');const nx=G.nx,ny=G.ny,d=G.d,p0=P(G.la1,G.lo0),p1=P(G.la1-d,G.lo0+d),dx=p1[0]-p0[0],dy=p1[1]-p0[1];
  const U=new Float32Array(nx*ny),V=new Float32Array(nx*ny),a=[];for(let k=0;k<nx*ny;k++){const sp=L_.s[k],dr=L_.dir[k];if(sp==null||dr==null)continue;const r_=dr*Math.PI/180;U[k]=-Math.sin(r_)*sp;V[k]=-Math.cos(r_)*sp;
   const j=Math.floor(k/nx),i=k%nx;if(WSTY!=='flow'&&i%2===0&&j%2===0)a.push([G.la1-j*d,G.lo0+i*d,sp,dr])}

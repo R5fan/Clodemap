@@ -241,3 +241,14 @@ html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outli
 #mapw{position:absolute;inset:0;will-change:transform}
 .mapbox #mapw>svg#map{inset:auto;left:-35%;top:-35%;width:170%;height:170%}
 html.terron .mapbox{background:#f1e2bc}html.terron.eu .mapbox{background:#d4e3bd}html.terron[data-theme=dark] .mapbox{background:#5b5140}html.terron.eu[data-theme=dark] .mapbox{background:#3f4a38}
+/* replay panel: a handle to pull it up or down; down = one row */
+body .simbar .u2tlg{display:block;width:100%;height:16px;margin:-8px 0 2px;border:0;background:none;cursor:grab;touch-action:none;position:relative}
+body .simbar .u2tlg::after{content:"";position:absolute;left:50%;top:5px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+body .simbar.u2c{display:grid!important;grid-template-columns:auto auto minmax(80px,1fr) auto;align-items:center;column-gap:10px;padding-top:8px!important;padding-bottom:8px!important}
+body .simbar.u2c .u2tlg{grid-column:1/-1;margin:-6px 0 0}
+body .simbar.u2c .sbh,body .simbar.u2c .sbr{display:contents!important}
+body .simbar.u2c .u2r2,body .simbar.u2c .u2hist,body .simbar.u2c .u2ax,body .simbar.u2c .u2tt small,body .simbar.u2c #simp2,body .simbar.u2c #simc{display:none!important}
+body .simbar.u2c #simp{order:1;width:38px;height:38px}
+body .simbar.u2c .u2tt{order:2;flex:none}body .simbar.u2c .u2tt b{font-size:17px}
+body .simbar.u2c .u2tl{order:3;height:28px}
+body .simbar.u2c #simx{order:4;padding:0 12px!important;min-height:36px}
