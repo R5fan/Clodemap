@@ -49,7 +49,7 @@ const pane=k=>sh.querySelector(`[data-u2p="${k}"]`);
 const tl=$('tlc');if(tl)pane('tr').appendChild(tl);
 const fbar=document.querySelector('.fbar');
 const thp=pane('th');
-thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div><div class="u2row" id="u2lthr"><span>${T('Live thermals')} <span class="u2beta">BETA</span><small>${T('Where gliders circled and climbed in the last 90 minutes')} ${T('Detected automatically from OGN tracks; can miss or misplace thermals.')}</small></span><button class="u2tg" id="u2lth" aria-label="${T('Live thermals')}"></button></div>`;
+thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div><div class="u2row" id="u2lthr"><span>${T('Live thermals')} <span class="u2beta">BETA</span><small>${T('Where gliders circled and climbed in the last 30 minutes')} ${T('Detected automatically from OGN tracks; can miss or misplace thermals.')}</small></span><button class="u2tg" id="u2lth" aria-label="${T('Live thermals')}"></button></div>`;
 if(fbar)thp.appendChild(fbar);
 thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legend and hotspot table')} ›</button>`);
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
@@ -186,7 +186,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
  let h=head('Map layers')+
-  R('lth',LTH,'Live thermals','Where gliders circled and climbed in the last 90 minutes').replace(T('Live thermals')+'<small>',T('Live thermals')+' <span class="u2beta">BETA</span><small>')+
+  R('lth',LTH,'Live thermals','Where gliders circled and climbed in the last 30 minutes').replace(T('Live thermals')+'<small>',T('Live thermals')+' <span class="u2beta">BETA</span><small>')+
   R('heat',L.heat,'Thermal heatmap','Where climbs were found on past flights','heat')+
   (CFG.convek?R('fc',!!FCF,'Forecast','Convek thermal forecast','fc'):'')+
   (RF.as?R('as',L.as,'Airspace',L.as?(ASM==='glider'?'Simplified':'Full chart'):'Controlled and restricted areas','as'):'')+
@@ -442,23 +442,23 @@ function ltRefresh(){const old=svg.querySelector('.u2lt');if(!old||!LTH){draw();
 if(SIM)setInterval(()=>{if(LTH&&SRV&&Math.abs(Date.now()-LTT)>60e3)ltLoad()},1000);
 function ltBuild(){if(!LTD)return null;
  const lg=el('g',{class:'u2lt'}),now=Date.now();
- for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>60||(age>30&&t.r<1.5&&t.n<2))continue;
-  const live=t.live&&age<1.5,op=age<8?1:Math.max(.3,1-(age-8)/55),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
+ for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>30)continue;
+  const live=t.live&&age<1.5,op=age<5?1:Math.max(.35,1-(age-5)/30),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
   const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,opacity:op.toFixed(2),style:'cursor:pointer'});
   let h='';if(live)h+=`<circle r="15" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.6" stroke-opacity=".7"/>`;
   // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
   if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
   h+=`<circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
-  if(!live)h+=`<text x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
+  if(!live)h+=`<text class="ltx" x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text class="ltx" x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
   h+='<circle r="14" fill="transparent"/>';m.innerHTML=h;
-  m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/90)*(1+.3*(t.n-1))).toFixed(3);
+  m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/40)*(1+.3*(t.n-1))).toFixed(3);
   m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
  return lg}
 // with many thermals, keep the best one where markers would overlap (live, strong, recent, used by several)
 let LTU=0,LTQ=0;function ltDecl(){if(!vb||!SVW())return;const u=vb.w/SVW();if(LTU&&Math.abs(LTU-u)<u*1e-6)return;LTU=u;
- const ms=[...svg.querySelectorAll('.u2ltm')].sort((a,b)=>b.dataset.sc-a.dataset.sc),kept=[],D2=(u*1.7*34)**2;
+ const ms=[...svg.querySelectorAll('.u2ltm')].sort((a,b)=>b.dataset.sc-a.dataset.sc),kept=[],D2=(u*1.7*(svg.classList.contains('dense')?48:34))**2;
  for(const m of ms){const x=+m.dataset.x,y=+m.dataset.y,ok=!kept.some(k=>(k[0]-x)**2+(k[1]-y)**2<D2);m.style.display=ok?'':'none';if(ok)kept.push([x,y])}}
-window.LTDECL=()=>{if(!LTH||LTQ)return;LTQ=setTimeout(()=>{LTQ=0;ltDecl()},120)};
+window.LTDECL=f=>{if(f)LTU=0;if(!LTH||LTQ)return;LTQ=setTimeout(()=>{LTQ=0;ltDecl()},120)};
 function ltClose(){LTSEL=null;const b=$('u2ltc');if(b)b.hidden=true}
 function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2ltc');if(!b){b=document.createElement('div');b.id='u2ltc';b.className='u2ltc';mb.appendChild(b)}
  const live=t.live&&ltAge(t.t1)<1.5,dur=Math.round((t.t1-t.t0)/60e3);

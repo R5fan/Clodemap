@@ -252,3 +252,4 @@ body .simbar.u2c #simp{order:1;width:38px;height:38px}
 body .simbar.u2c .u2tt{order:2;flex:none}body .simbar.u2c .u2tt b{font-size:17px}
 body .simbar.u2c .u2tl{order:3;height:28px}
 body .simbar.u2c #simx{order:4;padding:0 12px!important;min-height:36px}
+svg#map.dense .reflab,svg#map.dense .u2ltm .ltx{display:none!important}

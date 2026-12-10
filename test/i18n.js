@@ -283,7 +283,7 @@ var X=[
 ['Wind style','Windweergave','Wind-Darstellung','Style du vent'],['Flow','Stroming','Strömung','Flux'],['Arrows','Pijlen','Pfeile','Flèches'],
 ['Wind barbs','Windvaantjes','Windfahnen','Barbules'],
 ['Live thermals','Live thermiek','Live-Thermik','Thermiques en direct'],
-['Where gliders circled and climbed in the last 90 minutes','Waar zweefvliegers de laatste 90 minuten draaiden en stegen','Wo Segelflieger in den letzten 90 Minuten gekreist und gestiegen sind','Où les planeurs ont spiralé et monté ces 90 dernières minutes'],
+['Where gliders circled and climbed in the last 30 minutes','Waar zweefvliegers de laatste 30 minuten draaiden en stegen','Wo Segelflieger in den letzten 30 Minuten gekreist und gestiegen sind','Où les planeurs ont spiralé et monté ces 30 dernières minutes'],
 ['Thermal','Thermiekbel','Thermik','Thermique'],
 ['just now','zonet','gerade eben','à l’instant'],
 ['a glider','een zweefvliegtuig','ein Segelflugzeug','un planeur'],
