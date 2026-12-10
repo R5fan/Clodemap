@@ -331,6 +331,7 @@ var X=[
 ['safety event','veiligheidsmelding','Sicherheitsereignis','événement de sécurité'],
 ['safety events','veiligheidsmeldingen','Sicherheitsereignisse','événements de sécurité'],
 ['No safety events','Geen veiligheidsmeldingen','Keine Sicherheitsereignisse','Aucun événement de sécurité'],
+['Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.','Bliksem van de laatste minuten in geel tot rood (meer flitsen = roder), ongeveer 10 minuten achter.','Blitze der letzten Minuten in Gelb bis Rot (mehr Blitze = röter), etwa 10 Minuten verzögert.','Les éclairs des dernières minutes en jaune à rouge (plus d’éclairs = plus rouge), environ 10 minutes de retard.'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
