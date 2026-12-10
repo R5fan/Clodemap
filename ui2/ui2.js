@@ -97,7 +97,7 @@ function u2upd(){
  const it=[],add=(c,t,spin)=>it.push(`<span class="u2sti">${spin?'<i class="u2spin"></i>':`<i style="background:${c}"></i>`}${esc(t)}</span>`),RED='#c62828',ORG='#e8892a';
  if(!navigator.onLine)add(RED,T('No internet'));
  if(SIM){if(typeof SIMERR!=='undefined'&&SIMERR)add(RED,T('Track server not reachable, retrying'));else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)add(ORG,T('No recorded traffic'))}
- else if(LV){if(LERR)add(RED,T('OGN not reachable'));else if(LDEL)add(ORG,T('OGN data delayed'));
+ else if(LV){const viaSrv=SRV&&srvAgo()!=null&&srvAgo()<75;if(LERR)add(viaSrv?ORG:RED,T(viaSrv?'OGN website not reachable; live traffic still comes through the Glidar server':'OGN not reachable'));else if(LDEL)add(ORG,T('OGN data delayed'));
   if(SRV){const s2=window.SRVAGO2&&SRVAGO2(),bad=a=>a==null||a>180;
    if(s2){if(bad(s2.m)&&bad(s2.b))add(RED,T('Track servers not reachable'));else if(s2.bk)add(ORG,T('Track server down, using the backup'));else if(bad(s2.b))add(ORG,T('Backup track server not reachable'))}
    else{const sa=srvAgo();if(sa==null||sa>180)add(RED,T('Track server not reachable'));else if(sa>75)add(ORG,T('Track server slow'))}}}
@@ -109,7 +109,7 @@ function u2upd(){
  // always: one compact line with the live connections (OGN, the Glidar track server and its backup)
  {const col=a=>a==null||a>180?RED:a>75?ORG:'#2e7d32';let ln='';
   if(SIM)ln=`<i style="background:${typeof SIMERR!=='undefined'&&SIMERR?RED:'#2e7d32'}"></i>${T('Replay')}`;
-  else{ln=`<i style="background:${!LV?'#9aa5ab':LERR?RED:LDEL?ORG:'#2e7d32'}"></i>OGN`;
+  else{ln=`<i style="background:${!LV?'#9aa5ab':LERR?(SRV&&srvAgo()!=null&&srvAgo()<75?ORG:RED):LDEL?ORG:'#2e7d32'}"></i>OGN`;
    if(SRV){const s2=window.SRVAGO2&&SRVAGO2();ln+=s2?`<i style="background:${col(s2.m)};margin-left:8px"></i><i style="background:${col(s2.b)};margin-left:-3px"></i>${T('Glidar server')}${s2.bk?' ('+T('backup')+')':''}`:`<i style="background:${col(srvAgo())};margin-left:8px"></i>${T('Glidar server')}`}}
   // one panel along the bottom: the connections line (tap to open or close), safety count on the right, other notes below it
   // never opens by itself (that would push cards and lists up): a fresh message shows in the one line instead

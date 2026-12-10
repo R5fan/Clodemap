@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210151438';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1769"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210153732';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1770"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -1234,7 +1235,7 @@ document.getElementById('igcf').onchange=async e=>{const f=e.target.files[0];e.t
  catch(err){asInfo('Could not read that file as an IGC flight: '+err.message)}};
 
 // ---- Live OGN / FLARM traffic ----
-let LXP=false,LDEL=false,LV=false,LD=[],LTS=0,LTI=null,LERR=false,LSEL=null;
+let LXP=false,LDEL=false,LV=false,LD=[],LTS=0,LTI=null,LERR=false,LSEL=null,LFAIL=0;
 const unP=(x,y)=>[HOME[0]-y/S,HOME[1]+x/(K*S)];
 const LVC={1:'#0b7285',2:'#e67700',6:'#5c940d',7:'#5c940d'},FAVC='#d6336c',VERC='#7048e8';
 const VERO=CFG.vero;
@@ -1316,7 +1317,7 @@ async function liveFetch(){if(!LV||!vb)return;if(SIM)return simFetch();ddbLoad()
    o.id=(f[12]&&f[12]!=='0')?f[12]:f[13];o.dev=(f[12]&&f[12]!=='0')?f[12].toUpperCase():'';
    if(!(o.age<=900)||o.sp>350||o.alt>7000||isNaN(o.la))continue;out.push(o);if(isDef(o)&&!LDEF.has(o.id)){LDEF.add(o.id);LFAV.add(o.id);ls.set('lvdef',[...LDEF]);ls.set('lvfav',[...LFAV])}
    if(o.sp>=30){const t=now-o.age*1000,h=LH[o.id]||(LH[o.id]=[]),l=h[h.length-1];if(!l||(t-l[0]>1500&&(l[1]!==+o.la.toFixed(5)||l[2]!==+o.lo.toFixed(5))))h.push([t,+o.la.toFixed(5),+o.lo.toFixed(5),Math.round(o.alt)]);if(h.length>2500)LH[o.id]=h.filter((q,i)=>i>=h.length-1000||i%2===0)}}
-  irMerge(out,now);irFetch();origFetch();LD=keepMerge(out,now);ownDetect();LERR=false;gapNote(now);LTS=now;ls.set('lvtr',LH);const mn=out.length?Math.min(...out.map(o=>o.age)):0;if(mn>120&&!LDEL){asInfo(`OGN data is running ${Math.round(mn/60)} min behind right now.`);LDEL=true}else if(mn<=120)LDEL=false}catch(e){if(!LERR)asInfo(/github\.io$|glidar\.org$/.test(location.hostname)?'Could not reach live.glidernet.org; will keep retrying.':'Live traffic is blocked in this preview. Open the GitHub page to see it.');LERR=true}
+  irMerge(out,now);irFetch();origFetch();LD=keepMerge(out,now);ownDetect();LERR=false;LFAIL=0;gapNote(now);LTS=now;ls.set('lvtr',LH);const mn=out.length?Math.min(...out.map(o=>o.age)):0;if(mn>120&&!LDEL){asInfo(`OGN data is running ${Math.round(mn/60)} min behind right now.`);LDEL=true}else if(mn<=120)LDEL=false}catch(e){LFAIL++;if(LFAIL>=3&&!LERR&&!(SRV&&srvAgo()!=null&&srvAgo()<75))asInfo(/github\.io$|glidar\.org$/.test(location.hostname)?'Could not reach live.glidernet.org; will keep retrying.':'Live traffic is blocked in this preview. Open the GitHub page to see it.');if(LFAIL>=3)LERR=true}
  liveBtn();liveRedraw();if(LSEL)lvCard();tlRender(false);srvSync()}
 function scaleIn(root){const u=vb.w/SVW();for(const d of root.querySelectorAll('.dot'))d.setAttribute('r',d.dataset.r*u);
  for(const t of root.querySelectorAll('.sc')){t.style.fontSize=((t.classList.contains('ring')?14:t.classList.contains('aslab')||t.classList.contains('lvl')?11:t.classList.contains('reflab')||t.classList.contains('aflab')||t.classList.contains('aslab2')?12:14)*u)+'px';t.style.strokeWidth=(t.classList.contains('lab')?4:3)*u;if(t.dataset.dx){if(!t.dataset.x){t.dataset.x=t.getAttribute('x');t.dataset.y=t.getAttribute('y')}t.setAttribute('x',+t.dataset.x+t.dataset.dx*u);t.setAttribute('y',+t.dataset.y+t.dataset.dy*u)}}}
@@ -1970,6 +1971,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2070,7 +2072,7 @@ function u2upd(){
  const it=[],add=(c,t,spin)=>it.push(`<span class="u2sti">${spin?'<i class="u2spin"></i>':`<i style="background:${c}"></i>`}${esc(t)}</span>`),RED='#c62828',ORG='#e8892a';
  if(!navigator.onLine)add(RED,T('No internet'));
  if(SIM){if(typeof SIMERR!=='undefined'&&SIMERR)add(RED,T('Track server not reachable, retrying'));else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)add(ORG,T('No recorded traffic'))}
- else if(LV){if(LERR)add(RED,T('OGN not reachable'));else if(LDEL)add(ORG,T('OGN data delayed'));
+ else if(LV){const viaSrv=SRV&&srvAgo()!=null&&srvAgo()<75;if(LERR)add(viaSrv?ORG:RED,T(viaSrv?'OGN website not reachable; live traffic still comes through the Glidar server':'OGN not reachable'));else if(LDEL)add(ORG,T('OGN data delayed'));
   if(SRV){const s2=window.SRVAGO2&&SRVAGO2(),bad=a=>a==null||a>180;
    if(s2){if(bad(s2.m)&&bad(s2.b))add(RED,T('Track servers not reachable'));else if(s2.bk)add(ORG,T('Track server down, using the backup'));else if(bad(s2.b))add(ORG,T('Backup track server not reachable'))}
    else{const sa=srvAgo();if(sa==null||sa>180)add(RED,T('Track server not reachable'));else if(sa>75)add(ORG,T('Track server slow'))}}}
@@ -2082,7 +2084,7 @@ function u2upd(){
  // always: one compact line with the live connections (OGN, the Glidar track server and its backup)
  {const col=a=>a==null||a>180?RED:a>75?ORG:'#2e7d32';let ln='';
   if(SIM)ln=`<i style="background:${typeof SIMERR!=='undefined'&&SIMERR?RED:'#2e7d32'}"></i>${T('Replay')}`;
-  else{ln=`<i style="background:${!LV?'#9aa5ab':LERR?RED:LDEL?ORG:'#2e7d32'}"></i>OGN`;
+  else{ln=`<i style="background:${!LV?'#9aa5ab':LERR?(SRV&&srvAgo()!=null&&srvAgo()<75?ORG:RED):LDEL?ORG:'#2e7d32'}"></i>OGN`;
    if(SRV){const s2=window.SRVAGO2&&SRVAGO2();ln+=s2?`<i style="background:${col(s2.m)};margin-left:8px"></i><i style="background:${col(s2.b)};margin-left:-3px"></i>${T('Glidar server')}${s2.bk?' ('+T('backup')+')':''}`:`<i style="background:${col(srvAgo())};margin-left:8px"></i>${T('Glidar server')}`}}
   // one panel along the bottom: the connections line (tap to open or close), safety count on the right, other notes below it
   // never opens by itself (that would push cards and lists up): a fresh message shows in the one line instead
