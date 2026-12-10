@@ -379,6 +379,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -2147,6 +2148,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2429,12 +2431,14 @@ function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventList
 let LPNOCLK=0;addEventListener('click',e=>{if(Date.now()-LPNOCLK<400){e.stopPropagation();e.preventDefault()}},true);
 function lpDrag(el,open){el.onpointerdown=e=>{if(!open&&LPST)return;   // the status bar inside the open sheet: the sheet top handles it
  if(e.button>0)return;const onB=!!(e.target.closest('button')&&e.target.closest('button')!==el);const y0=e.clientY,h0=open?lpop.offsetHeight:el.offsetHeight,mx=innerHeight*.92;let mv=false;
- const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>8)mv=true;if(!mv)return;if(!open&&dy>0)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
+ // on the closed status bar: a short pull up or down shows or hides its extra lines; a longer pull up opens the layers
+ const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>8)mv=true;if(!mv)return;if(!open&&dy>-50)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
   const h=Math.max(60,Math.min(mx,h0-dy));lpop.style.height=h+'px';
   // a peek into the settings as soon as it is pulled above the buttons
   if(h>LPHALF+24&&LPST===1){LPST=2;LPFORCE=1;lpRender();LPFORCE=0}else if(h<=LPHALF+24&&LPST===2){LPST=1;LPFORCE=1;lpRender();LPFORCE=0}};
  const up=ev=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);lpop.style.transition='';
-  if(!mv){if(onB)return;if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}LPNOCLK=Date.now();if(!LPST)return;const h=lpop.offsetHeight;
+  if(!mv){if(onB)return;if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}LPNOCLK=Date.now();
+  if(!LPST){const dy=ev.clientY-y0,want=dy<0;if(want!==STOPEN){STOPEN=want;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}return}const h=lpop.offsetHeight;
   if(h<LPHALF*.6)LPSET(0);else if(h<LPHALF+40)LPSET(1);else LPSET(2,true)};
  addEventListener('pointermove',mvf);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
 function lpBar(){lpStb()}
