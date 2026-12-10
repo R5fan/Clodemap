@@ -403,6 +403,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -1205,7 +1206,8 @@ function ringsUpd_(){if(!RG)return;const c=ringC();if(!c||L.rings===false){RG.in
  const X0=vb.x-vb.w*OVS,Y0=vb.y-vb.h*OVS,X1=vb.x+vb.w*(1+OVS),Y1=vb.y+vb.h*(1+OVS),cs=[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]];
  const far=Math.max(...cs.map(q=>Math.hypot(q[0]-c[0],q[1]-c[1]))),
   near=Math.max(0,Math.max(X0-c[0],c[0]-X1,0)**2+Math.max(Y0-c[1],c[1]-Y1,0)**2)**.5,
-  want=Math.min(vb.w,vb.h)/2/3.5,NS=[.1,.2,.5,1,2,5,10,20,50,100,200],st=NS.find(v=>v>=want)||200,
+  // about two rings across the view; far from the centre, where they are almost straight lines, wider apart still
+  want=Math.max(Math.min(vb.w,vb.h)/2/2,near/10),NS=[.1,.2,.5,1,2,5,10,20,50,100,200],st=NS.find(v=>v>=want)||200,
   u=vb.w/SVW(),ix=vb.x+24*u,iy=vb.y+130*u,ax=vb.x+vb.w-70*u,ay=vb.y+vb.h-RGBOT*u-30*u;
  // only the part of each ring that crosses the drawn area: a dashed circle hundreds of km round, zoomed in, costs the
  // browser every dash of the whole circle on each redraw
@@ -2044,6 +2046,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
