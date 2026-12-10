@@ -41,7 +41,15 @@ const sh=document.createElement('div');sh.id='u2sheet';
 sh.innerHTML=`<button class="u2grab" aria-label="Open or close"></button><div id="u2tabs" role="tablist"><button role="tab" data-u2t="tr" aria-selected="false">${T('Traffic')}</button><button role="tab" data-u2t="th" aria-selected="false">${T('Thermals')}</button><button role="tab" data-u2t="as" aria-selected="false">${T('Airspace')}</button></div><div class="u2pane" data-u2p="tr" hidden></div><div class="u2pane" data-u2p="th" hidden></div><div class="u2pane" data-u2p="as" hidden></div>`;
 mb.appendChild(sh);
 // the tab buttons live outside the sheet as small pills at the bottom; the sheet opens above them with only that item
-{const tbs=sh.querySelector('#u2tabs');mb.appendChild(tbs);sh.querySelector('.u2grab').insertAdjacentHTML('afterend','<div class="u2ph"><b></b><button class="u2px" aria-label="Close">✕</button></div>');}
+{const tbs=sh.querySelector('#u2tabs');mb.appendChild(tbs);sh.querySelector('.u2grab').insertAdjacentHTML('afterend','<div class="u2ph"><i class="u2hd u2shd" aria-hidden="true"></i><b></b><button class="u2px" aria-label="Close">✕</button></div>');}
+// the traffic sheet: full width at the bottom, as tall as you drag it (remembered); dragged low it closes
+{let SHH=(()=>{try{return +localStorage.getItem('shh')||0}catch(e){return 0}})();const ph=sh.querySelector('.u2ph');
+ const setH=h=>{sh.style.height=h?h+'px':''};setH(SHH);
+ ph.style.touchAction='none';ph.addEventListener('pointerdown',e=>{const onB=!!e.target.closest('button');const y0=e.clientY,h0=sh.offsetHeight,mx=innerHeight*.92;let mv=false;
+  const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>(onB?28:8))mv=true;if(!mv)return;sh.style.transition='none';setH(Math.max(80,Math.min(mx,h0-dy)))};
+  const up=()=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);sh.style.transition='';if(!mv)return;
+   if(typeof LPNOCLK!=='undefined')LPNOCLK=Date.now();const h=sh.offsetHeight;if(h<150){setH(SHH);setTab(TAB,false);return}SHH=Math.round(h);try{localStorage.setItem('shh',SHH)}catch(_){}};
+  addEventListener('pointermove',mvf);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
 // bottom-left stack: status strip, map scales, credits — lined up above the pills
 const bl=document.createElement('div');bl.id='u2bl';mb.appendChild(bl);bl.appendChild(strip);
 const hleg=document.createElement('div');hleg.id='u2hl';hleg.hidden=true;hleg.innerHTML=`<i></i><span>${T('Climbs: rarer → more often')}</span>`;bl.appendChild(hleg);

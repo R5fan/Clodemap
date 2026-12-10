@@ -350,3 +350,19 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 .lpop #u2st{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;margin:0 -14px 4px!important;z-index:auto}
 .u2bs .u2bsh{padding-top:0!important}
 .lpop #u2st .u2stt{justify-content:flex-start!important;padding:8px 12px!important;min-height:0!important;width:auto!important;border:0!important;background:none!important;font:700 12.5px Overpass,sans-serif!important}
+/* traffic sheet like the layer sheet: full width, from the bottom, height by dragging */
+#u2sheet.open{left:0!important;right:0!important;width:auto!important;bottom:0!important;border-radius:20px 20px 0 0!important;max-height:none!important;height:min(55dvh,480px);z-index:41;padding-bottom:env(safe-area-inset-bottom)!important;border-bottom:0!important;transition:height .2s ease}
+#u2sheet .u2ph{position:relative;padding-top:14px!important;cursor:grab}
+#u2sheet .u2shd{position:absolute;top:5px;left:50%;margin:0 0 0 -19px}
+/* pick planes */
+#tlc li .pk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-right:2px;align-self:center;display:flex;align-items:center;justify-content:center}
+#tlc li.picked .pk{background:#0e7c86;border-color:#0e7c86}
+#tlc li.picked .pk::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translateY(-1px)}
+#tlc li.picking .st{display:none}
+#tlc li.picked{background:color-mix(in srgb,#0e7c86 8%,transparent)}
+#tlc .chip.only{background:#0e7c86!important;color:#fff!important;border-color:#0e7c86!important}
+#tlc .tlsb{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;padding:10px 2px 4px;background:var(--land);border-top:1px solid var(--line);font:700 13px Overpass,sans-serif;color:var(--mute,#5c6b73)}
+#tlc .tlsb span{flex:1}
+#tlc .tlsg{border:0;border-radius:12px;background:#0e7c86;color:#fff;font:800 14px Overpass,sans-serif;padding:10px 16px;cursor:pointer}
+#tlc .tlsg[aria-disabled=true]{opacity:.45}
+#tlc .tlf{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#tlc .tlf::-webkit-scrollbar{display:none}#tlc .tlf input{min-width:130px;flex:1 0 130px!important}#tlc .tlf .chip{flex:none!important}

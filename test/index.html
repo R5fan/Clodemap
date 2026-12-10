@@ -384,6 +384,9 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -736,6 +739,22 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 .lpop #u2st{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;margin:0 -14px 4px!important;z-index:auto}
 .u2bs .u2bsh{padding-top:0!important}
 .lpop #u2st .u2stt{justify-content:flex-start!important;padding:8px 12px!important;min-height:0!important;width:auto!important;border:0!important;background:none!important;font:700 12.5px Overpass,sans-serif!important}
+/* traffic sheet like the layer sheet: full width, from the bottom, height by dragging */
+#u2sheet.open{left:0!important;right:0!important;width:auto!important;bottom:0!important;border-radius:20px 20px 0 0!important;max-height:none!important;height:min(55dvh,480px);z-index:41;padding-bottom:env(safe-area-inset-bottom)!important;border-bottom:0!important;transition:height .2s ease}
+#u2sheet .u2ph{position:relative;padding-top:14px!important;cursor:grab}
+#u2sheet .u2shd{position:absolute;top:5px;left:50%;margin:0 0 0 -19px}
+/* pick planes */
+#tlc li .pk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-right:2px;align-self:center;display:flex;align-items:center;justify-content:center}
+#tlc li.picked .pk{background:#0e7c86;border-color:#0e7c86}
+#tlc li.picked .pk::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translateY(-1px)}
+#tlc li.picking .st{display:none}
+#tlc li.picked{background:color-mix(in srgb,#0e7c86 8%,transparent)}
+#tlc .chip.only{background:#0e7c86!important;color:#fff!important;border-color:#0e7c86!important}
+#tlc .tlsb{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;padding:10px 2px 4px;background:var(--land);border-top:1px solid var(--line);font:700 13px Overpass,sans-serif;color:var(--mute,#5c6b73)}
+#tlc .tlsb span{flex:1}
+#tlc .tlsg{border:0;border-radius:12px;background:#0e7c86;color:#fff;font:800 14px Overpass,sans-serif;padding:10px 16px;cursor:pointer}
+#tlc .tlsg[aria-disabled=true]{opacity:.45}
+#tlc .tlf{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#tlc .tlf::-webkit-scrollbar{display:none}#tlc .tlf input{min-width:130px;flex:1 0 130px!important}#tlc .tlf .chip{flex:none!important}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -984,28 +1003,34 @@ const TYN={1:'Glider',2:'Tow plane',3:'Helicopter',4:'Skydiver',5:'Drop plane',6
 let TLF=null,TLQ='';
 function tlOpen(v){const b=document.getElementById('tlc');b.hidden=!v;document.getElementById('fabT').setAttribute('aria-expanded',v);if(v)tlRender(true)}
 // distance flown today per aircraft, from the Glidar server (it adds up each track's airborne parts), every 2 minutes
+// pick several planes in the list and show only those on the map
+let LONLY=new Set((()=>{try{return JSON.parse(localStorage.getItem('lvonly')||'[]')}catch(e){return[]}})()),TLSM=false,TLPICK=new Set();
 let FLOWN={},FLOWNT=0;async function flownLoad(){if(!SRV||SIM||Date.now()-FLOWNT<110e3)return;FLOWNT=Date.now();try{const r=await fetch(SRV+'/api/flown?since='+tzMid(),{cache:'no-store'});if(r.ok){FLOWN=(await r.json()).km||{};tlRender(false)}}catch(e){}}
 function tlRender(full){const b=document.getElementById('tlc');if(b.hidden)return;flownLoad();if(TLF===null)TLF=ls.get('tlf','all');
  const hp=P(CFG.home[0],CFG.home[1]),q=TLQ.trim().toLowerCase();
  const inV=p=>!vb||(p[0]>=vb.x&&p[0]<=vb.x+vb.w&&p[1]>=vb.y&&p[1]<=vb.y+vb.h),VIS=LD.filter(o=>o.id===OWN||inV(P(o.la,o.lo)));
  let L_=VIS.map(o=>{const p=P(o.la,o.lo);return{o,d:Math.hypot(p[0]-hp[0],p[1]-hp[1]),f:LFAV.has(o.id),t:gtype(o)}});
  if(TLF==='fav')L_=L_.filter(r=>r.f);if(TLF==='gl')L_=L_.filter(r=>r.o.ty===1);if(/^o\d$/.test(TLF))L_=CFG.fields?L_.filter(r=>ORIG[r.o.id]===+TLF[1]):L_;
+ if(LONLY.size&&!TLSM)L_=L_.filter(r=>LONLY.has(r.o.id));
  if(q)L_=L_.filter(r=>(lname(r.o)+' '+r.o.cn+' '+r.o.reg+' '+r.t).toLowerCase().includes(q));
  L_.sort((a,b)=>((b.o.id===OWN)-(a.o.id===OWN))||(b.f-a.f)||((a.o.gone?1:0)-(b.o.gone?1:0))||a.d-b.d);
  const nf=VIS.filter(o=>LFAV.has(o.id)).length,nv=VIS.filter(o=>!o.gone).length;
  const row=r=>{const o=r.o,ty=r.t||TYN[o.ty]||'Aircraft',st=o.gone?'lost '+agoTxt(o.age)+' ago':`${Math.round(o.alt).toLocaleString(LOC)} m · ${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s`;
-  return `<li class="${o.gone?'gone':''}${o.id===LSEL?' sel':''}" data-id="${esc(o.id)}"><button class="st" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button><button class="rw"><b>${orig(o)?`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${orig(o).c};margin-right:6px;vertical-align:1px" title="${esc(orig(o).n)}"></i>`:""}${esc(lname(o))}</b><small>${esc(ty)}${o.gone?' · '+st:''}</small></button><span class="al">${o.gone?'':`<b>${Math.round(o.alt).toLocaleString(LOC)} m</b>`}</span><span class="nv">${FLOWN[o.id]>=1?`<b>${Math.round(FLOWN[o.id])} km</b>`:''}</span></li>`};
+  return `<li class="${o.gone?'gone':''}${o.id===LSEL?' sel':''}${TLSM?' picking':''}${TLSM&&TLPICK.has(o.id)?' picked':''}" data-id="${esc(o.id)}">${TLSM?`<span class="pk" aria-hidden="true"></span>`:''}<button class="st" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button><button class="rw"><b>${orig(o)?`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${orig(o).c};margin-right:6px;vertical-align:1px" title="${esc(orig(o).n)}"></i>`:""}${esc(lname(o))}</b><small>${esc(ty)}${o.gone?' · '+st:''}</small></button><span class="al">${o.gone?'':`<b>${Math.round(o.alt).toLocaleString(LOC)} m</b>`}</span><span class="nv">${FLOWN[o.id]>=1?`<b>${Math.round(FLOWN[o.id])} km</b>`:''}</span></li>`};
  const list=L_.length?`<ul>${L_.map(row).join('')}</ul>`:`<div class="empty">${TLF==='fav'?'None of your favourites are in view. Tap ☆ on a plane to add it.':/^o\d$/.test(TLF)?'No gliders from this field in view.':q?'No match.':'No traffic in view.'}</div>`;
  if(full||!b.querySelector('ul,.empty')){b.innerHTML=`<button class="grab" aria-label="Close"></button><div class="lvh"><b>Traffic · ${nv}</b><span><button class="x" aria-label="Close">✕</button></span></div>
-  <div class="tlf"><input type="search" placeholder="Search name, reg, type" aria-label="Search traffic" value="${esc(TLQ)}"><button class="chip" data-f="all" aria-pressed="${TLF==='all'}">All</button><button class="chip" data-f="gl" aria-pressed="${TLF==='gl'}">Gliders</button><button class="chip" data-f="fav" aria-pressed="${TLF==='fav'}">★ ${nf}</button></div>
-  <div class="lvs" style="margin:0 0 4px;color:var(--mute,#5c6b73);font-size:12.5px">Planes in the current map view · altitude · distance flown today</div>${CFG.fields?`<div class="orleg"><span>Took off from</span>${CFG.fields.map((f,i)=>`<button class="chip orf" data-f="${TLF==='o'+i?'all':'o'+i}" aria-pressed="${TLF==='o'+i}"><i style="background:${f.c}"></i>${esc(f.n)} <small>${VIS.filter(o=>ORIG[o.id]===i).length}</small></button>`).join('')}</div>`:''}<div class="tll">${list}</div>`;
+  <div class="tlf"><input type="search" placeholder="Search name, reg, type" aria-label="Search traffic" value="${esc(TLQ)}"><button class="chip" data-f="all" aria-pressed="${TLF==='all'}">All</button><button class="chip" data-f="gl" aria-pressed="${TLF==='gl'}">Gliders</button><button class="chip" data-f="fav" aria-pressed="${TLF==='fav'}">★ ${nf}</button><button class="chip" data-sel="1" aria-pressed="${TLSM}">${TLSM?'Cancel':'Select'}</button>${LONLY.size&&!TLSM?`<button class="chip only" data-only="1" aria-pressed="true">Only ${LONLY.size} ✕</button>`:''}</div>
+  <div class="lvs" style="margin:0 0 4px;color:var(--mute,#5c6b73);font-size:12.5px">Planes in the current map view · altitude · distance flown today</div>${CFG.fields?`<div class="orleg"><span>Took off from</span>${CFG.fields.map((f,i)=>`<button class="chip orf" data-f="${TLF==='o'+i?'all':'o'+i}" aria-pressed="${TLF==='o'+i}"><i style="background:${f.c}"></i>${esc(f.n)} <small>${VIS.filter(o=>ORIG[o.id]===i).length}</small></button>`).join('')}</div>`:''}<div class="tll">${list}</div>${TLSM?`<div class="tlsb"><span>${TLPICK.size} selected</span><button class="tlsg"${TLPICK.size?'':' aria-disabled="true"'}>Show only these</button></div>`:''}`;
   for(const x of b.querySelectorAll('.x,.grab'))x.onclick=()=>tlOpen(false);
+  {const sb=b.querySelector('[data-sel]');if(sb)sb.onclick=e=>{e.stopPropagation();TLSM=!TLSM;TLPICK=new Set(TLSM?LONLY:[]);tlRender(true)}}
+  {const ob=b.querySelector('[data-only]');if(ob)ob.onclick=e=>{e.stopPropagation();LONLY.clear();ls.set('lvonly',[]);draw();tlRender(true)}}
+  {const g_=b.querySelector('.tlsg');if(g_)g_.onclick=e=>{e.stopPropagation();if(!TLPICK.size)return;LONLY=new Set(TLPICK);ls.set('lvonly',[...LONLY]);TLSM=false;TLPICK.clear();draw();tlRender(true)}}
   const inp=b.querySelector('input');inp.oninput=()=>{TLQ=inp.value;tlRender(false)};
-  for(const c of b.querySelectorAll('.chip'))c.onclick=()=>{TLF=c.dataset.f;ls.set('tlf',TLF);tlRender(true)};
- }else{b.querySelector('.tll').innerHTML=list;b.querySelector('.lvh b').textContent='Traffic · '+nv;const fc=b.querySelector('.chip[data-f=fav]');if(fc)fc.textContent='★ '+nf}
+  for(const c of b.querySelectorAll('.chip[data-f]'))c.onclick=()=>{TLF=c.dataset.f;ls.set('tlf',TLF);tlRender(true)};
+ }else if(TLSM){return tlRender(true)}else{b.querySelector('.tll').innerHTML=list;b.querySelector('.lvh b').textContent='Traffic · '+nv;const fc=b.querySelector('.chip[data-f=fav]');if(fc)fc.textContent='★ '+nf}
  for(const li of b.querySelectorAll('li')){const id=li.dataset.id;
   li.querySelector('.st').onclick=e=>{e.stopPropagation();LFAV.has(id)?LFAV.delete(id):LFAV.add(id);ls.set('lvfav',[...LFAV]);draw();if(LSEL===id)lvCard();tlRender(false)};
-  li.querySelector('.rw').onclick=()=>{const o=LD.find(x=>x.id===id);if(!o)return;LSEL=id;const p=P(o.la,o.lo);if(vb){const w=Math.min(vb.w,60),h=vb.h*w/vb.w;setVB(p[0]-w/2,p[1]-h/2,w,h)}tlOpen(false);draw();lvCard();srvSync()}}}
+  li.querySelector('.rw').onclick=()=>{if(TLSM){TLPICK.has(id)?TLPICK.delete(id):TLPICK.add(id);tlRender(true);return}const o=LD.find(x=>x.id===id);if(!o)return;LSEL=id;const p=P(o.la,o.lo);if(vb){const w=Math.min(vb.w,60),h=vb.h*w/vb.w;setVB(p[0]-w/2,p[1]-h/2,w,h)}tlOpen(false);draw();lvCard();srvSync()}}}
 
 // ---- Convek forecast (via the track server) ----
 let FCF='',FCT='',FCD=null,FCL=0,FCC={};try{const o=JSON.parse(localStorage.getItem('layers')||'null');if(o&&o.FCF&&CFG.convek){FCF=o.FCF;setTimeout(()=>{if(FCF&&!FCD&&typeof fcLoad==='function')fcLoad(true)},1500)}}catch(e){}
@@ -1448,7 +1473,7 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
   // split at reception gaps (> 2 min): smooth curves only within each run, gaps as straight dotted lines
   trk_=(pts,at,gap)=>{let a=0;for(let i=1;i<=pts.length;i++){if(i===pts.length||pts[i][0]-pts[i-1][0]>120e3){const run=pts.slice(a,i);if(run.length>1)gg.appendChild(el('path',Object.assign({d:pl(run),fill:'none','vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-linecap':'round'},at)));
    if(i<pts.length&&gap){const q0=P(pts[i-1][1],pts[i-1][2]),q1=P(pts[i][1],pts[i][2]);gg.appendChild(el('path',Object.assign({d:`M${f(q0[0])},${f(q0[1])}L${f(q1[0])},${f(q1[1])}`,fill:'none','vector-effect':'non-scaling-stroke','stroke-linecap':'round'},at,{'stroke-dasharray':'1 6','stroke-width':(+at['stroke-width']||2)*1.1})))}a=i}}};
- for(const o of LD){const h=TH(o.id);if(!h||h.length<2)continue;const sel=o.id===LSEL,fav=LFAV.has(o.id)||o.id===OWN;
+ for(const o of LD){if(LONLY.size&&!LONLY.has(o.id)&&o.id!==LSEL)continue;const h=TH(o.id);if(!h||h.length<2)continue;const sel=o.id===LSEL,fav=LFAV.has(o.id)||o.id===OWN;
   let pts=sel||fav||LTRK==='all'?h:LTRK==='off'?[]:h.filter(p=>p[0]>now-600e3);if(!sel&&pts.length>400){const k=Math.ceil(pts.length/400);pts=pts.filter((p,i)=>i%k===0||i===pts.length-1)}if(pts.length<2)continue;
   if(sel){if(WXON())trk_(pts,{stroke:'#13242e','stroke-width':7,opacity:.35},false);trk_(pts,{stroke:'#fff','stroke-width':5},false);trk_(pts,{stroke:lcol(o),'stroke-width':2.6},true)}
   else{const span=Math.max(60e3,LTRK==='all'||fav?now-pts[0][0]:600e3),N=Math.min(10,pts.length-1),cl=lcol(o);
@@ -1458,7 +1483,7 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
    q.forEach((a,i)=>gg.appendChild(el('circle',{cx:a[0],cy:a[1],r:1,'data-r':i==0||i==q.length-1?4:3,class:'dot',fill:i==0?'#2b8a3e':i==q.length-1?'#c92a2a':'#212529',stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke'})))}}}
  // live thermals sit on top of the tracks (readable while someone circles in one) but under the gliders and their labels
  {const sf=g.querySelector('.u2saf');if(sf)gg.appendChild(sf);const lt=g.querySelector('.u2lt');if(lt)gg.appendChild(lt)}
- for(const o of [...LD].filter(o=>SIM||o.id!==OWN||o.id===LSEL).sort((a,b)=>(LFAV.has(a.id)||a.id===LSEL)-(LFAV.has(b.id)||b.id===LSEL))){const[x,y]=P(o.la,o.lo),fav=LFAV.has(o.id),sel=o.id===LSEL,c=lcol(o),gnd=o.sp<30,old=o.gone||((o.age>60||gnd)&&!fav&&!sel);
+ for(const o of [...LD].filter(o=>(SIM||o.id!==OWN||o.id===LSEL)&&(!LONLY.size||LONLY.has(o.id)||o.id===LSEL)).sort((a,b)=>(LFAV.has(a.id)||a.id===LSEL)-(LFAV.has(b.id)||b.id===LSEL))){const[x,y]=P(o.la,o.lo),fav=LFAV.has(o.id),sel=o.id===LSEL,c=lcol(o),gnd=o.sp<30,old=o.gone||((o.age>60||gnd)&&!fav&&!sel);
   if(SIM&&(sel||fav||LTRK!=='off'))gg.appendChild(el('path',{class:'lvlead','data-id':o.id,d:'M0,0',fill:'none',stroke:c,'stroke-width':sel?2.6:1.7,'vector-effect':'non-scaling-stroke','stroke-linecap':'round',opacity:sel?1:.7}));
   const ic=el('g',{class:'lv','data-id':o.id,'data-x':x,'data-y':y,'data-r':o.trk,'data-s':sel?1.25:fav?1.3:1,opacity:old?.45:1,style:'cursor:pointer'});
   const d='M0,-7 L0,6 M-8,-1.5 L8,-1.5 M-2.6,5 L2.6,5';
@@ -2167,6 +2192,9 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2211,7 +2239,15 @@ const sh=document.createElement('div');sh.id='u2sheet';
 sh.innerHTML=`<button class="u2grab" aria-label="Open or close"></button><div id="u2tabs" role="tablist"><button role="tab" data-u2t="tr" aria-selected="false">${T('Traffic')}</button><button role="tab" data-u2t="th" aria-selected="false">${T('Thermals')}</button><button role="tab" data-u2t="as" aria-selected="false">${T('Airspace')}</button></div><div class="u2pane" data-u2p="tr" hidden></div><div class="u2pane" data-u2p="th" hidden></div><div class="u2pane" data-u2p="as" hidden></div>`;
 mb.appendChild(sh);
 // the tab buttons live outside the sheet as small pills at the bottom; the sheet opens above them with only that item
-{const tbs=sh.querySelector('#u2tabs');mb.appendChild(tbs);sh.querySelector('.u2grab').insertAdjacentHTML('afterend','<div class="u2ph"><b></b><button class="u2px" aria-label="Close">✕</button></div>');}
+{const tbs=sh.querySelector('#u2tabs');mb.appendChild(tbs);sh.querySelector('.u2grab').insertAdjacentHTML('afterend','<div class="u2ph"><i class="u2hd u2shd" aria-hidden="true"></i><b></b><button class="u2px" aria-label="Close">✕</button></div>');}
+// the traffic sheet: full width at the bottom, as tall as you drag it (remembered); dragged low it closes
+{let SHH=(()=>{try{return +localStorage.getItem('shh')||0}catch(e){return 0}})();const ph=sh.querySelector('.u2ph');
+ const setH=h=>{sh.style.height=h?h+'px':''};setH(SHH);
+ ph.style.touchAction='none';ph.addEventListener('pointerdown',e=>{const onB=!!e.target.closest('button');const y0=e.clientY,h0=sh.offsetHeight,mx=innerHeight*.92;let mv=false;
+  const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>(onB?28:8))mv=true;if(!mv)return;sh.style.transition='none';setH(Math.max(80,Math.min(mx,h0-dy)))};
+  const up=()=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);sh.style.transition='';if(!mv)return;
+   if(typeof LPNOCLK!=='undefined')LPNOCLK=Date.now();const h=sh.offsetHeight;if(h<150){setH(SHH);setTab(TAB,false);return}SHH=Math.round(h);try{localStorage.setItem('shh',SHH)}catch(_){}};
+  addEventListener('pointermove',mvf);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
 // bottom-left stack: status strip, map scales, credits — lined up above the pills
 const bl=document.createElement('div');bl.id='u2bl';mb.appendChild(bl);bl.appendChild(strip);
 const hleg=document.createElement('div');hleg.id='u2hl';hleg.hidden=true;hleg.innerHTML=`<i></i><span>${T('Climbs: rarer → more often')}</span>`;bl.appendChild(hleg);
