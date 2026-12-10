@@ -103,7 +103,9 @@ function u2upd(){
   // the status bar sits at the very bottom; everything that sits on the bottom edge (cards, lists, replay, buttons) starts above it
   new ResizeObserver(()=>{if(typeof lpStb==='function')lpStb();else{const h=st.hidden?0:st.offsetHeight+6;for(const e_ of [mb,document.documentElement])e_.style.setProperty('--stb',h+'px')}}).observe(st)}
  const it=[],add=(c,t,spin)=>it.push(`<span class="u2sti">${spin?'<i class="u2spin"></i>':`<i style="background:${c}"></i>`}${esc(t)}</span>`),RED='#c62828',ORG='#e8892a';
- if(!navigator.onLine)add(RED,T('No internet'));
+ // phones report "offline" for a moment now and then: only say so after 15 s offline and no answer from the server for 30 s
+ if(!navigator.onLine){u2upd.off=u2upd.off||Date.now()}else u2upd.off=0;
+ {const nowp=performance.timeOrigin+performance.now(),srvOk=typeof SRVT!=='undefined'&&SRVT&&nowp-SRVT<30e3;if(u2upd.off&&Date.now()-u2upd.off>15e3&&!srvOk)add(RED,T('No internet'))}
  if(SIM){if(typeof SIMERR!=='undefined'&&SIMERR)add(RED,T('Track server not reachable, retrying'));else if(typeof SIMD!=='undefined'&&SIMD&&!Object.keys(SIMD).length)add(ORG,T('No recorded traffic'))}
  else if(LV){const viaSrv=window.SRVLIVE&&Date.now()-SRVLIVE<30e3;if(LERR)add(viaSrv?ORG:RED,T(viaSrv?'OGN website not reachable; live traffic still comes through the Glidar server':'OGN not reachable'));else if(LDEL)add(ORG,T('OGN data delayed'));
   if(SRV){const s2=window.SRVAGO2&&SRVAGO2(),bad=a=>a==null||a>180;
