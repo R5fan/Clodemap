@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210084354';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1756"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261210085140';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1757"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,9 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
+
 
 
 
@@ -498,7 +501,13 @@ body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(42px + env(safe-a
 #u2wc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}#u2wc[hidden]{display:none}
 #u2wl i{background:linear-gradient(90deg,#5840aa,#4c5ccd,#4086d6,#48b4be,#6ecd8c,#dce15a,#f5a546,#e14b3c,#be288c)}
 /* no blue tap flash from the phone's browser when touching the map or its symbols */
-html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}svg#map.panning{will-change:transform}html.terron .mapbox{background:#f1e2bc}html.terron.eu .mapbox{background:#d4e3bd}html.terron[data-theme=dark] .mapbox{background:#5b5140}html.terron.eu[data-theme=dark] .mapbox{background:#3f4a38}#map{outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+.u2ltp{transform-box:fill-box;transform-origin:center;animation:u2ltp 1.6s ease-out infinite}@keyframes u2ltp{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.3);opacity:0}}
+.u2ltc{position:absolute;left:10px;bottom:calc(var(--u2lb,60px) + 14px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 96px));box-sizing:border-box;background:var(--land,#fff);color:var(--ink,#13242e);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px 8px;z-index:30;font:14px Overpass,sans-serif}.u2ltc[hidden]{display:none}
+.u2lth{display:flex;align-items:center;gap:8px}.u2lth i{width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}.u2lth b{font-size:16px;flex:1}.u2lth .x{border:0;background:none;color:inherit;font-size:18px;padding:4px 6px;cursor:pointer}
+.u2ltl{color:var(--mute,#5c6b73);font-size:13px;margin-top:3px}.u2ltn{color:#c81d25;font-weight:800}
+.u2ltg{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:150px;overflow:auto}.u2ltg button{all:unset;cursor:pointer;padding:5px 2px;border-top:1px solid var(--line,#eee);font-weight:700;font-size:13.5px}.u2ltg small{font-weight:400;color:var(--mute,#5c6b73);margin-left:4px}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -894,6 +903,7 @@ function draw(){
  if(CFG.cams)CFG.cams.forEach((f,fi)=>{const[x,y]=P(f.la,f.lo);const b=el('g',{class:'lv camk','data-x':x,'data-y':y,'data-r':0,'data-s':1,style:'cursor:pointer'});
   b.innerHTML='<g transform="translate(-13,-10)"><rect x="-7.5" y="-5.5" width="15" height="11" rx="3" fill="#13242e" stroke="#fff" stroke-width="1.2"/><path d="M-4.5 -2.6h2l1-1.4h3l1 1.4h2v5.2h-9z" fill="none" stroke="#fff" stroke-width="1"/><circle cx="0" cy="0" r="1.5" fill="none" stroke="#fff" stroke-width="1"/><circle cx="0" cy="0" r="11" fill="transparent"/></g>';
   b.addEventListener('click',e=>{if(moved)return;e.stopPropagation();if(typeof camOpen==='function')camOpen(fi,0)});g.appendChild(b)});
+ if(window.LTHDRAW)LTHDRAW();
  drawIGC();drawLive();drawGPS();scaleMarks()}
 let RG=null;
 function ringC(){if((wid!==null||PRX)&&trk.length)return trk[trk.length-1];return CFG.rings?[0,0]:null}
@@ -1636,6 +1646,9 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -1684,7 +1697,7 @@ const pane=k=>sh.querySelector(`[data-u2p="${k}"]`);
 const tl=$('tlc');if(tl)pane('tr').appendChild(tl);
 const fbar=document.querySelector('.fbar');
 const thp=pane('th');
-thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div>`;
+thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div><div class="u2row" id="u2lthr"><span>${T('Live thermals')}<small>${T('Where gliders circled and climbed in the last 90 minutes')}</small></span><button class="u2tg" id="u2lth" aria-label="${T('Live thermals')}"></button></div>`;
 if(fbar)thp.appendChild(fbar);
 thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legend and hotspot table')} ›</button>`);
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
@@ -2039,6 +2052,41 @@ WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA
  g.appendChild(wg)};
 if(WIND)setTimeout(windLoad,1500);
 window.camOpen=camOpen;
+// ---- live thermals: where other gliders circled and climbed recently (track server /api/thermals) ----
+let LTH=(()=>{try{return localStorage.getItem('lth')!=='0'}catch(e){return true}})(),LTD=null,LTT=0,LTB=0,LTSEL=null;
+const ltCol=r=>r>=3?'#c81d25':r>=2?'#ee5a24':r>=1.2?'#f6a019':'#f3d046';
+function ltAge(t){return Math.max(0,(Date.now()-t)/60e3)}
+function ltAgo(t){const m=Math.round(ltAge(t));return m<1?T('just now'):m+' '+T('min ago')}
+function ltName(dev){const o=typeof LD!=='undefined'&&LD.find(x=>x.dev===dev||x.id===dev);return o?lname(o):T('a glider')}
+async function ltLoad(){if(!LTH||LTB||typeof SRV==='undefined'||!SRV)return;LTB=1;const at=Date.now();
+ try{const r=await fetch(SRV+'/api/thermals'+(SIM?'?t='+Math.round(at):''),{cache:'no-store'});if(r.ok){LTD=await r.json();LTT=at;draw();if(LTSEL)ltCard()}}catch(e){}finally{LTB=0}}
+function ltSet(v){LTH=v;try{localStorage.setItem('lth',v?'1':'0')}catch(e){}if(v)ltLoad();else ltClose();draw();const b=$('u2lth');if(b)b.setAttribute('aria-pressed',v)}
+$('u2lth').setAttribute('aria-pressed',LTH);$('u2lth').onclick=()=>ltSet(!LTH);
+setInterval(()=>{if(LTH&&!document.hidden&&!SIM)ltLoad()},30e3);
+window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?20e3:35e3))ltLoad();if(!LTD)return;
+ const lg=el('g',{class:'u2lt'}),now=Date.now();
+ for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>75)continue;
+  const live=t.live&&age<1.5,op=age<10?1:Math.max(.3,1-(age-10)/65),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
+  const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,opacity:op.toFixed(2),style:'cursor:pointer'});
+  let h='';if(live)h+=`<circle r="9" fill="none" stroke="${c}" stroke-width="2.4" class="u2ltp"/>`;
+  // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
+  if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
+  h+=`<circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
+  h+=`<text x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
+  h+='<circle r="14" fill="transparent"/>';m.innerHTML=h;
+  m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
+ g.appendChild(lg)};
+function ltClose(){LTSEL=null;const b=$('u2ltc');if(b)b.hidden=true}
+function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2ltc');if(!b){b=document.createElement('div');b.id='u2ltc';b.className='u2ltc';mb.appendChild(b)}
+ const live=t.live&&ltAge(t.t1)<1.5,dur=Math.round((t.t1-t.t0)/60e3);
+ b.innerHTML=`<div class="u2lth"><i style="background:${ltCol(t.r)}"></i><b>${T('Thermal')} ${t.r.toFixed(1)} m/s</b><button class="x" aria-label="${T('Close')}">✕</button></div>`+
+  `<div class="u2ltl">${live?`<span class="u2ltn">${T('circling now')}</span> · `:`${T('last climb')} ${ltAgo(t.t1)} · `}${T('best')} ${t.rmax.toFixed(1)} m/s</div>`+
+  `<div class="u2ltl">${Math.round(t.a0/10)*10} → ${Math.round(t.a1/10)*10} m · ${t.n} ${T(t.n===1?'glider':'gliders')}${t.w&&Math.hypot(t.w[0],t.w[1])>1.5?` · ${T('drifts')} ${Math.round(Math.hypot(t.w[0],t.w[1])*3.6)} km/h ${C16[Math.round(((Math.atan2(t.w[0],t.w[1])*180/Math.PI+360)%360)/22.5)%16]}`:''}</div>`+
+  `<div class="u2ltg">${t.c.map(x=>`<button data-dev="${esc(x.dev)}">${esc(ltName(x.dev))} <small>${x.r.toFixed(1)} m/s · ${Math.round(x.a0/10)*10}→${Math.round(x.a1/10)*10} m${x.live&&ltAge(x.t1)<1.5?' · '+T('now'):' · '+ltAgo(x.t1)}</small></button>`).join('')}</div>`;
+ b.hidden=false;b.querySelector('.x').onclick=e=>{e.stopPropagation();ltClose()};
+ for(const q of b.querySelectorAll('[data-dev]'))q.onclick=e=>{e.stopPropagation();const o=LD.find(z=>z.dev===q.dataset.dev||z.id===q.dataset.dev);if(o){LSEL=o.id;ltClose();draw();lvCard()}}}
+svg.addEventListener('click',()=>{if(!(typeof moved!=='undefined'&&moved))ltClose()});
+if(LTH)setTimeout(ltLoad,1200);
 })();
 
 /*/U2JS*/

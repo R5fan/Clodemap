@@ -45,7 +45,7 @@ const pane=k=>sh.querySelector(`[data-u2p="${k}"]`);
 const tl=$('tlc');if(tl)pane('tr').appendChild(tl);
 const fbar=document.querySelector('.fbar');
 const thp=pane('th');
-thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div>`;
+thp.innerHTML=`<div class="u2row" style="border-top:0"><span>${T('Thermal heatmap')}<small>${T('Where climbs were found on past flights')}</small></span><button class="u2tg" id="u2heat" aria-label="${T('Thermal heatmap')}"></button></div><div class="u2row" id="u2lthr"><span>${T('Live thermals')}<small>${T('Where gliders circled and climbed in the last 90 minutes')}</small></span><button class="u2tg" id="u2lth" aria-label="${T('Live thermals')}"></button></div>`;
 if(fbar)thp.appendChild(fbar);
 thp.insertAdjacentHTML('beforeend',`<button class="u2link" id="u2leg">${T('Legend and hotspot table')} ›</button>`);
 $('u2heat').onclick=()=>{$('fabH').click();u2upd()};
@@ -400,4 +400,39 @@ WINDDRAW=()=>{wFlow(WIND&&WSTY==='flow');wLeg();if(!WIND)return;if(!WDATA||WDATA
  g.appendChild(wg)};
 if(WIND)setTimeout(windLoad,1500);
 window.camOpen=camOpen;
+// ---- live thermals: where other gliders circled and climbed recently (track server /api/thermals) ----
+let LTH=(()=>{try{return localStorage.getItem('lth')!=='0'}catch(e){return true}})(),LTD=null,LTT=0,LTB=0,LTSEL=null;
+const ltCol=r=>r>=3?'#c81d25':r>=2?'#ee5a24':r>=1.2?'#f6a019':'#f3d046';
+function ltAge(t){return Math.max(0,(Date.now()-t)/60e3)}
+function ltAgo(t){const m=Math.round(ltAge(t));return m<1?T('just now'):m+' '+T('min ago')}
+function ltName(dev){const o=typeof LD!=='undefined'&&LD.find(x=>x.dev===dev||x.id===dev);return o?lname(o):T('a glider')}
+async function ltLoad(){if(!LTH||LTB||typeof SRV==='undefined'||!SRV)return;LTB=1;const at=Date.now();
+ try{const r=await fetch(SRV+'/api/thermals'+(SIM?'?t='+Math.round(at):''),{cache:'no-store'});if(r.ok){LTD=await r.json();LTT=at;draw();if(LTSEL)ltCard()}}catch(e){}finally{LTB=0}}
+function ltSet(v){LTH=v;try{localStorage.setItem('lth',v?'1':'0')}catch(e){}if(v)ltLoad();else ltClose();draw();const b=$('u2lth');if(b)b.setAttribute('aria-pressed',v)}
+$('u2lth').setAttribute('aria-pressed',LTH);$('u2lth').onclick=()=>ltSet(!LTH);
+setInterval(()=>{if(LTH&&!document.hidden&&!SIM)ltLoad()},30e3);
+window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?20e3:35e3))ltLoad();if(!LTD)return;
+ const lg=el('g',{class:'u2lt'}),now=Date.now();
+ for(const[i,t]of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=ltAge(t.t1);if(age>75)continue;
+  const live=t.live&&age<1.5,op=age<10?1:Math.max(.3,1-(age-10)/65),[x,y]=P(t.la,t.lo),c=ltCol(t.r);
+  const m=el('g',{class:'lv u2ltm','data-x':x,'data-y':y,'data-r':0,'data-s':1,opacity:op.toFixed(2),style:'cursor:pointer'});
+  let h='';if(live)h+=`<circle r="9" fill="none" stroke="${c}" stroke-width="2.4" class="u2ltp"/>`;
+  // a short lean arrow: which way the thermal drifts as it rises (the wind measured from the gliders' circles)
+  if(t.w&&Math.hypot(t.w[0],t.w[1])>1.5){const a=Math.atan2(t.w[0],t.w[1]),L_=Math.min(10,4+Math.hypot(t.w[0],t.w[1])),sx=Math.sin(a),sy=-Math.cos(a);h+=`<path d="M${(sx*9).toFixed(1)} ${(sy*9).toFixed(1)}L${(sx*(9+L_)).toFixed(1)} ${(sy*(9+L_)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`}
+  h+=`<circle r="9" fill="${c}" fill-opacity=".88" stroke="#fff" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:800 8.5px Overpass,sans-serif;fill:${t.r<1.2?'#3a2a00':'#fff'};paint-order:stroke;stroke:${t.r<1.2?'transparent':'rgba(0,0,0,.35)'};stroke-width:1.4px">${t.r.toFixed(1)}</text>`;
+  h+=`<text x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
+  h+='<circle r="14" fill="transparent"/>';m.innerHTML=h;
+  m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
+ g.appendChild(lg)};
+function ltClose(){LTSEL=null;const b=$('u2ltc');if(b)b.hidden=true}
+function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2ltc');if(!b){b=document.createElement('div');b.id='u2ltc';b.className='u2ltc';mb.appendChild(b)}
+ const live=t.live&&ltAge(t.t1)<1.5,dur=Math.round((t.t1-t.t0)/60e3);
+ b.innerHTML=`<div class="u2lth"><i style="background:${ltCol(t.r)}"></i><b>${T('Thermal')} ${t.r.toFixed(1)} m/s</b><button class="x" aria-label="${T('Close')}">✕</button></div>`+
+  `<div class="u2ltl">${live?`<span class="u2ltn">${T('circling now')}</span> · `:`${T('last climb')} ${ltAgo(t.t1)} · `}${T('best')} ${t.rmax.toFixed(1)} m/s</div>`+
+  `<div class="u2ltl">${Math.round(t.a0/10)*10} → ${Math.round(t.a1/10)*10} m · ${t.n} ${T(t.n===1?'glider':'gliders')}${t.w&&Math.hypot(t.w[0],t.w[1])>1.5?` · ${T('drifts')} ${Math.round(Math.hypot(t.w[0],t.w[1])*3.6)} km/h ${C16[Math.round(((Math.atan2(t.w[0],t.w[1])*180/Math.PI+360)%360)/22.5)%16]}`:''}</div>`+
+  `<div class="u2ltg">${t.c.map(x=>`<button data-dev="${esc(x.dev)}">${esc(ltName(x.dev))} <small>${x.r.toFixed(1)} m/s · ${Math.round(x.a0/10)*10}→${Math.round(x.a1/10)*10} m${x.live&&ltAge(x.t1)<1.5?' · '+T('now'):' · '+ltAgo(x.t1)}</small></button>`).join('')}</div>`;
+ b.hidden=false;b.querySelector('.x').onclick=e=>{e.stopPropagation();ltClose()};
+ for(const q of b.querySelectorAll('[data-dev]'))q.onclick=e=>{e.stopPropagation();const o=LD.find(z=>z.dev===q.dataset.dev||z.id===q.dataset.dev);if(o){LSEL=o.id;ltClose();draw();lvCard()}}}
+svg.addEventListener('click',()=>{if(!(typeof moved!=='undefined'&&moved))ltClose()});
+if(LTH)setTimeout(ltLoad,1200);
 })();

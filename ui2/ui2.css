@@ -221,3 +221,9 @@ body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(42px + env(safe-a
 #u2wl i{background:linear-gradient(90deg,#5840aa,#4c5ccd,#4086d6,#48b4be,#6ecd8c,#dce15a,#f5a546,#e14b3c,#be288c)}
 /* no blue tap flash from the phone's browser when touching the map or its symbols */
 html,body,#map,#map *,.mapbox{-webkit-tap-highlight-color:transparent}#map{outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+.u2ltp{transform-box:fill-box;transform-origin:center;animation:u2ltp 1.6s ease-out infinite}@keyframes u2ltp{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.3);opacity:0}}
+.u2ltc{position:absolute;left:10px;bottom:calc(var(--u2lb,60px) + 14px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 96px));box-sizing:border-box;background:var(--land,#fff);color:var(--ink,#13242e);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px 8px;z-index:30;font:14px Overpass,sans-serif}.u2ltc[hidden]{display:none}
+.u2lth{display:flex;align-items:center;gap:8px}.u2lth i{width:14px;height:14px;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}.u2lth b{font-size:16px;flex:1}.u2lth .x{border:0;background:none;color:inherit;font-size:18px;padding:4px 6px;cursor:pointer}
+.u2ltl{color:var(--mute,#5c6b73);font-size:13px;margin-top:3px}.u2ltn{color:#c81d25;font-weight:800}
+.u2ltg{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:150px;overflow:auto}.u2ltg button{all:unset;cursor:pointer;padding:5px 2px;border-top:1px solid var(--line,#eee);font-weight:700;font-size:13.5px}.u2ltg small{font-weight:400;color:var(--mute,#5c6b73);margin-left:4px}
