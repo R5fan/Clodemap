@@ -198,7 +198,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   fc:()=>fcSection(),
   terr:()=>`<div class="lrow"><span><small>${T(TSTY==='sat'?'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.':'Elevation from Mapterhorn, shaded from the north-west.')}</small></span><div class="sg3" role="group" aria-label="${T('Terrain')}">${[['relief','Shaded relief'],['sat','Satellite photo']].map(([k,t])=>`<button data-u2ts="${k}" aria-pressed="${TSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   as:()=>'<div id="u2asx"></div>',
-  sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[0,'Off',''],[1,'Clouds on map','Just the clouds, over the map'],[2,'High detail','Black and white, sharper (500 m)'],[3,'Live satellite','The whole picture, ground included']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`,
+  sat:()=>`<div class="lrow"><span><small>${T('Meteosat-12, a new image every 10 minutes. It appears about 20 minutes after it is taken.')+' '+T('Lightning of the last minutes shows in yellow to red (more flashes = redder), about 10 minutes behind.')}</small></span><div class="sg3" role="group">${[[1,'Clouds on map','Just the clouds, over the map'],[2,'High detail','Black and white, sharper (500 m)'],[3,'Live satellite','The whole picture, ground included']].map(([i,t,d])=>`<button data-u2sat="${i}" aria-pressed="${CM===i}"><span>${T(t)}${d?`<small class="u2os">${T(d)}</small>`:''}</span></button>`).join('')}</div></div>`+tg('rain',RAIN,'Rain',RSRC==='sat'?'Satellite rain estimate (EUMETSAT, every 15 min). Not very reliable in Namibia: it often misses showers or shows rain where there is none.':'Rain radar (RainViewer), every 10 minutes'),
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):''),
   wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Flow: colour = speed. Barbs: staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div><div class="sg3" role="group" aria-label="${T('Wind style')}" style="margin-top:6px">${[['flow','Flow'],['arrows','Wind barbs']].map(([k,t])=>`<button data-u2ws="${k}" aria-pressed="${WSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`+
@@ -209,14 +209,14 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
  const defs=LPDEFS();
  const tile=([k,on,l,sk,beta])=>{const [c,d]=IC[k];return `<div class="u2tw"><button class="u2tile" data-u2l="${k}" data-sk="${sk||''}" aria-pressed="${!!on}" style="--c:${c}"><i class="u2ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i><span>${T(l)}</span>${beta?'<em class="u2tb">β</em>':''}</button>${sk&&on?`<button class="u2tset" data-u2go="${sk}" style="--c:${c}" aria-label="${T('Settings')}: ${T(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>`:''}</div>`};
  const stat={heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
- const sec=(k,l,sk)=>`<section class="u2sec" id="u2sec-${sk}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${stat[sk]?`<small>${T(stat[sk])}</small>`:''}</span></div>${subs[sk]()}</section>`;
+ const sec=(k,on,l,sk)=>`<section class="u2sec${on?'':' u2off'}" id="u2sec-${sk}" style="--c:${IC[k][0]}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${on&&stat[sk]?`<small>${T(stat[sk])}</small>`:on?'':`<small>${T('Off')}</small>`}</span><button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div><div class="u2secb"${on?'':' inert'}>${subs[sk]()}</div></section>`;
  let hint='';try{if(!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
  let h=`<div class="u2bsh" id="u2bsh"><i class="u2hd" aria-hidden="true"></i><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${defs.map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
  if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm">${T('More settings')} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>`;
- else h+=defs.filter(d=>d[3]&&d[1]).map(d=>sec(d[0],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map"><div class="u2sech">${ico('ol')}<span><b>${T('Map')}</b></span></div>${subs.map()}</section>`;
+ else h+=defs.filter(d=>d[3]).map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Map')}</b></span></div>${subs.map()}</section>`;
  h+='</div>';
  const st0=$('u2bsb')?$('u2bsb').scrollTop:0;
- lpop.innerHTML=h;lpop.classList.add('u2bs');lpop.classList.toggle('u2full',LPST===2);if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}
+ lpop.innerHTML=h;lpop.classList.add('u2bs');lpop.classList.toggle('u2full',LPST===2);ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();
  if($('lpss')){$('lpss').value=ss.value;$('lpss').onchange=e=>{ss.value=e.target.value;ss.dispatchEvent(new Event('change'))}}
  $('lpx').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false)};
  if($('u2lpb'))$('u2lpb').onclick=e=>{e.stopPropagation();LPSUB=null;lpRender()};
@@ -233,7 +233,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
   if(k==='rings'){L.rings=L.rings===false;draw()}
   else if(['heat','as','ol','af','roads','dots','spots','tracks'].includes(k)){const lb=document.querySelector(`[data-l="${k}"]`);if(lb&&k!=='heat'&&k!=='as'&&k!=='ol')lb.click();else{L[k]=!L[k];if(lb)lb.setAttribute('aria-pressed',L[k]);draw()}}
   else if(k==='terr')terrSet(!TERR);
-  else if(k==='sat'){let last=1;try{last=+localStorage.getItem('cmlast')||1}catch(_){}await satSet(CM>0?0:last)}
+  else if(k==='sat'){let last=1;try{last=+localStorage.getItem('cmlast')||1}catch(_){}if(CM>0||RAIN){try{localStorage.setItem('rainwas',RAIN?'1':'0')}catch(_){}if(RAIN)rainSet(false);await satSet(0)}else{await satSet(last);let w='0';try{w=localStorage.getItem('rainwas')||'0'}catch(_){}if(w==='1')rainSet(true)}}
   else if(k==='rain')rainSet(!RAIN);
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
@@ -245,7 +245,7 @@ lpRender=function(){const RF=(D&&D.ref)||{},ss=$('ssel');
 let LPST=0;
 // [key, on, label, settings section, beta]
 function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
- ['sat',CM>0,'Clouds','sat'],['rain',RAIN,'Rain',''],['wind',WIND,'Wind','wind'],...(RF.as?[['as',L.as,'Airspace','as']]:[]),
+ ['sat',CM>0||RAIN,'Clouds','sat'],['wind',WIND,'Wind','wind'],...(RF.as?[['as',L.as,'Airspace','as']]:[]),
  ['trk',LTRK!=='off','Tracks','trk'],['saf',SAF,'Safety','',1],['ol',L.ol,'Fields',''],['rings',L.rings!==false,'Rings',''],['terr',TERR,'Terrain','terr']]}
 window.LPSET=function(v){const was=LPST;LPST=v;lpop.hidden=!v;lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
  for(const id of ['dlay','fabY']){const b=$(id);if(b)b.setAttribute('aria-expanded',!!v)}
@@ -253,7 +253,7 @@ window.LPSET=function(v){const was=LPST;LPST=v;lpop.hidden=!v;lpop.style.height=
  else if(was){try{localStorage.setItem('lphint','1')}catch(e){}}
  try{localStorage.setItem('lpst',v?'1':'0')}catch(e){}lpBar()};
 window.LPST_=()=>LPST;
-function lpGo(sk,already){if(!already&&LPST!==2)LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(!e||!b)return;b.scrollTo({top:e.offsetTop-b.offsetTop-2,behavior:'smooth'});e.classList.remove('u2flash');void e.offsetWidth;e.classList.add('u2flash')}
+function lpGo(sk,already){if(!already&&LPST!==2)LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(!e||!b)return;const go=()=>{const b2=$('u2bsb'),e2=$('u2sec-'+sk);if(b2&&e2)b2.scrollTop+=e2.getBoundingClientRect().top-b2.getBoundingClientRect().top-6};go();clearTimeout(lpGo.t);lpGo.t=setTimeout(go,450);e.classList.remove('u2flash');void e.offsetWidth;e.classList.add('u2flash')}
 let LPJ=null;
 function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventListener('click',()=>{LPJ=t.getAttribute('aria-pressed')!=='true'&&t.dataset.sk?t.dataset.sk:null});
  if(LPJ&&LPST===2){const sk=LPJ;LPJ=null;requestAnimationFrame(()=>lpGo(sk,true))}else LPJ=null;
@@ -262,19 +262,13 @@ function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventList
  const hd=$('u2bsh');if(hd)lpDrag(hd,true)}
 // drag the sheet by its top (or the closed tab) and let it snap to closed, half or full
 function lpDrag(el,open){el.onpointerdown=e=>{if(e.target.closest('button')&&e.target.closest('button')!==el)return;const y0=e.clientY,h0=open?lpop.offsetHeight:0,mx=innerHeight*.86;let mv=false;
- const half=Math.min(innerHeight*.48,330);
+ const half=Math.min(innerHeight*.56,390);
  const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>6)mv=true;if(!mv)return;if(!open&&!LPST){LPSET(1)}lpop.style.transition='none';lpop.style.height=Math.max(60,Math.min(mx,open?h0-dy:-dy))+'px'};
  const up=ev=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);lpop.style.transition='';
   if(!mv){if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}const h=lpop.offsetHeight;lpop.style.height='';
   LPSET(h<half*.55?0:h<(half+mx)/2?1:2)};
  addEventListener('pointermove',mvf);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
-// closed: a small tab above the status bar that says which layers are on; tap or drag it up to open
-function lpBar(){let b=$('u2lbar');if(!b){b=document.createElement('button');b.id='u2lbar';b.type='button';mb.appendChild(b);lpDrag(b,false);
-  const st=$('u2st');new ResizeObserver(()=>lpStb()).observe(b)}
- const on=LPDEFS().filter(d=>d[1]);b.hidden=!!LPST;
- const IC2={lth:'#ee5a24',heat:'#c2410c',fc:'#b45309',sat:'#475569',rain:'#1d4ed8',wind:'#0f766e',as:'#6d28d9',trk:'#0e7c86',saf:'#c62828',ol:'#15803d',rings:'#2563eb',terr:'#8a5a2b'};
- const html=`<i class="u2hd" aria-hidden="true"></i><span class="u2lbt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>${T('Layers')}</span><span class="u2lbd">${on.slice(0,6).map(d=>`<i style="background:${IC2[d[0]]}"></i>`).join('')}</span><span class="u2lbn">${on.length}</span><svg class="u2lbc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>`;if(b._h!==html){b._h=html;b.innerHTML=html}
- b.setAttribute('aria-label',T('Layers')+': '+on.map(d=>T(d[2])).join(', '));lpStb()}
+function lpBar(){lpStb()}
 function lpStb(){const st=$('u2st'),b=$('u2lbar');const h=(st&&!st.hidden?st.offsetHeight+6:0),hb=(b&&!b.hidden?b.offsetHeight+6:0);for(const e_ of [mb,document.documentElement]){e_.style.setProperty('--stb0',h+'px');e_.style.setProperty('--stb',(h+hb)+'px')}}
 setTimeout(()=>{lpBar();let s0=null;try{s0=localStorage.getItem('lpst')}catch(e){}
  // first visit: open the sheet halfway once the tour is done, with a one-line hint
