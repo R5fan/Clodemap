@@ -418,3 +418,4 @@ body #u2st{left:0!important;right:0!important;bottom:0!important;border:0!import
 .u2lop{margin:0 14px 10px 62px;padding:8px 12px;background:var(--card,#fff);border:1px solid var(--line,#ece8dc);border-radius:12px}
 .u2lop .lrow{border:0!important;padding:6px 0!important}
 .u2lrw .tg{flex:none}
+.u2covl{display:grid;grid-template-columns:1fr;gap:4px;margin:6px 0}.u2covl span{display:flex;align-items:center;gap:8px;font:600 12.5px Overpass,sans-serif;color:var(--ink)}.u2covl i{width:16px;height:12px;border-radius:3px;opacity:.85;flex:none}
