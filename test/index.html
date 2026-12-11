@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211155223';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211155718';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -894,7 +896,8 @@ body .simbar.u2rp2 .u2hist{height:20px!important}
 .u2rpop button{border:0;background:none;text-align:left;font:700 14px Overpass,sans-serif;color:var(--ink);padding:10px 12px;border-radius:8px;cursor:pointer}
 .u2rpop button[aria-pressed=true]{color:#0b7285;background:color-mix(in srgb,#0b7285 10%,transparent)}
 /* glider card: edge to edge above the status bar, height set by dragging its handle; key numbers as tiles */
-@media not ((min-width:700px) and (orientation:landscape)){body.u2card #lvc{z-index:42!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;left:0!important;right:0!important;bottom:0!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding:0 12px 8px!important;max-height:85dvh!important}}
+body.u2card #lvc{z-index:42!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;left:0!important;right:0!important;bottom:0!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding:0 12px 8px!important;max-height:85dvh!important}
+@media (min-width:700px) and (orientation:landscape){body.u2card #lvc{left:8px!important;right:auto!important;width:440px!important;bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important;border-radius:18px!important}}
 #lvc .grab{touch-action:none;height:20px!important}
 #lvc .lvh{font-size:16px!important;line-height:1.2}
 #lvc .lvh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -955,6 +958,14 @@ body.u2card #lvc{z-index:42!important}
 <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Spot</th><th>Where</th><th class="n">Flights</th><th class="n">Before 12:30</th><th class="n">12:30–15:00</th><th class="n">After 15:00</th><th class="n">Avg climb</th><th class="n">Base → top (MSL)</th></tr></thead><tbody></tbody></table></div>
 <details class="fold"><summary>How this was found</summary><p class="note" id="hownote"></p></details>
 </div>
+<script>
+// planes first: until the first traffic has arrived (or after 3 s), other downloads (terrain, clouds, wind, thermals, statistics,
+// borders...) wait, so on a slow phone connection they do not hold up the OGN and Glidar server requests
+var TRDY=false;const TRQ=[],_fetch0=window.fetch.bind(window);
+window.fetch=function(u,o){const s_=String(u&&u.url||u);if(TRDY||/glidernet|\/api\/(recent|tracks|sync|origins|flown|live)|ddb\.json|sites\/[a-z0-9]+\.json$|version\.json|i18n/.test(s_))return _fetch0(u,o);return new Promise((res,rej)=>TRQ.push(()=>_fetch0(u,o).then(res,rej)))};
+function trafficReady(){if(TRDY)return;TRDY=true;for(const f of TRQ.splice(0))f();if(typeof draw==='function')setTimeout(draw,0)}
+setTimeout(trafficReady,3000);
+</script>
 <script>
 {
 const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
@@ -1639,7 +1650,7 @@ function adsObj(dev,v,now){const a=v.p,q=a[a.length-1],o=a.length>1?a[0]:q,dt=(q
  return{id:dev,dev,la:q[1],lo:q[2],alt:q[3],age:Math.round((now-q[0])/1000),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:a.length>1?Math.round(Math.hypot(dx,dy)/dt*3.6):0,vz:a.length>1?+((q[3]-o[3])/dt).toFixed(1):0,ty:1,reg:v.r||'',cn:v.c||'',rx:'ADS-B',ads:true}}
 let SIMD=null,SIMERR=0;const SIMI={};
 let SIMBUSY=false;
-async function simFetch(){const now=Date.now();if(SIMERR&&Date.now()-SIMERR>10e3)SIMD=null;if(!SIMD){if(SIMBUSY)return;SIMBUSY=true;try{const mid=tzMid(),c=CFG.home,d=CFG.rings?4:3;SIMD=await srvGet(`/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${mid}&step=4`,60000);origSim();if(SIMERR){SIMERR=0;asInfo('Track server reachable again.')}if(/[?&]demo=inreach/.test(location.search)){try{Object.assign(SIMD,await(await fetch('demo-inreach.json')).json());LSEL='DBF493'}catch(e){}}if(!Object.keys(SIMD).length)asInfo('No recorded traffic for this day. The track server keeps 30 days, starting from when it was installed.');}catch(e){SIMD={};if(!SIMERR)asInfo('Replay needs the track server, which is not reachable. Retrying…');SIMERR=Date.now()}finally{SIMBUSY=false}}
+async function simFetch(){const now=Date.now();if(SIMERR&&Date.now()-SIMERR>10e3)SIMD=null;if(!SIMD){if(SIMBUSY)return;SIMBUSY=true;try{const mid=tzMid(),c=CFG.home,d=CFG.rings?4:3;SIMD=await srvGet(`/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${mid}&step=4`,60000);trafficReady();origSim();if(SIMERR){SIMERR=0;asInfo('Track server reachable again.')}if(/[?&]demo=inreach/.test(location.search)){try{Object.assign(SIMD,await(await fetch('demo-inreach.json')).json());LSEL='DBF493'}catch(e){}}if(!Object.keys(SIMD).length)asInfo('No recorded traffic for this day. The track server keeps 30 days, starting from when it was installed.');}catch(e){SIMD={};if(!SIMERR)asInfo('Replay needs the track server, which is not reachable. Retrying…');SIMERR=Date.now()}finally{SIMBUSY=false}}
  const out=[],irs=[];for(const id in SIMD){const v=SIMD[id],a=v.p;if(v.src==='inreach'){let i=-1;for(let k=a.length-1;k>=0;k--)if(a[k][0]<=now){i=k;break}if(i<0||now-a[i][0]>1800e3)continue;if(SIMI[id]!==i){SH[id]=a.slice(0,i+1);SIMI[id]=i}SFROM[id]=0;irs.push([id,v,a,i]);continue}let i=-1;for(let k=a.length-1;k>=0;k--)if(a[k][0]<=now){i=k;break}if(i<0||now-a[i][0]>900e3)continue;
   if(SIMI[id]!==i){SH[id]=a.slice(0,i+1);SIMI[id]=i}SFROM[id]=0;let j=i;while(j>0&&!(a[j][3]>0))j--;const q=a[i],o=a[Math.max(0,i-3)],qa=a[j][3],dt=(q[0]-o[0])/1000||1,dy=(q[1]-o[1])*111200,dx=(q[2]-o[2])*111200*Math.cos(q[1]*Math.PI/180);
   out.push({id,dev:id,la:q[1],lo:q[2],alt:qa,age:Math.round((now-q[0])/1000),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:Math.round(Math.hypot(dx,dy)/dt*3.6),vz:q[3]>0&&o[3]>0?+((q[3]-o[3])/dt).toFixed(1):0,ty:v.y||1,reg:v.r||'',cn:v.c||'',rx:''})}
@@ -1661,7 +1672,7 @@ async function liveFetch(){if(!LV||!vb)return;if(SIM)return simFetch();ddbLoad()
    if(!(o.age<=900)||o.sp>350||o.alt>7000||isNaN(o.la))continue;out.push(o);if(isDef(o)&&!LDEF.has(o.id)){LDEF.add(o.id);LFAV.add(o.id);ls.set('lvdef',[...LDEF]);ls.set('lvfav',[...LFAV])}
    if(o.sp>=30){const t=now-o.age*1000,h=LH[o.id]||(LH[o.id]=[]),l=h[h.length-1];if(!l||(t-l[0]>1500&&(l[1]!==+o.la.toFixed(5)||l[2]!==+o.lo.toFixed(5))))h.push([t,+o.la.toFixed(5),+o.lo.toFixed(5),Math.round(o.alt)]);if(h.length>2500)LH[o.id]=h.filter((q,i)=>i>=h.length-1000||i%2===0)}}
   irMerge(out,now);irFetch();origFetch();LD=keepMerge(out,now);ownDetect();LERR=false;LFAIL=0;gapNote(now);LTS=now;ls.set('lvtr',LH);const mn=out.length?Math.min(...out.map(o=>o.age)):0;if(mn>120&&!LDEL){asInfo(`OGN data is running ${Math.round(mn/60)} min behind right now.`);LDEL=true}else if(mn<=120)LDEL=false}catch(e){LFAIL++;if(LFAIL>=2&&SRV)srvLive(a,b);if(LFAIL>=3&&!LERR&&!(window.SRVLIVE&&Date.now()-SRVLIVE<30e3))asInfo(/github\.io$|glidar\.org$/.test(location.hostname)?'Could not reach live.glidernet.org; will keep retrying.':'Live traffic is blocked in this preview. Open the GitHub page to see it.');if(LFAIL>=3)LERR=true}
- liveBtn();liveRedraw();if(LSEL)lvCard();tlRender(false);srvSync()}
+ liveBtn();liveRedraw();if(LSEL)lvCard();tlRender(false);srvSync();trafficReady()}
 function scaleIn(root){const u=vb.w/SVW();for(const d of root.querySelectorAll('.dot'))d.setAttribute('r',d.dataset.r*u);
  for(const t of root.querySelectorAll('.sc')){t.style.fontSize=((t.classList.contains('ring')?14:t.classList.contains('aslab')||t.classList.contains('lvl')?11:t.classList.contains('reflab')||t.classList.contains('aflab')||t.classList.contains('aslab2')?12:14)*u)+'px';t.style.strokeWidth=(t.classList.contains('lab')?4:3)*u;if(t.dataset.dx){if(!t.dataset.x){t.dataset.x=t.getAttribute('x');t.dataset.y=t.getAttribute('y')}t.setAttribute('x',+t.dataset.x+t.dataset.dx*u);t.setAttribute('y',+t.dataset.y+t.dataset.dy*u)}}}
 // live updates (every 5 s, every second in a fast replay) only rebuild the aircraft layer, not the whole map
@@ -1960,7 +1971,7 @@ function tCol(h){if(h<=TRAMP[0][0])return TRAMP[0][1];for(let i=1;i<TRAMP.length
 addEventListener('online',()=>{if(TOV)TOV.miss=true;if(TIMG)TIMG.miss=true;setTimeout(()=>{terrSoon();if(typeof draw==='function')draw()},1500)});
 function terrSoon(){if(!TERR)return;clearTimeout(TDEB);TDEB=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){TDEB=setTimeout(f,250);return}terrLoad()},200)}
 // two passes: a quick coarse image first (few small tiles), then the sharper one; both at reduced resolution and smoothed by the browser
-async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(coarse===undefined){++TREQ;await terrLoad(true);return terrLoad(false)}const id=TREQ,m=coarse?1.6:.4,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
+async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(!TRDY){if(!terrLoad.q){terrLoad.q=1;TRQ.push(()=>{terrLoad.q=0;terrLoad()})}return}if(coarse===undefined){++TREQ;await terrLoad(true);return terrLoad(false)}const id=TREQ,m=coarse?1.6:.4,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
  const cur=coarse?TOV:TIMG,mm=coarse?.6:.12;if(cur&&!cur.miss&&cur.x<=vb.x-vb.w*mm&&cur.y<=vb.y-vb.h*mm&&cur.x+cur.w>=vb.x+vb.w*(1+mm)&&cur.y+cur.h>=vb.y+vb.h*(1+mm)&&cur.w<vb.w*(coarse?7:3))return;
  {const need=(SVW()||800)*(coarse?.25:.7)/vb.w*.75;const hit=TRC.find(e=>e.sty===TSTY&&e.coarse===!!coarse&&!e.miss&&e.x<=vb.x-vb.w*mm&&e.y<=vb.y-vb.h*mm&&e.x+e.w>=vb.x+vb.w*(1+mm)&&e.y+e.h>=vb.y+vb.h*(1+mm)&&e.w<vb.w*(coarse?7:3)&&e.ppu>=need);
   if(hit&&hit!==cur){   // (each new view bumps TREQ, so a picture still being made for an earlier view is dropped)
@@ -2265,6 +2276,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
