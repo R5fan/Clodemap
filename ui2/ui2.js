@@ -415,15 +415,16 @@ function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)re
   const c=new Array(n).fill(0);for(const id in SIMD){const seen=new Set();for(const q of SIMD[id].p||[]){const k=Math.floor((q[0]-lo)/st);if(k>=0&&k<n&&!seen.has(k)){seen.add(k);c[k]++}}}
   const m=Math.max(1,...c),cur=Math.floor((+sl.value-lo)/st);b.querySelector('.u2hist').innerHTML=c.map((v,i)=>`<span class="${i<=cur?'p':''}" style="height:${Math.round(v/m*100)}%"></span>`).join('');
   const f=x=>new Date(x).toLocaleTimeString('en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'});const H=3600e3,o=(()=>{const d=new Date(lo);return 0})();ax.innerHTML=[0,1,2,3].map(i=>{const t=lo+(hi-lo)*i/3;return `<span>${f(Math.round(t/H)*H)}</span>`}).join('')}
- // pull the panel down to a single row (play · time · timeline · Live) or up for day, speed and the traffic histogram, like WeGlide;
- // remembered separately for portrait and landscape (landscape starts small)
- const gr=document.createElement('button');gr.className='u2tlg';gr.setAttribute('aria-label',T('Show or hide replay controls'));b.insertBefore(gr,b.firstChild);
- const ok_=()=>innerWidth>innerHeight&&innerHeight<600?'u2tlcL':'u2tlcP',getc=()=>{try{const v=localStorage.getItem(ok_());return v==null?ok_()==='u2tlcL':v==='1'}catch(e){return false}};
- const setc=(v,save)=>{b.classList.toggle('u2c',v);gr.setAttribute('aria-expanded',!v);if(save)try{localStorage.setItem(ok_(),v?'1':'0')}catch(e){}};
- setc(getc());addEventListener('resize',()=>setc(getc()));
- let gy=null;gr.addEventListener('pointerdown',e=>{gy=e.clientY;try{gr.setPointerCapture(e.pointerId)}catch(_){}});
- gr.addEventListener('pointerup',e=>{if(gy==null)return;const dy=e.clientY-gy;gy=null;setc(dy>15?true:dy<-15?false:!b.classList.contains('u2c'),true)});
- gr.addEventListener('click',e=>e.stopPropagation());
+ // one compact bar: play · time · day ▾ · speed ▾ · Live, then the timeline; the status bar is right below it
+ const chips=document.createElement('span');chips.className='u2rpc';chips.innerHTML='<button class="u2chip" id="u2rpd"></button><button class="u2chip" id="u2rps"></button>';
+ const lx=$('simx');sbh.insertBefore(chips,lx);
+ const pop=(btn,opts,cur,pick)=>{const o=document.querySelector('.u2rpop');if(o){const same=o.dataset.k===btn.id;o.remove();if(same)return}const m=document.createElement('div');m.className='u2rpop';m.dataset.k=btn.id;
+  m.innerHTML=opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v==cur}">${T(t)}</button>`).join('');document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-8,r.left)+'px';m.style.bottom=(innerHeight-r.top+6)+'px';
+  for(const x of m.querySelectorAll('button'))x.onclick=e=>{e.stopPropagation();m.remove();pick(x.dataset.v)};setTimeout(()=>addEventListener('click',function cl(){m.remove();removeEventListener('click',cl)}),0)};
+ const chipUpd=()=>{$('u2rpd').textContent=T(SIM.day<0?'Yesterday':'Today');$('u2rps').textContent=SIM.speed+'×'};
+ $('u2rpd').onclick=e=>{e.stopPropagation();pop(e.currentTarget,[[-1,'Yesterday'],[0,'Today']],SIM.day,v=>{const b_=b.querySelector(`[data-day="${v}"]`);if(b_)b_.click();chipUpd()})};
+ $('u2rps').onclick=e=>{e.stopPropagation();pop(e.currentTarget,[[1,'1×'],[10,'10×'],[60,'60×']],SIM.speed,v=>{const b_=b.querySelector(`[data-sp="${v}"]`);if(b_)b_.click();chipUpd()})};
+ chipUpd();setInterval(chipUpd,1000);b.classList.add('u2rp2');
  new ResizeObserver(()=>{document.documentElement.style.setProperty('--u2tl',(b.offsetHeight||0)+'px');sizeUpd()}).observe(b);
  upd();setInterval(upd,1000);return true}
 if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI())clearInterval(iv)},300)}

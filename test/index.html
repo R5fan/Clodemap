@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211145454';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211151910';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,9 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
+
 
 
 
@@ -865,6 +868,24 @@ body #u2st{left:0!important;right:0!important;bottom:0!important;border:0!import
 .u2lop .lrow{border:0!important;padding:6px 0!important}
 .u2lrw .tg{flex:none}
 .u2covl{display:grid;grid-template-columns:1fr;gap:4px;margin:6px 0}.u2covl span{display:flex;align-items:center;gap:8px;font:600 12.5px Overpass,sans-serif;color:var(--ink)}.u2covl i{width:16px;height:12px;border-radius:3px;opacity:.85;flex:none}
+@keyframes u2cfade{from{opacity:0}to{opacity:1}}
+image.cfade{animation:u2cfade 1.5s ease-in-out both}
+/* replay: one compact bar along the bottom, right above the status bar */
+body .simbar.u2rp2{left:0!important;right:0!important;bottom:calc(var(--stb0,6px) - 6px)!important;border-radius:18px 18px 0 0!important;padding:10px 12px 8px!important;box-shadow:0 -4px 16px rgba(0,0,0,.14)!important;border:0!important;z-index:38!important}
+body .simbar.u2rp2 .u2r2,body .simbar.u2rp2 #simt,body .simbar.u2rp2 #simp2,body .simbar.u2rp2 #simc,body .simbar.u2rp2 .u2tlg,body .simbar.u2rp2 .u2tt small{display:none!important}
+body .simbar.u2rp2 .sbh{gap:8px!important}
+body .simbar.u2rp2 #simp{width:40px!important;height:40px!important;border-radius:12px!important;background:#13242e!important;color:#fff!important;border:0!important;font-size:14px!important}
+body .simbar.u2rp2 .u2tt b{font-size:22px!important}
+.u2rpc{display:flex;gap:6px;flex:none}
+.u2chip{border:0;border-radius:10px;background:color-mix(in srgb,var(--ink,#13242e) 7%,transparent);color:var(--ink);font:700 12.5px Overpass,sans-serif;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.u2chip::after{content:" ▾";color:var(--mute,#8a959b)}
+body .simbar.u2rp2 #simx{border-radius:10px!important;padding:8px 12px!important;min-height:0!important;flex:none}
+body .simbar.u2rp2 .sbr{margin-top:6px!important}
+body .simbar.u2rp2 .u2tl{height:34px!important}
+body .simbar.u2rp2 .u2hist{height:20px!important}
+.u2rpop{position:fixed;z-index:60;background:var(--land,#fbfaf3);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:4px;display:flex;flex-direction:column;min-width:110px}
+.u2rpop button{border:0;background:none;text-align:left;font:700 14px Overpass,sans-serif;color:var(--ink);padding:10px 12px;border-radius:8px;cursor:pointer}
+.u2rpop button[aria-pressed=true]{color:#0b7285;background:color-mix(in srgb,#0b7285 10%,transparent)}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1614,7 +1635,8 @@ function liveRedraw(){if(!g||!vb)return;drawLive();const lg=g.querySelector('#lv
 // Replay: between the data ticks each glider glides smoothly along its recorded track (about 20 frames a second), with a short
 // line from the end of its drawn track to where it is now. The ticks still redraw tracks and labels.
 let SIMA=0,SIMAL=0;const SIMX={};
-function simAnim(ts){SIMA=0;if(!SIM||!SIMD||!g)return;SIMA=requestAnimationFrame(simAnim);if(!SIM.play||document.hidden||ts-SIMAL<48)return;if(typeof ptrs!=='undefined'&&ptrs.size)return;SIMAL=ts;simStep()}
+function simGap(){const busy=(typeof lpop!=='undefined'&&!lpop.hidden)||document.body.classList.contains('u2open')||document.body.classList.contains('u2card');return busy?400:matchMedia('(pointer:coarse)').matches?110:48}
+function simAnim(ts){SIMA=0;if(!SIM||!SIMD||!g)return;SIMA=requestAnimationFrame(simAnim);if(!SIM.play||document.hidden||ts-SIMAL<simGap())return;if(typeof ptrs!=='undefined'&&ptrs.size)return;SIMAL=ts;simStep()}
 function simAt(id,now){const v=SIMD&&SIMD[id];if(!v||v.src==='inreach'||!v.p||v.p.length<2)return null;const a=v.p;let i=SIMX[id];
  if(i==null||i>=a.length||a[i][0]>now){let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m][0]<=now)lo=m;else hi=m-1}i=lo}else while(i<a.length-1&&a[i+1][0]<=now)i++;
  SIMX[id]=i;if(a[i][0]>now||i>=a.length-1)return null;const p=a[i],q=a[i+1];if(q[0]-p[0]>120e3)return null;const f=(now-p[0])/(q[0]-p[0]);
@@ -1963,7 +1985,14 @@ var BASE=[];
 // put the wanted base pictures in order in their group, moving nothing that is already in place
 function baseSync(){const gb=svg.querySelector('#gbase');if(!gb)return;BASE.forEach((n,i)=>{if(gb.children[i]!==n)gb.insertBefore(n,gb.children[i]||null)});while(gb.children.length>BASE.length)gb.lastChild.remove()}
 var KEEPI={};function keepImg(I,extra){let im=KEEPI[I.href];if(im){delete KEEPI[I.href];for(const[k,v]of[['x',I.x],['y',I.y],['width',I.w],['height',I.h]])im.setAttribute(k,v);return im}return el('image',Object.assign({href:I.href,x:I.x,y:I.y,width:I.w,height:I.h,preserveAspectRatio:'none',class:'keep',style:'pointer-events:none'},extra||{}))}
-function drawSat(){if(!CL||!CIMG)return;BASE.push(keepImg(CIMG));
+// a new cloud time fades in over the previous picture (about 1.5 s) instead of jumping; only when the time changed, not on pan or zoom
+var CFP=null,CFT='',CFADE=null;
+function drawSat(){if(!CL||!CIMG)return;const nowp=performance.now();
+ if(CFP&&CIMG!==CFP&&CT&&CFT&&CT!==CFT&&CIMG.href!==CFP.href){CFADE={o:CFP,t:nowp}}
+ if(CIMG!==CFP){CFP=CIMG;CFT=CT}
+ if(CFADE&&nowp-CFADE.t<1600){const old=keepImg(CFADE.o);BASE.push(old);const im=keepImg(CIMG,{class:'keep cfade'});if(!im.classList.contains('cfade')&&!im.dataset.f){im.classList.add('cfade')}im.dataset.f='1';BASE.push(im);
+  clearTimeout(drawSat.t);drawSat.t=setTimeout(()=>{CFADE=null;im.classList.remove('cfade');old.remove();const i=BASE.indexOf(old);if(i>=0)BASE.splice(i,1)},1650)}
+ else BASE.push(keepImg(CIMG));
 }
 // the previous lightning stays until the new one is ready (each image knows where it belongs on the map)
 function drawLight(){boltPos();if(!lightOn())return;lightSoon();if(!LIMG)return;g.appendChild(keepImg(LIMG))}
@@ -2196,6 +2225,9 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
+
 
 
 
@@ -2867,15 +2899,16 @@ function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)re
   const c=new Array(n).fill(0);for(const id in SIMD){const seen=new Set();for(const q of SIMD[id].p||[]){const k=Math.floor((q[0]-lo)/st);if(k>=0&&k<n&&!seen.has(k)){seen.add(k);c[k]++}}}
   const m=Math.max(1,...c),cur=Math.floor((+sl.value-lo)/st);b.querySelector('.u2hist').innerHTML=c.map((v,i)=>`<span class="${i<=cur?'p':''}" style="height:${Math.round(v/m*100)}%"></span>`).join('');
   const f=x=>new Date(x).toLocaleTimeString('en-GB',{timeZone:CFG.tz,hour:'2-digit',minute:'2-digit'});const H=3600e3,o=(()=>{const d=new Date(lo);return 0})();ax.innerHTML=[0,1,2,3].map(i=>{const t=lo+(hi-lo)*i/3;return `<span>${f(Math.round(t/H)*H)}</span>`}).join('')}
- // pull the panel down to a single row (play · time · timeline · Live) or up for day, speed and the traffic histogram, like WeGlide;
- // remembered separately for portrait and landscape (landscape starts small)
- const gr=document.createElement('button');gr.className='u2tlg';gr.setAttribute('aria-label',T('Show or hide replay controls'));b.insertBefore(gr,b.firstChild);
- const ok_=()=>innerWidth>innerHeight&&innerHeight<600?'u2tlcL':'u2tlcP',getc=()=>{try{const v=localStorage.getItem(ok_());return v==null?ok_()==='u2tlcL':v==='1'}catch(e){return false}};
- const setc=(v,save)=>{b.classList.toggle('u2c',v);gr.setAttribute('aria-expanded',!v);if(save)try{localStorage.setItem(ok_(),v?'1':'0')}catch(e){}};
- setc(getc());addEventListener('resize',()=>setc(getc()));
- let gy=null;gr.addEventListener('pointerdown',e=>{gy=e.clientY;try{gr.setPointerCapture(e.pointerId)}catch(_){}});
- gr.addEventListener('pointerup',e=>{if(gy==null)return;const dy=e.clientY-gy;gy=null;setc(dy>15?true:dy<-15?false:!b.classList.contains('u2c'),true)});
- gr.addEventListener('click',e=>e.stopPropagation());
+ // one compact bar: play · time · day ▾ · speed ▾ · Live, then the timeline; the status bar is right below it
+ const chips=document.createElement('span');chips.className='u2rpc';chips.innerHTML='<button class="u2chip" id="u2rpd"></button><button class="u2chip" id="u2rps"></button>';
+ const lx=$('simx');sbh.insertBefore(chips,lx);
+ const pop=(btn,opts,cur,pick)=>{const o=document.querySelector('.u2rpop');if(o){const same=o.dataset.k===btn.id;o.remove();if(same)return}const m=document.createElement('div');m.className='u2rpop';m.dataset.k=btn.id;
+  m.innerHTML=opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v==cur}">${T(t)}</button>`).join('');document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(innerWidth-m.offsetWidth-8,r.left)+'px';m.style.bottom=(innerHeight-r.top+6)+'px';
+  for(const x of m.querySelectorAll('button'))x.onclick=e=>{e.stopPropagation();m.remove();pick(x.dataset.v)};setTimeout(()=>addEventListener('click',function cl(){m.remove();removeEventListener('click',cl)}),0)};
+ const chipUpd=()=>{$('u2rpd').textContent=T(SIM.day<0?'Yesterday':'Today');$('u2rps').textContent=SIM.speed+'×'};
+ $('u2rpd').onclick=e=>{e.stopPropagation();pop(e.currentTarget,[[-1,'Yesterday'],[0,'Today']],SIM.day,v=>{const b_=b.querySelector(`[data-day="${v}"]`);if(b_)b_.click();chipUpd()})};
+ $('u2rps').onclick=e=>{e.stopPropagation();pop(e.currentTarget,[[1,'1×'],[10,'10×'],[60,'60×']],SIM.speed,v=>{const b_=b.querySelector(`[data-sp="${v}"]`);if(b_)b_.click();chipUpd()})};
+ chipUpd();setInterval(chipUpd,1000);b.classList.add('u2rp2');
  new ResizeObserver(()=>{document.documentElement.style.setProperty('--u2tl',(b.offsetHeight||0)+'px');sizeUpd()}).observe(b);
  upd();setInterval(upd,1000);return true}
 if(SIM){document.body.classList.add('u2sim');const iv=setInterval(()=>{if(tlUI())clearInterval(iv)},300)}

@@ -419,3 +419,21 @@ body #u2st{left:0!important;right:0!important;bottom:0!important;border:0!import
 .u2lop .lrow{border:0!important;padding:6px 0!important}
 .u2lrw .tg{flex:none}
 .u2covl{display:grid;grid-template-columns:1fr;gap:4px;margin:6px 0}.u2covl span{display:flex;align-items:center;gap:8px;font:600 12.5px Overpass,sans-serif;color:var(--ink)}.u2covl i{width:16px;height:12px;border-radius:3px;opacity:.85;flex:none}
+@keyframes u2cfade{from{opacity:0}to{opacity:1}}
+image.cfade{animation:u2cfade 1.5s ease-in-out both}
+/* replay: one compact bar along the bottom, right above the status bar */
+body .simbar.u2rp2{left:0!important;right:0!important;bottom:calc(var(--stb0,6px) - 6px)!important;border-radius:18px 18px 0 0!important;padding:10px 12px 8px!important;box-shadow:0 -4px 16px rgba(0,0,0,.14)!important;border:0!important;z-index:38!important}
+body .simbar.u2rp2 .u2r2,body .simbar.u2rp2 #simt,body .simbar.u2rp2 #simp2,body .simbar.u2rp2 #simc,body .simbar.u2rp2 .u2tlg,body .simbar.u2rp2 .u2tt small{display:none!important}
+body .simbar.u2rp2 .sbh{gap:8px!important}
+body .simbar.u2rp2 #simp{width:40px!important;height:40px!important;border-radius:12px!important;background:#13242e!important;color:#fff!important;border:0!important;font-size:14px!important}
+body .simbar.u2rp2 .u2tt b{font-size:22px!important}
+.u2rpc{display:flex;gap:6px;flex:none}
+.u2chip{border:0;border-radius:10px;background:color-mix(in srgb,var(--ink,#13242e) 7%,transparent);color:var(--ink);font:700 12.5px Overpass,sans-serif;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.u2chip::after{content:" ▾";color:var(--mute,#8a959b)}
+body .simbar.u2rp2 #simx{border-radius:10px!important;padding:8px 12px!important;min-height:0!important;flex:none}
+body .simbar.u2rp2 .sbr{margin-top:6px!important}
+body .simbar.u2rp2 .u2tl{height:34px!important}
+body .simbar.u2rp2 .u2hist{height:20px!important}
+.u2rpop{position:fixed;z-index:60;background:var(--land,#fbfaf3);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:4px;display:flex;flex-direction:column;min-width:110px}
+.u2rpop button{border:0;background:none;text-align:left;font:700 14px Overpass,sans-serif;color:var(--ink);padding:10px 12px;border-radius:8px;cursor:pointer}
+.u2rpop button[aria-pressed=true]{color:#0b7285;background:color-mix(in srgb,#0b7285 10%,transparent)}
