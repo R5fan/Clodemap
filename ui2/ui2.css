@@ -402,3 +402,6 @@ html:not(.terron):not([data-theme=dark]) .mapbox,html:not(.terron):not([data-the
 html.eu:not(.terron):not([data-theme=dark]) .mapbox,html.eu:not(.terron):not([data-theme=dark]) svg#map{background:#c9d3c2}
 .lpop.u2bs .u2vo .u2exp,.lpop .u2vo #u2fbx{margin-top:6px}
 .lpop.u2bs.u2vwm .u2tiles{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+/* status bar: its own flat bar along the bottom; the menus slide over it */
+body #u2st{left:0!important;right:0!important;bottom:0!important;border:0!important;border-radius:0!important;box-shadow:0 -1px 0 color-mix(in srgb,var(--ink,#13242e) 8%,transparent)!important;padding-bottom:env(safe-area-inset-bottom)!important;background:var(--land)!important}
+.lpop.u2bs{z-index:45!important}

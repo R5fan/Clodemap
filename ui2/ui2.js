@@ -126,7 +126,7 @@ function u2upd(){
   // never opens by itself (that would push cards and lists up): a fresh message shows in the one line instead
   const n=it.length,msg=window.STMSG&&Date.now()<STMSG.until,open=STOPEN;
   if(!st._dr){st._dr=1;lpDrag(st,false)}
-  {const sl=$('u2stslot');if(sl&&!lpop.hidden&&st.parentNode!==sl)sl.appendChild(st)}
+  if(st.parentNode!==mb)mb.appendChild(st);
   {const sh_=`<i class="u2hd u2sthd" aria-hidden="true"></i><div class="u2st0"><button class="u2stt" aria-expanded="${open}">${ln}${msg&&!open?`<span class="u2stm">${esc(STMSG.txt)}</span>`:n&&!open?`<b class="u2stn">+${n}</b>`:''}${n?'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>':''}</button>${sfb}</div>`+(open&&n?`<div class="u2str">${it.join('')}</div>`:'');if(st._h!==sh_){st._h=sh_;st.innerHTML=sh_}}}
  st.hidden=document.body.classList.contains('u2fm');st.onclick=e=>{if(e.target.closest('.u2stsf')){e.stopPropagation();if(window.SAFLIST)SAFLIST()}else if(e.target.closest('.u2stt')){e.stopPropagation();STOPEN=!STOPEN;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}};
  const a=$('u2area'),s={set innerHTML(v){}};if(a)a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';let h='';
@@ -243,7 +243,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  else h+=defs.filter(d=>d[3]&&d[3]!=='map'&&d[3]!=='heat').map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Fields and map')}</b><small>${T('Green: arrive 500 m+ above the field · purple dashed: unverified pans')}</small></span></div>${subs.map()}</section>`;
  h+='</div>';
  const st0=$('u2bsb')?$('u2bsb').scrollTop:0;
- {const st_=$('u2st');if(st_&&lpop.contains(st_))mb.appendChild(st_)}lpop.innerHTML=h;lpop.classList.add('u2bs');{const st_=$('u2st'),sl=$('u2stslot');if(st_&&sl)sl.appendChild(st_)}lpop.classList.toggle('u2full',LPST===2);lpop.classList.toggle('u2vwm',LPMODE==='view');ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();if(LPMODE==='view'&&LPST)requestAnimationFrame(vwFit);
+ {const st_=$('u2st');if(st_&&lpop.contains(st_))mb.appendChild(st_)}lpop.innerHTML=h;lpop.classList.add('u2bs');lpop.classList.toggle('u2full',LPST===2);lpop.classList.toggle('u2vwm',LPMODE==='view');ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();if(LPMODE==='view'&&LPST)requestAnimationFrame(vwFit);
  if($('lpss')){$('lpss').value=ss.value;$('lpss').onchange=e=>{ss.value=e.target.value;ss.dispatchEvent(new Event('change'))}}
  $('lpx').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false)};
  if($('u2lpb'))$('u2lpb').onclick=e=>{e.stopPropagation();LPSUB=null;lpRender()};
@@ -328,13 +328,13 @@ function lpDrag(el,open){el.onpointerdown=e=>{if(!open&&LPST)return;   // the st
  // on the closed status bar: a short pull up or down shows or hides its extra lines; a longer pull up opens the layers
  // a finger on a button (Done) wobbles: only a clear pull counts as a drag there
  const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>(onB?28:8))mv=true;if(!mv)return;if(!open&&dy>-50)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
-  const h=Math.max(60,Math.min(mx,h0-dy));lpop.style.height=h+'px';
+  const h=Math.max(60,Math.min(LPMODE==='view'?LPHALF:mx,h0-dy));lpop.style.height=h+'px';if(LPMODE==='view')return;
   // a peek into the settings as soon as it is pulled above the buttons
   if(h>LPHALF+24&&LPST===1){LPST=2;LPFORCE=1;lpRender();LPFORCE=0}else if(h<=LPHALF+24&&LPST===2){LPST=1;LPFORCE=1;lpRender();LPFORCE=0}};
  const up=ev=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);lpop.style.transition='';
-  if(!mv){if(onB)return;if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}LPNOCLK=Date.now();
+  if(!mv){if(onB)return;if(!open)LPSET(1);else if(LPMODE!=='view')LPSET(LPST===2?1:2);return}LPNOCLK=Date.now();
   if(!LPST){const dy=ev.clientY-y0,want=dy<0;if(want!==STOPEN){STOPEN=want;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}return}const h=lpop.offsetHeight;
-  if(h<LPHALF*.6)LPSET(0);else if(h<LPHALF+40)LPSET(1);else LPSET(2,true)};
+  if(h<LPHALF*.6)LPSET(0);else if(LPMODE==='view'){LPSET(1);vwFit()}else if(h<LPHALF+40)LPSET(1);else LPSET(2,true)};
  addEventListener('pointermove',mvf);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
 function lpBar(){lpStb()}
 function lpStb(){const st=$('u2st'),b=$('u2lbar');const h=(st&&!st.hidden?st.offsetHeight+6:0),hb=(b&&!b.hidden?b.offsetHeight+6:0);for(const e_ of [mb,document.documentElement]){e_.style.setProperty('--stb0',h+'px');e_.style.setProperty('--stb',(h+hb)+'px')}}

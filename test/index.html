@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211131532';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1781"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211132214';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1781"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -843,6 +844,9 @@ html:not(.terron):not([data-theme=dark]) .mapbox,html:not(.terron):not([data-the
 html.eu:not(.terron):not([data-theme=dark]) .mapbox,html.eu:not(.terron):not([data-theme=dark]) svg#map{background:#c9d3c2}
 .lpop.u2bs .u2vo .u2exp,.lpop .u2vo #u2fbx{margin-top:6px}
 .lpop.u2bs.u2vwm .u2tiles{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+/* status bar: its own flat bar along the bottom; the menus slide over it */
+body #u2st{left:0!important;right:0!important;bottom:0!important;border:0!important;border-radius:0!important;box-shadow:0 -1px 0 color-mix(in srgb,var(--ink,#13242e) 8%,transparent)!important;padding-bottom:env(safe-area-inset-bottom)!important;background:var(--land)!important}
+.lpop.u2bs{z-index:45!important}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -2414,6 +2418,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -2543,7 +2548,7 @@ function u2upd(){
   // never opens by itself (that would push cards and lists up): a fresh message shows in the one line instead
   const n=it.length,msg=window.STMSG&&Date.now()<STMSG.until,open=STOPEN;
   if(!st._dr){st._dr=1;lpDrag(st,false)}
-  {const sl=$('u2stslot');if(sl&&!lpop.hidden&&st.parentNode!==sl)sl.appendChild(st)}
+  if(st.parentNode!==mb)mb.appendChild(st);
   {const sh_=`<i class="u2hd u2sthd" aria-hidden="true"></i><div class="u2st0"><button class="u2stt" aria-expanded="${open}">${ln}${msg&&!open?`<span class="u2stm">${esc(STMSG.txt)}</span>`:n&&!open?`<b class="u2stn">+${n}</b>`:''}${n?'<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(open?'m6 9 6 6 6-6':'m6 15 6-6 6 6')+'"/></svg>':''}</button>${sfb}</div>`+(open&&n?`<div class="u2str">${it.join('')}</div>`:'');if(st._h!==sh_){st._h=sh_;st.innerHTML=sh_}}}
  st.hidden=document.body.classList.contains('u2fm');st.onclick=e=>{if(e.target.closest('.u2stsf')){e.stopPropagation();if(window.SAFLIST)SAFLIST()}else if(e.target.closest('.u2stt')){e.stopPropagation();STOPEN=!STOPEN;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}};
  const a=$('u2area'),s={set innerHTML(v){}};if(a)a.querySelector('b').textContent=(CFG&&CFG.name)||'Glidar';let h='';
@@ -2660,7 +2665,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  else h+=defs.filter(d=>d[3]&&d[3]!=='map'&&d[3]!=='heat').map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Fields and map')}</b><small>${T('Green: arrive 500 m+ above the field · purple dashed: unverified pans')}</small></span></div>${subs.map()}</section>`;
  h+='</div>';
  const st0=$('u2bsb')?$('u2bsb').scrollTop:0;
- {const st_=$('u2st');if(st_&&lpop.contains(st_))mb.appendChild(st_)}lpop.innerHTML=h;lpop.classList.add('u2bs');{const st_=$('u2st'),sl=$('u2stslot');if(st_&&sl)sl.appendChild(st_)}lpop.classList.toggle('u2full',LPST===2);lpop.classList.toggle('u2vwm',LPMODE==='view');ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();if(LPMODE==='view'&&LPST)requestAnimationFrame(vwFit);
+ {const st_=$('u2st');if(st_&&lpop.contains(st_))mb.appendChild(st_)}lpop.innerHTML=h;lpop.classList.add('u2bs');lpop.classList.toggle('u2full',LPST===2);lpop.classList.toggle('u2vwm',LPMODE==='view');ASX=$('u2asx');if(ASX)asRender(ASX);if($('u2fbx')&&fbar){$('u2fbx').appendChild(fbar)}if($('u2bsb'))$('u2bsb').scrollTop=st0;lpBind();if(LPMODE==='view'&&LPST)requestAnimationFrame(vwFit);
  if($('lpss')){$('lpss').value=ss.value;$('lpss').onchange=e=>{ss.value=e.target.value;ss.dispatchEvent(new Event('change'))}}
  $('lpx').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false)};
  if($('u2lpb'))$('u2lpb').onclick=e=>{e.stopPropagation();LPSUB=null;lpRender()};
@@ -2745,13 +2750,13 @@ function lpDrag(el,open){el.onpointerdown=e=>{if(!open&&LPST)return;   // the st
  // on the closed status bar: a short pull up or down shows or hides its extra lines; a longer pull up opens the layers
  // a finger on a button (Done) wobbles: only a clear pull counts as a drag there
  const mvf=ev=>{const dy=ev.clientY-y0;if(Math.abs(dy)>(onB?28:8))mv=true;if(!mv)return;if(!open&&dy>-50)return;if(!open&&!LPST)LPSET(1,true);lpop.style.transition='none';
-  const h=Math.max(60,Math.min(mx,h0-dy));lpop.style.height=h+'px';
+  const h=Math.max(60,Math.min(LPMODE==='view'?LPHALF:mx,h0-dy));lpop.style.height=h+'px';if(LPMODE==='view')return;
   // a peek into the settings as soon as it is pulled above the buttons
   if(h>LPHALF+24&&LPST===1){LPST=2;LPFORCE=1;lpRender();LPFORCE=0}else if(h<=LPHALF+24&&LPST===2){LPST=1;LPFORCE=1;lpRender();LPFORCE=0}};
  const up=ev=>{removeEventListener('pointermove',mvf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);lpop.style.transition='';
-  if(!mv){if(onB)return;if(!open)LPSET(1);else LPSET(LPST===2?1:2);return}LPNOCLK=Date.now();
+  if(!mv){if(onB)return;if(!open)LPSET(1);else if(LPMODE!=='view')LPSET(LPST===2?1:2);return}LPNOCLK=Date.now();
   if(!LPST){const dy=ev.clientY-y0,want=dy<0;if(want!==STOPEN){STOPEN=want;try{localStorage.setItem('stopen',STOPEN?'1':'0')}catch(_){}if(window.STMSG)STMSG.until=0;u2upd()}return}const h=lpop.offsetHeight;
-  if(h<LPHALF*.6)LPSET(0);else if(h<LPHALF+40)LPSET(1);else LPSET(2,true)};
+  if(h<LPHALF*.6)LPSET(0);else if(LPMODE==='view'){LPSET(1);vwFit()}else if(h<LPHALF+40)LPSET(1);else LPSET(2,true)};
  addEventListener('pointermove',mvf);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
 function lpBar(){lpStb()}
 function lpStb(){const st=$('u2st'),b=$('u2lbar');const h=(st&&!st.hidden?st.offsetHeight+6:0),hb=(b&&!b.hidden?b.offsetHeight+6:0);for(const e_ of [mb,document.documentElement]){e_.style.setProperty('--stb0',h+'px');e_.style.setProperty('--stb',(h+hb)+'px')}}
