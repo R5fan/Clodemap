@@ -364,3 +364,8 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 #tlc li.picked .rw b{color:var(--pc)}
 #tlc .ntk{font:700 12px Overpass,sans-serif;color:var(--mute,#5c6b73);white-space:nowrap}
 #tlc .chip.only[aria-pressed=false]{background:none!important;color:#0e7c86!important}
+#tlc .tls{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+#tlc .tls button{border:1px solid var(--line);background:none;border-radius:10px;padding:2px 8px;font:700 11.5px Overpass,sans-serif;color:var(--mute,#5c6b73);cursor:pointer}
+#tlc .tls button[aria-pressed=true]{background:#0e7c86;border-color:#0e7c86;color:#fff}
+#tlc .nv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+#tlc .nv small{font:700 11px Overpass,sans-serif;color:var(--mute,#5c6b73)}
