@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211121734';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1779"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211122335';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1779"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,23 +201,6 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -861,7 +844,7 @@ let SVS=null;const SVM=()=>SVS||(SVS=(()=>{const b=MB0.getBoundingClientRect(),w
 try{const ro_=new ResizeObserver(()=>{SVS=null});ro_.observe(svg);ro_.observe(MB0)}catch(e){}addEventListener('resize',()=>{SVS=null});addEventListener('scroll',()=>{SVS=null},true);
 
 const SITES={
- veronica:{name:'Namibia',home:[-23.4334,18.2714],asTap:false,fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#cc5de8'},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#fab005'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#37b24d'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#1c7ed6'}],cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'North-east',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Webcam 1',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'Webcam 2',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'}]},{f:'Bitterwasser',la:-23.8647,lo:17.9967,src:'bitterwasser.com',url:'https://webcam.bitterwasser.com/',c:[{n:'Hangar, looking north',i:'https://webcam.bitterwasser.com/snapshot/Hangar_North.jpeg'},{n:'Hangar, looking west',i:'https://webcam.bitterwasser.com/snapshot/Hangar_West.jpeg'},{n:'Hangar, looking east',i:'https://webcam.bitterwasser.com/snapshot/Hangar_East.jpeg'},{n:'Palm Alley',i:'https://webcam.bitterwasser.com/snapshot/Palmalley.jpeg'}]},{f:'Kiripotib',la:-23.3284,lo:17.9464,src:'kiripotib-soaring.com',url:'https://kiripotib-soaring.com/service/webcams/',c:[{n:'Airfield, looking east',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera1.jpg'},{n:'Airfield, looking west',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera2.jpg'}]}],wclimb:2.5,tz:'Africa/Windhoek',marker:'Veronica',rings:true,afMinw:150,data:'../sites/veronica.json',
+ veronica:{name:'Namibia',home:[-23.4334,18.2714],asTap:false,fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#a78bfa'},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#e8590c'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2f9e44'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#2b3fbf'}],cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'North-east',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Webcam 1',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'Webcam 2',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'}]},{f:'Bitterwasser',la:-23.8647,lo:17.9967,src:'bitterwasser.com',url:'https://webcam.bitterwasser.com/',c:[{n:'Hangar, looking north',i:'https://webcam.bitterwasser.com/snapshot/Hangar_North.jpeg'},{n:'Hangar, looking west',i:'https://webcam.bitterwasser.com/snapshot/Hangar_West.jpeg'},{n:'Hangar, looking east',i:'https://webcam.bitterwasser.com/snapshot/Hangar_East.jpeg'},{n:'Palm Alley',i:'https://webcam.bitterwasser.com/snapshot/Palmalley.jpeg'}]},{f:'Kiripotib',la:-23.3284,lo:17.9464,src:'kiripotib-soaring.com',url:'https://kiripotib-soaring.com/service/webcams/',c:[{n:'Airfield, looking east',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera1.jpg'},{n:'Airfield, looking west',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera2.jpg'}]}],wclimb:2.5,tz:'Africa/Windhoek',marker:'Veronica',rings:true,afMinw:150,data:'../sites/veronica.json',
   near:()=>fit(-14,-22,14,6),rel:'of Veronica',hl:'Where thermals keep turning up around Veronica',
   heat:'Heatmap (selective: only climbs of at least 2.0 m/s and 300 m gain count): how often a glider passing within 1.5 km found a good climb (or, in Ground source view, a thermal starting from the ground below), compared with the average. Only shown where 3 or more flights passed in that time window.',
   how:"A climb is circling flight of at least 60 s with at least 80 m height gain, counted only after the engine stopped (detected with the logger's noise sensor). Flights from Kiripotib and Bitterwasser are included. Ground source: the wind is measured from how each glider's circles drift (median of all climbs within 45 min and 60 km), and each thermal is traced back down to the terrain using the climb rate plus 0.8 m/s glider sink. Climbs entered more than 2,500 m above ground are left out of the ground view. Typical shift is 1\u20133 km upwind; accuracy about 1 km. Climbs within 2.5 km of each other were grouped together, and a group counts as a hotspot when at least 7 flights, 3 pilots and 3 different days used it, so one pilot's habits or one busy day don't create a hotspot. The heatmap divides, for each 1 km square, the number of flights that climbed near it by the number that flew near it, smoothed and compared with the average for the whole area (about 7%). D-KJPL (two pilots) counts as one pilot. Time windows are by local clock time. Heights are GPS altitude MSL; Veronica is about 1,345 m. Times are local (UTC+2). With this many flights it's a pattern, not proof. Thermals drift downwind and depend on the day. Roads, towns and airfields come from the XCSoar Namibia map; airspace from your OpenSoar airspace file. Not for navigation.",
@@ -1068,7 +1051,7 @@ function tlOpen(v){const b=document.getElementById('tlc');b.hidden=!v;document.g
 const PICKC=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#f59f00','#0c8599','#d6336c','#5f3dc4'];
 let LPICK=new Map((()=>{try{return JSON.parse(localStorage.getItem('lvpick')||'[]')}catch(e){return[]}})()),LPONLY=(()=>{try{return localStorage.getItem('lvponly')==='1'}catch(e){return false}})();
 var LHIDE=(()=>{try{return localStorage.getItem('lhide')==='1'}catch(e){return false}})();
-const pickCol=id=>{const o=LD.find(x=>x.id===id),c=o?lcol(o):'#0e7c86';return /^#(ffffff|adb5bd)$/.test(c)?'#495057':c},pickSave=()=>{try{localStorage.setItem('lvpick',JSON.stringify([...LPICK]));localStorage.setItem('lvponly',LPONLY?'1':'0')}catch(e){}},
+const pickCol=id=>{const o=LD.find(x=>x.id===id);return o?lcol(o):'#0e7c86'},pickSave=()=>{try{localStorage.setItem('lvpick',JSON.stringify([...LPICK]));localStorage.setItem('lvponly',LPONLY?'1':'0')}catch(e){}},
  pickToggle=id=>{if(LPICK.has(id))LPICK.delete(id);else{const u=new Set(LPICK.values());let k=0;while(u.has(k))k++;LPICK.set(id,k)}if(!LPICK.size)LPONLY=false;pickSave()},
  onlyPick=o=>(!LPONLY||!LPICK.size||LPICK.has(o.id)||o.id===LSEL)&&!(LHIDE&&o.gone&&o.age>1800&&!LPICK.has(o.id)&&o.id!==LSEL&&!LFAV.has(o.id)),
  // not in the air yet today: on the ground, no take-off seen and no distance flown
@@ -1460,7 +1443,7 @@ document.getElementById('igcf').onchange=async e=>{const f=e.target.files[0];e.t
 // ---- Live OGN / FLARM traffic ----
 let LXP=false,LDEL=false,LV=false,LD=[],LTS=0,LTI=null,LERR=false,LSEL=null,LFAIL=0;
 const unP=(x,y)=>[HOME[0]-y/S,HOME[1]+x/(K*S)];
-const GLD='M-1,-2.6L-12.5,-1.6L-12.6,-.9L-1,-.3ZM1,-2.6L12.5,-1.6L12.6,-.9L1,-.3ZM0,-8C1.3,-7.6 1.4,-4 1.1,-2L.45,7.5L-.45,7.5L-1.1,-2C-1.4,-4 -1.3,-7.6 0,-8ZM-3.6,6.6H3.6V7.6H-3.6Z',LVC={1:'#ffffff',2:'#868e96',6:'#adb5bd',7:'#adb5bd'},FAVC='#d6336c',VERC='#cc5de8';
+const LVC={1:'#0b7285',2:'#e67700',6:'#5c940d',7:'#5c940d'},FAVC='#d6336c',VERC='#a78bfa';
 const VERO=CFG.vero;
 const vKey=o=>(o.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),isVer=o=>vKey(o) in VERO,orig=o=>{const i=ORIG[o.id];return CFG.fields&&i!=null?CFG.fields[i]:null},lcol=o=>LFAV.has(o.id)?FAVC:orig(o)?orig(o).c:isVer(o)?VERC:(LVC[o.ty]||'#495057');
 // takeoff field per glider (colours): from the track server in live mode, from the day's tracks in replay
@@ -1578,7 +1561,7 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
   if(sel||pk){if(WXON())trk_(pts,{stroke:'#13242e','stroke-width':7,opacity:.35},false);trk_(pts,{stroke:'#fff','stroke-width':5},false);trk_(pts,{stroke:lcol(o),'stroke-width':2.6},true)}
   else{const span=Math.max(60e3,LTRK==='all'||fav?now-pts[0][0]:600e3),N=Math.min(10,pts.length-1),cl=lcol(o);
    for(let c=0;c<N;c++){const a=Math.floor(c*(pts.length-1)/N),b=Math.floor((c+1)*(pts.length-1)/N);if(b<=a)continue;const ch=pts.slice(a,b+1),age=now-ch[ch.length-1][0];
-    const op=(WXON()?0.3:0.06)+(WXON()?0.6:0.69)*Math.max(0,1-age/span);trk_(ch,{stroke:'#13242e','stroke-width':3.4,opacity:(op*.45).toFixed(2)},false);trk_(ch,{stroke:cl,'stroke-width':1.7,opacity:op.toFixed(2)},true)}}
+    const op=(WXON()?0.3:0.06)+(WXON()?0.6:0.69)*Math.max(0,1-age/span);if(WXON())trk_(ch,{stroke:'#13242e','stroke-width':3.4,opacity:(op*.45).toFixed(2)},false);trk_(ch,{stroke:cl,'stroke-width':1.7,opacity:op.toFixed(2)},true)}}
   if(sel&&LXP){const w=wgGet(o.id);if(w&&w.r&&w.d>=5){const q=w.r.map(p=>P(p[1],p[2]));gg.appendChild(el('path',{d:'M'+q.map(a=>a[0].toFixed(3)+','+a[1].toFixed(3)).join('L'),fill:'none',stroke:'#212529','stroke-width':1.8,'stroke-dasharray':'6 4','vector-effect':'non-scaling-stroke'}));
    q.forEach((a,i)=>gg.appendChild(el('circle',{cx:a[0],cy:a[1],r:1,'data-r':i==0||i==q.length-1?4:3,class:'dot',fill:i==0?'#2b8a3e':i==q.length-1?'#c92a2a':'#212529',stroke:'#fff','stroke-width':1,'vector-effect':'non-scaling-stroke'})))}}}
  // live thermals sit on top of the tracks (readable while someone circles in one) but under the gliders and their labels
@@ -1587,22 +1570,15 @@ function drawLive(){if(!LV)return;const gg=el('g',{id:'lvg'}),now=Date.now(),f=v
   if(SIM&&(sel||fav||LTRK!=='off'))gg.appendChild(el('path',{class:'lvlead','data-id':o.id,d:'M0,0',fill:'none',stroke:c,'stroke-width':sel?2.6:1.7,'vector-effect':'non-scaling-stroke','stroke-linecap':'round',opacity:sel?1:.7}));
   const ic=el('g',{class:'lv','data-id':o.id,'data-x':x,'data-y':y,'data-r':o.trk,'data-s':sel?1.4:LFAV.has(o.id)?1.35:1.2,opacity:old?.45:1,style:'cursor:pointer'});
   const d='M0,-7 L0,6 M-8,-1.5 L8,-1.5 M-2.6,5 L2.6,5';
-  if(pk)ic.appendChild(el('circle',{cx:0,cy:0,r:11,fill:c,opacity:.16}));   // a soft hint in the plane's colour
-  else if(sel)ic.appendChild(el('circle',{cx:0,cy:0,r:13,fill:c,opacity:.28}));
-  if(o.ty===1||!o.ty){
-   // slim glider (WeGlide-like) in the take-off field colour with a black outline
-   const sh=el('g',{transform:'scale(1.15)'});
-   sh.appendChild(el('path',{d:GLD,fill:'none',stroke:'#16191d','stroke-width':sel?1.6:1.4,'stroke-linejoin':'round'}));
-   sh.appendChild(el('path',{d:GLD,fill:c}));
-   ic.appendChild(sh)}
-  else{ic.appendChild(el('path',{d,stroke:'#fff','stroke-width':4.6,'stroke-linecap':'round',fill:'none'}));
-   ic.appendChild(el('path',{d,stroke:'#16191d','stroke-width':2.9,'stroke-linecap':'round',fill:'none'}));
-   ic.appendChild(el('path',{d,stroke:c,'stroke-width':1.6,'stroke-linecap':'round',fill:'none'}))}
-  ic.appendChild(el('circle',{cx:0,cy:0,r:12,fill:'transparent'}));
+  if(pk)ic.appendChild(el('circle',{cx:0,cy:0,r:9,fill:c,opacity:.16}));   // a soft hint in the plane's colour
+  else if(sel)ic.appendChild(el('circle',{cx:0,cy:0,r:11,fill:c,opacity:.28}));
+  ic.appendChild(el('path',{d,stroke:'#fff','stroke-width':sel?2.6:3,'stroke-linecap':'round',fill:'none'}));
+  ic.appendChild(el('path',{d,stroke:c,'stroke-width':1.4,'stroke-linecap':'round',fill:'none'}));
+  ic.appendChild(el('circle',{cx:0,cy:0,r:10,fill:'transparent'}));
   ic.addEventListener('click',e=>{e.stopPropagation();LSEL=o.id;draw();lvCard();srvSync()});
   gg.appendChild(ic);
   if(gnd&&!fav&&!sel&&!o.gone)continue;
-  const imp=fav||sel||(typeof isVer==='function'&&isVer(o)),t=el('text',{x,y,class:'lvl sc','data-dx':12,'data-dy':-9,'data-id':o.id});t.setAttribute('style',LFAV.has(o.id)?'fill:'+FAVC:isVer(o)?'fill:'+VERC:'');t.textContent=(o.cn&&!o.cn.startsWith('_')?o.cn+' ':'')+(o.gone?'lost '+agoTxt(o.age):Math.round(o.alt)+'m '+(o.vz>=0?'+':'')+o.vz.toFixed(1));t.dataset.full=t.textContent;if(o.cn&&!o.cn.startsWith('_'))t.dataset.short=o.cn;t.dataset.pr=sel?0:fav?1:isVer(o)?2:o.gone?5:old?4:3;t.dataset.vz=o.gone?-99:o.vz;gg.appendChild(t)}
+  const imp=fav||sel||(typeof isVer==='function'&&isVer(o)),t=el('text',{x,y,class:'lvl sc','data-dx':9,'data-dy':-7,'data-id':o.id});t.setAttribute('style',LFAV.has(o.id)?'fill:'+FAVC:isVer(o)?'fill:'+VERC:'');t.textContent=(o.cn&&!o.cn.startsWith('_')?o.cn+' ':'')+(o.gone?'lost '+agoTxt(o.age):Math.round(o.alt)+'m '+(o.vz>=0?'+':'')+o.vz.toFixed(1));t.dataset.full=t.textContent;if(o.cn&&!o.cn.startsWith('_'))t.dataset.short=o.cn;t.dataset.pr=sel?0:fav?1:isVer(o)?2:o.gone?5:old?4:3;t.dataset.vz=o.gone?-99:o.vz;gg.appendChild(t)}
  const old=g.querySelector('#lvg');if(old&&old!==gg){g.insertBefore(gg,old);old.remove()}else g.appendChild(gg);LVN++;placeLv();if(window.LTAVOID)LTAVOID()}
 // ---- WeGlide Free estimate (distance: start+5 TP+finish, start alt <= finish alt+1000 m; area bonus: FAI 0.3/km, O&R 0.2/km, closed within 1 km) ----
 const WGC={};
@@ -1862,21 +1838,9 @@ async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(coarse===undefin
  const cx=new Float64Array(W),cy=new Float64Array(H);for(let i=0;i<W;i++)cx[i]=tx(lo0+(i+.5)/W*(lo1-lo0));for(let j=0;j<H;j++)cy[j]=ty(la1+(j+.5)/H*(la0-la1));
  const E=new Float32Array(W*H);for(let j=0;j<H;j++){const Y=cy[j]-.5,ty0=Math.floor((Y+.5)/256),fy=Math.min(254.999,Math.max(0,Y-ty0*256)),py=Math.floor(fy),wy=fy-py;for(let i=0;i<W;i++){const Xp=cx[i]-.5,tx0=Math.floor((Xp+.5)/256),t=T[tx0+','+ty0];if(!t){E[j*W+i]=0;continue}const fx=Math.min(254.999,Math.max(0,Xp-tx0*256)),px=Math.floor(fx),wx=fx-px,q=py*256+px;E[j*W+i]=(t[q]*(1-wx)+t[q+1]*wx)*(1-wy)+(t[q+256]*(1-wx)+t[q+257]*wx)*wy}}
  {const K=[1,4,6,4,1],T2=new Float32Array(W*H);for(let pass=0;pass<2;pass++){const A=pass?T2:E,B=pass?E:T2;for(let j=0;j<H;j++)for(let i=0;i<W;i++){let a=0,w=0;for(let d=-2;d<=2;d++){const ii=pass?i:i+d,jj=pass?j+d:j;if(ii<0||jj<0||ii>=W||jj>=H)continue;const v=A[jj*W+ii];if(!v&&!A[j*W+i])continue;a+=v*K[d+2];w+=K[d+2]}B[j*W+i]=w?a/w:A[j*W+i]}}}
- // Namibia: natural colours under the relief shading, from a soft, low-detail copy of the cloud-free satellite photo
- // (red Kalahari sand, green where it is green), so white clouds stand out better than on the pale height colours
- let SC=null;if(!(CFG.home&&CFG.home[0]>35))try{const zc=Math.max(3,z-2),n=2**zc*256,txc=lo=>(lo+180)/360*n,tyc=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};
-  const A0=Math.floor(txc(lo0)/256),A1=Math.floor(txc(lo1)/256),B0=Math.floor(tyc(la1)/256),B1=Math.floor(tyc(la0)/256);
-  if((A1-A0+1)*(B1-B0+1)<=30){const mc=document.createElement('canvas');mc.width=(A1-A0+1)*256;mc.height=(B1-B0+1)*256;const mg=mc.getContext('2d');let got=0;
-   await Promise.all([...Array((A1-A0+1)*(B1-B0+1)).keys()].map(async k=>{const X=A0+k%(A1-A0+1),Y=B0+Math.floor(k/(A1-A0+1)),key=zc+'/'+Y+'/'+X;let pr=STC.get(key);
-    if(!pr){pr=new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${key}.jpg`});STC.set(key,pr)}
-    const im=await pr;if(im){mg.drawImage(im,(X-A0)*256,(Y-B0)*256);got++}else STC.delete(key)}));
-   if(id!==TREQ)return;if(got){const sc=document.createElement('canvas');sc.width=W;sc.height=H;const sg=sc.getContext('2d',{willReadFrequently:true}),sx0=txc(lo0)-A0*256,sw=txc(lo1)-txc(lo0);
-    for(let j=0;j<H;j++){const yy=tyc(la1+(j+.5)/H*(la0-la1))-B0*256;sg.drawImage(mc,sx0,Math.max(0,Math.floor(yy)),sw,1,0,j,W,1)}
-    const s2=document.createElement('canvas');s2.width=W;s2.height=H;const s2g=s2.getContext('2d',{willReadFrequently:true});s2g.filter=`blur(${Math.max(1.5,W/400)}px)`;s2g.drawImage(sc,0,0);SC=s2g.getImageData(0,0,W,H).data}}}catch(e){SC=null}
  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d'),img=ctx.createImageData(W,H),o=img.data,sx=bw*1000/W,sy=bh*1000/H,ex=Math.min(1.8,Math.max(1.2,Math.sqrt(sx/80)))*(coarse?.8:1),az=315*Math.PI/180,al=45*Math.PI/180;
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,h=E[k],l=E[k-(i>0)],r=E[k+(i<W-1)],u=E[k-(j>0)*W],d=E[k+(j<H-1)*W],dzx=(r-l)/(sx*((i>0)+(i<W-1)))*ex,dzy=(d-u)/(sy*((j>0)+(j<H-1)))*ex,
-  sl=Math.atan(Math.hypot(dzx,dzy)),asp=Math.atan2(dzy,-dzx),sh=Math.max(0,Math.cos(Math.PI/2-al)*Math.cos(sl)+Math.sin(Math.PI/2-al)*Math.sin(sl)*Math.cos(az-Math.PI/2-asp)),f=Math.max(.5,Math.min(1.12,1+1.1*(sh-.707)));let col=tCol(h);
-  if(SC&&h>-20){const q=k*4,a=.6,L=(SC[q]+SC[q+1]+SC[q+2])/3,ch=i=>Math.min(255,(SC[q+i]*.8+L*.2)*1.16+10);col=[col[0]*(1-a)+ch(0)*a,col[1]*(1-a)+ch(1)*a,col[2]*(1-a)+ch(2)*a]}
+  sl=Math.atan(Math.hypot(dzx,dzy)),asp=Math.atan2(dzy,-dzx),sh=Math.max(0,Math.cos(Math.PI/2-al)*Math.cos(sl)+Math.sin(Math.PI/2-al)*Math.sin(sl)*Math.cos(az-Math.PI/2-asp)),f=Math.max(.5,Math.min(1.12,1+1.1*(sh-.707))),col=tCol(h);
   o[k*4]=Math.min(255,col[0]*f);o[k*4+1]=Math.min(255,col[1]*f);o[k*4+2]=Math.min(255,col[2]*f);o[k*4+3]=255}
  ctx.putImageData(img,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(id!==TREQ||!bl)return;const NI={href:URL.createObjectURL(bl),x:bx,y:by,w:bw,h:bh,miss,sty:TSTY,coarse:!!coarse,ppu:c.width/bw};trcAdd(NI);if(coarse)TOV=NI;else TIMG=NI;if(!coarse){if(!miss)window.TMISSN=0;else if((window.TMISSN=(window.TMISSN||0)+1)<=3)setTimeout(terrSoon,15000*window.TMISSN)}
  {const pre=new Image();pre.src=NI.href;await pre.decode().catch(()=>{})}const ti=svg.querySelector(coarse?'image.terr0':'image.terr:not(.terr0):not(.terrb)');if(ti){ti.setAttribute('href',NI.href);for(const[k,v]of[['x',bx],['y',by],['width',bw],['height',bh]])ti.setAttribute(k,v)}else draw()}
@@ -2157,23 +2121,6 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
