@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211122335';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1779"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211124509';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1780"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,16 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -798,10 +808,38 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 #tlc .tls button[aria-pressed=true]{background:#0e7c86;border-color:#0e7c86;color:#fff}
 #tlc .nv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
 #tlc .nv small{font:700 11px Overpass,sans-serif;color:var(--mute,#5c6b73)}
+/* views: picture buttons for the background layers, then the overlays on top */
+.u2bs .u2vw{grid-column:1/-1;padding:2px 0 0}
+.u2vws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.u2vwb{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:3/4;background:#ccc;box-shadow:0 1px 3px rgba(0,0,0,.22);cursor:pointer;outline:2px solid transparent;outline-offset:2px;transition:transform .12s}
+.u2vwb:active{transform:scale(.95)}
+.u2vwb img{width:100%;height:100%;object-fit:cover;display:block}
+.u2vwb span{position:absolute;left:0;right:0;bottom:0;padding:14px 2px 5px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font:700 11.5px Overpass,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u2vwb.on{outline:3px solid #0b7285}
+.u2vwb.on::after{content:'✓';position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#0b7285;color:#fff;font:700 11px/18px sans-serif;text-align:center}
+.u2vwb[disabled]{cursor:default;box-shadow:none}.u2vwb[disabled] img{filter:grayscale(1) brightness(1.15);opacity:.45}
+.u2vwb[disabled] span{background:none;color:#5c6b73;bottom:auto;top:6px;padding:0 2px}
+.u2vwb em{position:absolute;left:3px;right:3px;top:50%;transform:translateY(-50%);font:600 9.5px/1.2 Overpass,sans-serif;font-style:normal;color:#5c6b73;text-align:center}
+.u2vo{margin:8px 0 2px;padding:8px 10px;border:1px solid var(--line,#e5e1d6);border-radius:12px;background:var(--card,#fff)}
+.u2vo .lrow{padding:6px 0 0;border:0}
+.u2vol{font:600 12px Overpass,sans-serif;color:var(--mute,#5c6b73);margin-bottom:6px}
+.u2toph{margin:10px 0 2px;font:700 11px Overpass,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#868e96)}
+.u2stvw{margin-left:auto;font:700 11px Overpass,sans-serif;color:#0b7285;background:color-mix(in srgb,#0b7285 12%,transparent);border-radius:9px;padding:2px 8px;white-space:nowrap}
+.lpop .u2vo .sg3{flex-direction:row!important;background:color-mix(in srgb,var(--ink,#13242e) 6%,transparent)!important;border:0!important;padding:3px!important;border-radius:10px!important}
+.lpop .u2vo .sg3 button{flex:1 1 0!important;width:auto!important;min-height:34px!important;border:0!important;border-radius:8px!important;justify-content:center!important;text-align:center!important;font-weight:700!important}
+.lpop .u2vo .sg3 button[aria-pressed=true]{background:var(--card,#fff)!important;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.lpop .u2vo .sg3 button[aria-pressed=true]::after{display:none}
+@media (orientation:portrait),(max-width:599px){.lpop.u2bs .u2tiles{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px 3px}}
+.lpop .u2tile span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:10.5px}
+@media (orientation:landscape) and (min-width:600px){.lpop.u2bs.u2full .u2vws{grid-template-columns:repeat(2,minmax(0,1fr))}.u2vwb{aspect-ratio:4/3}}
+.lpop .u2tile span{max-width:none!important;margin:0 -8px;overflow:visible}
+.lpop .u2tile span{text-overflow:clip!important}
+#fabV{display:grid!important}
+@media (orientation:landscape) and (max-height:600px){.u2vwb{aspect-ratio:2/1}}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
-<div class="top"><button id="menub" class="pill pbtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="fl">Menu</span></button><button id="site" class="pill" aria-haspopup="true" aria-expanded="false" aria-label="Choose site"><b hidden>Glidar TEST</b><span id="siten" hidden></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="fl">Area</span></button><div id="smenu" class="menu" hidden></div><div class="toasts"><div id="gpsinfo" class="gpsinfo" hidden></div><div id="asinfo" class="gpsinfo asinfo" hidden></div></div><button id="fsb" class="pill pbtn" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fso" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg><span class="fl">Full</span></button><button id="stat" class="pill stat2" hidden aria-label="Open settings"></button><button id="info" hidden></button></div><div class="fabs"><button id="fabL" class="fab" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="fabG" class="fab" aria-label="My location" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path class="gnav" d="M12 2.5 19.5 21 12 16.8 4.5 21z"/></svg><span class="fl">GPS</span></button><button id="fabY" class="fab" aria-label="Layers" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg><span class="fl">Layers</span></button><button id="fabH" class="fab" aria-label="Thermal heatmap" aria-pressed="true"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M3 4.5h18" stroke="#e8562a"/><path d="M5 8.5h14" stroke="#ef7a2c"/><path d="M7.5 12.5h9" stroke="#f2b13c"/><path d="M9.5 16.3h5.5" stroke="#5f8fe0"/><path d="M11 19.8h2.5" stroke="#3d6fd1"/></svg><span class="fl">Thermals</span></button><div id="lpop" class="menu lpop" hidden></div><button id="fabT" class="fab" aria-label="Traffic list" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.2l.9 1.7 1.8.3-1.3 1.2.3 1.8L4 9.3l-1.6.9.3-1.8-1.3-1.2 1.8-.3z" fill="currentColor" stroke="none"/><circle cx="4.2" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.2" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg><span class="fl">Traffic</span></button><button id="fabR" class="fab" aria-label="Replay" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button id="zi2" class="fab zb" aria-label="Zoom in">+</button><button id="zo2" class="fab zb" aria-label="Zoom out">−</button></div>
+<div class="top"><button id="menub" class="pill pbtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="fl">Menu</span></button><button id="site" class="pill" aria-haspopup="true" aria-expanded="false" aria-label="Choose site"><b hidden>Glidar TEST</b><span id="siten" hidden></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="fl">Area</span></button><div id="smenu" class="menu" hidden></div><div class="toasts"><div id="gpsinfo" class="gpsinfo" hidden></div><div id="asinfo" class="gpsinfo asinfo" hidden></div></div><button id="fsb" class="pill pbtn" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fsi" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fso" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg><span class="fl">Full</span></button><button id="stat" class="pill stat2" hidden aria-label="Open settings"></button><button id="info" hidden></button></div><div class="fabs"><button id="fabL" class="fab" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="fabG" class="fab" aria-label="My location" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path class="gnav" d="M12 2.5 19.5 21 12 16.8 4.5 21z"/></svg><span class="fl">GPS</span></button><button id="fabV" class="fab" aria-label="View" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span class="fl">View</span></button><button id="fabY" class="fab" aria-label="Layers" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg><span class="fl">Layers</span></button><button id="fabH" class="fab" aria-label="Thermal heatmap" aria-pressed="true"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M3 4.5h18" stroke="#e8562a"/><path d="M5 8.5h14" stroke="#ef7a2c"/><path d="M7.5 12.5h9" stroke="#f2b13c"/><path d="M9.5 16.3h5.5" stroke="#5f8fe0"/><path d="M11 19.8h2.5" stroke="#3d6fd1"/></svg><span class="fl">Thermals</span></button><div id="lpop" class="menu lpop" hidden></div><button id="fabT" class="fab" aria-label="Traffic list" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.2l.9 1.7 1.8.3-1.3 1.2.3 1.8L4 9.3l-1.6.9.3-1.8-1.3-1.2 1.8-.3z" fill="currentColor" stroke="none"/><circle cx="4.2" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.2" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg><span class="fl">Traffic</span></button><button id="fabR" class="fab" aria-label="Replay" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button id="zi2" class="fab zb" aria-label="Zoom in">+</button><button id="zo2" class="fab zb" aria-label="Zoom out">−</button></div>
 <div class="ctrl" hidden><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="gps" aria-pressed="false" aria-label="GPS">GPS</button><button id="fol" aria-pressed="true" aria-label="Follow">⌖</button><button id="igcb" aria-label="Load IGC file">IGC</button><button id="liveb" aria-pressed="false" aria-label="Live OGN traffic">Live</button><button id="satb" aria-pressed="false" aria-label="Satellite clouds">Sat</button></div><input type="file" id="igcf" hidden><div id="wpc" hidden></div><div id="tlc" hidden></div><div id="lvc" hidden></div>
 <div class="bot">
 <div id="det" class="card" hidden></div>
@@ -2063,7 +2101,7 @@ function lpRender(){const RF=(D&&D.ref)||{},row=(k,on,l,sub)=>`<div class="lrow"
   lpRender();if(!lsh.hidden)lshRender()}}
 document.body.appendChild(lpop);
 const lpOpen=v=>{if(window.LPSET)return LPSET(v?Math.max(1,window.LPST_?LPST_():1):0);lpop.hidden=!v;if(v&&typeof wndPanel==='function')wndPanel(false);let bg=$('lpopbg');if(v&&!bg){bg=document.createElement('div');bg.id='lpopbg';document.body.appendChild(bg)}if(bg)bg.hidden=!v;$('dlay').setAttribute('aria-expanded',v);fabY.setAttribute('aria-expanded',v);if(v){lshOpen(false);menuOpen(false);{const r=fabY.getBoundingClientRect();lpop.style.top=r.top+'px';lpop.style.right=(innerWidth-r.left+8)+'px'}lpRender()}};
-fabY.onclick=e=>{e.stopPropagation();lpOpen(lpop.hidden)};document.addEventListener('click',e=>{if(e.target&&e.target.id==='lpopbg')lpOpen(false)});
+fabY.onclick=e=>{e.stopPropagation();if(!lpop.hidden&&window.LPMODE_&&LPMODE_()==='view'){LPSET(1,false,'layers');return}lpOpen(lpop.hidden)};document.addEventListener('click',e=>{if(e.target&&e.target.id==='lpopbg')lpOpen(false)});
 document.addEventListener('click',e=>{if(!lpop.hidden&&!lpop.contains(e.target)&&!(e.target.closest&&e.target.closest('#u2lbar,#fabY,#dlay'))&&!(typeof moved!=='undefined'&&moved))lpOpen(false)});
 // ---- short guided tour ----
 const TOUR=[["fabH", "Thermals: the heatmap shows where earlier flights found good climbs. Orange and red mean more often than average, blue less often. Tap to switch it off."], ["tsel", "Time of day: thermals move during the day. Pick a time window to see where they were in the morning, at midday or later."], ["wndb", "Wind: thermals drift downwind while they rise, so the map shifts the hotspots for your height. Tap to set the wind yourself or use the forecast."], ["fabY", "Layers: choose the base map (terrain, satellite or plain), airspace in a simplified view, the thermal forecast and outlanding fields with reach."], ["fabT", "Traffic: gliders nearby from OGN and FLARM, closest first. Star your friends to find them quickly."], ["stat", "Live traffic. Tap to replay today or yesterday with a time slider; tap ✕ to go back to live."], ["fabG", "GPS: shows where you are, with distance rings, your height and which outlanding fields you can reach. Tap again to follow, once more to stop."], ["menub", "Menu: live traffic, track length, Garmin inReach, your glider for final glide, theme and language."], ["site", "Switch region here, and find \"About this map\". For now only the Veronica and Keiheuvel (Benelux) regions are fully set up."], ["fsb", "Full screen hides the browser bars. On a phone you can also add Glidar to your home screen to open it as an app."]];
@@ -2121,6 +2159,16 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2475,6 +2523,7 @@ function u2upd(){
  if(typeof CL!=='undefined'&&CL&&!SIM&&typeof CT!=='undefined'&&CT){const a=(Date.now()-Date.parse(CT))/60e3;if(a>45)add(a>90?RED:ORG,T('Satellite image')+' '+Math.round(a)+'′ '+T('old'))}
  if(window.STMSG&&Date.now()<STMSG.until)add('#0e7c86',STMSG.txt);
  let sfb='';{const sf=window.SAFSUM&&SAFSUM();if(sf)sfb=`<button class="u2stsf${sf.n?'':' none'}">⚠ ${sf.n?sf.n:'0'}</button>`}
+ {const v=typeof VWCUR==='function'?VWCUR():null;sfb=`<span class="u2stvw">${T(v?VWN[v]:'Custom')}</span>`+sfb}
  let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=2)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=2)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)add('',dt,true);
  // always: one compact line with the live connections (OGN, the Glidar track server and its backup)
  {const col=a=>a==null||a>180?RED:a>75?ORG:'#2e7d32';let ln='';
@@ -2589,9 +2638,16 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  const tile=([k,on,l,sk,beta])=>{const [c,d]=IC[k];return `<div class="u2tw"><button class="u2tile" data-u2l="${k}" data-sk="${sk||''}" aria-pressed="${!!on}" style="--c:${c}"><i class="u2ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i><span>${T(l)}</span>${beta?'<em class="u2tb">β</em>':''}</button>${sk&&on?`<button class="u2tset" data-u2go="${sk}" style="--c:${c}" aria-label="${T('Settings')}: ${T(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>`:''}</div>`};
  const stat={lth:`${T('Last')} ${LTMAX} min`+(LTFADE?' · '+T('fading'):''),heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
  const sec=(k,on,l,sk)=>`<section class="u2sec${on?'':' u2off'}" id="u2sec-${sk}" style="--c:${IC[k][0]}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${on&&stat[sk]?`<small>${T(stat[sk])}</small>`:on?'':`<small>${T('Off')}</small>`}</span><button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div><div class="u2secb"${on?'':' inert'}>${subs[sk]()}</div></section>`;
- let hint='';try{if(!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
- let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${defs.map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
- if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${T('More settings')}</button>`;
+ let hint='';try{if(LPMODE!=='view'&&!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
+ const cv=VWCUR(),bgSeg=w=>{const b=VWBG();return `<div class="sg3" role="group" aria-label="${T('Background')}">${[['relief','Relief'],['photo','Photo'],['plain','Plain map']].map(([k,t])=>`<button data-u2vbg="${k}" data-vw="${w}" aria-pressed="${b===k}">${T(t)}</button>`).join('')}</div>`};
+ const vopt={map:()=>tg('vwcl',CM===1,'Clouds','Live from Meteosat, every 10 minutes')+(CM===1?tg('rain',RAIN,'Rain',RSRC==='sat'?'Weak in Namibia':''):'')+`<div class="u2vol" style="margin-top:8px">${T('Background')}</div>`+bgSeg('map'),
+  sat:()=>`<div class="u2vol">${T('Live Meteosat picture, ground included, every 10 minutes')}</div>`,
+  thermals:()=>`<div class="u2vol">${T('Heatmap of past climbs, with live thermals. No clouds.')}</div>`,
+  forecast:()=>`<div class="u2vol">${T('Convek thermal forecast on shaded relief')}</div>`};
+ const views=`<div class="u2vw"><div class="u2vws">${VWS.map(v=>{const off=v==='forecast'&&!FCOK();return `<button class="u2vwb${cv===v?' on':''}" data-u2vw="${v}" aria-pressed="${cv===v}"${off?' disabled':''}><img src="../sites/vw_${VWI[v]}.jpg" alt="" loading="lazy"><span>${T(VWN[v])}</span>${off?`<em>${T('Not available right now')}</em>`:''}</button>`}).join('')}</div>
+  <div class="u2vo">${cv?vopt[cv]():`<div class="u2vol">${T('Custom mix of layers. Tap a view to go back to one.')}</div>`}</div></div>`;
+ let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T(LPMODE==='view'?'View':'Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${LPMODE==='view'?views:defs.filter(d=>VWTOP.includes(d[0])).map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
+ if(LPMODE==='view'){}else if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${T('More settings')}</button>`;
  else h+=defs.filter(d=>d[3]&&d[3]!=='map').map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Fields and map')}</b><small>${T('Green: arrive 500 m+ above the field · purple dashed: unverified pans')}</small></span></div>${subs.map()}</section>`;
  h+='</div>';
  const st0=$('u2bsb')?$('u2bsb').scrollTop:0;
@@ -2606,6 +2662,8 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();try{localStorage.removeItem('tsatheat')}catch(_){}terrStyle(b.dataset.u2ts);lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2vw]'))b.onclick=async e=>{e.stopPropagation();await vwApply(b.dataset.u2vw);lpRender();u2upd()};
+ for(const b of lpop.querySelectorAll('[data-u2vbg]'))b.onclick=e=>{e.stopPropagation();try{localStorage.setItem('vwbg_'+b.dataset.vw,b.dataset.u2vbg)}catch(_){}vwBg(b.dataset.u2vbg);lpRender();u2upd()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
@@ -2616,6 +2674,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='terr')terrSet(!TERR);
   else if(k==='sat'){let last=1;try{last=+localStorage.getItem('cmlast')||1}catch(_){}if(CM>0||RAIN){try{localStorage.setItem('rainwas',RAIN?'1':'0')}catch(_){}if(RAIN)rainSet(false);await satSet(0)}else{await satSet(last);let w='0';try{w=localStorage.getItem('rainwas')||'0'}catch(_){}if(w==='1')rainSet(true)}}
   else if(k==='rain')rainSet(!RAIN);
+  else if(k==='vwcl'){const on=CM!==1;try{localStorage.setItem('vwcl',on?'1':'0')}catch(_){}if(!on&&RAIN)rainSet(false);await satSet(on?1:0)}
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
   else if(k==='lhide'){LHIDE=!LHIDE;try{localStorage.setItem('lhide',LHIDE?'1':'0')}catch(_){}draw()}
@@ -2624,21 +2683,41 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='trk'){if(LTRK==='off'){LTRK=ls.get('lvtrkl')||'10';let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}else{ls.set('lvtrkl',LTRK);try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false);LTRK='off'}ls.set('lvtrk',LTRK);draw();srvSync()}
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
+// ---- views: one tap sets the background layers that belong together; the overlays on top stay as they are ----
+const VWS=['sat','map','thermals','forecast'],VWN={map:'Map',sat:'Satellite',thermals:'Thermals',forecast:'Forecast'},VWI={map:'clouds',sat:'sat',thermals:'thermals',forecast:'forecast'};
+const VWTOP=['lth','trk','saf','as','wind','ol','rings'];
+// the Convek forecast is not available for Namibia at the moment
+function FCOK(){return !!CFG.convek&&!(CFG.home&&CFG.home[0]<0)}
+function VWBG(){return !TERR?'plain':TSTY==='sat'?'photo':'relief'}
+function VWCUR(){const h=!!L.heat,f=!!FCF;if(f&&!h&&CM===0)return 'forecast';if(f)return null;if(h)return CM===0?'thermals':null;return CM===3?'sat':CM<=1?'map':null}
+window.VWCUR=VWCUR;window.VWN=VWN;
+function vwBg(b){if(b==='plain'){if(TERR)terrSet(false)}else{const st=b==='photo'?'sat':'relief';if(TSTY!==st)terrStyle(st);else if(!TERR)terrSet(true)}}
+function vwHeat(v){if(!!L.heat===v)return;L.heat=v;const lb=document.querySelector('[data-l="heat"]');if(lb)lb.setAttribute('aria-pressed',v);try{localStorage.setItem('heat',v?'1':'0')}catch(_){}}
+async function vwApply(v){let bg='relief';try{bg=localStorage.getItem('vwbg_'+v)||'relief'}catch(_){}
+ try{localStorage.removeItem('tsatheat')}catch(_){}
+ if(v==='sat'){if(TERR)terrSet(false)}else vwBg(v==='map'?bg:'relief');
+ vwHeat(v==='thermals');if(v==='thermals'&&!LTH)ltSet(true);
+ if(v==='forecast'){if(!FCF){FCF='wstar_ms';if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}}else FCF='';
+ let cl=true;try{cl=localStorage.getItem('vwcl')!=='0'}catch(_){}
+ if((v!=='map'||!cl)&&RAIN)rainSet(false);
+ await satSet(v==='sat'?3:v==='map'&&cl?1:0);draw()}
 // ---- layer sheet: 0 closed (a small tab above the status bar), 1 half (tiles), 2 full (tiles and settings) ----
-let LPST=0;
+let LPST=0,LPMODE='layers';
 // [key, on, label, settings section, beta]
-function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','lth',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
+function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Live thermals','lth',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
  ['sat',CM>0||RAIN,'Clouds','sat'],['wind',WIND,'Wind','wind'],...(RF.as?[['as',L.as,'Airspace','as']]:[]),
  ['trk',LTRK!=='off','Tracks','trk'],['saf',SAF,'Safety','',1],['ol',L.ol,'Fields','map'],['rings',L.rings!==false,'Rings',''],['terr',TERR,'Terrain','terr']]}
 let LPHALF=300,LPLAST=null;
 // half open: exactly as tall as the buttons and the More settings button
-function lpFit(){if(LPST!==1||lpop.hidden)return;const a=$('u2bsh'),t=lpop.querySelector('.u2tiles'),m=$('u2bsm');if(!a||!t||!m)return;LPHALF=a.offsetHeight+t.offsetHeight+m.offsetHeight+26+(parseFloat(getComputedStyle(lpop).paddingBottom)||0);lpop.style.height=LPHALF+'px'}
-window.LPSET=function(v,keep){const was=LPST;LPST=v;if(!v)lpop.classList.remove('u2full');if(!v){const st_=$('u2st');if(st_&&st_.parentNode!==mb)mb.appendChild(st_)}lpop.hidden=!v;if(!keep)lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
- for(const id of ['dlay','fabY']){const b=$(id);if(b)b.setAttribute('aria-expanded',!!v)}
+function lpFit(){if(LPST!==1||lpop.hidden)return;const a=$('u2bsh'),t=lpop.querySelector('.u2tiles'),m=$('u2bsm');if(!a||!t||(!m&&LPMODE!=='view'))return;LPHALF=a.offsetHeight+t.offsetHeight+(m?m.offsetHeight:0)+26+(parseFloat(getComputedStyle(lpop).paddingBottom)||0);lpop.style.height=LPHALF+'px'}
+window.LPSET=function(v,keep,mode){const was=LPST;if(v&&mode)LPMODE=mode;else if(v&&!was)LPMODE='layers';if(LPMODE==='view'&&v===2)v=1;LPST=v;if(!v)lpop.classList.remove('u2full');if(!v){const st_=$('u2st');if(st_&&st_.parentNode!==mb)mb.appendChild(st_)}lpop.hidden=!v;if(!keep)lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
+ for(const id of ['dlay','fabY']){const b=$(id);if(b)b.setAttribute('aria-expanded',!!v&&LPMODE!=='view')}{const b=$('fabV');if(b)b.setAttribute('aria-expanded',!!v&&LPMODE==='view')}
  if(v){if(!was){if(typeof wndPanel==='function')wndPanel(false);if(typeof lshOpen==='function')lshOpen(false);if(typeof menuOpen==='function')menuOpen(false);if(sh.classList.contains('open'))setTab(TAB,false)}lpRender();if(v===1&&!keep)lpFit()}
  else if(was){try{localStorage.setItem('lphint','1')}catch(e){}}
  try{localStorage.setItem('lpst',v?'1':'0')}catch(e){}lpBar()};
-window.LPST_=()=>LPST;window.LPR=()=>lpRender();
+window.LPST_=()=>LPST;window.LPMODE_=()=>LPMODE;
+{const fv=$('fabV');if(fv)fv.onclick=e=>{e.stopPropagation();if(LPST&&LPMODE==='view')LPSET(0);else{LPSET(1,false,'view');lpRender();lpFit()}}}
+window.LPR=()=>lpRender();
 function lpGo(sk,already){if(!already&&LPST!==2)LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(!e||!b)return;const go=()=>{const b2=$('u2bsb'),e2=$('u2sec-'+sk);if(b2&&e2)b2.scrollTop+=e2.getBoundingClientRect().top-b2.getBoundingClientRect().top-6};go();clearTimeout(lpGo.t);lpGo.t=setTimeout(go,450);e.classList.remove('u2flash');void e.offsetWidth;e.classList.add('u2flash')}
 let LPJ=null,LPPEEK=null;
 function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventListener('click',()=>{const sk=t.dataset.sk;if(sk)LPLAST=sk;LPJ=t.getAttribute('aria-pressed')!=='true'&&sk?sk:null;

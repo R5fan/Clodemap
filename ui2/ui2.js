@@ -115,6 +115,7 @@ function u2upd(){
  if(typeof CL!=='undefined'&&CL&&!SIM&&typeof CT!=='undefined'&&CT){const a=(Date.now()-Date.parse(CT))/60e3;if(a>45)add(a>90?RED:ORG,T('Satellite image')+' '+Math.round(a)+'′ '+T('old'))}
  if(window.STMSG&&Date.now()<STMSG.until)add('#0e7c86',STMSG.txt);
  let sfb='';{const sf=window.SAFSUM&&SAFSUM();if(sf)sfb=`<button class="u2stsf${sf.n?'':' none'}">⚠ ${sf.n?sf.n:'0'}</button>`}
+ {const v=typeof VWCUR==='function'?VWCUR():null;sfb=`<span class="u2stvw">${T(v?VWN[v]:'Custom')}</span>`+sfb}
  let dt=dlTxt();if(!dt&&RAINLD&&RAIN){const sec=Math.round((Date.now()-RAINLD)/1000);if(sec>=2)dt=T('Loading rain…')+' '+sec+' s'}if(!dt&&typeof SATLD!=='undefined'&&SATLD&&CL){const sec=Math.round((Date.now()-SATLD)/1000);if(sec>=2)dt=T('Loading satellite image…')+' '+sec+' s'}if(dt)add('',dt,true);
  // always: one compact line with the live connections (OGN, the Glidar track server and its backup)
  {const col=a=>a==null||a>180?RED:a>75?ORG:'#2e7d32';let ln='';
@@ -229,9 +230,16 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  const tile=([k,on,l,sk,beta])=>{const [c,d]=IC[k];return `<div class="u2tw"><button class="u2tile" data-u2l="${k}" data-sk="${sk||''}" aria-pressed="${!!on}" style="--c:${c}"><i class="u2ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i><span>${T(l)}</span>${beta?'<em class="u2tb">β</em>':''}</button>${sk&&on?`<button class="u2tset" data-u2go="${sk}" style="--c:${c}" aria-label="${T('Settings')}: ${T(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>`:''}</div>`};
  const stat={lth:`${T('Last')} ${LTMAX} min`+(LTFADE?' · '+T('fading'):''),heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
  const sec=(k,on,l,sk)=>`<section class="u2sec${on?'':' u2off'}" id="u2sec-${sk}" style="--c:${IC[k][0]}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${on&&stat[sk]?`<small>${T(stat[sk])}</small>`:on?'':`<small>${T('Off')}</small>`}</span><button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div><div class="u2secb"${on?'':' inert'}>${subs[sk]()}</div></section>`;
- let hint='';try{if(!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
- let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T('Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${defs.map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
- if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${T('More settings')}</button>`;
+ let hint='';try{if(LPMODE!=='view'&&!localStorage.getItem('lphint'))hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
+ const cv=VWCUR(),bgSeg=w=>{const b=VWBG();return `<div class="sg3" role="group" aria-label="${T('Background')}">${[['relief','Relief'],['photo','Photo'],['plain','Plain map']].map(([k,t])=>`<button data-u2vbg="${k}" data-vw="${w}" aria-pressed="${b===k}">${T(t)}</button>`).join('')}</div>`};
+ const vopt={map:()=>tg('vwcl',CM===1,'Clouds','Live from Meteosat, every 10 minutes')+(CM===1?tg('rain',RAIN,'Rain',RSRC==='sat'?'Weak in Namibia':''):'')+`<div class="u2vol" style="margin-top:8px">${T('Background')}</div>`+bgSeg('map'),
+  sat:()=>`<div class="u2vol">${T('Live Meteosat picture, ground included, every 10 minutes')}</div>`,
+  thermals:()=>`<div class="u2vol">${T('Heatmap of past climbs, with live thermals. No clouds.')}</div>`,
+  forecast:()=>`<div class="u2vol">${T('Convek thermal forecast on shaded relief')}</div>`};
+ const views=`<div class="u2vw"><div class="u2vws">${VWS.map(v=>{const off=v==='forecast'&&!FCOK();return `<button class="u2vwb${cv===v?' on':''}" data-u2vw="${v}" aria-pressed="${cv===v}"${off?' disabled':''}><img src="../sites/vw_${VWI[v]}.jpg" alt="" loading="lazy"><span>${T(VWN[v])}</span>${off?`<em>${T('Not available right now')}</em>`:''}</button>`}).join('')}</div>
+  <div class="u2vo">${cv?vopt[cv]():`<div class="u2vol">${T('Custom mix of layers. Tap a view to go back to one.')}</div>`}</div></div>`;
+ let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T(LPMODE==='view'?'View':'Map layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div><div class="u2tiles">${LPMODE==='view'?views:defs.filter(d=>VWTOP.includes(d[0])).map(tile).join('')}</div><div class="u2bsb" id="u2bsb">`;
+ if(LPMODE==='view'){}else if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${T('More settings')}</button>`;
  else h+=defs.filter(d=>d[3]&&d[3]!=='map').map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Fields and map')}</b><small>${T('Green: arrive 500 m+ above the field · purple dashed: unverified pans')}</small></span></div>${subs.map()}</section>`;
  h+='</div>';
  const st0=$('u2bsb')?$('u2bsb').scrollTop:0;
@@ -246,6 +254,8 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();try{localStorage.removeItem('tsatheat')}catch(_){}terrStyle(b.dataset.u2ts);lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2vw]'))b.onclick=async e=>{e.stopPropagation();await vwApply(b.dataset.u2vw);lpRender();u2upd()};
+ for(const b of lpop.querySelectorAll('[data-u2vbg]'))b.onclick=e=>{e.stopPropagation();try{localStorage.setItem('vwbg_'+b.dataset.vw,b.dataset.u2vbg)}catch(_){}vwBg(b.dataset.u2vbg);lpRender();u2upd()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-fct]'))b.onclick=e=>{e.stopPropagation();FCT=b.dataset.fct;draw();lpRender()};
@@ -256,6 +266,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='terr')terrSet(!TERR);
   else if(k==='sat'){let last=1;try{last=+localStorage.getItem('cmlast')||1}catch(_){}if(CM>0||RAIN){try{localStorage.setItem('rainwas',RAIN?'1':'0')}catch(_){}if(RAIN)rainSet(false);await satSet(0)}else{await satSet(last);let w='0';try{w=localStorage.getItem('rainwas')||'0'}catch(_){}if(w==='1')rainSet(true)}}
   else if(k==='rain')rainSet(!RAIN);
+  else if(k==='vwcl'){const on=CM!==1;try{localStorage.setItem('vwcl',on?'1':'0')}catch(_){}if(!on&&RAIN)rainSet(false);await satSet(on?1:0)}
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
   else if(k==='lhide'){LHIDE=!LHIDE;try{localStorage.setItem('lhide',LHIDE?'1':'0')}catch(_){}draw()}
@@ -264,21 +275,41 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='trk'){if(LTRK==='off'){LTRK=ls.get('lvtrkl')||'10';let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}else{ls.set('lvtrkl',LTRK);try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false);LTRK='off'}ls.set('lvtrk',LTRK);draw();srvSync()}
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
+// ---- views: one tap sets the background layers that belong together; the overlays on top stay as they are ----
+const VWS=['sat','map','thermals','forecast'],VWN={map:'Map',sat:'Satellite',thermals:'Thermals',forecast:'Forecast'},VWI={map:'clouds',sat:'sat',thermals:'thermals',forecast:'forecast'};
+const VWTOP=['lth','trk','saf','as','wind','ol','rings'];
+// the Convek forecast is not available for Namibia at the moment
+function FCOK(){return !!CFG.convek&&!(CFG.home&&CFG.home[0]<0)}
+function VWBG(){return !TERR?'plain':TSTY==='sat'?'photo':'relief'}
+function VWCUR(){const h=!!L.heat,f=!!FCF;if(f&&!h&&CM===0)return 'forecast';if(f)return null;if(h)return CM===0?'thermals':null;return CM===3?'sat':CM<=1?'map':null}
+window.VWCUR=VWCUR;window.VWN=VWN;
+function vwBg(b){if(b==='plain'){if(TERR)terrSet(false)}else{const st=b==='photo'?'sat':'relief';if(TSTY!==st)terrStyle(st);else if(!TERR)terrSet(true)}}
+function vwHeat(v){if(!!L.heat===v)return;L.heat=v;const lb=document.querySelector('[data-l="heat"]');if(lb)lb.setAttribute('aria-pressed',v);try{localStorage.setItem('heat',v?'1':'0')}catch(_){}}
+async function vwApply(v){let bg='relief';try{bg=localStorage.getItem('vwbg_'+v)||'relief'}catch(_){}
+ try{localStorage.removeItem('tsatheat')}catch(_){}
+ if(v==='sat'){if(TERR)terrSet(false)}else vwBg(v==='map'?bg:'relief');
+ vwHeat(v==='thermals');if(v==='thermals'&&!LTH)ltSet(true);
+ if(v==='forecast'){if(!FCF){FCF='wstar_ms';if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}}else FCF='';
+ let cl=true;try{cl=localStorage.getItem('vwcl')!=='0'}catch(_){}
+ if((v!=='map'||!cl)&&RAIN)rainSet(false);
+ await satSet(v==='sat'?3:v==='map'&&cl?1:0);draw()}
 // ---- layer sheet: 0 closed (a small tab above the status bar), 1 half (tiles), 2 full (tiles and settings) ----
-let LPST=0;
+let LPST=0,LPMODE='layers';
 // [key, on, label, settings section, beta]
-function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Thermals','lth',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
+function LPDEFS(){const RF=(D&&D.ref)||{};return [['lth',LTH,'Live thermals','lth',1],['heat',L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Forecast','fc']]:[]),
  ['sat',CM>0||RAIN,'Clouds','sat'],['wind',WIND,'Wind','wind'],...(RF.as?[['as',L.as,'Airspace','as']]:[]),
  ['trk',LTRK!=='off','Tracks','trk'],['saf',SAF,'Safety','',1],['ol',L.ol,'Fields','map'],['rings',L.rings!==false,'Rings',''],['terr',TERR,'Terrain','terr']]}
 let LPHALF=300,LPLAST=null;
 // half open: exactly as tall as the buttons and the More settings button
-function lpFit(){if(LPST!==1||lpop.hidden)return;const a=$('u2bsh'),t=lpop.querySelector('.u2tiles'),m=$('u2bsm');if(!a||!t||!m)return;LPHALF=a.offsetHeight+t.offsetHeight+m.offsetHeight+26+(parseFloat(getComputedStyle(lpop).paddingBottom)||0);lpop.style.height=LPHALF+'px'}
-window.LPSET=function(v,keep){const was=LPST;LPST=v;if(!v)lpop.classList.remove('u2full');if(!v){const st_=$('u2st');if(st_&&st_.parentNode!==mb)mb.appendChild(st_)}lpop.hidden=!v;if(!keep)lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
- for(const id of ['dlay','fabY']){const b=$(id);if(b)b.setAttribute('aria-expanded',!!v)}
+function lpFit(){if(LPST!==1||lpop.hidden)return;const a=$('u2bsh'),t=lpop.querySelector('.u2tiles'),m=$('u2bsm');if(!a||!t||(!m&&LPMODE!=='view'))return;LPHALF=a.offsetHeight+t.offsetHeight+(m?m.offsetHeight:0)+26+(parseFloat(getComputedStyle(lpop).paddingBottom)||0);lpop.style.height=LPHALF+'px'}
+window.LPSET=function(v,keep,mode){const was=LPST;if(v&&mode)LPMODE=mode;else if(v&&!was)LPMODE='layers';if(LPMODE==='view'&&v===2)v=1;LPST=v;if(!v)lpop.classList.remove('u2full');if(!v){const st_=$('u2st');if(st_&&st_.parentNode!==mb)mb.appendChild(st_)}lpop.hidden=!v;if(!keep)lpop.style.height='';document.body.classList.toggle('u2lsh',!!v);
+ for(const id of ['dlay','fabY']){const b=$(id);if(b)b.setAttribute('aria-expanded',!!v&&LPMODE!=='view')}{const b=$('fabV');if(b)b.setAttribute('aria-expanded',!!v&&LPMODE==='view')}
  if(v){if(!was){if(typeof wndPanel==='function')wndPanel(false);if(typeof lshOpen==='function')lshOpen(false);if(typeof menuOpen==='function')menuOpen(false);if(sh.classList.contains('open'))setTab(TAB,false)}lpRender();if(v===1&&!keep)lpFit()}
  else if(was){try{localStorage.setItem('lphint','1')}catch(e){}}
  try{localStorage.setItem('lpst',v?'1':'0')}catch(e){}lpBar()};
-window.LPST_=()=>LPST;window.LPR=()=>lpRender();
+window.LPST_=()=>LPST;window.LPMODE_=()=>LPMODE;
+{const fv=$('fabV');if(fv)fv.onclick=e=>{e.stopPropagation();if(LPST&&LPMODE==='view')LPSET(0);else{LPSET(1,false,'view');lpRender();lpFit()}}}
+window.LPR=()=>lpRender();
 function lpGo(sk,already){if(!already&&LPST!==2)LPSET(2);const e=$('u2sec-'+sk),b=$('u2bsb');if(!e||!b)return;const go=()=>{const b2=$('u2bsb'),e2=$('u2sec-'+sk);if(b2&&e2)b2.scrollTop+=e2.getBoundingClientRect().top-b2.getBoundingClientRect().top-6};go();clearTimeout(lpGo.t);lpGo.t=setTimeout(go,450);e.classList.remove('u2flash');void e.offsetWidth;e.classList.add('u2flash')}
 let LPJ=null,LPPEEK=null;
 function lpBind(){for(const t of lpop.querySelectorAll('.u2tile'))t.addEventListener('click',()=>{const sk=t.dataset.sk;if(sk)LPLAST=sk;LPJ=t.getAttribute('aria-pressed')!=='true'&&sk?sk:null;
