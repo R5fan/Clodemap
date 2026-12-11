@@ -494,3 +494,5 @@ body.u2card #lvc{z-index:42!important}
 #tlc .tfb{flex:1;border:0;border-radius:10px;padding:10px;font:800 13px Overpass,sans-serif;background:color-mix(in srgb,var(--ink,#13242e) 7%,transparent);color:var(--ink);cursor:pointer}
 #tlc .tfb.on{background:color-mix(in srgb,#0b7285 14%,transparent);color:#0b7285}#tlc .tfb.on[aria-pressed=true]{background:#0b7285;color:#fff}
 .u2rpop small{color:var(--mute,#8a959b);font-weight:600}
+#u2st .u2stonly{border:0;border-radius:9px;padding:3px 8px;background:#0b7285;color:#fff;font:700 11px Overpass,sans-serif;cursor:pointer;white-space:nowrap;margin-left:auto;flex:none}
+#u2st .u2stonly+.u2stvw{margin-left:6px}
