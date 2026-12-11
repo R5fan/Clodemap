@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211074947';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1778"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211075632';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1778"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -1167,14 +1168,17 @@ function draw(){layersSave();
  // the base map pictures are big: keep the same <image> elements across redraws, so the browser never decodes them again (that flashed)
  const tOld={};for(const im of svg.querySelectorAll('image.terr'))tOld[im.getAttribute('href')]=im;
  KEEPI={};for(const im of svg.querySelectorAll('image.keep'))KEEPI[im.getAttribute('href')]=im;
+ // base map and cloud pictures live in their own group that is never cleared: taking a big picture out of the page and
+ // putting it back made the browser draw it again (a flash), so only the rest of the map is rebuilt
+ let gb=svg.querySelector('#gbase');for(const ch of [...svg.childNodes])if(ch!==gb)ch.remove();if(!gb){gb=el('g',{id:'gbase'});svg.insertBefore(gb,svg.firstChild)}BASE=[];
  const tImg=(T_,cl)=>{let im=tOld[T_.href];if(im&&im.getAttribute('class')===cl){for(const[k,v]of[['x',T_.x],['y',T_.y],['width',T_.w],['height',T_.h]])im.setAttribute(k,v);delete tOld[T_.href];return im}return el('image',{href:T_.href,x:T_.x,y:T_.y,width:T_.w,height:T_.h,preserveAspectRatio:'none',class:cl,style:'pointer-events:none'})};
- svg.innerHTML='';g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR){const cov=e=>e&&e.x<=vb.x&&e.y<=vb.y&&e.x+e.w>=vb.x+vb.w&&e.y+e.h>=vb.y+vb.h;
+ g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR){const cov=e=>e&&e.x<=vb.x&&e.y<=vb.y&&e.x+e.w>=vb.x+vb.w&&e.y+e.h>=vb.y+vb.h;
   // zooming out faster than the new pictures load: an earlier, wider picture fills the edges meanwhile (no blank border)
-  if(!cov(TOV)){const u_=TRC.filter(e=>e.sty===TSTY&&e!==TOV&&e!==TIMG&&cov(e)).sort((a,b)=>b.ppu-a.ppu)[0];if(u_)g.appendChild(tImg(u_,'terr terrb'))}}
- if(TERR&&TOV)g.appendChild(tImg(TOV,'terr terr0'));if(TERR&&TIMG)g.appendChild(tImg(TIMG,'terr'));
+  if(!cov(TOV)){const u_=TRC.filter(e=>e.sty===TSTY&&e!==TOV&&e!==TIMG&&cov(e)).sort((a,b)=>b.ppu-a.ppu)[0];if(u_)BASE.push(tImg(u_,'terr terrb'))}}
+ if(TERR&&TOV)BASE.push(tImg(TOV,'terr terr0'));if(TERR&&TIMG)BASE.push(tImg(TIMG,'terr'));
  {const wd=waterD();if(wd&&TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',style:'image-rendering:optimizeSpeed'}))}}
- drawSat();
+ drawSat();baseSync();
  if(RAINDRAW)RAINDRAW();
  drawLight();
  if(WINDDRAW)WINDDRAW();
@@ -1769,9 +1773,9 @@ function photoOnly(im){try{const W0=im.naturalWidth||im.width,H0=im.naturalHeigh
 let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})(),TSTY=(()=>{try{return localStorage.getItem('tsty')||'relief'}catch(e){return'relief'}})();document.documentElement.classList.toggle('terron',TERR);let TIMG=null,TOV=null,TDEB=0,TREQ=0;const TCACHE=new Map(),STC=new Map(),TRC=[];
 // the last base map pictures (about 12): pictures still on screen are never dropped
 // zooming out faster than new base map pictures load: put an earlier, wider picture underneath at once (no blank border)
-function terrUnder(){if(!TERR||!g||!vb)return;const cov=e=>e&&e.x<=vb.x&&e.y<=vb.y&&e.x+e.w>=vb.x+vb.w&&e.y+e.h>=vb.y+vb.h;let el_=g.querySelector('image.terrb');
+function terrUnder(){const gb=svg.querySelector('#gbase');if(!TERR||!gb||!vb)return;const cov=e=>e&&e.x<=vb.x&&e.y<=vb.y&&e.x+e.w>=vb.x+vb.w&&e.y+e.h>=vb.y+vb.h;let el_=gb.querySelector('image.terrb');
  const u_=cov(TOV)?null:TRC.filter(e=>e.sty===TSTY&&e!==TOV&&e!==TIMG&&cov(e)).sort((a,b)=>b.ppu-a.ppu)[0];
- if(!u_){if(el_)el_.remove();return}if(!el_){el_=el('image',{preserveAspectRatio:'none',class:'terr terrb',style:'pointer-events:none'});const f_=g.querySelector('image.terr');g.insertBefore(el_,f_||g.firstChild)}
+ if(!u_){if(el_)el_.remove();return}if(!el_){el_=el('image',{preserveAspectRatio:'none',class:'terr terrb',style:'pointer-events:none'});gb.insertBefore(el_,gb.firstChild)}
  if(el_.getAttribute('href')!==u_.href)el_.setAttribute('href',u_.href);for(const[k,v]of[['x',u_.x],['y',u_.y],['width',u_.w],['height',u_.h]])el_.setAttribute(k,v)}
 window.TRC_=()=>({vb:[vb.x,vb.y,vb.w,vb.h].map(Math.round),c:TRC.map(e=>[e.coarse?'C':'F',Math.round(e.x),Math.round(e.y),Math.round(e.w),Math.round(e.h),e.sty,e.miss?'M':''])});
 function trcAdd(e){TRC.push(e);while(TRC.length>12){const i=TRC.findIndex(x=>x!==TIMG&&x!==TOV&&x!==e);if(i<0)break;const [o]=TRC.splice(i,1);setTimeout(u=>URL.revokeObjectURL(u),3000,o.href)}}
@@ -1859,8 +1863,11 @@ function sunVec(t,la,lo,pxPerKm){const d=new Date(t),doy=(Date.UTC(d.getUTCFullY
   el=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(ha)),az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(phi)-Math.sin(phi)*Math.cos(ha));
   if(el<.05)return null;const len=Math.min(8,2/Math.tan(el))*pxPerKm;return[Math.sin(az),-Math.cos(az),len]}
 // overlay pictures (clouds, rain) reuse their <image> element across redraws: no new decode, no flash
+var BASE=[];
+// put the wanted base pictures in order in their group, moving nothing that is already in place
+function baseSync(){const gb=svg.querySelector('#gbase');if(!gb)return;BASE.forEach((n,i)=>{if(gb.children[i]!==n)gb.insertBefore(n,gb.children[i]||null)});while(gb.children.length>BASE.length)gb.lastChild.remove()}
 var KEEPI={};function keepImg(I,extra){let im=KEEPI[I.href];if(im){delete KEEPI[I.href];for(const[k,v]of[['x',I.x],['y',I.y],['width',I.w],['height',I.h]])im.setAttribute(k,v);return im}return el('image',Object.assign({href:I.href,x:I.x,y:I.y,width:I.w,height:I.h,preserveAspectRatio:'none',class:'keep',style:'pointer-events:none'},extra||{}))}
-function drawSat(){if(!CL||!CIMG)return;g.appendChild(keepImg(CIMG));
+function drawSat(){if(!CL||!CIMG)return;BASE.push(keepImg(CIMG));
 }
 // the previous lightning stays until the new one is ready (each image knows where it belongs on the map)
 function drawLight(){boltPos();if(!lightOn())return;lightSoon();if(!LIMG)return;g.appendChild(keepImg(LIMG))}
@@ -2093,6 +2100,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
