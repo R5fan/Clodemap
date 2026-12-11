@@ -397,3 +397,8 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 .lpop .u2tile span{text-overflow:clip!important}
 #fabV{display:grid!important}
 @media (orientation:landscape) and (max-height:600px){.u2vwb{aspect-ratio:2/1}}
+/* plain map (no terrain): a muted ground colour so white clouds stay visible */
+html:not(.terron):not([data-theme=dark]) .mapbox,html:not(.terron):not([data-theme=dark]) svg#map{background:#d8cdb3}
+html.eu:not(.terron):not([data-theme=dark]) .mapbox,html.eu:not(.terron):not([data-theme=dark]) svg#map{background:#c9d3c2}
+.lpop.u2bs .u2vo .u2exp,.lpop .u2vo #u2fbx{margin-top:6px}
+.lpop.u2bs.u2vwm .u2tiles{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
