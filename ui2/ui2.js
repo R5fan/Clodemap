@@ -565,10 +565,15 @@ async function safGlider(id,v,Z,F){const a=(v.p||[]).filter(q=>q[3]>0);if(a.leng
  const cand=[];for(let i=0;i<a.length;i++){const e8=elevAt(a[i][1],a[i][2],8);if(e8!=null&&a[i][3]-e8<SF.agl+300)cand.push(i)}
  if(!cand.length)return ev;await ePrefetch(cand.map(i=>[a[i][1],a[i][2]]),EZ);
  let lo=null;const done=i=>{if(lo){push('low',lo.i0,i,{iw:lo.iw,agl:lo.agl,best:lo.best});lo=null}};let prev=-2;
- for(const i of cand){if(i!==prev+1||(i&&a[i][0]-a[i-1][0]>120e3))done(prev);prev=i;
+ // the climb after a take-off (winch, tow or engine) is low on purpose: not counted until the glider first gets
+ // well clear of the low band, or for at most 15 minutes. A track that starts low counts as starting with a launch.
+ let climb=false,tl=0;
+ for(const i of cand){const gap=i!==prev+1||(i&&a[i][0]-a[i-1][0]>120e3);if(gap){done(prev);climb=i===0;tl=a[i][0]}prev=i;
   const[x,y]=xy[i],h=a[i][3],gz=elevAt(a[i][1],a[i][2],EZ);if(gz==null){done(i-1);continue}const agl=h-gz;
   const sp=i?Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1])/Math.max(1,(a[i][0]-a[i-1][0])/3600e3):99;
-  if(agl>SF.agl||(agl<80&&sp<40)||F.some(f=>f.af&&Math.hypot(f.x-x,f.y-y)<SF.afr)){done(i-1);continue}
+  if(agl<80&&sp<40){climb=true;tl=a[i][0];done(i-1);continue}
+  if(climb&&a[i][0]-tl>15*60e3)climb=false;
+  if(climb||agl>SF.agl||F.some(f=>f.af&&Math.hypot(f.x-x,f.y-y)<SF.afr)){done(i-1);continue}
   let ok=false,best=null;for(const f of F){const d=Math.hypot(f.x-x,f.y-y),fe=f.el!=null?f.el:gz;if(d*1000/SF.ld<=h-fe-SF.arr){ok=true;break}const need=(h-fe)>0?d*1000/(h-fe):1e9;if(!best||need<best.need)best={n:f.n,d,need}}
   if(ok){done(i-1);continue}
   if(!lo)lo={i0:i,iw:i,agl,best};else if(agl<lo.agl){lo.agl=agl;lo.iw=i;lo.best=best}}
