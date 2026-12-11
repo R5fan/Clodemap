@@ -367,6 +367,7 @@ var X=[
 ['Older thermals get paler until they disappear; off: all equally strong','Oudere thermiek wordt bleker tot ze verdwijnt; uit: allemaal even sterk','Ältere Thermik wird blasser, bis sie verschwindet; aus: alle gleich kräftig','Les thermiques plus anciens pâlissent jusqu’à disparaître ; désactivé : tous aussi visibles'],
 ['Where gliders circled and climbed recently, from the Glidar server. The number is the average climb in m/s.','Waar zwevers recent cirkelden en stegen, van de Glidar-server. Het getal is de gemiddelde stijging in m/s.','Wo Segelflugzeuge kürzlich gekreist und gestiegen sind, vom Glidar-Server. Die Zahl ist das mittlere Steigen in m/s.','Où des planeurs ont spiralé et monté récemment, depuis le serveur Glidar. Le chiffre est la montée moyenne en m/s.'],
 ['night, infrared','nacht, infrarood','Nacht, Infrarot','nuit, infrarouge'],
+['Country borders','Landsgrenzen','Landesgrenzen','Frontières'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
