@@ -461,3 +461,4 @@ body .simbar.u2rp2 .u2hist{height:20px!important}
 #lvc.lvsm .lvh{font-size:15px!important}
 /* the map buttons would climb over the top bar above a tall card: hide them then */
 body.lvtall .mapbox .fabs{display:none!important}
+body.u2card #lvc{z-index:42!important}
