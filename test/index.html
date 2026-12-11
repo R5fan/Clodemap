@@ -677,6 +677,8 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 #u2sheet .u2ph{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 4px 16px;flex:none}#u2sheet .u2ph b{font:800 16px Overpass,sans-serif}
 #u2sheet .u2px{border:0;background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:16px;cursor:pointer}
 .mapbox .fabs,body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2fb,6px) + var(--stb,0px) + env(safe-area-inset-bottom))!important}
+/* full screen: map buttons go up under the top bar, away from the system gesture area */
+html body.u2fson.u2fson .mapbox .fabs{top:calc(10px + env(safe-area-inset-top) + 48px + 10px)!important;bottom:auto!important}
 body .simbar,body .simbar.col{bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important}
 body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important}
 @media (min-width:700px) and (orientation:landscape){body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important;margin:0}}
@@ -2663,7 +2665,7 @@ $('u2area').onclick=e=>{e.stopPropagation();$('site').click()};
 $('u2rep').onclick=e=>{e.stopPropagation();if(!SIM)replayGo(0)};
 if(SIM)$('u2rep').hidden=true;
 // full screen: mirrors the original button (hidden where the browser can't, or when installed as an app)
-{const f=$('fsb'),u=$('u2fs');if(f&&u){const sy=()=>{u.hidden=f.hidden;const on=f.getAttribute('aria-pressed')==='true';u.setAttribute('aria-pressed',on);u.querySelector('.u2fsi').style.display=on?'none':'';u.querySelector('.u2fso').style.display=on?'':'none'};new MutationObserver(sy).observe(f,{attributes:true,attributeFilter:['hidden','aria-pressed']});sy();u.onclick=e=>{e.stopPropagation();f.click()}}}
+{const f=$('fsb'),u=$('u2fs');if(f&&u){const sy=()=>{u.hidden=f.hidden;const on=f.getAttribute('aria-pressed')==='true';u.setAttribute('aria-pressed',on);u.querySelector('.u2fsi').style.display=on?'none':'';u.querySelector('.u2fso').style.display=on?'':'none';document.body.classList.toggle('u2fson',on)};new MutationObserver(sy).observe(f,{attributes:true,attributeFilter:['hidden','aria-pressed']});sy();u.onclick=e=>{e.stopPropagation();f.click()}}}
 // toasts (hints) below the top bar
 const ts=document.querySelector('.toasts');if(ts){ts.id='u2toasts';ts.className='';mb.appendChild(ts)}
 // map buttons: layers and GPS on the right, above the sheet

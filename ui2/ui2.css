@@ -205,6 +205,8 @@ body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2sh) + var(--u2tl,170px
 #u2sheet .u2ph{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 4px 16px;flex:none}#u2sheet .u2ph b{font:800 16px Overpass,sans-serif}
 #u2sheet .u2px{border:0;background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:16px;cursor:pointer}
 .mapbox .fabs,body.u2sim:not(.u2open) .mapbox .fabs{bottom:calc(var(--u2fb,6px) + var(--stb,0px) + env(safe-area-inset-bottom))!important}
+/* full screen: map buttons go up under the top bar, away from the system gesture area */
+html body.u2fson.u2fson .mapbox .fabs{top:calc(10px + env(safe-area-inset-top) + 48px + 10px)!important;bottom:auto!important}
 body .simbar,body .simbar.col{bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important}
 body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important}
 @media (min-width:700px) and (orientation:landscape){body.u2card #lvc,body.u2card #det,body.u2card #wpc{bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important;margin:0}}
