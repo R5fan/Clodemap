@@ -436,7 +436,7 @@ body .simbar.u2rp2 .u2hist{height:20px!important}
 .u2rpop button{border:0;background:none;text-align:left;font:700 14px Overpass,sans-serif;color:var(--ink);padding:10px 12px;border-radius:8px;cursor:pointer}
 .u2rpop button[aria-pressed=true]{color:#0b7285;background:color-mix(in srgb,#0b7285 10%,transparent)}
 /* glider card: edge to edge above the status bar, height set by dragging its handle; key numbers as tiles */
-@media not ((min-width:700px) and (orientation:landscape)){body.u2card #lvc{left:0!important;right:0!important;bottom:var(--stb0,0px)!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding:0 12px 8px!important;max-height:85dvh!important}}
+@media not ((min-width:700px) and (orientation:landscape)){body.u2card #lvc{z-index:42!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;left:0!important;right:0!important;bottom:0!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding:0 12px 8px!important;max-height:85dvh!important}}
 #lvc .grab{touch-action:none;height:20px!important}
 #lvc .lvh{font-size:16px!important;line-height:1.2}
 #lvc .lvh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -456,3 +456,8 @@ body .simbar.u2rp2 .u2hist{height:20px!important}
 #lvc.lvsz .baro svg{height:100%!important}
 #lvc.lvsz .lvmore{flex:none}
 #lvc.lmin .lvst,#lvc.lmin .lvsub{display:none}
+/* small card: only the name and the chart */
+#lvc.lvsm .lvst,#lvc.lvsm .lvsub,#lvc.lvsm .lmod{display:none!important}
+#lvc.lvsm .lvh{font-size:15px!important}
+/* the map buttons would climb over the top bar above a tall card: hide them then */
+body.lvtall .mapbox .fabs{display:none!important}

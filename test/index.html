@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211154038';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211154839';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -890,7 +892,7 @@ body .simbar.u2rp2 .u2hist{height:20px!important}
 .u2rpop button{border:0;background:none;text-align:left;font:700 14px Overpass,sans-serif;color:var(--ink);padding:10px 12px;border-radius:8px;cursor:pointer}
 .u2rpop button[aria-pressed=true]{color:#0b7285;background:color-mix(in srgb,#0b7285 10%,transparent)}
 /* glider card: edge to edge above the status bar, height set by dragging its handle; key numbers as tiles */
-@media not ((min-width:700px) and (orientation:landscape)){body.u2card #lvc{left:0!important;right:0!important;bottom:var(--stb0,0px)!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding:0 12px 8px!important;max-height:85dvh!important}}
+@media not ((min-width:700px) and (orientation:landscape)){body.u2card #lvc{z-index:42!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;left:0!important;right:0!important;bottom:0!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding:0 12px 8px!important;max-height:85dvh!important}}
 #lvc .grab{touch-action:none;height:20px!important}
 #lvc .lvh{font-size:16px!important;line-height:1.2}
 #lvc .lvh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -910,6 +912,11 @@ body .simbar.u2rp2 .u2hist{height:20px!important}
 #lvc.lvsz .baro svg{height:100%!important}
 #lvc.lvsz .lvmore{flex:none}
 #lvc.lmin .lvst,#lvc.lmin .lvsub{display:none}
+/* small card: only the name and the chart */
+#lvc.lvsm .lvst,#lvc.lvsm .lvsub,#lvc.lvsm .lmod{display:none!important}
+#lvc.lvsm .lvh{font-size:15px!important}
+/* the map buttons would climb over the top bar above a tall card: hide them then */
+body.lvtall .mapbox .fabs{display:none!important}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1827,7 +1834,9 @@ function lvStats(o,w,hasW){if(!o)return'';const km=FLOWN[o.id]>=1?FLOWN[o.id]:ha
  if(km)t.push(tile(Math.round(km)+' km','free distance'));if(av)t.push(tile(av,'km/h avg'));
  const sub=[orig(o)?`<i style="background:${orig(o).c}"></i>${esc(orig(o).n)}`:'',o.gone?'':Math.round(o.sp)+' km/h',me!=null?me+' km from you':'',o.gone?'':(o.age<90?o.age+' s':Math.round(o.age/60)+' min')+' ago',OWN===o.id?'<b style="color:#0b57d0">your glider</b>':''].filter(Boolean).join(' · ');
  return `<div class="lvst">${t.slice(0,4).join('')}</div>${sub?`<div class="lvsub">${sub}</div>`:''}`}
-function lvCard(){const c=document.getElementById('lvc'),o=LD.find(x=>x.id===LSEL);if(!LSEL){c.hidden=true;return}
+// a low card keeps just the name and the chart; a tall one hides the map buttons, which would climb over the top bar
+function lvSz(c){const h=c.classList.contains('lvsz')?parseFloat(c.style.height)||c.offsetHeight:9999;c.classList.toggle('lvsm',h<290);document.body.classList.toggle('lvtall',!c.hidden&&c.offsetHeight>innerHeight-430)}
+function lvCard(){const c=document.getElementById('lvc'),o=LD.find(x=>x.id===LSEL);if(!LSEL){c.hidden=true;document.body.classList.remove('lvtall');return}
  const h=TH(LSEL)||[],fav=LFAV.has(LSEL),mins=h.length>1?Math.round((h[h.length-1][0]-h[0][0])/60000):0,w=wgGet(LSEL),srv=SFROM[LSEL]<=tzMid(),hasW=w&&w.d>=5;c.hidden=false;
  const dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  c.innerHTML=`<button class="grab" aria-label="${LXP?'Show less':'Show route and details'}" aria-expanded="${LXP}"></button>
@@ -1841,12 +1850,12 @@ function lvCard(){const c=document.getElementById('lvc'),o=LD.find(x=>x.id===LSE
  const tog=v=>{LXP=v;LMIN=false;lvCard();draw()},mini=v=>{LMIN=v;if(v)LXP=false;lvCard()};
  c.querySelector('.mini').onclick=()=>mini(!LMIN);
  {const gb=c.querySelector('.grab');let y0=null,h0=0,mv=false;gb.onpointerdown=e=>{y0=e.clientY;h0=c.offsetHeight;mv=false;try{gb.setPointerCapture(e.pointerId)}catch(_){}};
- gb.onpointermove=e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)mv=true;if(!mv)return;const hh=Math.max(150,Math.min(innerHeight*.85,h0-dy));c.style.height=hh+'px';c.classList.add('lvsz')};
+ gb.onpointermove=e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)mv=true;if(!mv)return;const hh=Math.max(120,Math.min(innerHeight*.85,h0-dy));c.style.height=hh+'px';c.classList.add('lvsz');lvSz(c)};
  gb.onpointerup=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;if(!mv){LMIN?mini(false):tog(!LXP);return}if(h0-dy<110){c.style.height='';c.classList.remove('lvsz');mini(true);return}try{localStorage.setItem('lvch',c.style.height)}catch(_){}};
- if(!c.classList.contains('lvsz')&&!LMIN){let v='';try{v=localStorage.getItem('lvch')||''}catch(_){}if(v){c.style.height=v;c.classList.add('lvsz')}}if(LMIN){c.style.height='';c.classList.remove('lvsz')}}
+ if(!c.classList.contains('lvsz')&&!LMIN){let v='';try{v=localStorage.getItem('lvch')||''}catch(_){}if(v){c.style.height=v;c.classList.add('lvsz')}}if(LMIN){c.style.height='';c.classList.remove('lvsz')}lvSz(c)}
  if(h.length>2)baroWire(c,h,LSEL);
  
- c.querySelector('.x').onclick=()=>{LSEL=null;LMIN=false;c.hidden=true;draw()};
+ c.querySelector('.x').onclick=()=>{LSEL=null;LMIN=false;c.hidden=true;document.body.classList.remove('lvtall');draw()};
  const ob=document.createElement('button');ob.className='chipb ownb';ob.textContent=OWN===LSEL?'Not my glider':'This is my glider';ob.onclick=()=>{if(OWN===LSEL){ownSet(null);OWNC={}}else ownSet(LSEL,true);ownFeed();if(!PRX&&wid===null)info.hidden=true;lvCard();draw();tlRender(false)};c.querySelector('.lvmore').appendChild(ob);
  c.querySelector('.fav').onclick=()=>{fav?LFAV.delete(LSEL):LFAV.add(LSEL);ls.set('lvfav',[...LFAV]);draw();lvCard()};
  if(false){c.dataset.sw=1;let y0=null;c.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
@@ -2251,6 +2260,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
@@ -3242,6 +3253,8 @@ function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2l
 svg.addEventListener('click',()=>{if(!(typeof moved!=='undefined'&&moved))ltClose()});
 if(LTH)setTimeout(ltLoad,1200);
 })();
+
+{const lc=$('lvc');if(lc)new MutationObserver(()=>{if(lc.hidden)document.body.classList.remove('lvtall')}).observe(lc,{attributes:true,attributeFilter:['hidden']})}
 
 /*/U2JS*/
 }

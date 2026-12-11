@@ -727,3 +727,5 @@ function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2l
 svg.addEventListener('click',()=>{if(!(typeof moved!=='undefined'&&moved))ltClose()});
 if(LTH)setTimeout(ltLoad,1200);
 })();
+
+{const lc=$('lvc');if(lc)new MutationObserver(()=>{if(lc.hidden)document.body.classList.remove('lvtall')}).observe(lc,{attributes:true,attributeFilter:['hidden']})}
