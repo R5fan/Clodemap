@@ -407,6 +407,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 
 
 
+
+
 <!--U2--><style id="u2css">/* ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ---- */
 :root{--u2sh:64px}
 .mapbox>.top,.mapbox .fabTL{display:none!important}
@@ -1676,7 +1678,7 @@ let SATLD=0;const SATFIX=false;  // test only: true shows today's 14:00 local sa
 
 // replay: the satellite image of the replayed time (one every 10 minutes)
 // in fast replay (60×) a new picture every 30 minutes of replay time, otherwise every 10
-const satStep=()=>SIM&&SIM.play&&SIM.speed>=60?1800e3:600e3,simCT=()=>new Date(Math.floor((Date.now()-60e3)/satStep())*satStep()).toISOString();
+const satStep=()=>600e3,simCT=()=>new Date(Math.floor((Date.now()-60e3)/satStep())*satStep()).toISOString();
 async function cloudTime(){const fix=SIM?simCT():SATFIX?new Date(new Date().toISOString().slice(0,10)+'T12:00:00Z').toISOString():'';  // SATFIX: TEMP test, today's 14:00 image
  if(fix){CT=fix;satBtn();if(SATS===null||Date.now()-SATSI>300e3)satSrvInfo().then(()=>{CT=fix;CREQ='';cloudLoad()});return}
  if(await satSrvInfo()){satBtn();return}
@@ -1695,9 +1697,11 @@ function cloudLoadSrv(){const r=Math.min(2,devicePixelRatio||1),need=SVW()*r/vb.
  fetch(url,{signal:ac.signal}).then(async r=>{if(!r.ok)throw new Error(r.status);SATNIGHT=r.headers.get('X-Sat-Night')==='1';const bb=(r.headers.get('X-Sat-Bbox')||'').split(',').map(Number),bl=await r.blob();if(CREQ!==url)return;if(bb.length!==4||bb.some(isNaN))throw new Error('bbox');
   const ou=URL.createObjectURL(bl);{const pre=new Image();pre.src=ou;await pre.decode().catch(()=>{})}if(CREQ!==url){URL.revokeObjectURL(ou);return}const p0=P(bb[2],bb[1]),p1=P(bb[0],bb[3]),old=CIMG&&CIMG.srv?CIMG.href:null;SATLD=0;
   CIMG={href:ou,x:p0[0],y:p0[1],w:p1[0]-p0[0],h:p1[1]-p0[1],t:CT,m:M,srv:1,ppu:W/w,rx:x,ry:y,rw:w,rh:h};if(old)setTimeout(u=>URL.revokeObjectURL(u),3000,old);draw();
-  if(SIM&&SIM.play&&CT){const nx=new Date(Date.parse(CT)+satStep()).toISOString();fetch(url.replace(/&t=[^&]*/,'&t='+nx)).catch(()=>{})}})
+  // replay: the next pictures are fetched ahead (two at 10×, four at 60×), so they come from the browser cache in time
+  if(SIM&&SIM.play&&CT){for(let k=1;k<=(SIM.speed>=60?4:2);k++){const nx=new Date(Date.parse(CT)+k*600e3).toISOString();fetch(url.replace(/&t=[^&]*/,'&t='+nx)).catch(()=>{})}}})
   .catch(()=>{if(CREQ!==url)return;SATLD=0;SATSBAD=Date.now();CREQ='';cloudLoad()}).finally(()=>clearTimeout(to))}
 function cloudLoad(){if(!CL||!vb)return;if(satSrvOk())return cloudLoadSrv();
+ if((CM===1||CM===3)&&SRV&&SATS===null&&Date.now()-SATSBAD>600e3)return;   // still asking the Glidar server whether it has the pictures
  if(CIMG&&!CIMG.srv&&CIMG.t===CT&&CIMG.m===CM&&vb.x>=CIMG.x&&vb.y>=CIMG.y&&vb.x+vb.w<=CIMG.x+CIMG.w&&vb.y+vb.h<=CIMG.y+CIMG.h)return;
  const half=Math.max(250,vb.w*.75,vb.h*.75),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half,a=unP(x,y),b=unP(x+w,y+h);
  const W=Math.min(1600,Math.round(w*2)),H=W;
@@ -1833,7 +1837,8 @@ function boltPos(){if(!BOLTL){BOLTL=document.createElement('div');BOLTL.id='u2bo
 // lightning with the clouds: MTG Lightning Imager flash area of the last minutes (about 10 minutes behind), yellow → orange → red with flash density
 let LIMG=null,LREQ='',LLT=0;
 const lightOn=()=>CL||(window.RAINON&&RAINON());let LBOX=null;
-const liT=()=>SIM?new Date(Math.floor((Date.now()-60e3)/300e3)*300e3).toISOString():'';
+// fast replay: lightning every 15 replay minutes (it merges three 5-minute pictures anyway), not every 5
+const liT=()=>{if(!SIM)return'';const st=SIM.play&&SIM.speed>=10?900e3:300e3;return new Date(Math.floor((Date.now()-60e3)/st)*st).toISOString()};
 function lightLoad(force){if(!lightOn()||!vb)return;const t=liT(),inB=LBOX&&vb.x>=LBOX.x&&vb.y>=LBOX.y&&vb.x+vb.w<=LBOX.x+LBOX.w&&vb.y+vb.h<=LBOX.y+LBOX.h&&vb.w>LBOX.w*.2;
  if(!force&&inB&&LIMG&&LIMG.t===t&&(SIM||Date.now()-LLT<300e3))return;
  if(!inB){const half=Math.max(250,vb.w*.75,vb.h*.75),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50;LBOX={x:cx-half,y:cy-half,w:2*half,h:2*half}}
@@ -2051,6 +2056,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
