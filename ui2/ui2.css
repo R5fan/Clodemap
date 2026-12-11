@@ -463,3 +463,5 @@ body.u2card #lvc{z-index:42!important;padding-bottom:calc(8px + env(safe-area-in
 /* the map buttons would climb over the top bar above a tall card: hide them then */
 body.lvtall .mapbox .fabs{display:none!important}
 body.u2card #lvc{z-index:42!important}
+#lvc .lvdt{display:block;border:0;background:none;color:#0b7285;font:700 12.5px Overpass,sans-serif;padding:6px 0 2px;cursor:pointer;flex:none}
+#lvc.lmin .lvdt{display:none}
