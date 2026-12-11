@@ -435,3 +435,24 @@ body .simbar.u2rp2 .u2hist{height:20px!important}
 .u2rpop{position:fixed;z-index:60;background:var(--land,#fbfaf3);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:4px;display:flex;flex-direction:column;min-width:110px}
 .u2rpop button{border:0;background:none;text-align:left;font:700 14px Overpass,sans-serif;color:var(--ink);padding:10px 12px;border-radius:8px;cursor:pointer}
 .u2rpop button[aria-pressed=true]{color:#0b7285;background:color-mix(in srgb,#0b7285 10%,transparent)}
+/* glider card: edge to edge above the status bar, height set by dragging its handle; key numbers as tiles */
+@media not ((min-width:700px) and (orientation:landscape)){body.u2card #lvc{left:0!important;right:0!important;bottom:var(--stb0,0px)!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding:0 12px 8px!important;max-height:85dvh!important}}
+#lvc .grab{touch-action:none;height:20px!important}
+#lvc .lvh{font-size:16px!important;line-height:1.2}
+#lvc .lvh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#lvc .lvst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+#lvc .lvst div{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:10px;padding:5px 8px;min-width:0}
+#lvc .lvst b{display:block;font:800 17px/1.15 Overpass,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvc .lvst small{display:block;font:600 10.5px/1.2 Overpass,sans-serif;color:var(--mute,#5c6b73);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvc .lvst .up b{color:#2b8a3e}#lvc .lvst .down b{color:#c92a2a}
+#lvc .lvst .lost{background:color-mix(in srgb,#c92a2a 12%,transparent)}#lvc .lvst .lost b{color:#c92a2a}
+#lvc .lvsub{font:600 12px/1.3 Overpass,sans-serif;color:var(--mute,#5c6b73);margin:0 0 2px}
+#lvc .lvsub i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+#lvc .lmod{font-size:12px!important;margin:0!important}
+#lvc .baro{margin-top:6px!important}
+#lvc.lvsz{display:flex!important;flex-direction:column}
+#lvc.lvsz .baro{flex:1 1 auto;display:flex;flex-direction:column;min-height:90px}
+#lvc.lvsz .bwrap{flex:1 1 auto;min-height:60px}
+#lvc.lvsz .baro svg{height:100%!important}
+#lvc.lvsz .lvmore{flex:none}
+#lvc.lmin .lvst,#lvc.lmin .lvsub{display:none}
