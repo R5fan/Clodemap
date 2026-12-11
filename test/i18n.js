@@ -387,6 +387,7 @@ var X=[
 ['Satellite estimate; the quality of the rain data varies','Satellietschatting; de kwaliteit van de regendata wisselt','Satellitenschätzung; die Qualität der Regendaten schwankt','Estimation satellite ; la qualité des données de pluie varie'],
 ['Where climbs were found on past flights, with live thermals. No clouds.','Waar op eerdere vluchten stijging gevonden werd, met live thermiek. Geen wolken.','Wo auf früheren Flügen Steigen gefunden wurde, mit Live-Thermik. Keine Wolken.','Où des ascendances ont été trouvées lors de vols passés, avec thermiques en direct. Sans nuages.'],
 ['View','Weergave','Ansicht','Vue'],
+['Fields, roads, borders','Velden, wegen, grenzen','Felder, Straßen, Grenzen','Terrains, routes, frontières'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
