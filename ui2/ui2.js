@@ -220,7 +220,8 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   map:()=>(RF.af?tg('af',L.af,'Airfields'):'')+(RF.roads?tg('roads',L.roads,'Roads and towns'):'')+tg('bord',L.bord!==false,'Country borders'),
   wind:()=>`<div class="lrow"><span><small>${T('Forecast wind for this hour (Open-Meteo). Flow: colour = speed. Barbs: staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.')}</small></span><div class="sg3" role="group" aria-label="${T('Wind height')}">${WLVS.map(([k,t])=>`<button data-u2wl="${k}" aria-pressed="${WLV===k}">${T(t)}</button>`).join('')}</div><div class="sg3" role="group" aria-label="${T('Wind style')}" style="margin-top:6px">${[['flow','Flow'],['arrows','Wind barbs']].map(([k,t])=>`<button data-u2ws="${k}" aria-pressed="${WSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   trk:()=>`<div class="lrow"><span><small>${T('Behind each plane on the map. The plane you tap always shows its full track.')}</small></span><div class="sg3" role="group" aria-label="${T('Glider tracks')}">${[['off','Off'],['10','Last 10 minutes'],['all','Whole day']].map(([k,t])=>`<button data-u2trk="${k}" aria-pressed="${LTRK===k}">${T(t)}</button>`).join('')}</div></div>`+
-   tg('saf',SAF,'Safety','Gliders that entered airspace or were low with no field in reach: their whole track, with a mark where it happened').replace(T('Safety')+'<small>',T('Safety')+' <span class="u2beta">BETA</span><small>')};
+   tg('saf',SAF,'Safety','Gliders that entered airspace or were low with no field in reach: their whole track, with a mark where it happened').replace(T('Safety')+'<small>',T('Safety')+' <span class="u2beta">BETA</span><small>')+
+   tg('lhide',LHIDE,'Hide lost gliders','Gliders not heard from for 30 minutes disappear from the map (still in the traffic list)')};
  const exp=k=>k&&LPSUB===k?`<div class="u2exp">${subs[k]()}</div>`:'';
  const R=(k,on,l,sub,sk,notg)=>`<div class="lrow u2lr${sk&&LPSUB===sk?' open':''}">${ico(k)}<span ${sk?`data-u2sub="${sk}" class="u2lnk"`:''}>${T(l)}${sub?`<small>${T(sub)}</small>`:''}</span>${notg?'<i class="u2tgsp"></i>':`<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button>`}${sk?more(sk):'<i class="u2mrsp"></i>'}</div>`+exp(sk);
  // ---- bottom sheet: tiles switch layers with one tap; fully open it shows the settings of every layer that is on ----
@@ -257,6 +258,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='rain')rainSet(!RAIN);
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
+  else if(k==='lhide'){LHIDE=!LHIDE;try{localStorage.setItem('lhide',LHIDE?'1':'0')}catch(_){}draw()}
   else if(k==='ltfade'){LTFADE=!LTFADE;try{localStorage.setItem('ltfade',LTFADE?'1':'0')}catch(_){}ltRefresh()}
   else if(k==='saf'){if(!SAF&&LTRK==='off'){LTRK='10';ls.set('lvtrk',LTRK);draw();srvSync()}safSet(!SAF)}
   else if(k==='trk'){if(LTRK==='off'){LTRK=ls.get('lvtrkl')||'10';let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}else{ls.set('lvtrkl',LTRK);try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false);LTRK='off'}ls.set('lvtrk',LTRK);draw();srvSync()}

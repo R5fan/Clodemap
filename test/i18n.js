@@ -368,6 +368,8 @@ var X=[
 ['Where gliders circled and climbed recently, from the Glidar server. The number is the average climb in m/s.','Waar zwevers recent cirkelden en stegen, van de Glidar-server. Het getal is de gemiddelde stijging in m/s.','Wo Segelflugzeuge kürzlich gekreist und gestiegen sind, vom Glidar-Server. Die Zahl ist das mittlere Steigen in m/s.','Où des planeurs ont spiralé et monté récemment, depuis le serveur Glidar. Le chiffre est la montée moyenne en m/s.'],
 ['night, infrared','nacht, infrarood','Nacht, Infrarot','nuit, infrarouge'],
 ['Country borders','Landsgrenzen','Landesgrenzen','Frontières'],
+['Hide lost gliders','Verloren zweefvliegtuigen verbergen','Verlorene Segelflugzeuge ausblenden','Masquer les planeurs perdus'],
+['Gliders not heard from for 30 minutes disappear from the map (still in the traffic list)','Zweefvliegtuigen die 30 minuten niets meer zonden, verdwijnen van de kaart (nog wel in de verkeerslijst)','Segelflugzeuge ohne Signal seit 30 Minuten verschwinden von der Karte (bleiben in der Verkehrsliste)','Les planeurs sans signal depuis 30 minutes disparaissent de la carte (toujours dans la liste du trafic)'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
