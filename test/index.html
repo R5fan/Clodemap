@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211152403';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211153020';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -870,8 +871,6 @@ body #u2st{left:0!important;right:0!important;bottom:0!important;border:0!import
 .u2lop .lrow{border:0!important;padding:6px 0!important}
 .u2lrw .tg{flex:none}
 .u2covl{display:grid;grid-template-columns:1fr;gap:4px;margin:6px 0}.u2covl span{display:flex;align-items:center;gap:8px;font:600 12.5px Overpass,sans-serif;color:var(--ink)}.u2covl i{width:16px;height:12px;border-radius:3px;opacity:.85;flex:none}
-@keyframes u2cfade{from{opacity:0}to{opacity:1}}
-image.cfade{animation:u2cfade 1.5s ease-in-out both}
 /* replay: one compact bar along the bottom, right above the status bar */
 body .simbar.u2rp2{left:0!important;right:0!important;bottom:calc(var(--stb0,6px) - 6px)!important;border-radius:18px 18px 0 0!important;padding:10px 12px 8px!important;box-shadow:0 -4px 16px rgba(0,0,0,.14)!important;border:0!important;z-index:38!important}
 body .simbar.u2rp2 .u2r2,body .simbar.u2rp2 #simt,body .simbar.u2rp2 #simp2,body .simbar.u2rp2 #simc,body .simbar.u2rp2 .u2tlg,body .simbar.u2rp2 .u2tt small{display:none!important}
@@ -1638,7 +1637,7 @@ function liveRedraw(){if(!g||!vb)return;drawLive();const lg=g.querySelector('#lv
 // line from the end of its drawn track to where it is now. The ticks still redraw tracks and labels.
 let SIMA=0,SIMAL=0;const SIMX={};
 function simGap(){const busy=(typeof lpop!=='undefined'&&!lpop.hidden)||document.body.classList.contains('u2open')||document.body.classList.contains('u2card');return busy?400:matchMedia('(pointer:coarse)').matches?110:48}
-function simAnim(ts){SIMA=0;if(!SIM||!SIMD||!g)return;SIMA=requestAnimationFrame(simAnim);if(!SIM.play||document.hidden||ts-SIMAL<simGap())return;if(typeof ptrs!=='undefined'&&ptrs.size)return;SIMAL=ts;simStep();if(CNEL&&CNEL.isConnected)CNEL.setAttribute('opacity',cnextF().toFixed(3))}
+function simAnim(ts){SIMA=0;if(!SIM||!SIMD||!g)return;SIMA=requestAnimationFrame(simAnim);if(!SIM.play||document.hidden||ts-SIMAL<simGap())return;if(typeof ptrs!=='undefined'&&ptrs.size)return;SIMAL=ts;simStep()}
 function simAt(id,now){const v=SIMD&&SIMD[id];if(!v||v.src==='inreach'||!v.p||v.p.length<2)return null;const a=v.p;let i=SIMX[id];
  if(i==null||i>=a.length||a[i][0]>now){let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m][0]<=now)lo=m;else hi=m-1}i=lo}else while(i<a.length-1&&a[i+1][0]<=now)i++;
  SIMX[id]=i;if(a[i][0]>now||i>=a.length-1)return null;const p=a[i],q=a[i+1];if(q[0]-p[0]>120e3)return null;const f=(now-p[0])/(q[0]-p[0]);
@@ -1840,7 +1839,7 @@ let SATS=null,SATSBAD=0,SATSA=null,SATSI=0,SATNIGHT=false;
 const satSrvOk=()=>(CM===1||CM===3)&&SATS&&Date.now()-SATSBAD>600e3;
 async function satSrvInfo(){if(!(CM===1||CM===3)||Date.now()-SATSBAD<600e3||!vb)return false;SATSI=Date.now();try{const c=unP(vb.x+vb.w/2,vb.y+vb.h/2),r=await fetch(SRV+`/api/sat/info?la=${c[0].toFixed(3)}&lo=${c[1].toFixed(3)}`,{cache:'no-store'});
  const j=r.ok?await r.json():null;SATS=!!(j&&j.ok&&j.t);if(SATS){SATSA=j.area;CT=j.t}return SATS}catch(e){SATS=false;return false}}
-const CRC=[];function crcAdd(e){CRC.push(e);while(CRC.length>8){const i=CRC.findIndex(x=>x!==CIMG&&x!==e&&x!==CNEXT);if(i<0)break;const [o]=CRC.splice(i,1);setTimeout(u=>URL.revokeObjectURL(u),3000,o.href)}}
+const CRC=[];function crcAdd(e){CRC.push(e);while(CRC.length>8){const i=CRC.findIndex(x=>x!==CIMG&&x!==e);if(i<0)break;const [o]=CRC.splice(i,1);setTimeout(u=>URL.revokeObjectURL(u),3000,o.href)}}
 function cloudLoadSrv(){const r=Math.min(2,devicePixelRatio||1),need=SVW()*r/vb.w;
  {const cv=e=>e.srv&&e.t===CT&&e.m===CM&&vb.x>=e.rx&&vb.y>=e.ry&&vb.x+vb.w<=e.rx+e.rw&&vb.y+vb.h<=e.ry+e.rh&&e.ppu>=need*.55;
   if(!(CIMG&&cv(CIMG))){const hit=CRC.filter(cv).sort((a,b)=>a.rw-b.rw)[0];if(hit){CIMG=hit;CREQ='';draw();return}}}
@@ -1850,18 +1849,10 @@ function cloudLoadSrv(){const r=Math.min(2,devicePixelRatio||1),need=SVW()*r/vb.
  if(url===CREQ)return;CREQ=url;SATLD=Date.now();const M=CM,ac=new AbortController(),to=setTimeout(()=>ac.abort(),150e3);
  fetch(url,{signal:ac.signal}).then(async r=>{if(!r.ok)throw new Error(r.status);SATNIGHT=r.headers.get('X-Sat-Night')==='1';const bb=(r.headers.get('X-Sat-Bbox')||'').split(',').map(Number),bl=await r.blob();if(CREQ!==url)return;if(bb.length!==4||bb.some(isNaN))throw new Error('bbox');
   const ou=URL.createObjectURL(bl);{const pre=new Image();pre.src=ou;await pre.decode().catch(()=>{})}if(CREQ!==url){URL.revokeObjectURL(ou);return}const p0=P(bb[2],bb[1]),p1=P(bb[0],bb[3]),old=CIMG&&CIMG.srv?CIMG.href:null;SATLD=0;
-  CIMG={href:ou,x:p0[0],y:p0[1],w:p1[0]-p0[0],h:p1[1]-p0[1],t:CT,m:M,srv:1,ppu:W/w,rx:x,ry:y,rw:w,rh:h,u:url};crcAdd(CIMG);draw();cnextLoad();
+  CIMG={href:ou,x:p0[0],y:p0[1],w:p1[0]-p0[0],h:p1[1]-p0[1],t:CT,m:M,srv:1,ppu:W/w,rx:x,ry:y,rw:w,rh:h};crcAdd(CIMG);draw();
   // replay: the next pictures are fetched ahead (two at 10×, four at 60×), so they come from the browser cache in time
   if(SIM&&SIM.play&&CT){for(let k=1;k<=(SIM.speed>=60?4:2);k++){const nx=new Date(Date.parse(CT)+k*600e3).toISOString();fetch(url.replace(/&t=[^&]*/,'&t='+nx)).catch(()=>{})}}})
   .catch(()=>{if(CREQ!==url)return;SATLD=0;SATSBAD=Date.now();CREQ='';cloudLoad()}).finally(()=>clearTimeout(to))}
-// replay: the next picture (10 minutes later, same area) is loaded too and laid over the current one, getting more opaque
-// every frame as the replay time moves towards it, so the clouds change smoothly instead of in steps
-var CNEXT=null,CNEL=null,CNREQ='';
-function cnextLoad(){if(!SIM||!CIMG||!CIMG.srv||!CIMG.u||!CIMG.t)return;const nt=new Date(Date.parse(CIMG.t)+600e3).toISOString(),same=e=>e&&e.srv&&e.t===nt&&e.m===CIMG.m&&e.rx===CIMG.rx&&e.ry===CIMG.ry&&e.rw===CIMG.rw;
- if(same(CNEXT))return;const hit=CRC.find(same);if(hit){CNEXT=hit;draw();return}const url=CIMG.u.replace(/&t=[^&]*/,'&t='+nt);if(url===CNREQ)return;CNREQ=url;const base=CIMG;
- fetch(url).then(async r=>{if(!r.ok)throw 0;const bb=(r.headers.get('X-Sat-Bbox')||'').split(',').map(Number),bl=await r.blob();if(bb.length!==4||bb.some(isNaN))throw 0;const ou=URL.createObjectURL(bl);{const pre=new Image();pre.src=ou;await pre.decode().catch(()=>{})}
-  const p0=P(bb[2],bb[1]),p1=P(bb[0],bb[3]);const e={href:ou,x:p0[0],y:p0[1],w:p1[0]-p0[0],h:p1[1]-p0[1],t:nt,m:base.m,srv:1,ppu:base.ppu,rx:base.rx,ry:base.ry,rw:base.rw,rh:base.rh,u:url};crcAdd(e);if(CIMG===base){CNEXT=e;draw()}}).catch(()=>{}).finally(()=>{if(CNREQ===url)CNREQ=''})}
-function cnextF(){if(!CIMG||!CIMG.t)return 0;return Math.max(0,Math.min(1,(Date.now()-60e3-Date.parse(CIMG.t))/600e3))}
 function cloudLoad(){if(!CL||!vb)return;if(satSrvOk())return cloudLoadSrv();
  if((CM===1||CM===3)&&SRV&&SATS===null&&Date.now()-SATSBAD>600e3)return;   // still asking the Glidar server whether it has the pictures
  if(CIMG&&!CIMG.srv&&CIMG.t===CT&&CIMG.m===CM&&vb.x>=CIMG.x&&vb.y>=CIMG.y&&vb.x+vb.w<=CIMG.x+CIMG.w&&vb.y+vb.h<=CIMG.y+CIMG.h)return;
@@ -1995,17 +1986,7 @@ var BASE=[];
 // put the wanted base pictures in order in their group, moving nothing that is already in place
 function baseSync(){const gb=svg.querySelector('#gbase');if(!gb)return;BASE.forEach((n,i)=>{if(gb.children[i]!==n)gb.insertBefore(n,gb.children[i]||null)});while(gb.children.length>BASE.length)gb.lastChild.remove()}
 var KEEPI={};function keepImg(I,extra){let im=KEEPI[I.href];if(im){delete KEEPI[I.href];for(const[k,v]of[['x',I.x],['y',I.y],['width',I.w],['height',I.h]])im.setAttribute(k,v);return im}return el('image',Object.assign({href:I.href,x:I.x,y:I.y,width:I.w,height:I.h,preserveAspectRatio:'none',class:'keep',style:'pointer-events:none'},extra||{}))}
-// a new cloud time fades in over the previous picture (about 1.5 s) instead of jumping; only when the time changed, not on pan or zoom
-var CFP=null,CFT='',CFADE=null;
-function drawSat(){if(!CL||!CIMG)return;const nowp=performance.now();CNEL=null;
- if(SIM&&CNEXT&&CIMG.srv&&CNEXT.t===new Date(Date.parse(CIMG.t)+600e3).toISOString()&&CNEXT.rx===CIMG.rx&&CNEXT.rw===CIMG.rw&&CNEXT.m===CIMG.m){CFP=CNEXT;CFT=CNEXT.t;CFADE=null;{const c0=keepImg(CIMG);c0.removeAttribute('opacity');BASE.push(c0)}CNEL=keepImg(CNEXT);CNEL.setAttribute('opacity',cnextF().toFixed(3));BASE.push(CNEL);return}
- if(SIM&&CIMG.srv)cnextLoad();
- if(CFP&&CIMG!==CFP&&CT&&CFT&&CT!==CFT&&CIMG.href!==CFP.href){CFADE={o:CFP,t:nowp}}
- if(CIMG!==CFP){CFP=CIMG;CFT=CT}
- if(CFADE&&nowp-CFADE.t<1600){const old=keepImg(CFADE.o);BASE.push(old);const im=keepImg(CIMG,{class:'keep cfade'});if(!im.classList.contains('cfade')&&!im.dataset.f){im.classList.add('cfade')}im.dataset.f='1';BASE.push(im);
-  clearTimeout(drawSat.t);drawSat.t=setTimeout(()=>{CFADE=null;im.classList.remove('cfade');old.remove();const i=BASE.indexOf(old);if(i>=0)BASE.splice(i,1)},1650)}
- else{const c0=keepImg(CIMG);c0.removeAttribute('opacity');BASE.push(c0)}
-}
+function drawSat(){if(!CL||!CIMG)return;BASE.push(keepImg(CIMG))}
 // the previous lightning stays until the new one is ready (each image knows where it belongs on the map)
 function drawLight(){boltPos();if(!lightOn())return;lightSoon();if(!LIMG)return;g.appendChild(keepImg(LIMG))}
 // flashing bolts where it is lightning: HTML on top of the map (an animation inside the map would make it redraw all the time)
@@ -2237,6 +2218,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 

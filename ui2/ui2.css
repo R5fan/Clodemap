@@ -419,8 +419,6 @@ body #u2st{left:0!important;right:0!important;bottom:0!important;border:0!import
 .u2lop .lrow{border:0!important;padding:6px 0!important}
 .u2lrw .tg{flex:none}
 .u2covl{display:grid;grid-template-columns:1fr;gap:4px;margin:6px 0}.u2covl span{display:flex;align-items:center;gap:8px;font:600 12.5px Overpass,sans-serif;color:var(--ink)}.u2covl i{width:16px;height:12px;border-radius:3px;opacity:.85;flex:none}
-@keyframes u2cfade{from{opacity:0}to{opacity:1}}
-image.cfade{animation:u2cfade 1.5s ease-in-out both}
 /* replay: one compact bar along the bottom, right above the status bar */
 body .simbar.u2rp2{left:0!important;right:0!important;bottom:calc(var(--stb0,6px) - 6px)!important;border-radius:18px 18px 0 0!important;padding:10px 12px 8px!important;box-shadow:0 -4px 16px rgba(0,0,0,.14)!important;border:0!important;z-index:38!important}
 body .simbar.u2rp2 .u2r2,body .simbar.u2rp2 #simt,body .simbar.u2rp2 #simp2,body .simbar.u2rp2 #simc,body .simbar.u2rp2 .u2tlg,body .simbar.u2rp2 .u2tt small{display:none!important}
