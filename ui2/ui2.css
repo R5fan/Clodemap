@@ -355,16 +355,12 @@ body.u2lsh .simbar.simbar,body.u2lsh #lpopbg{display:none!important}
 #u2sheet .u2ph{position:relative;padding-top:14px!important;cursor:grab}
 #u2sheet .u2shd{position:absolute;top:5px;left:50%;margin:0 0 0 -19px}
 /* pick planes */
-#tlc li .pk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-right:2px;align-self:center;display:flex;align-items:center;justify-content:center}
-#tlc li.picked .pk{background:#0e7c86;border-color:#0e7c86}
-#tlc li.picked .pk::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translateY(-1px)}
-#tlc li.picking .st{display:none}
-#tlc li.picked{background:color-mix(in srgb,#0e7c86 8%,transparent)}
 #tlc .chip.only{background:#0e7c86!important;color:#fff!important;border-color:#0e7c86!important}
-#tlc .tlsb{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;padding:10px 2px 4px;background:var(--land);border-top:1px solid var(--line);font:700 13px Overpass,sans-serif;color:var(--mute,#5c6b73)}
-#tlc .tlsb span{flex:1}
-#tlc .tlsg{border:0;border-radius:12px;background:#0e7c86;color:#fff;font:800 14px Overpass,sans-serif;padding:10px 16px;cursor:pointer}
-#tlc .tlsg[aria-disabled=true]{opacity:.45}
 #tlc .tlf{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#tlc .tlf::-webkit-scrollbar{display:none}#tlc .tlf input{min-width:130px;flex:1 0 130px!important}#tlc .tlf .chip{flex:none!important}
-#tlc .chip.seldone{background:#0e7c86!important;color:#fff!important;border-color:#0e7c86!important}
 #tlc .tlsh{margin:2px 0 6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#0e7c86 10%,transparent);color:#0b5f66;font:700 13px Overpass,sans-serif}
+
+/* picked planes in the traffic list: their own colour */
+#tlc li.picked{background:color-mix(in srgb,var(--pc) 13%,transparent)!important;box-shadow:inset 5px 0 0 var(--pc);border-radius:10px}
+#tlc li.picked .rw b{color:var(--pc)}
+#tlc .ntk{font:700 12px Overpass,sans-serif;color:var(--mute,#5c6b73);white-space:nowrap}
+#tlc .chip.only[aria-pressed=false]{background:none!important;color:#0e7c86!important}
