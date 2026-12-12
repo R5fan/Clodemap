@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212180219';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1788"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212183118';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1789"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -1098,6 +1100,9 @@ svg#map.tlbg{background:transparent!important}
 
 #dbgo{position:fixed;left:8px;top:64px;z-index:200;max-width:min(560px,calc(100vw - 16px));background:rgba(10,20,26,.82);color:#d9f2e6;border-radius:10px;padding:8px 10px;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;pointer-events:auto}
 #dbgo pre{margin:0;white-space:pre-wrap}#dbgo div{display:flex;gap:6px;margin-top:6px}#dbgo button{font:inherit;border:0;border-radius:6px;padding:3px 8px;background:#2b4651;color:#fff;cursor:pointer}
+
+.u2ntl{margin-top:4px}.u2ntl i{display:block;height:10px;border-radius:3px;background:linear-gradient(90deg,#3b4cc0 0%,#4f8ff0 25%,#3ad6e6 40%,#4cd17a 50%,#b8e04a 62%,#ffe23d 75%,#ff9a1f 90%,#e8461e 100%)}.u2ntl span{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}.u2ntl b{font-weight:600}
+svg#map image.u2nt{opacity:.78}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -2990,6 +2995,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -3211,7 +3218,9 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
    (ss&&!ss.hidden?`<div class="lrow"><span>${T('Season')}</span><select class="ssel" id="lpss" aria-label="${T('Season')}">${ss.innerHTML}</select></div>`:'')+
    `<button class="u2link" id="u2leg2">${T('Legend and hotspot table')} ›</button>`,
   lth:()=>`<div class="lrow"><span><small>${T('Where gliders circled and climbed recently, from the Glidar server. The number is the average climb in m/s.')}</small></span><div class="sg3" role="group" aria-label="${T('Show thermals for')}">${[15,30,60].map(m=>`<button data-u2ltm="${m}" aria-pressed="${LTMAX===m}">${T('Last')} ${m} min</button>`).join('')}</div></div>`+
-   tg('ltfade',LTFADE,'Fade with age','Older thermals get paler until they disappear; off: all equally strong'),
+   tg('ltfade',LTFADE,'Fade with age','Older thermals get paler until they disappear; off: all equally strong')+
+   `<div class="lrow lcol"><span>${T('Show')}</span><div class="sg3" role="group" aria-label="${T('Show')}">${[['c','Thermals'],['n','Netto map'],['b','Both']].map(([k,t])=>`<button data-u2ntm="${k}" aria-pressed="${LTNM===k}">${T(t)}</button>`).join('')}</div>`+
+   (LTNM!=='c'?`<div class="u2ntl"><i></i><span><b>−2</b><b>0</b><b>+2</b><b>+4 m/s</b></span></div><small class="lnote">${T('Netto map: how much the air went up (yellow, red) or down (blue) along the gliders’ paths in the last hour, with their own sink taken out. Empty where nobody flew.')}${NTD&&NTD.n?' '+NTD.n+' '+T('gliders')+(NTD.wind&&NTD.wind[0]?' · '+T('wind')+' '+NTD.wind[0]+' km/h':''):''}</small>`:'')+`</div>`,
   fc:()=>fcSection(),
   terr:()=>`<div class="lrow"><span><small>${T(TSTY==='sat'?'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.':'Elevation from Mapterhorn, shaded from the north-west.')}</small></span><div class="sg3" role="group" aria-label="${T('Terrain')}">${[['relief','Shaded relief'],['sat','Satellite photo']].map(([k,t])=>`<button data-u2ts="${k}" aria-pressed="${TSTY===k}">${T(t)}</button>`).join('')}</div></div>`,
   as:()=>'<div id="u2asx"></div>',
@@ -3228,7 +3237,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  // ---- bottom sheet: tiles switch layers with one tap; fully open it shows the settings of every layer that is on ----
  const defs=LPDEFS();
  const tile=([k,on,l,sk,beta])=>{const [c,d]=IC[k];return `<div class="u2tw"><button class="u2tile" data-u2l="${k}" data-sk="${sk||''}" aria-pressed="${!!on}" style="--c:${c}"><i class="u2ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></i><span>${T(l)}</span>${beta?'<em class="u2tb">β</em>':''}</button>${sk&&on?`<button class="u2tset" data-u2go="${sk}" style="--c:${c}" aria-label="${T('Settings')}: ${T(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>`:''}</div>`};
- const stat={lth:`${T('Last')} ${LTMAX} min`+(LTFADE?' · '+T('fading'):''),heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
+ const stat={lth:(LTNM==='n'?T('Netto map'):`${T('Last')} ${LTMAX} min`+(LTFADE?' · '+T('fading'):'')+(LTNM==='b'?' · '+T('netto map'):'')),heat:'Where climbs were found on past flights',fc:'Convek thermal forecast',sat:satSub(),wind:windSub(),as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'',terr:TSTY==='sat'?'Satellite photo':'Shaded relief',trk:trkSub};
  const sec=(k,on,l,sk)=>`<section class="u2sec${on?'':' u2off'}" id="u2sec-${sk}" style="--c:${IC[k][0]}"><div class="u2sech">${ico(k)}<span><b>${T(l)}</b>${on&&stat[sk]?`<small>${T(stat[sk])}</small>`:on?'':`<small>${T('Off')}</small>`}</span><button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div><div class="u2secb"${on?'':' inert'}>${subs[sk]()}</div></section>`;
  let hint='';try{if(false)hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
  const cv=VWCUR(),bgSeg=w=>{const b=VWBG();return `<div class="sg3" role="group" aria-label="${T('Background')}">${[['relief','Relief'],['photo','Hi-res photo'],['plain','Plain map']].map(([k,t])=>`<button data-u2vbg="${k}" data-vw="${w}" aria-pressed="${b===k}">${T(t)}</button>`).join('')}</div>`};
@@ -3256,6 +3265,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  if($('u2leg2'))$('u2leg2').onclick=e=>{e.stopPropagation();LPSUB=null;lpOpen(false);const s_=$('sheet');if(s_)s_.hidden=false};
  for(const b of lpop.querySelectorAll('[data-u2sub]'))b.onclick=e=>{e.stopPropagation();const k=b.dataset.u2sub;LPSUB=LPSUB===k?null:k;lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2trk]'))b.onclick=e=>{e.stopPropagation();const was=LTRK;LTRK=b.dataset.u2trk;if(LTRK==='off'&&was!=='off'){try{localStorage.setItem('safwas',SAF?'1':'0')}catch(_){}if(SAF)safSet(false)}else if(was==='off'&&LTRK!=='off'){let w='0';try{w=localStorage.getItem('safwas')||'0'}catch(_){}if(w==='1'&&!SAF)safSet(true)}ls.set('lvtrk',LTRK);draw();srvSync();lpRender()};
+ for(const b of lpop.querySelectorAll('[data-u2ntm]'))b.onclick=e=>{e.stopPropagation();ntSet(b.dataset.u2ntm);lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ltm]'))b.onclick=e=>{e.stopPropagation();LTMAX=+b.dataset.u2ltm;try{localStorage.setItem('ltmax',LTMAX)}catch(_){}ltRefresh();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ws]'))b.onclick=e=>{e.stopPropagation();WSTY=b.dataset.u2ws;try{localStorage.setItem('wsty',WSTY)}catch(_){}WDATA=null;windLoad();draw();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
@@ -3702,7 +3712,7 @@ async function ltLoad(){if(!LTH||LTB||typeof SRV==='undefined'||!SRV)return;LTB=
 function ltSet(v){LTH=v;try{localStorage.setItem('lth',v?'1':'0')}catch(e){}if(v)ltLoad();else ltClose();draw();const b=$('u2lth');if(b)b.setAttribute('aria-pressed',v)}
 $('u2lth').setAttribute('aria-pressed',LTH);$('u2lth').onclick=()=>ltSet(!LTH);
 setInterval(()=>{if(LTH&&!document.hidden&&!SIM)ltLoad()},30e3);
-window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?60e3:35e3))ltLoad();const lg=ltBuild();if(lg){g.appendChild(lg);LTU=0;ltDecl()}};
+window.LTHDRAW=()=>{if(!LTH||!SRV)return;if(ntOn()){if(!NTD||Math.abs(Date.now()-NTT)>(SIM?120e3:115e3))ntLoad();if(NTI&&NTI.href)g.appendChild(keepImg(NTI,{class:'keep u2nt'}))}if(LTNM==='n')return;if(!LTD||Math.abs(Date.now()-LTT)>(SIM?60e3:35e3))ltLoad();const lg=ltBuild();if(lg){g.appendChild(lg);LTU=0;ltDecl()}};
 // new data: swap only the thermal markers, not the whole map
 function ltRefresh(){const old=svg.querySelector('.u2lt');if(!old||!LTH){draw();return}const lg=ltBuild();if(lg){old.replaceWith(lg);if(typeof placeLv==='function')placeLv();LTU=0;ltDecl()}else old.remove()}
 if(SIM)setInterval(()=>{if(LTH&&SRV&&Math.abs(Date.now()-LTT)>60e3)ltLoad()},1000);
@@ -3741,6 +3751,14 @@ function ltCard(){const t=LTD&&LTD.th[LTSEL];if(!t)return ltClose();let b=$('u2l
  for(const q of b.querySelectorAll('[data-dev]'))q.onclick=e=>{e.stopPropagation();const o=LD.find(z=>z.dev===q.dataset.dev||z.id===q.dataset.dev);if(o){LSEL=o.id;ltClose();draw();lvCard()}}}
 svg.addEventListener('click',()=>{if(!(typeof moved!=='undefined'&&moved))ltClose()});
 if(LTH)setTimeout(ltLoad,1200);
+// ---- netto map: air going up (yellow, red) or down (blue) along the gliders' paths in the last hour (/api/netto) ----
+let LTNM=(()=>{try{return localStorage.getItem('ltnm')||'b'}catch(e){return 'b'}})(),NTD=null,NTT=0,NTB=0,NTI=null;
+function ntOn(){return LTH&&LTNM!=='c'}
+async function ntLoad(){if(!ntOn()||NTB||typeof SRV==='undefined'||!SRV)return;NTB=1;const at=Date.now();NTT=at;
+ try{const r=await fetch(SRV+'/api/netto?near='+HOME[0]+','+HOME[1]+(SIM?'&t='+Math.round(at):''),{cache:'no-store'});if(r.ok){const j=await r.json();NTD=j;NTT=at;
+  if(j.img&&j.b){const a=P(j.b[2],j.b[1]),b=P(j.b[0],j.b[3]);NTI={href:j.img,x:a[0],y:a[1],w:b[0]-a[0],h:b[1]-a[1]}}else NTI=null;draw();if(typeof u2upd==='function')u2upd()}}catch(e){}NTB=0}
+function ntSet(m){LTNM=m;try{localStorage.setItem('ltnm',m)}catch(e){}if(ntOn())ntLoad();draw()}
+setInterval(()=>{if(ntOn()&&!document.hidden&&Math.abs(Date.now()-NTT)>(SIM?120e3:115e3))ntLoad()},SIM?2000:20e3);
 })();
 
 {const lc=$('lvc');if(lc)new MutationObserver(()=>{if(lc.hidden)document.body.classList.remove('lvtall')}).observe(lc,{attributes:true,attributeFilter:['hidden']})}
