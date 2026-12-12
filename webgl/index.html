@@ -248,6 +248,8 @@ function simSat(){if(!READY)return;const mode=satWant(),L=map.getStyle().layers.
  let A=L.find(l=>l.metadata.k===ka),B=L.find(l=>l.metadata.k===kb);
  const top=firstOver();if(!A)A={id:satAdd(ka,mode,ta,B?B.id:top)};if(!B&&b<=SIM.hi+600e3)B={id:satAdd(kb,mode,tb,top)};
  const fa=satFull(A.id),fb=B&&satFull(B.id);
+ // paused (or just dragged): nothing else calls this again, so look again shortly until both pictures are in
+ if((!fa||(B&&!fb))&&!SIM.play){clearTimeout(simSat.p);simSat.p=setTimeout(()=>{if(SIM.on)simSat()},250)}
  if(fa){for(const l of L)if(l.id!==A.id&&(!B||l.id!==B.id))drop(l.id);if(fb){satOp(A.id,1-f*f);satOp(B.id,f)}else{satOp(A.id,1);if(B)satOp(B.id,0)}}
  else{// A still loading: keep the last picture that was showing; after 20 s show A anyway
   if(!A.t0)A.t0=SIMA[A.id]||(SIMA[A.id]=Date.now());if(Date.now()-A.t0>20000)satOp(A.id,1);
@@ -357,7 +359,7 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212205509';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212205957';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
