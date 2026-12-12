@@ -554,3 +554,7 @@ svg#map.tlbg{background:transparent!important}
 
 .u2ntl{margin-top:4px}.u2ntl i{display:block;height:10px;border-radius:3px;background:linear-gradient(90deg,#3b4cc0 0%,#4f8ff0 25%,#3ad6e6 40%,#4cd17a 50%,#b8e04a 62%,#ffe23d 75%,#ff9a1f 90%,#e8461e 100%)}.u2ntl span{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}.u2ntl b{font-weight:600}
 svg#map image.u2nt{opacity:.78}
+/* replay: the replay bar stays while Layers or View is open (phone: the sheet sits above it; desktop: the bar makes room for the panel) */
+body.u2sim.u2lsh .simbar.simbar{display:block!important}
+@media(max-width:899px){body.u2sim.u2lsh .lpop{bottom:var(--u2simh,140px)!important;max-height:calc(100dvh - var(--u2simh,140px) - 64px)!important;border-radius:20px!important;box-shadow:0 4px 24px rgba(0,0,0,.25)!important}}
+@media(min-width:900px){body.u2sim.u2lsh .simbar.simbar{right:auto!important;width:min(820px,calc(100% - 580px))!important}}
