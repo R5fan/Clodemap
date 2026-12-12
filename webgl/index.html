@@ -45,6 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .rpb{width:44px;height:44px;border-radius:12px;border:0;background:var(--ink);color:var(--land);display:grid;place-items:center;cursor:pointer}.rpb svg{width:22px;height:22px}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:none;color:var(--ink);font:700 12.5px Overpass,sans-serif;padding:0 9px;min-height:34px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--land)}
 .rplive{margin-left:auto;border:0;border-radius:10px;background:#b3261e;color:#fff;font:800 14px Overpass,sans-serif;min-height:40px;padding:0 14px;cursor:pointer}
+#rpd{border:1px solid var(--line);border-radius:9px;background:var(--land);color:var(--ink);font:700 12.5px Overpass,sans-serif;min-height:34px;padding:0 6px}
 #rps{width:100%;accent-color:#b3261e;margin:8px 0 0}.rpax{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}
 body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
 #card .thdot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
@@ -116,6 +117,7 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 <div class="panel" id="rp" hidden>
  <div class="rph"><button class="rpb" id="rpp" aria-label="Play or pause"></button><b id="rpt">--:--</b>
   <div class="seg"><button data-day="-1">Yesterday</button><button data-day="0">Today</button></div>
+  <input type="date" id="rpd" aria-label="Replay another day">
   <div class="seg"><button data-sp="1">1×</button><button data-sp="10">10×</button><button data-sp="60">60×</button><button data-sp="200">200×</button></div>
   <button class="rplive" id="rpx">Live</button></div>
  <input type="range" id="rps" aria-label="Replay time"><div class="rpax"><span id="rpl"></span><span id="rph"></span></div>
@@ -402,7 +404,7 @@ const fmt=t=>new Date(t).toLocaleTimeString([], {timeZone:C.tz,hour:'2-digit',mi
 function rpTime(){$('rpt').textContent=fmt(SIM.t);const r=$('rps');if(document.activeElement!==r)r.value=SIM.t}
 function rpUI(){const r=$('rps');r.min=SIM.lo;r.max=SIM.hi;r.step=60000;rpTime();$('rpp').innerHTML=SIM.play?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
  $('rpl').textContent=fmt(SIM.lo);$('rph').textContent=fmt(SIM.hi);
- for(const b of document.querySelectorAll('[data-day]'))b.setAttribute('aria-pressed',+b.dataset.day===SIM.day);for(const b of document.querySelectorAll('[data-sp]'))b.setAttribute('aria-pressed',+b.dataset.sp===SIM.sp)}
+ for(const b of document.querySelectorAll('[data-day]'))b.setAttribute('aria-pressed',+b.dataset.day===SIM.day);{const r=$('rpd'),t=Date.parse(siteDay()+'T00:00Z');r.max=siteDay();r.min=new Date(t-30*864e5).toISOString().slice(0,10);r.value=new Date(t+SIM.day*864e5).toISOString().slice(0,10)}for(const b of document.querySelectorAll('[data-sp]'))b.setAttribute('aria-pressed',+b.dataset.sp===SIM.sp)}
 
 // ---------- live thermals and the netto map (Glidar server: /api/thermals, /api/netto), live and in replay ----------
 function lthOpts(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=>`<button data-${k}="${x}" aria-pressed="${v==x}">${t}</button>`).join('')}</div>`;
@@ -501,6 +503,9 @@ function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if
 $('blay').onclick=()=>{const o=$('lp').hidden;$('lp').hidden=!o;$('blay').setAttribute('aria-expanded',o);if(o)rowsRender()};$('lpx').onclick=()=>{$('lp').hidden=true;$('blay').setAttribute('aria-expanded',false)};
 $('brp').onclick=()=>simOn(!SIM.on);$('rpx').onclick=()=>simOn(false);$('rpp').onclick=()=>simPlay(!SIM.play);
 for(const b of document.querySelectorAll('[data-day]'))b.onclick=()=>{SIM.day=+b.dataset.day;SIM.t=0;simPlay(false);simLoad()};
+// any day the track server still has (30 days)
+const siteDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:C.tz}).format(new Date());
+$('rpd').onchange=e=>{const v=e.target.value;if(!v)return;const d=Math.round((Date.parse(v+'T00:00Z')-Date.parse(siteDay()+'T00:00Z'))/864e5);if(d>0||d<-30)return;SIM.day=d;SIM.t=0;simPlay(false);simLoad()};
 for(const b of document.querySelectorAll('[data-sp]'))b.onclick=()=>{SIM.sp=+b.dataset.sp;sv('sp',SIM.sp);rpUI()};
 $('rps').oninput=e=>{SIM.t=+e.target.value;SIMSCRUB=Date.now();simTick(true)};
 $('btl').onclick=()=>tlOpen($('tlp').hidden);
@@ -555,7 +560,7 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212221654';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212221724';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
