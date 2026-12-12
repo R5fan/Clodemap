@@ -375,13 +375,19 @@ function rainMM(p,i,src){const r=p[i],g_=p[i+1],b=p[i+2],a=p[i+3];
 function rainRGB(mm){if(mm<=RPAL[0][0])return RPAL[0][1];for(let k=1;k<RPAL.length;k++)if(mm<=RPAL[k][0]){const[m0,c0]=RPAL[k-1],[m1,c1]=RPAL[k],f=Math.log(mm/m0)/Math.log(m1/m0);return c0.map((x,j)=>x+(c1[j]-x)*f)}return RPAL[RPAL.length-1][1]}
 function rainColour(cg,W,H,src){const d=cg.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){if(p[i+3]<8){p[i+3]=0;continue}const mm=rainMM(p,i,src);if(!(mm>0.1)){p[i+3]=0;continue}
  const c=rainRGB(mm);p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2];p[i+3]=Math.round(255*(mm<1?.68:mm<3?.85:.96))}cg.putImageData(d,0,0)}
+// coarse weather pictures (lightning about 2 km, satellite rain about 3 km a pixel) would show as blocks: enlarge them
+// smoothly, then give the patches a firm edge again, so they come out as round shapes. Their inside keeps its strength.
+function smoothUp(src,blur){const f=Math.max(1,Math.min(3,2048/Math.max(src.width,src.height))),W=Math.round(src.width*f),H=Math.round(src.height*f),c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';try{g.filter=`blur(${(blur*f).toFixed(1)}px)`}catch(_){}g.drawImage(src,0,0,W,H);try{g.filter='none'}catch(_){}
+ const d=g.getImageData(0,0,W,H),p=d.data;for(let i=3;i<p.length;i+=4){const a=p[i]/255;if(!a)continue;let e=Math.min(1,Math.max(0,(a-.15)/.25));e=e*e*(3-2*e);p[i]=Math.round(255*e*Math.max(a,.62))}g.putImageData(d,0,0);return c}
+window.smoothUp=smoothUp;
 function rainSoon(){clearTimeout(RDEB);RDEB=setTimeout(rainLoad,700)}
 async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,vb.h*1.5),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half;
  if(RIMG&&(!SIM||RIMG.slot===rainSlot())&&vb.x>=RIMG.x&&vb.y>=RIMG.y&&vb.x+vb.w<=RIMG.x+RIMG.w&&vb.y+vb.h<=RIMG.y+RIMG.h)return;if(SIM&&RNOFR===rainSlot())return;
  const id=++RREQ;RAINLD=Date.now();u2upd();const a=unP(x,y),b=unP(x+w,y+h);// a = top-left [lat,lon], b = bottom-right
  try{let href='',t=0;
   if(RSRC==='sat'){let tm='';if(SIM)tm=new Date(rainSlot()).toISOString();else{const r=await fetch('https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'});const m=(await r.text()).match(/<Dimension name="time" default="([^"]+)"/);tm=m?m[1]:''}t=tm?Date.parse(tm):0;
-   const W=Math.min(1600,Math.round(w*1.2));href=await new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const cg=c.getContext('2d');cg.drawImage(im,0,0);rainColour(cg,c.width,c.height,'sat');ok(c.toDataURL('image/png'))};im.onerror=no;im.src=`https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${W}&format=image/png&transparent=true${tm?'&time='+tm:''}`})}
+   const W=Math.min(1600,Math.round(w*1.2));href=await new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const cg=c.getContext('2d');cg.drawImage(im,0,0);rainColour(cg,c.width,c.height,'sat');ok(smoothUp(c,3).toDataURL('image/png'))};im.onerror=no;im.src=`https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:4326&bbox=${b[0].toFixed(4)},${a[1].toFixed(4)},${a[0].toFixed(4)},${b[1].toFixed(4)}&width=${W}&height=${W}&format=image/png&transparent=true${tm?'&time='+tm:''}`})}
   else{const mj=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),past=(mj.radar&&mj.radar.past)||[],fr=SIM?past.filter(f=>f.time*1000<=Date.now()&&Date.now()-f.time*1000<=15*60e3).pop():past[past.length-1];
    if(!fr){if(SIM){if(id===RREQ){RIMG=null;RAINLD=0;RNOFR=rainSlot();draw();u2upd()}return}throw new Error('no radar frame')}t=fr.time*1000;
    const mx=(lon,z)=>(lon+180)/360*256*2**z,my=(lat,z)=>{const s_=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s_)/(1-s_))/(4*Math.PI))*256*2**z};
@@ -393,7 +399,7 @@ async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,
    const W=Math.min(1000,Math.max(300,Math.round(w))),H=W,oc=document.createElement('canvas');oc.width=W;oc.height=H;const og=oc.getContext('2d');og.imageSmoothingEnabled=true;
    const sx0=mx(a[1],z)-tx0*256,sw=mx(b[1],z)-mx(a[1],z);
    for(let j=0;j<H;j++){const lat=a[0]+(b[0]-a[0])*(j+.5)/H,sy=my(lat,z)-ty0*256;og.drawImage(mc,sx0,Math.floor(sy),sw,1,0,j,W,1)}
-   rainColour(og,W,H,'radar');href=oc.toDataURL('image/png')}
+   rainColour(og,W,H,'radar');href=smoothUp(oc,1).toDataURL('image/png')}
   if(id!==RREQ)return;RIMG={href,x,y,w,h,t,slot:SIM?rainSlot():0};RAINLD=0;draw();u2upd();if(!lpop.hidden)lpRender()}
  catch(e){if(id===RREQ&&SIM){RAINLD=0;RNOFR=rainSlot();u2upd();return}if(id===RREQ){RAINLD=0;u2upd();asInfo(T('Rain data could not be loaded. Will try again in 5 min.'))}}}
 // rain fades as it gets older (rain moves on within the hour) and is left out after 2 h; a label on the map says when it is from
