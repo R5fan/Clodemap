@@ -296,8 +296,9 @@ function wgFree(h){if(!h||h.length<3)return null;const p=wgDown(h,180),n=p.lengt
  for(const T of ths){const{L,B}=run(T);for(let f=0;f<n;f++){if(p[f][3]+1000<T||p[f][3]+1000>=T+50)continue;if(L[f]>best.d){const r=[f];let j=f;for(let k=5;k>=0;k--){j=B[k][j];r.unshift(j)}best.d=L[f];best.r=r}}}
  return{d:best.d,r:best.r&&best.r.map(i=>p[i])}}
 const FDC={};function fdGet(id,h){const c=FDC[id];if(c&&c.f===h[0][0]&&(c.n===h.length||performance.now()-c.t<(SIM.on?2000:30000)))return c.v;const v=wgFree(h);FDC[id]={n:h.length,f:h[0][0],t:performance.now(),v};return v}
-// average speed: free distance over the time flying (between the first and the last stretch faster than 40 km/h)
-function avgKm(h,d){let a=-1,b=-1;for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],dt=q[0]-p[0];if(dt<=0||dt>600e3)continue;if(hv(p,q)/(dt/3.6e6)>=40){if(a<0)a=i-1;b=i}}const hrs=a>=0?(h[b][0]-h[a][0])/3.6e6:0;return hrs>=.25?Math.round(d/hrs):null}
+// only the time actually flying counts (moving at 40 km/h or more, gaps up to 10 minutes): an early hop and the hours on
+// the ground before the real flight would otherwise halve the average
+function avgKm(h,d){let ms=0;for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],dt=q[0]-p[0];if(dt<=0||dt>600e3)continue;if(hv(p,q)/(dt/3.6e6)>=40)ms+=dt}const hrs=ms/3.6e6;return hrs>=.25?Math.round(d/hrs):null}
 function fdShow(w){const s=map.getSource('fd');if(!s)return;if(!w||!w.r){s.setData({type:'FeatureCollection',features:[]});return}
  const r=w.r,F=[{type:'Feature',geometry:{type:'LineString',coordinates:r.map(q=>[q[2],q[1]])},properties:{k:'l'}}];r.forEach((q,i)=>F.push({type:'Feature',geometry:{type:'Point',coordinates:[q[2],q[1]]},properties:{k:i===0?'s':i===r.length-1?'f':'t'}}));s.setData({type:'FeatureCollection',features:F})}
 // take-off field (the Glidar server knows where each glider's day began)
@@ -540,7 +541,7 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212215735';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212215748';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
