@@ -56,7 +56,8 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 #safp{position:fixed;left:10px;bottom:calc(44px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:999px;background:#c62828;color:#fff;font:800 13px Overpass,sans-serif;padding:8px 13px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:flex;gap:6px;align-items:center}#safp[hidden]{display:none}#safp i{font-style:normal}#safp.none{background:var(--land);color:var(--mute);border:1px solid var(--line)}
 body:has(#card:not([hidden])) #safp{display:none}body.sim #safp{bottom:180px}
 .safl{display:flex;flex-direction:column;max-height:46vh;overflow:auto}.safl button{display:flex;gap:10px;align-items:center;border:0;border-top:1px solid var(--line);background:none;min-height:48px;text-align:left;cursor:pointer;color:var(--ink);padding:4px 2px}.safl i{width:12px;height:12px;border-radius:50%;flex:none}.safl b{display:block;font-size:14.5px}.safl small{color:var(--mute);font-size:12.5px}
-.safp{margin:4px 0;font-size:13.5px}.wpt{border-collapse:collapse;width:100%;font-size:13.5px;margin:4px 0}.wpt th{text-align:left;color:var(--mute);font-weight:600;padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top}.wpt td{padding:3px 0}.wpt tr+tr{border-top:1px solid var(--line)}
+.safp{margin:4px 0;font-size:13.5px}.covl{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:3px 0}.covl i{width:14px;height:14px;border-radius:3px;flex:none;opacity:.8}
+.wpt{border-collapse:collapse;width:100%;font-size:13.5px;margin:4px 0}.wpt th{text-align:left;color:var(--mute);font-weight:600;padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top}.wpt td{padding:3px 0}.wpt tr+tr{border-top:1px solid var(--line)}
 .wph{display:flex;gap:6px;overflow:auto;margin:6px 0}.wph img{height:90px;border-radius:8px;display:block}
 .asl{display:flex;flex-direction:column;max-height:40vh;overflow:auto}.asr{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:6px 0}.ash{flex:none;width:118px;font:700 12.5px Overpass,sans-serif;color:var(--mute)}.asn{flex:1;min-width:0}.asn i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.asn b{font-size:14px}.asn small{display:block;color:var(--mute);font-size:12px}.safw{color:var(--mute);font-size:11.5px;margin:8px 0 0}.safb{display:flex;justify-content:space-between;margin-top:6px}.safb button{border:0;background:none;color:var(--acc);font:700 14px Overpass,sans-serif;min-height:36px;cursor:pointer;padding:0}
 #card{left:10px;bottom:calc(44px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 80px))}
@@ -158,7 +159,7 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 'use strict';
 const SRV='https://tracks.glidar.org';
 const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,rings:true,bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek',fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#2f9e44'},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#a78bfa'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2b3fbf'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#e8590c'}]},
- benelux:{name:'Benelux',home:[51.4,4.9],z:7.4,bg:'#dfe6cf',rain:'radar',tz:'Europe/Brussels'},
+ benelux:{name:'Benelux',home:[51.4,4.9],convek:true,z:7.4,bg:'#dfe6cf',rain:'radar',tz:'Europe/Brussels'},
  // clouds from Himawari-9 (via the Glidar server and NASA GIBS); Meteosat's lightning does not reach this far
  nz:{name:'New Zealand',home:[-44.4867,169.97],rings:true,z:7.6,bg:'#dde5cf',rain:'radar',tz:'Pacific/Auckland',noLtng:true,fields:[{n:'Omarama',la:-44.4867,lo:169.9717,c:'#2f9e44'}]}};
 const Q=new URLSearchParams(location.search);
@@ -221,7 +222,7 @@ function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))m
 // order from the bottom: cloud pictures, rain, lightning, netto map, tracks, thermals, gliders
 // the lowest layer (in the map's actual order) of those that must stay above: weather in its fixed order, then everything else
 const WXO=['rain_a','ltng','netto'];
-function below(skip){const order=map.getLayersOrder();return order.find(id=>!/^(bg|photo|shade|water|waterx|river|sat_\d+)$/.test(id)&&!skip.includes(id))}
+function below(skip){const order=map.getLayersOrder();return order.find(id=>!/^(bg|photo|shade|water|waterx|river|heat|cov|sat_\d+)$/.test(id)&&!skip.includes(id))}
 const firstOver=()=>below([]);
 
 // ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
@@ -581,7 +582,7 @@ function mapLayers(){const before='saft';
   'circle-stroke-color':['match',['get','kind'],'pan',['get','c'],'#fff'],'circle-stroke-width':['match',['get','kind'],'ol',1.5,2]}},before);
  map.addLayer({id:'wpl',type:'symbol',source:'wp',filter:['any',['all',['==',['get','kind'],'af'],['>=',['zoom'],7.5]],['>=',['zoom'],9.5]],layout:{'text-field':['get','n'],'text-font':['NotoSansBold'],'text-size':11,'text-anchor':'left','text-offset':[.8,-.4],'text-optional':true},
   paint:{'text-color':['match',['get','kind'],'af','#0b3d91','pan','#5b3a99','#2f4a22'],'text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.4}},before);
- map.on('moveend',ringsDraw);mapSync();if(WIND)windLoad()}
+ map.on('moveend',ringsDraw);mapSync();if(WIND)windLoad();if(HEAT)heatShow();if(COVON)covShow();if(FCF)fcLoad(true)}
 // one click handler for the map: the top-most thing that was hit opens its card (gliders and thermals have their own)
 map.on('click',e=>{const hit=l=>map.queryRenderedFeatures(e.point,{layers:l.filter(x=>map.getLayer(x))});if(hit(['gl','lth','safm']).length)return;
  const w=map.queryRenderedFeatures([[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]],{layers:['wp','wpl'].filter(x=>map.getLayer(x))});if(w.length){wpCard(w[0].properties.i);return}
@@ -627,6 +628,67 @@ function wTick(){WRAF=requestAnimationFrame(wTick);if(document.hidden)return;con
  for(const p of WP){if(++p.a>60){p.x=Math.random()*W;p.y=Math.random()*H;p.a=0;continue}const q=map.unproject([p.x,p.y]),v=wAt(q.lat,q.lng);if(!v){p.a=99;continue}const k=.045,nx=p.x+v[0]*k,ny=p.y-v[1]*k;WCX.moveTo(p.x,p.y);WCX.lineTo(nx,ny);p.x=nx;p.y=ny;if(nx<0||ny<0||nx>W||ny>H)p.a=99}
  WCX.stroke()}
 map.on('moveend',()=>{if(WIND&&WSTY!=='flow'&&WG)wBarbs()});setInterval(()=>{if(WIND&&!document.hidden)windLoad()},10*60e3);
+
+// ---------- thermal heatmap (from logged flights, plus OGN days from the Glidar server), FLARM coverage, Convek forecast ----------
+// heatmap: how often a glider passing found a good climb there, compared with the average (red = more often, blue = less);
+// "Ground source" traces each climb down with the measured wind. Grids on the site's 1 km grid, as on the classic site.
+let HEAT=st('heat',false),HVW=st('hvw','alt'),HPR=st('hpr','all'),HSE=st('hse','y');const HU={},HP={};let OGN=null,OGNP=null;const OGNC={};
+const HTB={t0:[0,12],t12:[12,14],t14:[14,16],t16:[16,24]},HSM={spr:[1,2,3,4,5],esu:[6,7],lsu:[8,9,10,11,12]};
+const hKey=()=>SD&&SD.heat&&SD.heat.T?HVW+'_'+HPR+'_'+HSE:HVW+'_'+HPR;
+const hPers=()=>SD&&SD.heat&&SD.heat.T?SD.heat.T:[['all','All day'],['morning','Morning'],['midday','Midday'],['afternoon','Afternoon']];
+const tzOff=(t,la)=>{if(la<0)return 7200;const y=new Date(t*1000).getUTCFullYear(),ls=m=>{const d=Date.UTC(y,m,31,1)/1000;return d-((new Date(d*1000).getUTCDay())%7)*86400};return t>=ls(2)&&t<ls(9)?7200:3600};
+async function inflate(b64){const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
+function ognLoad(){if(OGNP)return OGNP;OGNP=(async()=>{try{const D=SD,ex=[...new Set(D.fl.map(f=>f.d))].join(','),bb=D.bb||[-90,-180,90,180],base=SAFREF[SITE].f.replace(/\.json$/,'-raw.json');
+ const [raw,st_]=await Promise.all([fetch(base).then(r=>r.ok?r.json():null),fetch(`${SRV}/api/stats?bbox=${bb.join(',')}&exclude=${ex}`,{cache:'no-store'}).then(r=>r.ok?r.json():null)]);
+ if(!raw||!st_||!st_.days)return null;const nfl=st_.days.reduce((a,d)=>a+d[1],0);if(!nfl)return null;const maps={};
+ for(const k in raw.maps){const b=Uint8Array.from(atob(raw.maps[k]),c=>c.charCodeAt(0));maps[k]=new Uint16Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
+ OGN={raw,maps,st:st_,nfl,from:st_.days[0][0],to:st_.days[st_.days.length-1][0]};for(const k in HU)delete HU[k];for(const k in HP)delete HP[k];return OGN}catch(e){return null}})();return OGNP}
+function ognGrid(key){if(!OGN)return null;if(OGNC[key])return OGNC[key];const [vw,per,se]=key.split('_'),win=per==='all'?null:HTB[per]||({morning:[0,12.5],midday:[12.5,15],afternoon:[15,24]})[per]||null;
+ if(per!=='all'&&(!win||OGN.st.v!==2))return null;const R=OGN.raw,nx=R.nx,ny=R.ny,sfx=SD.heat.T?per+'_'+(se||'y'):per;
+ const s0=win?Math.round(win[0]*2):0,s1=win?Math.round(win[1]*2):48,inW=m=>!win||(m>0&&Math.floor(m/2**s0)%2**(s1-s0)>0),nt=new Set(OGN.st.notime||[]);
+ const V0=OGN.maps['V_'+sfx],C0=OGN.maps[(vw==='alt'?'CA_':'CS_')+sfx];if(!V0||!C0)return null;
+ const inS=m=>!se||se==='y'||(HSM[se]||[]).includes(m),V=Float32Array.from(V0),Cc=Float32Array.from(C0),idx=(x,y)=>{const i=Math.floor(x-R.x0),j=Math.floor(y-R.y0);return i>=0&&j>=0&&i<nx&&j<ny?j*nx+i:-1};
+ for(const r of OGN.st.visits){const m=r[0],ci=r[1],cj=r[2],n=r[r.length-1];if(!inS(m)||(win&&!inW(r.length>4?r[3]:0)))continue;const q=sP((ci+.5)/100,(cj+.5)/100),k=idx(q[0],q[1]);if(k>=0)V[k]+=n}
+ const byF={};
+ for(const c of OGN.st.climbs){const [day,fh,ph,t,la,lo,a0,a1,rate,gain,we,wn]=c;if(rate<R.thr[0]||gain<R.thr[1]||!inS(+day.slice(5,7)))continue;if(win){if(nt.has(day))continue;const h=((t+tzOff(t,la))%86400)/3600;if(h<win[0]||h>=win[1])continue}
+  let pla=la,plo=lo;if(vw!=='alt'){if(we==null||a0-GND0>2500)continue;const ts=Math.max(0,a0-GND0)/(rate+.8);pla=la-wn*ts/111200;plo=lo-we*ts/(111200*Math.cos(la*Math.PI/180))}
+  (byF[fh]||(byF[fh]=new Set()));const q=sP(pla,plo);for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const cx=Math.floor(q[0]-R.x0)+di,cy=Math.floor(q[1]-R.y0)+dj;if(cx<0||cy<0||cx>=nx||cy>=ny)continue;if((R.x0+cx+.5-q[0])**2+(R.y0+cy+.5-q[1])**2<2.25)byF[fh].add(cy*nx+cx)}}
+ for(const f in byF)for(const k of byF[f])Cc[k]+=1;
+ const blur=A=>{const r=3,sg=1.2,kk=[];let ks=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*sg*sg));kk.push(v);ks+=v}for(let i=0;i<kk.length;i++)kk[i]/=ks;
+  const T_=new Float32Array(A.length),O=new Float32Array(A.length);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let a=0;for(let i=-r;i<=r;i++){const xx=x+i;if(xx>=0&&xx<nx)a+=A[y*nx+xx]*kk[i+r]}T_[y*nx+x]=a}
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let a=0;for(let i=-r;i<=r;i++){const yy=y+i;if(yy>=0&&yy<ny)a+=T_[yy*nx+x]*kk[i+r]}O[y*nx+x]=a}return O};
+ const Vb=blur(V),Cb=blur(Cc);let cs=0,vs=0;for(let i=0;i<V.length;i++){cs+=Cc[i];vs+=V[i]}const base=Math.max(cs/Math.max(vs,1),1e-9),q=new Uint8Array(V.length);
+ for(let i=0;i<V.length;i++){if(Vb[i]<3)continue;const rel=Math.min(4,Math.max(.25,(Cb[i]+4*base)/(Vb[i]+4)/base));q[i]=Math.round((Math.log2(rel)+2)/4*254)+1}
+ return OGNC[key]=q}
+async function heatImg(k){const h=SD.heat;await ognLoad();const b=ognGrid(k)||await inflate(h.maps[k]);
+ const c=document.createElement('canvas');c.width=h.nx;c.height=h.ny;const x=c.getContext('2d'),im=x.createImageData(h.nx,h.ny);
+ for(let i=0;i<b.length;i++){const v=b[i];if(!v)continue;const t=(v-1)/254*2-1;if(Math.abs(t)<.08)continue;let r,g,bl,a;if(t<0){const u=-t;r=127-84*u;g=166-71*u;bl=240-23*u;a=u}else{const u=t;r=247-21*u;g=181-129*u;bl=29*u;a=u}im.data.set([r,g,bl,Math.round(40+190*Math.min(1,a*1.2))],i*4)}
+ x.putImageData(im,0,0);const F=Math.max(1,Math.min(4,Math.floor(2048/Math.max(h.nx,h.ny)))),c2=document.createElement('canvas');c2.width=h.nx*F;c2.height=h.ny*F;const x2=c2.getContext('2d');x2.imageSmoothingEnabled=true;x2.imageSmoothingQuality='high';x2.drawImage(c,0,0,c2.width,c2.height);
+ const nw=unP(h.x0,h.y0),se=unP(h.x0+h.nx,h.y0+h.ny);return HU[k]={url:toMerc(c2,nw[0],se[0]).toDataURL(),co:[[nw[1],nw[0]],[se[1],nw[0]],[se[1],se[0]],[nw[1],se[0]]]}}
+async function heatShow(){if(!HEAT||!SAFREF[SITE]){drop('heat');return}await siteD();if(!SD||!SD.heat){drop('heat');return}const k=hKey();if(!SD.heat.maps[k]){HPR='all';HSE='y'}const kk=hKey();
+ if(!HU[kk]){if(HP[kk])return;HP[kk]=1;note('Loading the heatmap…');try{await heatImg(kk)}catch(e){console.warn('heat',e)}HP[kk]=0;note('')}if(!HEAT||hKey()!==kk)return;const u=HU[kk];if(!u)return;
+ const s_=map.getSource('heat');if(s_)s_.updateImage({url:u.url,coordinates:u.co});else{map.addSource('heat',{type:'image',url:u.url,coordinates:u.co});map.addLayer({id:'heat',type:'raster',source:'heat',paint:{'raster-opacity':.75,'raster-fade-duration':0}},map.getLayersOrder().find(id=>/^sat_\d+$/.test(id))||below([]))}if(!$('lp').hidden)lpRows()}
+// FLARM coverage (experimental, Namibia): per 0.05° cell, from which height above ground OGN received at least 3/4 of the flying time
+let COVON=st('cov',false),COVD=null;const COVC=['#2b8a3e','#94d82d','#fcc419','#f08c00','#e03131','#7a1f2b'],COVT=[['Even low, under 600 m'],['From 600 m'],['From 1500 m'],['Only above 2500 m'],['Patchy at every height flown'],['Hardly any reception']];
+async function covShow(){if(!COVON||SITE!=='veronica'){drop('cov');return}if(!COVD){try{COVD=await(await fetch('../sites/veronica-coverage.json')).json()}catch(e){return}}if(map.getSource('cov'))return;
+ const d=COVD,G=d.g;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const[ci,cj]of d.c){a0=Math.min(a0,ci);a1=Math.max(a1,ci);b0=Math.min(b0,cj);b1=Math.max(b1,cj)}
+ const W=b1-b0+1,H=a1-a0+1,cv=document.createElement('canvas');cv.width=W*4;cv.height=H*4;const x=cv.getContext('2d');for(const[ci,cj,c]of d.c){x.fillStyle=COVC[c];x.fillRect((cj-b0)*4,(a1-ci)*4,4,4)}
+ const n=(a1+1)*G,s=a0*G,w=b0*G,e=(b1+1)*G;map.addSource('cov',{type:'image',url:toMerc(cv,n,s).toDataURL(),coordinates:[[w,n],[e,n],[e,s],[w,s]]});map.addLayer({id:'cov',type:'raster',source:'cov',paint:{'raster-opacity':.5,'raster-resampling':'nearest','raster-fade-duration':0}},below([]))}
+// Convek thermal forecast (eastern Benelux, via the Glidar server)
+let FCF=st('fcf',''),FCT='',FCD=null,FCL=0;const FCC={};
+const FCDEF={wstar_ms:{n:'Thermals',u:'m/s',min:0,max:3.5,c:[[0,'#ffffff',0],[.8,'#fff3b0',.35],[1.5,'#ffc04d',.5],[2.3,'#f26b1d',.62],[3.5,'#c41e3a',.75]]},
+ cloudbase_agl_ft:{n:'Cloudbase',u:'ft',min:0,max:7000,c:[[0,'#7a7a7a',.55],[2000,'#b9c7d6',.5],[4000,'#6fa8dc',.6],[5500,'#2f6fbf',.7],[7000,'#173f8a',.8]]},
+ convergence_ms:{n:'Convergence',u:'m/s',min:-.5,max:.5,c:[[-.5,'#2b5fd9',.6],[-.1,'#2b5fd9',0],[.1,'#e2341d',0],[.3,'#e2341d',.55],[.6,'#9e0f20',.8]]}};
+const fcTimes=()=>{const f=FCD&&FCD.fields&&FCD.fields[FCF];return f?Object.keys(f.t).sort():[]};
+const fcLocal=t=>{if(!FCD||!FCD.date)return t;return fmt(Date.parse(FCD.date+'T'+t+':00Z'))};
+function fcCol(def,v){const c=def.c;if(v<=c[0][0])return c[0];for(let i=1;i<c.length;i++)if(v<=c[i][0]){const a=c[i-1],b=c[i],k=(v-a[0])/(b[0]-a[0]),h=x=>parseInt(x,16),m=(p,q)=>Math.round(h(p)+(h(q)-h(p))*k);return[0,'#'+[1,3,5].map(j=>m(a[1].substr(j,2),b[1].substr(j,2)).toString(16).padStart(2,'0')).join(''),a[2]+(b[2]-a[2])*k]}return c[c.length-1]}
+async function fcLoad(force){if(!C.convek)return;if(!force&&FCD&&Date.now()-FCL<30*60e3)return;FCL=Date.now();try{const j=await(await fetch(SRV+'/api/convek',{cache:'no-store'})).json();FCD=j.ok?j:{err:j.reason||'not available'};if(FCD.fields&&FCF&&!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}catch(e){FCD={err:'Glidar server not reachable'}}fcShow();if(!$('lp').hidden)lpRows()}
+function fcShow(){if(!FCF||!FCD||!FCD.fields||!FCD.fields[FCF]){drop('fc');return}const f=FCD.fields[FCF];if(!FCT||!f.t[FCT])FCT=fcTimes()[0];const data=f.t[FCT];if(!data){drop('fc');return}const key=FCF+FCT+FCD.fetched;
+ if(!FCC[key]){const def=FCDEF[FCF]||FCDEF.wstar_ms;let n=-90,s=90,w=180,e=-180;const pts=[];for(let i=0;i<data.length;i++)for(let j=0;j<data[i].length;j++){const v=data[i][j];if(typeof v!=='number')continue;const la=FCD.lat[i][j],lo=FCD.lon[i][j];pts.push([la,lo,v]);n=Math.max(n,la);s=Math.min(s,la);w=Math.min(w,lo);e=Math.max(e,lo)}
+  if(!pts.length)return;const dl=.02;n+=dl;s-=dl;w-=dl*1.6;e+=dl*1.6;const PX=200,cw=Math.ceil((e-w)*PX*Math.cos(n*Math.PI/180)),ch=Math.ceil((n-s)*PX),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const cx=cv.getContext('2d'),R=Math.max(2,Math.round(.02*PX));
+  for(const[la,lo,v]of pts){const c=fcCol(def,v);cx.globalAlpha=c[2];cx.fillStyle=c[1];cx.fillRect(Math.round((lo-w)/(e-w)*cw)-R,Math.round((n-la)/(n-s)*ch)-R,2*R+1,2*R+1)}
+  FCC[key]={url:toMerc(cv,n,s).toDataURL(),co:[[w,n],[e,n],[e,s],[w,s]]}}
+ const u=FCC[key],s_=map.getSource('fc');if(s_)s_.updateImage({url:u.url,coordinates:u.co});else{map.addSource('fc',{type:'image',url:u.url,coordinates:u.co});map.addLayer({id:'fc',type:'raster',source:'fc',paint:{'raster-opacity':.85,'raster-fade-duration':0}},below(['rain_a','ltng','netto','wfld','fc']))}}
 
 // ---------- glider card ----------
 let DAY=null,DAYID=null,CXP=st('cxp',false);const FAV=new Set(st('fav',[]));
@@ -914,6 +976,9 @@ const IC={lth:['#ee5a24','<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v3M12
  as:['#c62828','<path d="M4 5h16v14H4z"/><path d="M4 12h16M12 5v14" stroke-dasharray="2 2"/>'],
  map:['#2f7d32','<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'],
  wind:['#0e7c86','<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>'],
+ heat:['#c2410c','<path d="M4 6h16"/><path d="M6 10h12"/><path d="M8 14h8"/><path d="M10 18h4"/>'],
+ fc:['#d97706','<path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18 12h3M16.3 7.7l2.1-2.1"/><path d="M8 16a4 4 0 1 1 8 0"/><path d="M4 20h16"/>'],
+ cov:['#2b8a3e','<path d="M12 20v-6"/><path d="M8.5 10.5a5 5 0 0 1 7 0M6 8a8.5 8.5 0 0 1 12 0"/><circle cx="12" cy="13" r="1.2"/>'],
  rings:['#5c6b73','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/>']};
 const mapOn=()=>MAPL.af||MAPL.ol||MAPL.roads||MAPL.bord;
 let LPOPEN=null;
@@ -931,6 +996,9 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
     ${tgl('other',OTHER,'Other aircraft','Tow planes, motor planes, helicopters and drones. Off: gliders only')}
     <div class="subr"><span>Lost gliders<small>When OGN stops hearing a glider, its last position stays on the map for a while${LOST==='0'?'':' (always in the traffic list)'}</small></span></div>${sg('lost',LOST,[['0','Remove'],['30','30 min'],['180','3 h']])}</div>`],
   ['wind',WIND,'Wind',WIND?(WLDG?'Loading wind…':((WLVS.find(x=>x[0]===WLV)||WLVS[0])[1]+(WG?' · '+fmt(WG.t)+' · Open-Meteo':''))):'Off',()=>`<div class="subp"><div class="subr"><small>Height</small>${sg('wlv',WLV,WLVS)}</div><div class="subr"><small>Show as</small>${sg('wsty',WSTY,[['flow','Flow'],['barbs','Wind barbs']])}</div>${WSTY==='flow'?'<div class="ntl"><i style="background:linear-gradient(90deg,rgb(88,64,170),rgb(64,134,214),rgb(72,180,190),rgb(110,205,140),rgb(220,225,90),rgb(245,165,70),rgb(225,75,60),rgb(190,40,140))"></i><span><b>0</b><b>30</b><b>60</b><b>90+ km/h</b></span></div>':''}<small class="subn">Forecast wind for this hour (Open-Meteo).${WSTY==='flow'?' Colour = speed, streaks drift with the wind.':' The staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.'}</small></div>`],
+  ...(C.convek?[['fc',!!FCF,'Thermal forecast',FCF?(FCDEF[FCF].n+(FCT?' · '+fcLocal(FCT):'')+' · Convek'):'Convek model, eastern Benelux',()=>`<div class="subp"><div class="subr"><small>Show</small>${sg('fcf',FCF||'wstar_ms',[['wstar_ms','Thermals'],['cloudbase_agl_ft','Base'],['convergence_ms','Conv.']])}</div>${FCD&&FCD.err?`<small class="subn">Not available: ${esc(FCD.err)}</small>`:FCD&&FCD.fields?`<div class="seg sub" style="flex-wrap:wrap">${fcTimes().map(t=>`<button data-fct="${t}" aria-pressed="${FCT===t}">${fcLocal(t)}</button>`).join('')}</div><small class="subn">${FCD.sandbox?'<b style="color:#b3261e">Test data, not today.</b> ':''}Eastern Benelux only (east of 5.2° E). Model guidance, not official weather.</small>`:'<small class="subn">Loading…</small>'}</div>`]]:[]),
+  ...(SAFREF[SITE]?[['heat',HEAT,'Heatmap',HEAT?(HVW==='alt'?'Where climbs were found':'Ground sources')+' · '+((hPers().find(x=>x[0]===HPR)||['','All day'])[1]):'Where climbs were found on past flights',()=>`<div class="subp"><div class="subr"><small>Show</small>${sg('hvw',HVW,[['alt','Thermals'],['src','Ground source']])}</div><div class="seg sub" style="flex-wrap:wrap">${hPers().map(([k,t])=>`<button data-hpr="${k}" aria-pressed="${HPR===k}">${t}</button>`).join('')}</div>${SD&&SD.heat&&SD.heat.S?`<div class="seg sub" style="flex-wrap:wrap;margin-top:6px">${SD.heat.S.map(([k,t])=>`<button data-hse="${k}" aria-pressed="${HSE===k}">${t}</button>`).join('')}</div>`:''}<div class="ntl"><i style="background:linear-gradient(90deg,rgb(43,95,217),rgb(127,166,240),rgba(255,255,255,0),rgb(247,181,0),rgb(226,52,29))"></i><span><b>less</b><b>average</b><b>more often</b></span></div><small class="subn">How often a glider passing found a good climb there, compared with the average.${HVW==='src'?' Ground source traces each climb down with the measured wind; sources usually sit 1–3 km upwind.':''} Built from ${SD?SD.n:''} logged flights${OGN?` plus ${OGN.nfl} OGN flights (${OGN.from} – ${OGN.to})`:''}. Not live.</small></div>`]]:[]),
+  ...(SITE==='veronica'?[['cov',COVON,'FLARM coverage',COVON?'Experimental · where OGN receives FLARM':'Experimental',()=>`<div class="subp"><small class="subn">From the logged flights: each square shows from which height above the ground OGN received at least 3/4 of the flying time.</small>${COVT.map((t,i)=>`<div class="covl"><i style="background:${COVC[i]}"></i>${t[0]}</div>`).join('')}${COVD?`<small class="subn">Built from ${COVD.days} days of flights · ${COVD.upd}. Phones and inReach count too, so it is a little optimistic.</small>`:''}</div>`]]:[]),
   ...(SAFREF[SITE]?[['as',MAPL.as,'Airspace',MAPL.as?(ASM==='glider'?'Simplified for gliders':'Full chart'):'Off',()=>`<div class="subp"><div class="subr"><small>Show</small>${sg('asm',ASM,[['glider','Simplified'],['full','Full chart']])}</div><small class="subn">${ASM==='glider'?'What matters to a glider from the ground up: red no entry (hatched from the ground), orange call ATC, blue radio, purple transponder; dashed with ↑ height where it starts higher. Tap the map for the details at that spot.':'Every airspace as published. Tap the map for the details at that spot.'}</small></div>`]]:[]),
   ['map',mapOn(),'Fields and map',[MAPL.af&&SAFREF[SITE]?'airfields':'',MAPL.ol&&SAFREF[SITE]?'outlanding fields':'',MAPL.roads?'roads, towns':'',MAPL.bord?'borders':''].filter(Boolean).join(' · ')||'Off',()=>`<div class="subp">`+
     (SAFREF[SITE]?tgl('af',MAPL.af,'Airfields','Tap one for runway, height and radio')+tgl('ol',MAPL.ol,'Outlanding fields','Green A/B/C by rating, brown road strips, purple unverified salt pans'):'<small class="subn">No airfield or outlanding list for this area yet.</small>')+
@@ -944,6 +1012,9 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
   else if(k==='gl'){LY.gliders=!LY.gliders;apply('gliders');if(LY.gliders)LPOPEN='gl'}
   else if(k==='as'){MAPL.as=!MAPL.as;sv('mapl',MAPL);mapSync();if(MAPL.as)LPOPEN='as'}
   else if(k==='wind'){WIND=!WIND;sv('wind',WIND);if(WIND){LPOPEN='wind';windLoad()}else windShow()}
+  else if(k==='heat'){HEAT=!HEAT;sv('heat',HEAT);heatShow();if(HEAT)LPOPEN='heat'}
+  else if(k==='cov'){COVON=!COVON;sv('cov',COVON);covShow();if(COVON)LPOPEN='cov'}
+  else if(k==='fc'){FCF=FCF?'':'wstar_ms';sv('fcf',FCF);if(FCF){LPOPEN='fc';fcLoad(true)}else fcShow()}
   else if(k==='rings'){MAPL.rings=!MAPL.rings;sv('mapl',MAPL);ringsDraw()}
   else if(k==='map'){if(mapOn()){sv('maplast',{af:MAPL.af,ol:MAPL.ol,roads:MAPL.roads,bord:MAPL.bord});MAPL.af=MAPL.ol=MAPL.roads=MAPL.bord=false}else{Object.assign(MAPL,st('maplast',{af:true,ol:true,roads:true,bord:true}));LPOPEN='map'}sv('mapl',MAPL);mapSync()}
   else if(k==='lth'||k==='gl'){}else{if(wxOn()){sv('wxlast',{clouds:LY.clouds,rain:LY.rain,ltng:LY.ltng});LY.clouds=LY.rain=LY.ltng=false}else{const w=st('wxlast',{clouds:true,rain:false,ltng:true});Object.assign(LY,w);if(!wxOn())LY.clouds=LY.ltng=true;LPOPEN='wx'}for(const x of ['clouds','rain','ltng'])apply(x)}
@@ -951,6 +1022,11 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
  for(const b of document.querySelectorAll('#rows [data-wx]'))b.onclick=()=>{const k=b.dataset.wx;if(k==='saf'){safSet(!SAF);lpRows();return}if(k==='other'){OTHER=!OTHER;sv('other',OTHER);glDraw();tlRender();lpRows();return}if(['af','ol','roads','bord'].includes(k)){MAPL[k]=!MAPL[k];sv('mapl',MAPL);mapSync();lpRows();return}LY[k]=!LY[k];sv('ly',LY);apply(k);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-wlv]'))b.onclick=()=>{WLV=b.dataset.wlv;sv('wlv',WLV);windShow();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-wsty]'))b.onclick=()=>{WSTY=b.dataset.wsty;sv('wsty',WSTY);windShow();lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-hvw]'))b.onclick=()=>{HVW=b.dataset.hvw;sv('hvw',HVW);heatShow();lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-hpr]'))b.onclick=()=>{HPR=b.dataset.hpr;sv('hpr',HPR);heatShow();lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-hse]'))b.onclick=()=>{HSE=b.dataset.hse;sv('hse',HSE);heatShow();lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-fcf]'))b.onclick=()=>{FCF=b.dataset.fcf;sv('fcf',FCF);if(!FCD)fcLoad(true);else{if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||'';fcShow()}lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-fct]'))b.onclick=()=>{FCT=b.dataset.fct;fcShow();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-asm]'))b.onclick=()=>{ASM=b.dataset.asm;sv('asm',ASM);asDraw();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-trk]'))b.onclick=()=>{LTRK=b.dataset.trk;sv('trk',LTRK);dayFetch();glDraw();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-lost]'))b.onclick=()=>{LOST=b.dataset.lost;sv('lost',LOST);KEEPT=0;glDraw();lpRows();tlRender()}}
@@ -1073,7 +1149,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212235320';let TERR=0,LIVET=0;
+const BUILD='20261212235537';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
