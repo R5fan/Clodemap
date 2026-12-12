@@ -1,7 +1,11 @@
 // Glidar translations. English is the source; the page's English text is swapped in place
 // for Dutch, German or French. Exact strings first, then patterns for text with numbers.
 var LANGS={en:'English',nl:'Nederlands',de:'Deutsch',fr:'Français'};
-var LANG=(function(){try{var l=localStorage.getItem('lang');if(LANGS[l])return l}catch(e){}return 'en'})();
+// a shared link (?site=, ?g=, ?lang=) skips the first-visit question: ?lang= or the phone's language. The tour is still offered
+var LANG=(function(){try{var q=new URLSearchParams(location.search),u=(q.get('lang')||'').toLowerCase(),l=localStorage.getItem('lang');
+ if(LANGS[u]){localStorage.setItem('lang',u);return u}
+ if(!l&&(q.get('site')||q.get('g'))){var n=(navigator.language||'en').slice(0,2).toLowerCase();l=LANGS[n]?n:'en';localStorage.setItem('lang',l)}
+ if(LANGS[l])return l}catch(e){}return 'en'})();
 var LOC={en:'en-GB',nl:'nl-BE',de:'de-DE',fr:'fr-BE'}[LANG];
 document.documentElement.lang=LANG;
 var I18=(function(){
@@ -399,6 +403,8 @@ var X=[
 ['Hardly any reception','Nauwelijks ontvangst','Kaum Empfang','Presque aucune réception'],
 ['days of flights','dagen vluchten','Tagen Flügen','jours de vols'],
 ['Phones and inReach count too, so it is a little optimistic.','Telefoons en inReach tellen ook mee, dus het is wat optimistisch.','Handys und inReach zählen mit, daher etwas optimistisch.','Les téléphones et inReach comptent aussi, c’est donc un peu optimiste.'],
+['Transponder (ADS-B), height corrected','Transponder (ADS-B), hoogte gecorrigeerd','Transponder (ADS-B), Höhe korrigiert','Transpondeur (ADS-B), hauteur corrigée'],
+['Traccar (pilot\'s phone)','Traccar (telefoon van de piloot)','Traccar (Handy des Piloten)','Traccar (téléphone du pilote)'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
