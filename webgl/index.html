@@ -119,14 +119,15 @@ async function satInfo(){if(SIM.on&&CT)return;const c=map.getCenter();try{const 
  SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SIM.on){simSlots(true);return}if(SATOK&&j.t!==CT){CT=j.t;satSync()}}catch(e){SATOK=false}}
 function satWant(){return SATOK&&CT&&(VIEW==='sat'||LY.clouds)?(VIEW==='sat'?'photo':'clouds'):null}
 function satSync(){if(!READY)return;const mode=satWant(),key=mode?mode+'|'+CT:null,have=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));
- {const m=have.find(l=>l.metadata&&l.metadata.k===key);if(m){const top=have[have.length-1];if(m===top){for(const l of have)if(l!==m)drop(l.id)}else{for(const l of have)if(l!==m&&l!==top)drop(l.id)}return}}
+ {const m=have.find(l=>l.metadata&&l.metadata.k===key);if(m){if(have.length===1)map.setPaintProperty(m.id,'raster-opacity',1);const top=have[have.length-1];if(m===top){for(const l of have)if(l!==m)drop(l.id)}else{for(const l of have)if(l!==m&&l!==top)drop(l.id)}return}}
  if(!key){for(const l of have)drop(l.id);return}
  // the picture on screen is the topmost one; ones still loading under it give way to the newest
  for(const l of have.slice(0,-1))drop(l.id);have.splice(0,have.length-1);
  const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:11,attribution:'Meteosat-12 © EUMETSAT, via Glidar'});
  const before=have.length?have[0].id:firstOver();
- map.addLayer({id,type:'raster',source:id,metadata:{k:key},paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},before);
- if(!have.length)return;const t0=Date.now(),chk=()=>{if(!map.getSource(id))return;if(satFull(id)||Date.now()-t0>30000){for(const l of have)drop(l.id)}else setTimeout(chk,200)};setTimeout(chk,300)}
+ // a picture still loading stays invisible: clouds are see-through, so it would show under the one on screen (double clouds)
+ map.addLayer({id,type:'raster',source:id,metadata:{k:key},paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':have.length?0:1}},before);
+ if(!have.length)return;const t0=Date.now(),chk=()=>{if(!map.getSource(id))return;if(satFull(id)||Date.now()-t0>30000){map.setPaintProperty(id,'raster-opacity',1);for(const l of have)drop(l.id)}else setTimeout(chk,200)};setTimeout(chk,300)}
 // ready = every tile on screen is there at the right zoom. MapLibre already draws a new layer from coarser tiles while the
 // sharp ones load, and counts the layer as loaded then: swapping at that moment showed blocky clouds for a moment
 function satFull(id){if(!map.isSourceLoaded(id))return false;try{const sc=map.style.sourceCaches[id],z=Math.min(Math.floor(map.getZoom()),11),ids=sc.getRenderableIds();
