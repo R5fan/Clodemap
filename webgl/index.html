@@ -33,6 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .tg{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#c9d0d3;position:relative;cursor:pointer;padding:0}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .tg[aria-pressed=true]{background:var(--acc)}.tg[aria-pressed=true]::after{left:21px}
+#wflow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#wflow[hidden]{display:none}
 #lp,#vp{right:66px;bottom:calc(44px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 80px));max-height:calc(100dvh - 120px);overflow:auto}
 #parea{cursor:pointer;color:var(--ink)}#parea .chev{width:16px;height:16px;margin-left:-2px}
 .vcards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vcards button{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:#ccc;cursor:pointer;outline:2px solid transparent;outline-offset:2px}
@@ -568,6 +569,7 @@ function mapLayers(){const before='saft';
  map.addLayer({id:'ash',type:'fill',source:'as',filter:['==',['get','h'],1],paint:{'fill-pattern':'ashatch'}},before);
  for(const [d,da] of [['s',null],['d',[4,3]],['l',[8,3]]])map.addLayer({id:'as_'+d,type:'line',source:'as',filter:['==',['get','d'],d],paint:Object.assign({'line-color':['get','lc'],'line-width':['get','w'],'line-opacity':.85},da?{'line-dasharray':da}:{})},before);
  map.addLayer({id:'asl',type:'symbol',source:'asl',minzoom:6.5,filter:['>',['*',['get','sz'],['^',2,['-',['zoom'],6]]],40],layout:{'text-field':['get','t'],'text-font':['NotoSansBold'],'text-size':11,'text-optional':true,'text-max-width':12},paint:{'text-color':['get','c'],'text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.5}},before);
+ map.addSource('wbarb',{type:'geojson',data:fc([])});map.addLayer({id:'wbarb',type:'symbol',source:'wbarb',layout:{'icon-image':['get','ic'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true}},before);
  // distance rings
  map.addSource('rings',{type:'geojson',data:fc([])});
  map.addLayer({id:'rings',type:'line',source:'rings',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#13242e','line-opacity':.45,'line-width':1.1,'line-dasharray':[5,4]}},before);
@@ -579,11 +581,52 @@ function mapLayers(){const before='saft';
   'circle-stroke-color':['match',['get','kind'],'pan',['get','c'],'#fff'],'circle-stroke-width':['match',['get','kind'],'ol',1.5,2]}},before);
  map.addLayer({id:'wpl',type:'symbol',source:'wp',filter:['any',['all',['==',['get','kind'],'af'],['>=',['zoom'],7.5]],['>=',['zoom'],9.5]],layout:{'text-field':['get','n'],'text-font':['NotoSansBold'],'text-size':11,'text-anchor':'left','text-offset':[.8,-.4],'text-optional':true},
   paint:{'text-color':['match',['get','kind'],'af','#0b3d91','pan','#5b3a99','#2f4a22'],'text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.4}},before);
- map.on('moveend',ringsDraw);mapSync()}
+ map.on('moveend',ringsDraw);mapSync();if(WIND)windLoad()}
 // one click handler for the map: the top-most thing that was hit opens its card (gliders and thermals have their own)
 map.on('click',e=>{const hit=l=>map.queryRenderedFeatures(e.point,{layers:l.filter(x=>map.getLayer(x))});if(hit(['gl','lth','safm']).length)return;
  const w=map.queryRenderedFeatures([[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]],{layers:['wp','wpl'].filter(x=>map.getLayer(x))});if(w.length){wpCard(w[0].properties.i);return}
  if(MAPL.as&&hit(['asf']).length)asCard(e.lngLat.lat,e.lngLat.lng)});
+
+// ---------- wind (forecast, Open-Meteo via the Glidar server): speed as a colour field with drifting streaks, or wind barbs ----------
+const WLVS=[['10m','Ground'],['850','1,500 m'],['700','3,000 m'],['600','4,200 m']];
+let WIND=st('wind',false),WLV=st('wlv',C.home[0]<0?'700':'850'),WSTY=st('wsty','flow'),WG=null,WGK='',WLDG=0;
+const WPAL=[[0,[88,64,170]],[10,[76,92,205]],[20,[64,134,214]],[30,[72,180,190]],[40,[110,205,140]],[55,[220,225,90]],[70,[245,165,70]],[90,[225,75,60]],[120,[190,40,140]]];
+function wpal(s){if(s<=WPAL[0][0])return WPAL[0][1];for(let k=1;k<WPAL.length;k++)if(s<=WPAL[k][0]){const[a,c0]=WPAL[k-1],[b,c1]=WPAL[k],f=(s-a)/(b-a);return c0.map((x,i)=>x+(c1[i]-x)*f)}return WPAL[WPAL.length-1][1]}
+// a picture on a lat/lon grid placed on the web map: rows moved so each sits at its true latitude
+function toMerc(cv,n,s){const my=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360)),H=cv.height,o=document.createElement('canvas');o.width=cv.width;o.height=H;const g=o.getContext('2d'),yn=my(n),ys=my(s);
+ for(let y=0;y<H;y++){const la=(2*Math.atan(Math.exp(yn-(y+.5)/H*(yn-ys)))-Math.PI/2)*180/Math.PI,sy=Math.max(0,Math.min(H-1,Math.floor((n-la)/(n-s)*H)));g.drawImage(cv,0,sy,cv.width,1,0,y,cv.width,1)}return o}
+async function windLoad(){if(!WIND)return;const hr=Math.floor((SIM.on?SIM.t:Date.now())/3600e3),c=C.home,bb=[c[0]-5,c[1]-6,c[0]+5,c[1]+6].map(v=>v.toFixed(2)).join(','),k=hr+'|'+bb;if(WG&&WGK===k)return windShow();if(WLDG)return;WLDG=1;
+ try{const r=await fetch(`${SRV}/api/wind?bbox=${bb}${SIM.on?'&t='+hr*3600e3:''}`,{cache:'no-store'});if(!r.ok)throw 0;WG=await r.json();WGK=k;WG.img={}}catch(e){note('Could not load wind data. Will try again.',4000,'wind')}WLDG=0;windShow();rowsRender()}
+function wAt(la,lo){const G=WG&&WG.lv[WLV];if(!G)return null;let fi=(lo-WG.lo0)/WG.d,fj=(WG.la1-la)/WG.d;if(fi<-.5||fj<-.5||fi>WG.nx-.5||fj>WG.ny-.5)return null;fi=Math.max(0,Math.min(WG.nx-1.001,fi));fj=Math.max(0,Math.min(WG.ny-1.001,fj));
+ const i=Math.floor(fi),j=Math.floor(fj),a=fi-i,b=fj-j,n=WG.nx,K=j*n+i,uv=k=>{const s=G.s[k],d=G.dir[k];if(s==null||d==null)return[0,0];const r=d*Math.PI/180;return[-Math.sin(r)*s,-Math.cos(r)*s]};
+ const p=uv(K),q=uv(K+1),r_=uv(K+n),t=uv(K+n+1),f=x=>(p[x]*(1-a)+q[x]*a)*(1-b)+(r_[x]*(1-a)+t[x]*a)*b;return[f(0),f(1)]}
+function windField(){const G=WG.lv[WLV];if(!G)return null;if(WG.img[WLV])return WG.img[WLV];const W_=WG.nx*12,H_=WG.ny*12,c=document.createElement('canvas');c.width=W_;c.height=H_;const g=c.getContext('2d'),im=g.createImageData(W_,H_);
+ const n=WG.la1+WG.d/2,s=WG.la1-(WG.ny-.5)*WG.d,w=WG.lo0-WG.d/2,e=WG.lo0+(WG.nx-.5)*WG.d;
+ for(let y=0;y<H_;y++)for(let x=0;x<W_;x++){const v=wAt(n-(y+.5)/H_*(n-s),w+(x+.5)/W_*(e-w));if(!v)continue;const col=wpal(Math.hypot(v[0],v[1])),o=(y*W_+x)*4;im.data[o]=col[0];im.data[o+1]=col[1];im.data[o+2]=col[2];im.data[o+3]=170}
+ g.putImageData(im,0,0);return WG.img[WLV]={url:toMerc(c,n,s).toDataURL(),co:[[w,n],[e,n],[e,s],[w,s]]}}
+function windShow(){const on=WIND&&WG&&WG.lv[WLV];if(!on||WSTY!=='flow'){drop('wfld');wFlow(false)}if(!on||WSTY==='flow'){const s_=map.getSource('wbarb');if(s_)s_.setData(fc([]))}if(!on)return;
+ if(WSTY==='flow'){const f=windField();if(!f)return;const s_=map.getSource('wfld');if(s_)s_.updateImage({url:f.url,coordinates:f.co});else{map.addSource('wfld',{type:'image',url:f.url,coordinates:f.co});map.addLayer({id:'wfld',type:'raster',source:'wfld',paint:{'raster-opacity':.62,'raster-fade-duration':0}},below(['rain_a','ltng','netto','wfld']))}wFlow(true)}
+ else wBarbs()}
+// barbs: staff toward where the wind comes from, half feather 5 kt, feather 10 kt, flag 50 kt (feathers left in the south)
+function barbIcon(kt){const s=112,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d'),sh=C.home[0]<0?-1:1;g.translate(56,56);g.scale(2.6,2.6);g.lineCap='round';g.lineJoin='round';
+ const path=()=>{const p=new Path2D(),fl=new Path2D();if(kt<3){p.arc(0,0,3,0,7);return[p,fl]}const L=15;p.moveTo(0,0);p.lineTo(0,-L);let r=kt,y=-L;while(r>=50){fl.moveTo(0,y);fl.lineTo(8*sh,y+2);fl.lineTo(0,y+4.5);fl.closePath();y+=5.5;r-=50}
+  while(r>=10){p.moveTo(0,y);p.lineTo(8*sh,y-2.8);y+=2.9;r-=10}if(r>=5){if(y===-L)y+=2.9;p.moveTo(0,y);p.lineTo(4.4*sh,y-1.6)}return[p,fl]};
+ const[p,fl]=path();g.strokeStyle='#fff';g.lineWidth=2.6;g.stroke(p);g.fillStyle='#fff';g.fill(fl);g.lineWidth=2.2;g.strokeStyle='#fff';g.stroke(fl);g.strokeStyle='#13242e';g.lineWidth=1.1;g.stroke(p);g.fillStyle='#13242e';g.fill(fl);
+ if(kt>=3){g.beginPath();g.arc(0,0,1.6,0,7);g.fill()}return g.getImageData(0,0,s,s)}
+function wBarbs(){const s_=map.getSource('wbarb');if(!s_)return;const F=[],W=map.getContainer().clientWidth,H=map.getContainer().clientHeight,sp=56;
+ for(let y=sp/2;y<H;y+=sp)for(let x=sp/2+((Math.round(y/sp)%2)?sp/2:0);x<W;x+=sp){const q=map.unproject([x,y]),v=wAt(q.lat,q.lng);if(!v)continue;const s=Math.hypot(v[0],v[1]),kt=Math.min(100,Math.round(s/1.852/5)*5);
+  const id='wb'+kt;if(!map.hasImage(id))map.addImage(id,barbIcon(kt),{pixelRatio:2});F.push({type:'Feature',geometry:{type:'Point',coordinates:[q.lng,q.lat]},properties:{ic:id,r:(Math.atan2(-v[0],-v[1])*180/Math.PI+360)%360}})}
+ s_.setData(fc(F))}
+// streaks drifting with the wind, drawn on a canvas over the map (cleared when the map moves)
+let WC=null,WCX=null,WP=[],WRAF=0,WMV=0;
+function wFlow(on){if(!WC){WC=document.createElement('canvas');WC.id='wflow';$('map').appendChild(WC);WCX=WC.getContext('2d');map.on('move',()=>{WMV=1})}WC.hidden=!on;if(!on){cancelAnimationFrame(WRAF);WRAF=0;return}if(!WRAF)WRAF=requestAnimationFrame(wTick)}
+function wTick(){WRAF=requestAnimationFrame(wTick);if(document.hidden)return;const W=WC.clientWidth,H=WC.clientHeight,r=devicePixelRatio>1?2:1;if(WC.width!==W*r||WC.height!==H*r){WC.width=W*r;WC.height=H*r;WCX.setTransform(r,0,0,r,0,0);WP=[]}
+ if(WMV){WMV=0;WCX.clearRect(0,0,W,H);for(const p of WP)p.a=99}
+ const N=Math.round(Math.min(1400,W*H/550));while(WP.length<N)WP.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*60|0});
+ WCX.globalCompositeOperation='destination-in';WCX.fillStyle='rgba(0,0,0,.9)';WCX.fillRect(0,0,W,H);WCX.globalCompositeOperation='source-over';WCX.strokeStyle='rgba(255,255,255,.85)';WCX.lineWidth=1.1;WCX.beginPath();
+ for(const p of WP){if(++p.a>60){p.x=Math.random()*W;p.y=Math.random()*H;p.a=0;continue}const q=map.unproject([p.x,p.y]),v=wAt(q.lat,q.lng);if(!v){p.a=99;continue}const k=.045,nx=p.x+v[0]*k,ny=p.y-v[1]*k;WCX.moveTo(p.x,p.y);WCX.lineTo(nx,ny);p.x=nx;p.y=ny;if(nx<0||ny<0||nx>W||ny>H)p.a=99}
+ WCX.stroke()}
+map.on('moveend',()=>{if(WIND&&WSTY!=='flow'&&WG)wBarbs()});setInterval(()=>{if(WIND&&!document.hidden)windLoad()},10*60e3);
 
 // ---------- glider card ----------
 let DAY=null,DAYID=null,CXP=st('cxp',false);const FAV=new Set(st('fav',[]));
@@ -726,7 +769,7 @@ function simState(){const t=SIM.t,list=[],tr={};
   tr[g.id]=p.slice(bis(p,t-10*60e3),i)}
  return {now:t,list,trk:id=>tr[id]}}
 // the pictures of that moment: Meteosat every 10 minutes, lightning every 5 (15 at speed), rain every 15
-function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satAhead()}simSat();ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync()}
+function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satAhead()}simSat();ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync();if(WIND)windLoad()}
 // replay: the picture of this 10 minutes (A) shows; the next one (B) is already loading, hidden. Until A is complete,
 // whatever was showing before stays.
 function satAdd(key,mode,t,before){const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(t)}`],tileSize:512,maxzoom:11,attribution:'Meteosat-12 © EUMETSAT, via Glidar'});
@@ -870,6 +913,7 @@ const IC={lth:['#ee5a24','<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v3M12
  gl:['#1d3fa6','<path d="M2.5 12.5 21.5 11M12 6v13M9 19h6"/>'],
  as:['#c62828','<path d="M4 5h16v14H4z"/><path d="M4 12h16M12 5v14" stroke-dasharray="2 2"/>'],
  map:['#2f7d32','<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'],
+ wind:['#0e7c86','<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>'],
  rings:['#5c6b73','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/>']};
 const mapOn=()=>MAPL.af||MAPL.ol||MAPL.roads||MAPL.bord;
 let LPOPEN=null;
@@ -886,6 +930,7 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
     ${SAFREF[SITE]?tgl('saf',SAF,'Safety <span class="beta">BETA</span>','Gliders that entered airspace or were low with no field in reach: their whole track, with a mark where it happened'):`<div class="subr"><span>Safety <span class="beta">BETA</span><small>Needs airspace and an outlanding list, not available for ${esc(C.name)} yet</small></span></div>`}
     ${tgl('other',OTHER,'Other aircraft','Tow planes, motor planes, helicopters and drones. Off: gliders only')}
     <div class="subr"><span>Lost gliders<small>When OGN stops hearing a glider, its last position stays on the map for a while${LOST==='0'?'':' (always in the traffic list)'}</small></span></div>${sg('lost',LOST,[['0','Remove'],['30','30 min'],['180','3 h']])}</div>`],
+  ['wind',WIND,'Wind',WIND?(WLDG?'Loading wind…':((WLVS.find(x=>x[0]===WLV)||WLVS[0])[1]+(WG?' · '+fmt(WG.t)+' · Open-Meteo':''))):'Off',()=>`<div class="subp"><div class="subr"><small>Height</small>${sg('wlv',WLV,WLVS)}</div><div class="subr"><small>Show as</small>${sg('wsty',WSTY,[['flow','Flow'],['barbs','Wind barbs']])}</div>${WSTY==='flow'?'<div class="ntl"><i style="background:linear-gradient(90deg,rgb(88,64,170),rgb(64,134,214),rgb(72,180,190),rgb(110,205,140),rgb(220,225,90),rgb(245,165,70),rgb(225,75,60),rgb(190,40,140))"></i><span><b>0</b><b>30</b><b>60</b><b>90+ km/h</b></span></div>':''}<small class="subn">Forecast wind for this hour (Open-Meteo).${WSTY==='flow'?' Colour = speed, streaks drift with the wind.':' The staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.'}</small></div>`],
   ...(SAFREF[SITE]?[['as',MAPL.as,'Airspace',MAPL.as?(ASM==='glider'?'Simplified for gliders':'Full chart'):'Off',()=>`<div class="subp"><div class="subr"><small>Show</small>${sg('asm',ASM,[['glider','Simplified'],['full','Full chart']])}</div><small class="subn">${ASM==='glider'?'What matters to a glider from the ground up: red no entry (hatched from the ground), orange call ATC, blue radio, purple transponder; dashed with ↑ height where it starts higher. Tap the map for the details at that spot.':'Every airspace as published. Tap the map for the details at that spot.'}</small></div>`]]:[]),
   ['map',mapOn(),'Fields and map',[MAPL.af&&SAFREF[SITE]?'airfields':'',MAPL.ol&&SAFREF[SITE]?'outlanding fields':'',MAPL.roads?'roads, towns':'',MAPL.bord?'borders':''].filter(Boolean).join(' · ')||'Off',()=>`<div class="subp">`+
     (SAFREF[SITE]?tgl('af',MAPL.af,'Airfields','Tap one for runway, height and radio')+tgl('ol',MAPL.ol,'Outlanding fields','Green A/B/C by rating, brown road strips, purple unverified salt pans'):'<small class="subn">No airfield or outlanding list for this area yet.</small>')+
@@ -898,11 +943,14 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
   if(k==='lth'){LY.lth=!LY.lth;apply('lth');if(LY.lth)LPOPEN='lth'}
   else if(k==='gl'){LY.gliders=!LY.gliders;apply('gliders');if(LY.gliders)LPOPEN='gl'}
   else if(k==='as'){MAPL.as=!MAPL.as;sv('mapl',MAPL);mapSync();if(MAPL.as)LPOPEN='as'}
+  else if(k==='wind'){WIND=!WIND;sv('wind',WIND);if(WIND){LPOPEN='wind';windLoad()}else windShow()}
   else if(k==='rings'){MAPL.rings=!MAPL.rings;sv('mapl',MAPL);ringsDraw()}
   else if(k==='map'){if(mapOn()){sv('maplast',{af:MAPL.af,ol:MAPL.ol,roads:MAPL.roads,bord:MAPL.bord});MAPL.af=MAPL.ol=MAPL.roads=MAPL.bord=false}else{Object.assign(MAPL,st('maplast',{af:true,ol:true,roads:true,bord:true}));LPOPEN='map'}sv('mapl',MAPL);mapSync()}
   else if(k==='lth'||k==='gl'){}else{if(wxOn()){sv('wxlast',{clouds:LY.clouds,rain:LY.rain,ltng:LY.ltng});LY.clouds=LY.rain=LY.ltng=false}else{const w=st('wxlast',{clouds:true,rain:false,ltng:true});Object.assign(LY,w);if(!wxOn())LY.clouds=LY.ltng=true;LPOPEN='wx'}for(const x of ['clouds','rain','ltng'])apply(x)}
   sv('ly',LY);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-wx]'))b.onclick=()=>{const k=b.dataset.wx;if(k==='saf'){safSet(!SAF);lpRows();return}if(k==='other'){OTHER=!OTHER;sv('other',OTHER);glDraw();tlRender();lpRows();return}if(['af','ol','roads','bord'].includes(k)){MAPL[k]=!MAPL[k];sv('mapl',MAPL);mapSync();lpRows();return}LY[k]=!LY[k];sv('ly',LY);apply(k);lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-wlv]'))b.onclick=()=>{WLV=b.dataset.wlv;sv('wlv',WLV);windShow();lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-wsty]'))b.onclick=()=>{WSTY=b.dataset.wsty;sv('wsty',WSTY);windShow();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-asm]'))b.onclick=()=>{ASM=b.dataset.asm;sv('asm',ASM);asDraw();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-trk]'))b.onclick=()=>{LTRK=b.dataset.trk;sv('trk',LTRK);dayFetch();glDraw();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-lost]'))b.onclick=()=>{LOST=b.dataset.lost;sv('lost',LOST);KEEPT=0;glDraw();lpRows();tlRender()}}
@@ -1025,7 +1073,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212235129';let TERR=0,LIVET=0;
+const BUILD='20261212235320';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
