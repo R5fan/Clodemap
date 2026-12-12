@@ -60,8 +60,8 @@ body:has(#card:not([hidden])) #safp{display:none}body.sim #safp{bottom:180px}
 #card .hd{display:flex;align-items:center;gap:8px}#card .hd b{font:800 18px Overpass,sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#eef2ec;border-radius:9px;padding:4px 8px}
-.tiles b{display:block;font:800 17px Overpass,sans-serif}.tiles span{font-size:11px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tiles div{background:#eef2ec;border-radius:7px;padding:2px 7px 3px;min-width:0}
+.tiles b{display:block;font:800 15px/1.2 Overpass,sans-serif;white-space:nowrap}.tiles span{display:block;font-size:10.5px;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #baro{width:100%;height:120px;display:block}#card.sized{display:flex;flex-direction:column}#card.sized .bw{flex:1 1 auto;min-height:120px;display:flex}#card.sized #baro{position:absolute;inset:0;height:100%}#card.sized>*{flex-shrink:0}#card.sized .bw{flex-shrink:1}
 .bw{touch-action:none;cursor:crosshair}#bcur{position:absolute;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:#13242e;pointer-events:none;z-index:1}.brd{font-size:12.5px;color:var(--mute);min-height:18px;margin-top:6px}.brd b{color:var(--ink)}
 #rp{left:10px;right:66px;bottom:calc(44px + env(safe-area-inset-bottom));max-width:760px;padding:8px 12px 6px}
@@ -83,7 +83,7 @@ body.sim #card{bottom:calc(180px + env(safe-area-inset-bottom))}
 .tiles div.up b{color:#2b8a3e}.tiles div.down b{color:#c92a2a}.tiles div.lost b{color:#c92a2a}
 .ogd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
 .bw{position:relative;margin-top:8px}#blab b{position:absolute;transform:translate(-50%,-115%);font:700 10px Overpass,sans-serif;background:#fff;border:1px solid;border-radius:5px;padding:0 4px;pointer-events:none;white-space:nowrap}
-.bax{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute);margin-top:2px}
+.bax{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute);margin-top:2px}.bzc{display:none;align-items:center;gap:4px;margin-top:6px}#card.big .bzc{display:flex}.bzc button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;min-width:34px;height:30px;font:800 14px Overpass,sans-serif;cursor:pointer}.bzc button:disabled{opacity:.35;cursor:default}.bzc .bza{font-size:12.5px;padding:0 10px;margin-left:auto}.bzs{font:600 12px Overpass,sans-serif;color:var(--mute);min-width:96px;text-align:center}
 .cdt{border:0;background:none;color:var(--acc);font:700 13px Overpass,sans-serif;cursor:pointer;width:100%;min-height:32px}
 .cmore p{font-size:12.5px;color:var(--mute);margin:4px 0}.cmore a{color:var(--acc);font-weight:700}
 .bleg{display:flex;flex-wrap:wrap;gap:4px 12px}.bleg span{display:inline-flex;align-items:center;gap:5px}.bleg i{display:inline-block;width:18px}
@@ -501,7 +501,7 @@ async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card
  const srcs=new Set();for(const q of H||[])if(q[4]&&BSRC[q[4]])srcs.add(q[4]);
  c.innerHTML=`<div class="hd"><b>${esc(o?(o.cn||o.reg||o.id):(g.cn||g.reg||id))}${mdl?` <small class="mdl">${esc(mdl)}</small>`:''}</b><button id="cfav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button id="cx" aria-label="Close">×</button></div>
   ${o&&o.reg&&o.reg!==o.cn?`<div class="sub">${esc(o.reg)}</div>`:''}<div class="tiles">${T.slice(0,4).join('')}</div>${sub?`<div class="sub">${sub}</div>`:''}
-  <div class="brd" id="brd"></div><div class="bw"><i id="bcur" hidden></i><canvas id="baro"></canvas><div id="blab"></div></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div>
+  <div class="brd" id="brd"></div><div class="bw"><i id="bcur" hidden></i><canvas id="baro"></canvas><div id="blab"></div></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div><div class="bzc" id="bzc"><button data-z="l" aria-label="Earlier">◀</button><button data-z="out" aria-label="Zoom out">−</button><span class="bzs"></span><button data-z="in" aria-label="Zoom in">+</button><button data-z="r" aria-label="Later">▶</button><button data-z="all" class="bza">Whole flight</button></div>
   <button class="cdt" aria-expanded="${CXP}">${CXP?'Less ▴':'Details ▾'}</button><div class="cmore"${CXP?'':' hidden'}>
   ${o&&o.via?`<p>${{ads:'Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.',ph:'Position from the pilot\'s phone (Traccar Client): OGN has nothing newer.',ir:`Position from ${esc(o.irm||'inReach')}, which sends about every 10 minutes.`}[o.via]}</p>`:''}
   ${hasW?`<p>Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), turnpoints, finish (red). Based on today's track from your track server.</p>`:''}
@@ -551,27 +551,37 @@ const GRD={};function grdGet(id,h){const g=GRD[id],last=h[h.length-1][0];if(g&&(
  Promise.all(pts.map(p=>elev(p[1],p[2]))).then(e=>{const G=pts.map((p,k)=>[p[0],e[k]]).filter(x=>x[1]!=null);if(!G.length)throw 0;GRD[id]={t0:pts[0][0],t1:pts[pts.length-1][0],g:G};if(SEL===id)card(id,1)}).catch(()=>{GRD[id]={fail:Date.now(),g:g&&g.g}})}
 // pointing at the barogram (mouse over it, or a finger dragged along it) shows that moment: time, height, height above
 // the ground, and a dot on the map where the glider was. Live and in replay.
-let BARO=null,BHOV=null;const BDEF='Point at the graph to see where the glider was then';
+let BARO=null,BHOV=null,BZ={id:null,a:0,b:1};
+// zoom and pan along the time axis (on a card made big enough): buttons below the chart, or the mouse wheel over it
+function bzSet(a,b){const w=Math.max(.03,Math.min(1,b-a));a=Math.max(0,Math.min(1-w,a));BZ.a=a;BZ.b=a+w;if(BARO)baro(BARO.a[0],BARO.a[1],BARO.a[2])}
+function bzZoom(k,at){const c=at!=null?at:(BZ.a+BZ.b)/2,w=(BZ.b-BZ.a)*k;bzSet(c-(c-BZ.a)*k,c-(c-BZ.a)*k+w)}
+function bzAt(){const b=BARO;if(!b)return null;const t=BHOV!=null?BHOV:b.a[1]&&b.a[1]>=b.t0&&b.a[1]<=b.t1?b.a[1]:null;return t==null?null:(t-b.D0)/(b.D1-b.D0)}
+function bzUI(){const z=$('bzc');if(!z)return;const b=BARO,w=BZ.b-BZ.a,mins=b?Math.round((b.t1-b.t0)/60e3):0;z.querySelector('.bzs').textContent=w>=.999?'Whole flight':`${mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min'} shown`;
+ z.querySelector('[data-z=out]').disabled=z.querySelector('[data-z=all]').disabled=w>=.999;z.querySelector('[data-z=l]').disabled=BZ.a<=0;z.querySelector('[data-z=r]').disabled=BZ.b>=1;z.querySelector('[data-z=in]').disabled=w<=.031}const BDEF='Point at the graph to see where the glider was then';
 const gAt=(G,t)=>{if(!G||!G.length)return null;if(t<=G[0][0])return G[0][1];for(let k=1;k<G.length;k++)if(t<=G[k][0]){const a=G[k-1],b=G[k],f=(t-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*f}return G[G.length-1][1]};
 function bDot(q){const s_=map.getSource('bdot');if(s_)s_.setData({type:'FeatureCollection',features:q?[{type:'Feature',geometry:{type:'Point',coordinates:[q[2],q[1]]},properties:{}}]:[]})}
 function bShow(t){const b=BARO,cur=$('bcur'),rd=$('brd');if(!b||!cur||!rd)return;if(t==null||!b.p||b.p.length<2){cur.hidden=true;rd.textContent=b&&b.p&&b.p.length>1?BDEF:'';bDot(null);return}
  const p=b.p;t=Math.max(p[0][0],Math.min(p[p.length-1][0],t));let lo=0,hi=p.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(p[m][0]<t)lo=m;else hi=m}const q=Math.abs(p[lo][0]-t)<Math.abs(p[hi][0]-t)?p[lo]:p[hi],gr=gAt(GRD[b.id]&&GRD[b.id].g,q[0]);
- cur.hidden=false;cur.style.left=((q[0]-b.t0)/(b.t1-b.t0)*100).toFixed(2)+'%';rd.innerHTML=`<b>${fmt(q[0])}</b> · ${Math.round(q[3]).toLocaleString()} m${gr!=null?` · ${Math.round(q[3]-gr).toLocaleString()} m above ground`:''}${q[4]&&BSRC[q[4]]?' · '+BSRC[q[4]][0]:''}`;bDot(q)}
-function bWire(){const w=document.querySelector('#card .bw');if(!w||w.dataset.w)return;w.dataset.w=1;const at=e=>{const r=w.getBoundingClientRect(),b=BARO;if(!b)return null;return b.t0+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(b.t1-b.t0)};
+ cur.hidden=q[0]<b.t0||q[0]>b.t1;cur.style.left=((q[0]-b.t0)/(b.t1-b.t0)*100).toFixed(2)+'%';rd.innerHTML=`<b>${fmt(q[0])}</b> · ${Math.round(q[3]).toLocaleString()} m${gr!=null?` · ${Math.round(q[3]-gr).toLocaleString()} m above ground`:''}${q[4]&&BSRC[q[4]]?' · '+BSRC[q[4]][0]:''}`;bDot(q)}
+function bWire(){const z=$('bzc');if(z&&!z.dataset.w){z.dataset.w=1;z.onclick=e=>{const k=e.target.dataset&&e.target.dataset.z;if(!k)return;const w=BZ.b-BZ.a;
+  if(k==='in')bzZoom(.5,bzAt());else if(k==='out')bzZoom(2,bzAt());else if(k==='l')bzSet(BZ.a-w*.4,BZ.b-w*.4);else if(k==='r')bzSet(BZ.a+w*.4,BZ.b+w*.4);else bzSet(0,1)}}
+ const w=document.querySelector('#card .bw');if(!w||w.dataset.w)return;w.dataset.w=1;
+ w.addEventListener('wheel',e=>{if(!$('card').classList.contains('big')||!BARO)return;e.preventDefault();const r=w.getBoundingClientRect(),f=(e.clientX-r.left)/r.width,at=BZ.a+f*(BZ.b-BZ.a);
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY))bzSet(BZ.a+e.deltaX/r.width*(BZ.b-BZ.a),BZ.b+e.deltaX/r.width*(BZ.b-BZ.a));else bzZoom(e.deltaY>0?1.25:.8,at)},{passive:false});const at=e=>{const r=w.getBoundingClientRect(),b=BARO;if(!b)return null;return b.t0+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(b.t1-b.t0)};
  w.addEventListener('pointerdown',e=>{w.setPointerCapture(e.pointerId);clearTimeout(bWire.t);BHOV=at(e);bShow(BHOV)});
  w.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons){BHOV=at(e);bShow(BHOV)}});
  w.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')bWire.t=setTimeout(()=>{BHOV=null;bShow(null)},1500)});
  w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){BHOV=null;bShow(null)}})}
 // a card resized on a big screen: the barogram takes the new width, and any extra height
-new ResizeObserver(()=>{const c=$('card');if(c.hidden||!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
+new ResizeObserver(()=>{const c=$('card');if(c.hidden||!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);c.classList.toggle('big',c.clientWidth>=460&&c.clientHeight>=430);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
 function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO&&BARO.k,p,id,t0:0,t1:1};bWire();const r=devicePixelRatio||1,W=cv.clientWidth,H=Math.max(120,cv.clientHeight||120);cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(p?'No track today':'Loading today’s track…',8,20);return}
  const full=DAY||p;grdGet(id,full);const G=GRD[id]&&GRD[id].g;
- const t0=full[0][0],t1=Math.max(full[full.length-1][0],t0+1);BARO.t0=t0;BARO.t1=t1;queueMicrotask(()=>bShow(BHOV));const A=p.map(q=>q[3]),mx=Math.max(...A),mi=A.indexOf(mx),gv=G?G.map(x=>x[1]):[],lo=Math.floor(Math.min(...A,...gv)/1000)*1000,hi=Math.max(lo+1000,Math.ceil((Math.max(...full.map(q=>q[3]))+100)/1000)*1000);
+ const D0=full[0][0],D1=Math.max(full[full.length-1][0],D0+1),zb=BZ.id===id?BZ:(BZ={id,a:0,b:1}),t0=D0+zb.a*(D1-D0),t1=D0+zb.b*(D1-D0);BARO.D0=D0;BARO.D1=D1;BARO.t0=t0;BARO.t1=t1;queueMicrotask(()=>bShow(BHOV));const A=p.map(q=>q[3]),mx=Math.max(...A),mi=A.indexOf(mx),gv=G?G.map(x=>x[1]):[],lo=Math.floor(Math.min(...A,...gv)/1000)*1000,hi=Math.max(lo+1000,Math.ceil((Math.max(...full.map(q=>q[3]))+100)/1000)*1000);
  const X=t=>(t-t0)/(t1-t0)*W,Y=a=>H-(a-lo)/(hi-lo)*H;
  g.strokeStyle='rgba(19,36,46,.15)';g.lineWidth=1;g.fillStyle='#5d6d74';g.font='10px Overpass';for(let v=lo+1000;v<hi;v+=1000){g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.fillText(v/1000+'k',3,Y(v)-2)}
  g.beginPath();g.moveTo(X(p[0][0]),H);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(p[p.length-1][0]),H);g.fillStyle='rgba(11,114,133,.15)';g.fill();
- if(G){g.beginPath();g.moveTo(0,H);for(const x of G)g.lineTo(Math.max(0,Math.min(W,X(x[0]))),Y(x[1]));g.lineTo(W,H);g.fillStyle='rgba(138,106,74,.55)';g.fill()}
+ if(G){g.beginPath();g.moveTo(Math.min(0,X(G[0][0])),H);for(const x of G)g.lineTo(X(x[0]),Y(x[1]));g.lineTo(Math.max(W,X(G[G.length-1][0])),H);g.fillStyle='rgba(138,106,74,.55)';g.fill()}
  // the track: solid where OGN had it, dotted across gaps, dashed in colour where another source filled in
  g.lineWidth=1.7;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],s=b[4]||a[4]||0;g.strokeStyle=s&&BSRC[s]?BSRC[s][1]:'#0b7285';g.setLineDash(s&&BSRC[s]?[5,3]:b[0]-a[0]>180e3?[2,4]:[]);g.beginPath();g.moveTo(X(a[0]),Y(a[3]));g.lineTo(X(b[0]),Y(b[3]));g.stroke()}g.setLineDash([]);
  // a label per filled stretch, just above the ground
@@ -579,7 +589,7 @@ function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO
  for(const r_ of runs){const xa=X(p[r_.i][0]),xb=X(p[r_.j][0]);g.fillStyle=BSRC[r_.s][1]+'1a';g.fillRect(xa,0,Math.max(1,xb-xa),H);if(xb-xa>=W*.07){const ta=p[r_.i][0],tb=p[r_.j][0],gm=G?Math.max(lo,...G.filter(x=>x[0]>=ta&&x[0]<=tb).map(x=>x[1])):lo;lab.innerHTML+=`<b style="left:${((xa+xb)/2/W*100).toFixed(1)}%;top:${(Y(gm)/H*100).toFixed(1)}%;color:${BSRC[r_.s][1]};border-color:${BSRC[r_.s][1]}">${BSRC[r_.s][0]}</b>`}}
  if(cx&&cx>=t0&&cx<=t1){g.strokeStyle='#d6127e';g.lineWidth=1.5;g.beginPath();g.moveTo(X(cx),0);g.lineTo(X(cx),H);g.stroke()}
  g.fillStyle='#13242e';g.beginPath();g.arc(X(p[mi][0]),Y(mx),2.6,0,7);g.fill();
- $('b0').textContent=fmt(t0);$('b1').textContent=fmt(t1);$('bm').textContent=`Max ${Math.round(mx).toLocaleString()} m at ${fmt(p[mi][0])}${G?'':' · loading ground…'}`}
+ $('b0').textContent=fmt(t0);$('b1').textContent=fmt(t1);bzUI();$('bm').textContent=`Max ${Math.round(mx).toLocaleString()} m at ${fmt(p[mi][0])}${G?'':' · loading ground…'}`}
 function dayShow(p){const s=map.getSource('day');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:p.map(q=>[q[2],q[1]])},properties:{}})}
 function dayDrop(){DAY=null;DAYID=null;const s=map.getSource('day');if(s)s.setData({type:'FeatureCollection',features:[]})}
 
@@ -878,7 +888,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212231620';let TERR=0,LIVET=0;
+const BUILD='20261212231912';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
