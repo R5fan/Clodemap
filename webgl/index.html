@@ -63,6 +63,10 @@ body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
 .cmore p{font-size:12.5px;color:var(--mute);margin:4px 0}.cmore a{color:var(--acc);font-weight:700}
 .bleg{display:flex;flex-wrap:wrap;gap:4px 12px}.bleg span{display:inline-flex;align-items:center;gap:5px}.bleg i{display:inline-block;width:18px}
 #card{max-height:calc(100dvh - 90px);overflow:auto}
+#map .bolt{display:block;pointer-events:none;opacity:0;animation:flash 2.6s steps(1,end) infinite;filter:drop-shadow(0 0 4px rgba(255,230,80,.9))}#map .bolt svg{width:100%;height:100%;display:block}
+@keyframes flash{0%{opacity:0}6%{opacity:1}10%{opacity:.2}14%{opacity:1}24%{opacity:0}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#map .bolt{animation:none;opacity:.85}}
+@media(min-width:900px) and (pointer:fine){.panel.fp{resize:both;overflow:auto;min-width:300px;min-height:110px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}#card .hd,#lp h2,#rp .rph{cursor:grab}.panel.drag{cursor:grabbing;user-select:none;opacity:.96}#rp.fp{max-width:none}}
 #note{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:6;background:#13242e;color:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap}
 #fps{position:fixed;left:10px;top:calc(64px + env(safe-area-inset-top));z-index:6;background:rgba(19,36,46,.88);color:#fff;border-radius:8px;padding:6px 9px;font:11.5px/1.4 ui-monospace,monospace;max-width:calc(100vw - 20px);overflow:auto}
 .maplibregl-ctrl-attrib{font-size:10px}
@@ -155,7 +159,7 @@ function satFull(id){if(!map.isSourceLoaded(id))return false;try{const sc=map.st
 function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))map.removeSource(id)}
 // layers that sit above the background pictures: weather, then tracks and gliders
 // order from the bottom: cloud pictures, rain, lightning, netto map, tracks, thermals, gliders
-const firstOver=()=>['rain_a','ltng_0','ltng_1','ltng_2','netto','day','trk','gl'].find(id=>map.getLayer(id));
+const firstOver=()=>['rain_a','ltng','netto','day','trk','gl'].find(id=>map.getLayer(id));
 
 // ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
 let RAINT=null,RAINK=0;
@@ -163,15 +167,36 @@ async function rainSync(){if(!READY)return;RAINK=SIM.on?Math.floor(SIM.t/900e3):
  if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),ps=j.radar.past,f=SIM.on?ps.filter(x=>x.time*1000<=SIM.t&&SIM.t-x.time*1000<=15*60e3).pop():ps[ps.length-1];if(!f){if(SIM.on)note('Rain radar only goes back 2 hours',4000);return}RAINT=f.time*1000;tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
  else{tiles=['https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true'+(SIM.on?'&time='+new Date(Math.floor(SIM.t/900e3)*900e3).toISOString():'')];attr='Rain estimate © EUMETSAT H SAF';mz=9}
  if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles,tileSize:512,maxzoom:mz,attribution:attr});
- map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},['ltng_0','netto','day','trk','gl'].find(id=>map.getLayer(id)))}
+ map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},['ltng','netto','day','trk','gl'].find(id=>map.getLayer(id)))}
 
-// ---------- thunderstorms: Meteosat lightning (flash area), the last three 5-minute pictures, about 10 minutes behind ----------
-let LTT='';
-function ltngSync(){if(!READY)return;const st=SIM.on&&SIM.play&&SIM.sp>=10?900e3:300e3,t=SIM.on?Math.floor((SIM.t-300e3)/st)*st:Math.floor((Date.now()-12*60e3)/300e3)*300e3,key=LY.ltng?String(t):'';if(key===LTT)return;LTT=key;
- for(let k=0;k<3;k++){drop('ltng_'+k);if(!LY.ltng)continue;const tm=new Date(t-k*300e3).toISOString();
-  map.addSource('ltng_'+k,{type:'raster',tiles:[`https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows?service=WMS&version=1.3.0&request=GetMap&layers=li_afa&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true&time=${tm}`],tileSize:512,maxzoom:8,attribution:k?'':'Lightning © EUMETSAT'});
-  map.addLayer({id:'ltng_'+k,type:'raster',source:'ltng_'+k,paint:{'raster-opacity':.4,'raster-fade-duration':0,'raster-resampling':'linear'}},['netto','day','trk','gl'].find(id=>map.getLayer(id)))}}
-
+// ---------- thunderstorms: Meteosat lightning (flash area), as on the main site: the last three 5-minute pictures merged,
+// coloured yellow (few flashes, faint) to red (many), smoothed, with flashing bolts where it is busiest. About 10 minutes behind.
+let LTT='',LBOX=null,LREQ=0,LBOLT=[];const BOLTM=[];
+function smoothUp(src,blur,floor){if(floor==null)floor=.62;const f=Math.max(1,Math.min(3,2048/Math.max(src.width,src.height))),W=Math.round(src.width*f),H=Math.round(src.height*f),c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';try{g.filter=`blur(${(blur*f).toFixed(1)}px)`}catch(_){}g.drawImage(src,0,0,W,H);try{g.filter='none'}catch(_){}
+ const d=g.getImageData(0,0,W,H),p=d.data;for(let i=3;i<p.length;i+=4){const a=p[i]/255;if(!a)continue;let e=Math.min(1,Math.max(0,(a-.15)/.25));e=e*e*(3-2*e);p[i]=Math.round(255*e*Math.max(a,floor))}g.putImageData(d,0,0);return c}
+function ltngSync(force){if(!READY)return;if(!LY.ltng){drop('ltng');LTT='';bolts([]);return}
+ const st=SIM.on&&SIM.play&&SIM.sp>=10?900e3:300e3,t=SIM.on?Math.floor((SIM.t-300e3)/st)*st:Math.floor((Date.now()-12*60e3)/300e3)*300e3;
+ const b=map.getBounds(),inB=LBOX&&b.getSouth()>=LBOX.s&&b.getNorth()<=LBOX.n&&b.getWest()>=LBOX.w&&b.getEast()<=LBOX.e&&(b.getEast()-b.getWest())>(LBOX.e-LBOX.w)*.2;
+ if(!force&&inB&&LTT===String(t))return;LTT=String(t);
+ if(!inB){const c=map.getCenter(),K=Math.cos(c.lat*Math.PI/180),half=Math.max(2.2,(b.getNorth()-b.getSouth())*.75,(b.getEast()-b.getWest())*K*.75);LBOX={s:c.lat-half,n:c.lat+half,w:c.lng-half/K,e:c.lng+half/K}}
+ const B=LBOX,id=++LREQ,W=1000,u=k=>`https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows?service=WMS&version=1.3.0&request=GetMap&layers=li_afa&styles=&crs=EPSG:4326&bbox=${B.s.toFixed(4)},${B.w.toFixed(4)},${B.n.toFixed(4)},${B.e.toFixed(4)}&width=${W}&height=${W}&format=image/png&transparent=true&time=${new Date(t-k*300e3).toISOString()}`;
+ const one=s_=>new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=s_});
+ Promise.all([0,1,2].map(k=>one(u(k)))).then(ims=>{if(id!==LREQ||!LY.ltng)return;ims=ims.filter(Boolean);if(!ims.length)return;try{
+  const c=document.createElement('canvas');c.width=W;c.height=W;const g2=c.getContext('2d',{willReadFrequently:true});let d=null;
+  // per pixel the strongest of the three (most flashes = least blue)
+  for(const m of ims){g2.clearRect(0,0,W,W);g2.drawImage(m,0,0,W,W);const e=g2.getImageData(0,0,W,W);if(!d){d=e;continue}const a=d.data,bb=e.data;for(let i=0;i<a.length;i+=4)if(bb[i+3]&&(!a[i+3]||bb[i+2]<a[i+2])){a[i]=bb[i];a[i+1]=bb[i+1];a[i+2]=bb[i+2];a[i+3]=bb[i+3]}}
+  const p=d.data;let n=0;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;n++;const k=Math.min(1,Math.max(0,(250-p[i+2])/200));p[i]=255;p[i+1]=Math.round(225-175*k);p[i+2]=Math.round(40-40*k);p[i+3]=k<.08?0:Math.round(70+170*Math.min(1,k*1.3))}
+  // bolts: the busiest spot per cell of about 12 km
+  const cells=new Map(),G=12/111.2;for(let y=0;y<W;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(!p[i+3])continue;const v=255-p[i+1];if(v<=60)continue;const la=B.n-(y/W)*(B.n-B.s),lo=B.w+(x/W)*(B.e-B.w),key=Math.floor(la/G)+','+Math.floor(lo/G),o=cells.get(key);if(!o||v>o.v)cells.set(key,{v,la:(Math.floor(la/G)+.5)*G,lo:(Math.floor(lo/G)+.5)*G})}
+  LBOLT=n?[...cells.values()].map(o=>({la:o.la,lo:o.lo,k:Math.min(1,o.v/205)})).sort((a,b)=>b.k-a.k).slice(0,40):[];
+  g2.putImageData(d,0,0);const cs=smoothUp(c,2.5,0),o=document.createElement('canvas');o.width=cs.width;o.height=cs.height;const og=o.getContext('2d');og.shadowColor='rgba(60,0,40,.45)';og.shadowBlur=2*cs.width/W;og.drawImage(cs,0,0);
+  const co=[[B.w,B.n],[B.e,B.n],[B.e,B.s],[B.w,B.s]],url=n?o.toDataURL('image/png'):'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',src=map.getSource('ltng');
+  if(src)src.updateImage({url,coordinates:co});else{map.addSource('ltng',{type:'image',url,coordinates:co});map.addLayer({id:'ltng',type:'raster',source:'ltng',paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':.9}},['netto','day','trk','gl'].find(x=>map.getLayer(x)))}
+  bolts(LBOLT)}catch(e){console.error("ltng",e)}})}
+// flashing bolts on top of the map (HTML), each with its own rhythm
+function bolts(L){while(BOLTM.length>L.length)BOLTM.pop().remove();L.forEach((b,i)=>{let m=BOLTM[i];if(!m){const e=document.createElement('i');e.className='bolt';e.innerHTML='<svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h5.5L9 22l9.5-12.5H13z" fill="#ffe14a" stroke="#5a2a00" stroke-width="1.4" stroke-linejoin="round"/></svg>';m=new maplibregl.Marker({element:e,anchor:'bottom'});BOLTM.push(m)}
+ const e=m.getElement(),sz=Math.round(16+10*b.k);e.style.width=e.style.height=sz+'px';e.style.animationDelay=(i*.37%2.3).toFixed(2)+'s';e.style.animationDuration=(2.2+(i*.53)%1.6).toFixed(2)+'s';m.setLngLat([b.lo,b.la]).addTo(map)})}
 // ---------- live gliders from OGN ----------
 const GLD='M-1,-2.6L-12.5,-1.6L-12.6,-.9L-1,-.3ZM1,-2.6L12.5,-1.6L12.6,-.9L1,-.3ZM0,-8C1.3,-7.6 1.4,-4 1.1,-2L.45,7.5L-.45,7.5L-1.1,-2C-1.4,-4 -1.3,-7.6 0,-8ZM-3.6,6.6H3.6V7.6H-3.6Z';
 const PLN='M-1.2,-7C-1.2,-8.2 1.2,-8.2 1.2,-7L1.2,-2.2L9,0.6L9,2L1.2,.8L.8,5.6L3.4,7L3.4,8L0,7.4L-3.4,8L-3.4,7L-.8,5.6L-1.2,.8L-9,2L-9,.6L-1.2,-2.2Z';
@@ -293,7 +318,7 @@ const SIM={on:false,day:0,t:0,play:false,sp:Math.max(1,+st('sp',60)),list:[],by:
 function bis(p,t){let a=0,b=p.length;while(a<b){const m=(a+b)>>1;if(p[m][0]<=t)a=m+1;else b=m}return a}   // first index with time > t
 async function simLoad(){const mid=siteMid()+SIM.day*864e5,d=4,c=C.home;SIM.mid=mid;note('Loading the day’s tracks…');
  try{const j=await(await fetch(`${SRV}/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${mid}&to=${mid+864e5}&step=4&near=${c[0]},${c[1]}`,{cache:'no-store'})).json();
-  SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push([p[0],p[1],p[2],p[3]])}
+  SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push(p[4]?[p[0],p[1],p[2],p[3],p[4]]:[p[0],p[1],p[2],p[3]])}
    if(v.length<3)continue;const g={id:dev,dev,cn:r.c||'',reg:r.r||'',m:r.m||'',ty:r.y||1,p:v};SIM.list.push(g);SIM.by[dev]=g}
   const ts=SIM.list.filter(g=>g.ty===1).flatMap(g=>[g.p[0][0],g.p[g.p.length-1][0]]);SIM.lo=ts.length?Math.max(mid,Math.min(...ts)-15*60e3):mid+6*3600e3;SIM.hi=ts.length?Math.min(mid+864e5,Math.max(...ts)+5*60e3):mid+20*3600e3;
   if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=SIM.lo+(SIM.hi-SIM.lo)*.4;note(SIM.list.length?'':'No tracks that day',4000);rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000)}}
@@ -393,13 +418,28 @@ const ROWS=[['lth','Live thermals','Where gliders circled and climbed recently']
 function rowsRender(){$('rows').innerHTML=ROWS.map(([k,t,d])=>{const dis=k==='clouds'&&VIEW==='sat';return `<div class="row"><span>${t}<small>${dis?'Already in the satellite picture':d}</small></span><button class="tg" data-k="${k}" aria-pressed="${!!LY[k]&&!dis}"${dis?' disabled':''} aria-label="${t}"></button></div>`+(k==='lth'&&LY.lth?lthOpts():'')}).join('');
  lthWire();
  for(const b of document.querySelectorAll('#rows .tg'))b.onclick=()=>{const k=b.dataset.k;LY[k]=!LY[k];sv('ly',LY);rowsRender();apply(k)}}
-function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain')rainSync();else if(k==='ltng'){LTT='-';ltngSync()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');map.setLayoutProperty('trk','visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
+function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain')rainSync();else if(k==='ltng'){LTT='-';ltngSync(true)}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');map.setLayoutProperty('trk','visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
 $('blay').onclick=()=>{const o=$('lp').hidden;$('lp').hidden=!o;$('blay').setAttribute('aria-expanded',o);if(o)rowsRender()};$('lpx').onclick=()=>{$('lp').hidden=true;$('blay').setAttribute('aria-expanded',false)};
 $('brp').onclick=()=>simOn(!SIM.on);$('rpx').onclick=()=>simOn(false);$('rpp').onclick=()=>simPlay(!SIM.play);
 for(const b of document.querySelectorAll('[data-day]'))b.onclick=()=>{SIM.day=+b.dataset.day;SIM.t=0;simPlay(false);simLoad()};
 for(const b of document.querySelectorAll('[data-sp]'))b.onclick=()=>{SIM.sp=+b.dataset.sp;sv('sp',SIM.sp);rpUI()};
 $('rps').oninput=e=>{SIM.t=+e.target.value;SIMSCRUB=Date.now();simTick(true)};
 $('bhome').onclick=()=>map.flyTo({center:[C.home[1],C.home[0]],zoom:C.z,bearing:0});
+
+// ---------- large screens: cards and panels can be dragged by their title and resized from the corner (remembered) ----------
+const BIG=()=>matchMedia('(min-width:900px) and (pointer:fine)').matches;
+function floaty(el,handle,key){const put=()=>{const v=st('fp_'+key,null);if(!BIG()||!v){el.classList.toggle('fp',BIG());return}el.classList.add('fp');
+  const w=Math.min(v.w,innerWidth-20),h=Math.min(v.h,innerHeight-20);Object.assign(el.style,{left:Math.max(0,Math.min(v.l,innerWidth-w))+'px',top:Math.max(0,Math.min(v.t,innerHeight-60))+'px',right:'auto',bottom:'auto',width:w+'px',height:h?h+'px':''})};
+ const save=()=>{if(!BIG())return;const r=el.getBoundingClientRect();if(!r.width)return;sv('fp_'+key,{l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:el.style.height?Math.round(r.height):0})};
+ put();addEventListener('resize',put);
+ el.addEventListener('pointerdown',e=>{if(!BIG()||e.button!==0)return;const hd=e.target.closest(handle);if(!hd||!el.contains(hd)||e.target.closest('button,a,input,select'))return;e.preventDefault();
+  const r=el.getBoundingClientRect(),x0=e.clientX-r.left,y0=e.clientY-r.top;Object.assign(el.style,{left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',width:r.width+'px'});el.classList.add('fp','drag');
+  const mv=ev=>{el.style.left=Math.max(0,Math.min(innerWidth-60,ev.clientX-x0))+'px';el.style.top=Math.max(0,Math.min(innerHeight-40,ev.clientY-y0))+'px'},up=()=>{el.classList.remove('drag');removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);save()};
+  addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true)});
+ // resizing from the corner (CSS): remember it, and redraw what depends on the width
+ let rt=0,w0=0;new ResizeObserver(()=>{if(!BIG()||el.hidden)return;const w=el.offsetWidth;if(Math.abs(w-w0)<2)return;w0=w;clearTimeout(rt);rt=setTimeout(()=>{if(el.matches(':active')||el.style.height||el.style.width)save();if(el.id==='card'&&SEL)card(SEL,1)},150)}).observe(el);
+ el.addEventListener('pointerup',()=>{if(BIG()&&el.style.height!==''){save()}})}
+floaty($('card'),'.hd','card');floaty($('lp'),'h2','lp');floaty($('rp'),'.rph','rp');
 
 // ---------- start ----------
 let READY=false;
@@ -432,9 +472,9 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(!document.hidden&&!SIM.on){lthLoad();ntLoad()}},20e3);
  setInterval(()=>{if(!document.hidden)liveFetch()},5000);setInterval(()=>{if(!document.hidden)satInfo()},120e3);setInterval(()=>{if(!document.hidden){ltngSync();if(LY.rain)rainSync()}},300e3);
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
- let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo()},400)})});
+ let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212210428';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212211810';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
