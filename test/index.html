@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261211182854';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212082207';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1783"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -1016,6 +1018,12 @@ body.u2card #lvc{overscroll-behavior:contain}
 <script>
 // planes first: until the first traffic has arrived (or after 3 s), other downloads (terrain, clouds, wind, thermals, statistics,
 // borders...) wait, so on a slow phone connection they do not hold up the OGN and Glidar server requests
+// one time for everyone (Dec 2026): start from Map with clouds over the hi-res photo, no rain, live thermals on,
+// tracks off, full airspace, wind off (flow at 700 hPa, about 3000 m, when switched on), fields and map all on, no FLARM coverage
+try{if(localStorage.getItem('defv')!=='2'){const S={cm:'1',terr:'1',tsty:'sat',rain:'0',lth:'1',lvtrk:'"off"',asm:'full',wind:'0',wsty:'flow',wlv:'700',heat:'0',vwcl:'1',vwbg_map:'photo'};
+ for(const k in S)localStorage.setItem(k,S[k]);localStorage.removeItem('tsatheat');
+ const o=JSON.parse(localStorage.getItem('layers')||'{}')||{};o.L=Object.assign(o.L||{},{ol:true,roads:true,af:true,bord:true,as:true,cov:false,tracks:false,rings:false});localStorage.setItem('layers',JSON.stringify(o));
+ localStorage.setItem('defv','2')}}catch(e){}
 var TRDY=false;const TRQ=[],_fetch0=window.fetch.bind(window);
 window.fetch=function(u,o){const s_=String(u&&u.url||u);if(TRDY||/glidernet|\/api\/(recent|tracks|sync|origins|flown|live)|ddb\.json|sites\/[a-z0-9]+\.json$|version\.json|i18n/.test(s_))return _fetch0(u,o);return new Promise((res,rej)=>TRQ.push(()=>_fetch0(u,o).then(res,rej)))};
 function trafficReady(){if(TRDY)return;TRDY=true;for(const f of TRQ.splice(0))f();if(typeof draw==='function')setTimeout(draw,0)}
@@ -1032,7 +1040,7 @@ let SVS=null;const SVM=()=>SVS||(SVS=(()=>{const b=MB0.getBoundingClientRect(),w
 try{const ro_=new ResizeObserver(()=>{SVS=null});ro_.observe(svg);ro_.observe(MB0)}catch(e){}addEventListener('resize',()=>{SVS=null});addEventListener('scroll',()=>{SVS=null},true);
 
 const SITES={
- veronica:{name:'Namibia',home:[-23.4334,18.2714],asTap:false,fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#a78bfa'},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#e8590c'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2f9e44'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#2b3fbf'}],cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'North-east',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Webcam 1',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'Webcam 2',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'}]},{f:'Bitterwasser',la:-23.8647,lo:17.9967,src:'bitterwasser.com',url:'https://webcam.bitterwasser.com/',c:[{n:'Hangar, looking north',i:'https://webcam.bitterwasser.com/snapshot/Hangar_North.jpeg'},{n:'Hangar, looking west',i:'https://webcam.bitterwasser.com/snapshot/Hangar_West.jpeg'},{n:'Hangar, looking east',i:'https://webcam.bitterwasser.com/snapshot/Hangar_East.jpeg'},{n:'Palm Alley',i:'https://webcam.bitterwasser.com/snapshot/Palmalley.jpeg'}]},{f:'Kiripotib',la:-23.3284,lo:17.9464,src:'kiripotib-soaring.com',url:'https://kiripotib-soaring.com/service/webcams/',c:[{n:'Airfield, looking east',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera1.jpg'},{n:'Airfield, looking west',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera2.jpg'}]}],wclimb:2.5,tz:'Africa/Windhoek',marker:'Veronica',rings:true,afMinw:150,data:'../sites/veronica.json',
+ veronica:{name:'Namibia',home:[-23.4334,18.2714],asTap:false,fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#e8590c'},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#a78bfa'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2f9e44'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#2b3fbf'}],cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'North-east',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Webcam 1',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'Webcam 2',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'}]},{f:'Bitterwasser',la:-23.8647,lo:17.9967,src:'bitterwasser.com',url:'https://webcam.bitterwasser.com/',c:[{n:'Hangar, looking north',i:'https://webcam.bitterwasser.com/snapshot/Hangar_North.jpeg'},{n:'Hangar, looking west',i:'https://webcam.bitterwasser.com/snapshot/Hangar_West.jpeg'},{n:'Hangar, looking east',i:'https://webcam.bitterwasser.com/snapshot/Hangar_East.jpeg'},{n:'Palm Alley',i:'https://webcam.bitterwasser.com/snapshot/Palmalley.jpeg'}]},{f:'Kiripotib',la:-23.3284,lo:17.9464,src:'kiripotib-soaring.com',url:'https://kiripotib-soaring.com/service/webcams/',c:[{n:'Airfield, looking east',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera1.jpg'},{n:'Airfield, looking west',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera2.jpg'}]}],wclimb:2.5,tz:'Africa/Windhoek',marker:'Veronica',rings:true,afMinw:150,data:'../sites/veronica.json',
   near:()=>fit(-14,-22,14,6),rel:'of Veronica',hl:'Where thermals keep turning up around Veronica',
   heat:'Heatmap (selective: only climbs of at least 2.0 m/s and 300 m gain count): how often a glider passing within 1.5 km found a good climb (or, in Ground source view, a thermal starting from the ground below), compared with the average. Only shown where 3 or more flights passed in that time window.',
   how:"A climb is circling flight of at least 60 s with at least 80 m height gain, counted only after the engine stopped (detected with the logger's noise sensor). Flights from Kiripotib and Bitterwasser are included. Ground source: the wind is measured from how each glider's circles drift (median of all climbs within 45 min and 60 km), and each thermal is traced back down to the terrain using the climb rate plus 0.8 m/s glider sink. Climbs entered more than 2,500 m above ground are left out of the ground view. Typical shift is 1\u20133 km upwind; accuracy about 1 km. Climbs within 2.5 km of each other were grouped together, and a group counts as a hotspot when at least 7 flights, 3 pilots and 3 different days used it, so one pilot's habits or one busy day don't create a hotspot. The heatmap divides, for each 1 km square, the number of flights that climbed near it by the number that flew near it, smoothed and compared with the average for the whole area (about 7%). D-KJPL (two pilots) counts as one pilot. Time windows are by local clock time. Heights are GPS altitude MSL; Veronica is about 1,345 m. Times are local (UTC+2). With this many flights it's a pattern, not proof. Thermals drift downwind and depend on the day. Roads, towns and airfields come from the XCSoar Namibia map; airspace from your OpenSoar airspace file. Not for navigation.",
@@ -1058,7 +1066,7 @@ const HOME=CFG.home,K=Math.cos(HOME[0]*Math.PI/180),S=111.2; // km per deg
 const P=(la,lo)=>[(lo-HOME[1])*K*S,-(la-HOME[0])*S];
 const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];let D=null,VW='src',PR='all',SE='y',L={heat:(()=>{try{return localStorage.getItem('heat')==='1'}catch(e){return false}})(),hs:false,dots:false,spots:false,ol:true,tracks:false,rel:false,roads:true,af:true,as:true},sel=null,vb=null;
 // layer choices are remembered on this device: which overlays are on, the heatmap's time of day, season and view, the forecast field
-let LSAVE='';try{const o=JSON.parse(localStorage.getItem('layers')||'null');if(o){for(const k of ['ol','rings','af','roads','dots','spots','tracks','as','cov'])if(k in (o.L||{}))L[k]=o.L[k];if(o.PR)PR=o.PR;if(o.SE)SE=o.SE;if(o.VW)VW=o.VW}}catch(e){}L.rings=false;
+let LSAVE='';try{const o=JSON.parse(localStorage.getItem('layers')||'null');if(o){for(const k of ['ol','rings','af','roads','dots','spots','tracks','as','cov','bord'])if(k in (o.L||{}))L[k]=o.L[k];if(o.PR)PR=o.PR;if(o.SE)SE=o.SE;if(o.VW)VW=o.VW}}catch(e){}L.rings=false;
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Dragging moves the drawn map with a CSS transform (the GPU just shifts the picture) and only redraws it now and then,
@@ -1179,7 +1187,7 @@ function wpDraw(o,col,r,minw,kind){
  const tx=el('text',{x:o.x,y:o.y,class:(kind==='af'?'aflab':'reflab')+' sc','data-dx':8,'data-dy':-6,'data-minw':minw});tx.textContent=o.n;if(pan){tx.style.fill='#5b3a99';tx.style.fontStyle='italic'}tx.style.cursor='pointer';tx.addEventListener('click',e=>{if(moved)return;e.stopPropagation();wpCard(o,kind)});g.appendChild(tx);WPS.push({o,c,tx,sw:kind==='af'?2:pan?2:1.5,bs:pan?col:'#fff'})}
 function rwy(d){const a=Math.round(d/10)%36||36,b=(a+18)%36||36,p=n=>String(n).padStart(2,'0');return p(Math.min(a,b))+'/'+p(Math.max(a,b))}
 // ---- simple airspace for gliders: no entry / call ATC / free up to ----
-const ASM0=CFG.home&&CFG.home[0]>35?'glider':'full';let ASM=(()=>{try{return localStorage.getItem('asm')||ASM0}catch(e){return ASM0}})(),ASLIM=(()=>{try{const v=localStorage.getItem('ash');return v==='gps'?'gps':(+v||0)}catch(e){return 0}})();
+const ASM0='full';let ASM=(()=>{try{return localStorage.getItem('asm')||ASM0}catch(e){return ASM0}})(),ASLIM=(()=>{try{const v=localStorage.getItem('ash');return v==='gps'?'gps':(+v||0)}catch(e){return 0}})();
 // the height the map is drawn for: 0 = seen from the ground, 'gps' = your current height
 const asH=()=>ASLIM==='gps'?(rAlt()??0):ASLIM;
 function asAlt(t){t=(t||'').trim();if(/^(GND|SFC)\b/i.test(t)||t==='')return{m:0,s:'ground'};if(/UNL/i.test(t))return{m:99999,s:'unlimited'};
@@ -1399,7 +1407,7 @@ let HEATW=null;function heatSubs(){if(HEATW===null){HEATW=!!L.heat;return}if(!!L
  // the heatmap is hard to read on the satellite photo: switch the base map to relief while it is on, and back after
  try{if(L.heat&&TERR&&TSTY==='sat'){localStorage.setItem('tsatheat','1');setTimeout(()=>terrStyle('relief'),0)}else if(!L.heat&&localStorage.getItem('tsatheat')==='1'){localStorage.removeItem('tsatheat');if(TSTY!=='sat')setTimeout(()=>terrStyle('sat'),0)}}catch(e){}
  try{if(!L.heat){localStorage.setItem('heatsub',JSON.stringify({dots:L.dots,spots:L.spots,tracks:L.tracks}));L.dots=L.spots=L.tracks=false}else{const o=JSON.parse(localStorage.getItem('heatsub')||'{}');for(const k of ['dots','spots','tracks'])if(o[k])L[k]=true}}catch(e){}}
-function layersSave(){heatSubs();try{const st=JSON.stringify({L:{ol:L.ol,rings:L.rings,af:L.af,roads:L.roads,bord:L.bord,dots:L.dots,spots:L.spots,tracks:L.tracks,as:L.as},PR,SE,VW,FCF:typeof FCF!=='undefined'?FCF:''});if(st!==LSAVE){LSAVE=st;localStorage.setItem('layers',st)}}catch(e){}}
+function layersSave(){heatSubs();try{const st=JSON.stringify({L:{ol:L.ol,rings:L.rings,af:L.af,roads:L.roads,bord:L.bord,cov:!!L.cov,dots:L.dots,spots:L.spots,tracks:L.tracks,as:L.as},PR,SE,VW,FCF:typeof FCF!=='undefined'?FCF:''});if(st!==LSAVE){LSAVE=st;localStorage.setItem('layers',st)}}catch(e){}}
 function draw(){layersSave();
  try{localStorage.setItem('heat',L.heat?'1':'0')}catch(e){}{const lb=document.querySelector('[data-l="heat"]');if(lb)lb.setAttribute('aria-pressed',!!L.heat)}
  {const fbr=document.querySelector('.fbar');if(fbr)fbr.classList.toggle('noheat',!(L.heat||L.dots||L.spots));const fh=document.getElementById('fabH');if(fh)fh.setAttribute('aria-pressed',!!L.heat)}
@@ -1663,7 +1671,7 @@ document.getElementById('igcf').onchange=async e=>{const f=e.target.files[0];e.t
 // ---- Live OGN / FLARM traffic ----
 let LXP=false,LDEL=false,LV=false,LD=[],LTS=0,LTI=null,LERR=false,LSEL=null,LFAIL=0;
 const unP=(x,y)=>[HOME[0]-y/S,HOME[1]+x/(K*S)];
-const LVC={1:'#0b7285',2:'#e67700',6:'#5c940d',7:'#5c940d'},FAVC='#d6336c',VERC='#a78bfa';
+const LVC={1:'#0b7285',2:'#e67700',6:'#5c940d',7:'#5c940d'},FAVC='#d6336c',VERC='#e8590c';
 const VERO=CFG.vero;
 const vKey=o=>(o.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),isVer=o=>vKey(o) in VERO,orig=o=>{const i=ORIG[o.id];return CFG.fields&&i!=null?CFG.fields[i]:null},lcol=o=>LFAV.has(o.id)?FAVC:orig(o)?orig(o).c:isVer(o)?VERC:(LVC[o.ty]||'#495057');
 // takeoff field per glider (colours): from the track server in live mode, from the day's tracks in replay
@@ -1671,7 +1679,7 @@ let ORIG={},ORIGT=0;
 async function origFetch(){if(!CFG.fields||!SRV||SIM||Date.now()-ORIGT<60e3)return;ORIGT=Date.now();try{const r=await fetch(SRV+'/api/origins?from='+tzMid()+'&fields='+CFG.fields.map(f=>f.la+','+f.lo).join(';'),{cache:'no-store'});if(r.ok){ORIG=(await r.json()).o||{};liveRedraw()}}catch(e){}}
 function origSim(){if(!CFG.fields||!SIMD)return;const o={};for(const id in SIMD){const a=SIMD[id].p;if(!a||!a.length)continue;let best=null,bd=4;for(const q of a){if(q[0]-a[0][0]>1200e3)break;CFG.fields.forEach((f,i)=>{const d=Math.hypot((q[1]-f.la)*111.2,(q[2]-f.lo)*111.2*Math.cos(f.la*Math.PI/180));if(d<bd){bd=d;best=i}})}if(best!=null)o[id]=best}ORIG=o}
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let LTRK=ls.get('lvtrk','10');
+let LTRK=ls.get('lvtrk','off');
 let LH=ls.get('lvtr',{}),LFAV=new Set(ls.get('lvfav',[])),LDEF=new Set(ls.get('lvdef',[]));
 const DEFREG=[],DEFCN=[];   // no gliders are favourites by default
 const isDef=o=>{const r=(o.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),c=(o.cn||'').toUpperCase();return DEFREG.some(x=>r.endsWith(x))||DEFCN.includes(c)};
@@ -2028,7 +2036,7 @@ function photoOnly(im){try{const W0=im.naturalWidth||im.width,H0=im.naturalHeigh
  return c.toDataURL('image/jpeg',.9)}catch(e){return im.src}}
 
 // ---- terrain base map: shaded relief with a warm elevation tint (Mapterhorn elevation tiles, decoded in the browser) ----
-let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})(),TSTY=(()=>{try{return localStorage.getItem('tsty')||'relief'}catch(e){return'relief'}})();document.documentElement.classList.toggle('terron',TERR);let TIMG=null,TOV=null,TDEB=0,TREQ=0;const TCACHE=new Map(),STC=new Map(),TRC=[];
+let TERR=(()=>{try{return localStorage.getItem('terr')!=='0'}catch(e){return true}})(),TSTY=(()=>{try{return localStorage.getItem('tsty')||'sat'}catch(e){return'sat'}})();document.documentElement.classList.toggle('terron',TERR);let TIMG=null,TOV=null,TDEB=0,TREQ=0;const TCACHE=new Map(),STC=new Map(),TRC=[];
 // the last base map pictures (about 12): pictures still on screen are never dropped
 // zooming out faster than new base map pictures load: put an earlier, wider picture underneath at once (no blank border)
 function terrUnder(){const gb=svg.querySelector('#gbase');if(!TERR||!gb||!vb)return;const cov=e=>e&&e.x<=vb.x&&e.y<=vb.y&&e.x+e.w>=vb.x+vb.w&&e.y+e.h>=vb.y+vb.h;let el_=gb.querySelector('image.terrb');
@@ -2169,7 +2177,7 @@ document.getElementById('satb').onclick=()=>satSet((CM+1)%3);
 // clouds come back the way they were left (true colour or high detail)
 // High detail (2) is no longer offered: whoever had it gets Clouds on map
 try{for(const k of ['cm','cmlast'])if(localStorage.getItem(k)==='2')localStorage.setItem(k,'1')}catch(e){}
-setTimeout(()=>{let m=0;try{m=+localStorage.getItem('cm')||0}catch(e){}if(m&&!CM)satSet(m)},1200);
+setTimeout(()=>{let m=1;try{const v=localStorage.getItem('cm');if(v!==null)m=+v||0}catch(e){}if(m&&!CM)satSet(m)},1200);
 
 // ---- Glidar UI: site menu, status pill, FABs, time slider, layers sheet ----
 L.rings=false;   // distance rings come on with GPS
@@ -2357,6 +2365,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
