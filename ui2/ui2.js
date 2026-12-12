@@ -379,9 +379,9 @@ function rainColour(cg,W,H,src){const d=cg.getImageData(0,0,W,H),p=d.data;for(le
  const c=rainRGB(mm);p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2];p[i+3]=Math.round(255*(mm<1?.68:mm<3?.85:.96))}cg.putImageData(d,0,0)}
 // coarse weather pictures (lightning about 2 km, satellite rain about 3 km a pixel) would show as blocks: enlarge them
 // smoothly, then give the patches a firm edge again, so they come out as round shapes. Their inside keeps its strength.
-function smoothUp(src,blur){const f=Math.max(1,Math.min(3,2048/Math.max(src.width,src.height))),W=Math.round(src.width*f),H=Math.round(src.height*f),c=document.createElement('canvas');c.width=W;c.height=H;
+function smoothUp(src,blur,floor){if(floor==null)floor=.62;const f=Math.max(1,Math.min(3,2048/Math.max(src.width,src.height))),W=Math.round(src.width*f),H=Math.round(src.height*f),c=document.createElement('canvas');c.width=W;c.height=H;
  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';try{g.filter=`blur(${(blur*f).toFixed(1)}px)`}catch(_){}g.drawImage(src,0,0,W,H);try{g.filter='none'}catch(_){}
- const d=g.getImageData(0,0,W,H),p=d.data;for(let i=3;i<p.length;i+=4){const a=p[i]/255;if(!a)continue;let e=Math.min(1,Math.max(0,(a-.15)/.25));e=e*e*(3-2*e);p[i]=Math.round(255*e*Math.max(a,.62))}g.putImageData(d,0,0);return c}
+ const d=g.getImageData(0,0,W,H),p=d.data;for(let i=3;i<p.length;i+=4){const a=p[i]/255;if(!a)continue;let e=Math.min(1,Math.max(0,(a-.15)/.25));e=e*e*(3-2*e);p[i]=Math.round(255*e*Math.max(a,floor))}g.putImageData(d,0,0);return c}
 window.smoothUp=smoothUp;
 function rainSoon(){clearTimeout(RDEB);RDEB=setTimeout(rainLoad,700)}
 async function rainLoad(){if(!RAIN||!vb)return;const half=Math.max(600,vb.w*1.5,vb.h*1.5),cx=Math.round((vb.x+vb.w/2)/50)*50,cy=Math.round((vb.y+vb.h/2)/50)*50,x=cx-half,y=cy-half,w=2*half,h=2*half;
