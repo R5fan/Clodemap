@@ -405,6 +405,8 @@ var X=[
 ['Phones and inReach count too, so it is a little optimistic.','Telefoons en inReach tellen ook mee, dus het is wat optimistisch.','Handys und inReach zählen mit, daher etwas optimistisch.','Les téléphones et inReach comptent aussi, c’est donc un peu optimiste.'],
 ['Transponder (ADS-B), height corrected','Transponder (ADS-B), hoogte gecorrigeerd','Transponder (ADS-B), Höhe korrigiert','Transpondeur (ADS-B), hauteur corrigée'],
 ['Traccar (pilot\'s phone)','Traccar (telefoon van de piloot)','Traccar (Handy des Piloten)','Traccar (téléphone du pilote)'],
+['View: satellite, map with or without clouds, a heatmap of earlier climbs, or the thermal forecast.','Weergave: satelliet, kaart met of zonder wolken, een heatmap van eerdere stijgingen, of de thermiekverwachting.','Ansicht: Satellit, Karte mit oder ohne Wolken, eine Heatmap früherer Steigflüge oder die Thermikvorhersage.','Vue : satellite, carte avec ou sans nuages, carte de chaleur des ascendances passées, ou prévision des thermiques.'],
+['Layers: live thermals, tracks, airspace, wind, fields and more. Tap one to switch it and see its settings.','Lagen: live thermiek, sporen, luchtruim, wind, velden en meer. Tik erop om het aan of uit te zetten en de instellingen te zien.','Ebenen: Live-Thermik, Tracks, Luftraum, Wind, Felder und mehr. Antippen schaltet um und zeigt die Einstellungen.','Calques : thermiques en direct, traces, espace aérien, vent, terrains et plus. Touchez-en un pour l\'activer et voir ses réglages.'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
