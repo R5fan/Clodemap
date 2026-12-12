@@ -776,10 +776,10 @@ if(LTH)setTimeout(ltLoad,1200);
    if(!rz&&(ev.clientY-r.top>46||ev.target.closest(ban)))return;
    ev.stopPropagation();ev.preventDefault();set(e,'z-index',String(++Z));DRAG=id;
    const b0=box(e),x0=ev.clientX,y0=ev.clientY,lmin=id==='lvc'&&e.classList.contains('lmin');let mv=false;
-   const mvf=m=>{const dx=m.clientX-x0,dy=m.clientY-y0;if(!mv&&Math.hypot(dx,dy)<4)return;mv=true;
+   const mvf=m=>{m.stopPropagation();const dx=m.clientX-x0,dy=m.clientY-y0;if(!mv&&Math.hypot(dx,dy)<4)return;mv=true;
     if(rz)apply(id,e,{l:b0.l,t:b0.t,w:Math.max(300,b0.w+dx),h:lmin?0:Math.max(160,b0.h+dy)});
     else apply(id,e,{l:b0.l+dx,t:b0.t+dy,w:b0.w,h:e.classList.contains('fph')?b0.h:0})};
-   const up=()=>{removeEventListener('pointermove',mvf,true);removeEventListener('pointerup',up,true);document.body.classList.remove('fpmv');DRAG=null;
+   const up=u=>{u.stopPropagation();removeEventListener('pointermove',mvf,true);removeEventListener('pointerup',up,true);document.body.classList.remove('fpmv');DRAG=null;
     if(!mv)return;const b=box(e);if(!PN[id].near){ST[id]={l:Math.round(b.l),t:Math.round(b.t),w:Math.round(b.w),h:e.classList.contains('fph')?Math.round(b.h):0};save()}
     const k=c=>{c.stopPropagation();c.preventDefault()};addEventListener('click',k,{capture:true,once:true});setTimeout(()=>removeEventListener('click',k,true),300)};
    document.body.classList.add('fpmv');addEventListener('pointermove',mvf,true);addEventListener('pointerup',up,true)},true);
