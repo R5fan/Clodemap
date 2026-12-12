@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212163257';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1788"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212164341';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1788"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -1074,6 +1076,12 @@ html.plaincus:not(.terron) .mapbox,html.plaincus:not(.terron) svg#map{background
 .lpop.u2bs.fpv>.fpgrip{display:none}
 
 .u2vwb img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-position:50% 72%}
+
+/* tiled map pictures: their own layer under the map drawing (see tlLayer) */
+#tlx{position:absolute;left:-35%;top:-35%;width:170%;height:170%;pointer-events:none;overflow:hidden;contain:strict;will-change:transform}
+#tlx .tl{position:absolute;inset:0}
+#tlx img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+svg#map.tlbg{background:transparent!important}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1169,7 +1177,7 @@ let PXo=0,PYo=0,PCT=0,PCL=0;
 function panTf(t){PANW.style.transform=t;const wc=document.getElementById('u2wc');if(wc&&wc.parentNode!==PANW)wc.style.transform=t}
 function panPx(dx,dy){if(!svg.classList.contains('panning'))svg.classList.add('panning');PXo+=dx;PYo+=dy;panTf(`translate3d(${PXo}px,${PYo}px,0)`);const r=SVR();if(Math.abs(PXo)>r.width*OVS*.8||Math.abs(PYo)>r.height*OVS*.8)panCommit();else{clearTimeout(PCT);PCT=setTimeout(panCommit,180)}}
 function panCommit(){clearTimeout(PCT);PCT=0;if(!PXo&&!PYo)return;PCL=performance.now();const r=SVR(),dx=PXo,dy=PYo;PXo=PYo=0;panTf('');setVB(vb.x-dx/r.width*vb.w,vb.y-dy/r.height*vb.h,vb.w,vb.h)}
-let TLT=0;function setVB(x,y,w,h){if(typeof tlSoon==='function')tlSoon();if(PXo||PYo){PXo=PYo=0;clearTimeout(PCT);PCT=0;panTf('')}clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=SVW()/SVH()||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}const MX=2500;if(Math.max(w,h)>MX){const k=MX/Math.max(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x-w*OVS} ${y-h*OVS} ${w*(1+2*OVS)} ${h*(1+2*OVS)}`);scaleMarks();if(typeof terrUnder==='function')terrUnder()}
+let TLT=0;function setVB(x,y,w,h){if(typeof tlSoon==='function')tlSoon();if(PXo||PYo){PXo=PYo=0;clearTimeout(PCT);PCT=0;panTf('')}clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=SVW()/SVH()||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}const MX=2500;if(Math.max(w,h)>MX){const k=MX/Math.max(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x-w*OVS} ${y-h*OVS} ${w*(1+2*OVS)} ${h*(1+2*OVS)}`);if(typeof tlLayout==='function')tlLayout();scaleMarks();if(typeof terrUnder==='function')terrUnder()}
 function fit(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,r=SVW()/SVH()||1;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB(cx-w/2,cy-h/2,w,h)}
 const near=()=>CFG.near();
 function full(){let a=[1e9,1e9,-1e9,-1e9];if(D.bb){const p1=P(D.bb[0],D.bb[1]),p2=P(D.bb[2],D.bb[3]);a=[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])]}else for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
@@ -1347,7 +1355,9 @@ const pickCol=id=>{const o=LD.find(x=>x.id===id);return o?lcol(o):'#0e7c86'},pic
  // not in the air yet today: on the ground, no take-off seen and no distance flown
  // (the take-off field is known for planes still standing at it, so that can't tell: distance flown or a fast stretch in the track can)
  noToff=o=>!o.gone&&!(o.sp>=30)&&!(FLOWN[o.id]>=1)&&!flewToday(o.id);
-function avgSpd(id){if(FLOWN[id]>=5&&FLOWND[id]>=900)return Math.round(FLOWN[id]/(FLOWND[id]/3600));
+// the server's whole-day distance, unless it is impossible (an older server could count points of another continent)
+function flownOk(id){const f=FLOWN[id];if(!(f>=1))return null;if(f>3000||f/(Math.max(FLOWND[id]||0,1800)/3600)>250)return null;return f}
+function avgSpd(id){if(flownOk(id)>=5&&FLOWND[id]>=900)return Math.round(FLOWN[id]/(FLOWND[id]/3600));
  const w=typeof wgGet==='function'?wgGet(id):null,h=TH(id);if(!w||!(w.d>=5)||!h||h.length<3)return null;let a=-1,b=-1;
  for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],dt=q[0]-p[0];if(dt<=0||dt>600e3)continue;const k=Math.cos(p[1]*Math.PI/180),v=Math.hypot((q[1]-p[1])*111.2,(q[2]-p[2])*111.2*k)/(dt/3.6e6);if(v>=40){if(a<0)a=i-1;b=i}}
  const hrs=a>=0?(h[b][0]-h[a][0])/3.6e6:0;return hrs>=.25?Math.round(w.d/hrs):null}
@@ -1376,12 +1386,12 @@ function tlRender(full){const b=document.getElementById('tlc');if(b.hidden)retur
  if(LPONLY&&LPICK.size)L_=L_.filter(r=>LPICK.has(r.o.id));
  if(TLHL)L_=L_.filter(r=>!r.o.gone||LPICK.has(r.o.id));
  if(q)L_=L_.filter(r=>(lname(r.o)+' '+r.o.cn+' '+r.o.reg+' '+r.t).toLowerCase().includes(q));
- const TS=ls.get('tls','near'),key=r=>TS==='km'?(FLOWN[r.o.id]||0):TS==='spd'?(avgSpd(r.o.id)||0):0;
+ const TS=ls.get('tls','near'),key=r=>TS==='km'?(flownOk(r.o.id)||0):TS==='spd'?(avgSpd(r.o.id)||0):0;
  L_.sort((a,b)=>((b.o.id===OWN)-(a.o.id===OWN))||(TS==='near'?(b.f-a.f)||a.d-b.d:(key(b)-key(a))||a.d-b.d));
  const fly=L_.filter(r=>!r.o.gone&&!noToff(r.o)),gnd=L_.filter(r=>!r.o.gone&&noToff(r.o)),lost=L_.filter(r=>r.o.gone);
  const nfly=VIS.filter(o=>!o.gone&&!noToff(o)).length,ngnd=VIS.filter(o=>!o.gone&&noToff(o)).length;
  const ico=o=>`<svg viewBox="-14 -14 28 28" aria-hidden="true"><g transform="rotate(${Math.round(o.trk||0)})"><path d="${GLD}" fill="${lcol(o)}" stroke="#16191d" stroke-width="1.1" stroke-linejoin="round"/></g></svg>`;
- const row=r=>{const o=r.o,pk=LPICK.has(o.id),ty=r.t||TYN[o.ty]||'',km=FLOWN[o.id]>=1?Math.round(FLOWN[o.id]):null,av=avgSpd(o.id);
+ const row=r=>{const o=r.o,pk=LPICK.has(o.id),ty=r.t||TYN[o.ty]||'',km=flownOk(o.id)?Math.round(FLOWN[o.id]):null,av=avgSpd(o.id);
   const l2=o.gone?`<span class="tlost">lost ${agoTxt(o.age)}</span> · last ${Math.round(o.alt).toLocaleString(LOC)} m`:noToff(o)?'On the ground'+(orig(o)?' · '+esc(orig(o).n):''):`${Math.round(o.alt).toLocaleString(LOC)} m · <span class="${o.vz>=0.5?'tup':o.vz<=-0.5?'tdn':''}">${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</span>`;
   return `<li class="tlr${pk?' pk':''}${o.gone?' gone':''}${o.id===LSEL?' sel':''}" data-id="${esc(o.id)}"><span class="tcb" aria-hidden="true">${pk?'✓':''}</span><button class="tic" aria-label="Show ${esc(lname(o))} on the map">${ico(o)}</button>
    <span class="tnm"><span class="t1"><b>${esc(o.cn&&!o.cn.startsWith('_')?o.cn:lname(o))}</b><small>${esc([o.reg&&o.reg!==o.cn?o.reg:'',ty].filter(Boolean).join(' · '))}</small><button class="tst" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button></span><span class="t2">${l2}</span></span>
@@ -1518,7 +1528,7 @@ function draw(){layersSave();
  g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR){const cov=e=>e&&e.x<=vb.x&&e.y<=vb.y&&e.x+e.w>=vb.x+vb.w&&e.y+e.h>=vb.y+vb.h;
   // zooming out faster than the new pictures load: an earlier, wider picture fills the edges meanwhile (no blank border)
   if(!cov(TOV)){const u_=TRC.filter(e=>e.sty===TSTY&&e!==TOV&&e!==TIMG&&cov(e)).sort((a,b)=>b.ppu-a.ppu)[0];if(u_)BASE.push(tImg(u_,'terr terrb'))}}
- if(TERR&&typeof TLS!=='undefined'&&TLS.terr.on())BASE.length=0,BASE.push(TLS.terr.g);
+ if(TERR&&typeof TLS!=='undefined'&&TLS.terr.on())BASE.length=0;
  else{if(TERR&&TOV)BASE.push(tImg(TOV,'terr terr0'));if(TERR&&TIMG)BASE.push(tImg(TIMG,'terr'))}
  {const wd=waterD();if(wd&&TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:(TERR||CM>0)?.72:1,style:'image-rendering:optimizeSpeed'}))}}
@@ -2088,7 +2098,7 @@ function baroWire(c,h,id){const b=c.querySelector('.baro');if(!b)return;const w=
  w.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(hide,1500)});w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()})}
 let LMIN=false;
 // the card's key numbers as tiles; one small line below for where it took off, ground speed and how fresh the position is
-function lvStats(o,w,hasW){if(!o)return'';const km=FLOWN[o.id]>=1?FLOWN[o.id]:hasW?w.d:0,av=avgSpd(o.id),tile=(v,l,cl)=>`<div${cl?` class="${cl}"`:''}><b>${v}</b><small>${l}</small></div>`;
+function lvStats(o,w,hasW){if(!o)return'';const km=flownOk(o.id)||(hasW?w.d:0),av=avgSpd(o.id),tile=(v,l,cl)=>`<div${cl?` class="${cl}"`:''}><b>${v}</b><small>${l}</small></div>`;
  const me=o.id!==OWN&&trk.length?(()=>{const m=trk[trk.length-1],q=P(o.la,o.lo),dk=Math.hypot(q[0]-m[0],q[1]-m[1]);return dk<10?dk.toFixed(1):Math.round(dk)})():null;
  const t=o.gone?[tile('Lost','signal '+agoTxt(o.age)+' ago','lost'),tile(Math.round(o.alt).toLocaleString(LOC)+' m','last height')]:[tile(Math.round(o.alt).toLocaleString(LOC)+' m','height'),tile((o.vz>=0?'+':'')+o.vz.toFixed(1),'m/s',o.vz>=1?'up':o.vz<=-1?'down':'')];
  if(km)t.push(tile(Math.round(km)+' km','free distance'));if(av)t.push(tile(av,'km/h avg'));
@@ -2290,7 +2300,7 @@ var BASE=[];
 // put the wanted base pictures in order in their group, moving nothing that is already in place
 function baseSync(){const gb=svg.querySelector('#gbase');if(!gb)return;BASE.forEach((n,i)=>{if(gb.children[i]!==n)gb.insertBefore(n,gb.children[i]||null)});while(gb.children.length>BASE.length)gb.lastChild.remove()}
 var KEEPI={};function keepImg(I,extra){let im=KEEPI[I.href];if(im){delete KEEPI[I.href];for(const[k,v]of[['x',I.x],['y',I.y],['width',I.w],['height',I.h]])im.setAttribute(k,v);return im}return el('image',Object.assign({href:I.href,x:I.x,y:I.y,width:I.w,height:I.h,preserveAspectRatio:'none',class:'keep',style:'pointer-events:none'},extra||{}))}
-function drawSat(){if(!CL)return;if(typeof TLS!=='undefined'&&TLS.sat.on()){BASE.push(TLS.sat.g);return}if(!CIMG)return;BASE.push(keepImg(CIMG))}
+function drawSat(){if(typeof TLS!=='undefined'){tlShow();if(CL&&TLS.sat.on())return}if(!CL||!CIMG)return;BASE.push(keepImg(CIMG))}
 // ---- tiled pictures. The base map (hi-res photo, relief) and the Glidar server's clouds or live satellite come as small
 // square tiles, fetched side by side and in parallel and kept by the browser. Each tile sits at its own place on the map, so
 // panning and zooming only move them; coarser tiles stay underneath until the sharper ones are in, so the map never goes
@@ -2300,7 +2310,15 @@ function tlRange(s,z,b){if(s==='deg'){const D=16/2**z;return[Math.floor((b[1]+18
  const n=2**z,cl=v=>Math.max(0,Math.min(n-1,v)),X=lo=>cl(Math.floor((lo+180)/360*n)),Y=la=>{const r=Math.max(-85,Math.min(85,la))*Math.PI/180;return cl(Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n))};return[X(b[1]),X(b[3]),Y(b[0]),Y(b[2])]}
 function tlZ(L){const ppk=SVW()*Math.min(2,devicePixelRatio||1)/vb.w,lat=unP(vb.x+vb.w/2,vb.y+vb.h/2)[0],c=Math.cos(lat*Math.PI/180);
  const z=L.s==='deg'?Math.log2(16*111.2*c*ppk/L.ts):Math.log2(40075*c*ppk/L.ts);return Math.max(L.zmin,Math.min(L.zmax(),Math.round(z+.2)))}
-function tlLayer(o){const L=Object.assign({T:new Map(),k:null,err:0,g:el('g',{class:'tl tl-'+o.id})},o);return L}
+// the tiles live in plain HTML pictures in their own layer under the map drawing: the browser keeps them as ready-made
+// textures, so redrawing gliders and labels (every few seconds) no longer repaints all the big pictures
+const TLX=document.createElement('div');TLX.id='tlx';PANW.insertBefore(TLX,svg);
+function tlLayer(o){const d=document.createElement('div');d.className='tl tl-'+o.id;TLX.appendChild(d);return Object.assign({T:new Map(),k:null,err:0,g:d},o)}
+// tiles are placed in screen pixels for the current view (sharp at any zoom); after a pan or zoom they are placed again
+function tlPos(e){const k=SVW()/vb.w,X0=vb.x-vb.w*OVS,Y0=vb.y-vb.h*OVS,s=e.style;s.left=((+e.dataset.mx-X0)*k).toFixed(1)+'px';s.top=((+e.dataset.my-Y0)*k).toFixed(1)+'px';s.width=(+e.dataset.mw*k).toFixed(1)+'px';s.height=(+e.dataset.mh*k).toFixed(1)+'px'}
+function tlLayout(){if(!vb||!SVW())return;for(const e of TLX.querySelectorAll('img'))tlPos(e)}
+function tlShow(){let any=false;for(const id in TLS){const on=TLS[id].on();TLS[id].g.style.display=on?'':'none';any=any||on}svg.classList.toggle('tlbg',any);
+ if(any){svg.classList.remove('tlbg');const bg=getComputedStyle(svg).backgroundColor;svg.classList.add('tlbg');MB0.style.backgroundColor=bg}else MB0.style.backgroundColor=''}
 // relief tiles: shaded on the phone from Mapterhorn elevation, the same colours and light as before, one tile at a time
 const TLRC=new Map();
 async function tlRelief(z,x,y){const k=z+'/'+x+'/'+y;if(TLRC.has(k))return TLRC.get(k);const E=await tTile(z,x,y);if(!E)return null;
@@ -2318,7 +2336,7 @@ const TLS={
  sat:tlLayer({id:'sat',s:'deg',ts:512,ov:()=>CM===3?1:.5,zmin:0,zmax:()=>9,on:()=>CL&&(CM===1||CM===3)&&!!SRV&&satSrvOk()&&Date.now()-TLSATBAD>600e3,key:()=>CM+'|'+CT,
   get:(z,x,y)=>Promise.resolve(`${SRV}/api/sat/tile?mode=${CM===3?'photo':'clouds'}&z=${z}&x=${x}&y=${y}${CT?'&t='+encodeURIComponent(CT):''}`)})};
 // a hair larger than the tile (one tile pixel), so no light seams show between neighbours
-function tlPlace(L,e,z,x,y){const b=tlBox(L.s,z,x,y),p0=P(b[0],b[1]),p1=P(b[2],b[3]),ov=L.ov?L.ov():1,ox=(p1[0]-p0[0])/L.ts*ov,oy=(p1[1]-p0[1])/L.ts*ov;e.setAttribute('x',p0[0]-ox/2);e.setAttribute('y',p0[1]-oy/2);e.setAttribute('width',p1[0]-p0[0]+ox);e.setAttribute('height',p1[1]-p0[1]+oy)}
+function tlPlace(L,e,z,x,y){const b=tlBox(L.s,z,x,y),p0=P(b[0],b[1]),p1=P(b[2],b[3]),ov=L.ov?L.ov():1,ox=(p1[0]-p0[0])/L.ts*ov,oy=(p1[1]-p0[1])/L.ts*ov,d=e.dataset;d.mx=p0[0]-ox/2;d.my=p0[1]-oy/2;d.mw=p1[0]-p0[0]+ox;d.mh=p1[1]-p0[1]+oy;tlPos(e)}
 function tlIns(L,e){const zz=+e.dataset.zz;for(const c of L.g.children)if(+c.dataset.zz>zz){L.g.insertBefore(e,c);return}L.g.appendChild(e)}
 function tlUpdate(L){if(!vb||!SVW()||!L.on())return;if(!TRDY){if(!L.q){L.q=1;TRQ.push(()=>{L.q=0;tlUpdate(L)})}return}
  const key=L.key();if(key!==L.k){for(const c of L.g.children){if(!c.dataset.old){c.dataset.old=1;c.dataset.zz=+c.dataset.zz-100}}L.k=key;
@@ -2331,14 +2349,14 @@ function tlUpdate(L){if(!vb||!SVW()||!L.on())return;if(!TRDY){if(!L.q){L.q=1;TRQ
  L.zc=z;L.need=need.map(([x,y])=>key+'|'+z+'/'+x+'/'+y);
  for(const [x,y] of need){const k=key+'|'+z+'/'+x+'/'+y,o_=L.T.get(k);if(o_&&!(o_.st===-1&&Date.now()-o_.ft>15e3))continue;const t={key,z,x,y,st:0};L.T.set(k,t);
   L.get(z,x,y).then(u=>{if(!u)throw 0;t.u=u;const im=new Image();im.decoding='async';im.src=u;return im.decode().catch(()=>{if(!im.complete||!im.naturalWidth)throw 0})}).then(()=>{if(L.T.get(k)!==t)return;
-   const e=el('image',{href:t.u,preserveAspectRatio:'none',class:'tli',style:'pointer-events:none'});e.dataset.zz=z;e.dataset.k=k;tlPlace(L,e,z,x,y);t.e=e;t.st=1;tlIns(L,e);tlDone(L)})
+   const e=document.createElement('img');e.src=t.u;e.alt='';e.draggable=false;e.className='tli';e.dataset.zz=z;e.dataset.k=k;tlPlace(L,e,z,x,y);t.e=e;t.st=1;tlIns(L,e);tlDone(L)})
     .catch(()=>{t.st=-1;t.ft=Date.now();if(L.id==='sat'&&++L.err>12&&!L.ok){TLSATBAD=Date.now();draw();cloudLoad()}});}
  tlPrune(L)}
 // when every tile of the current view is in, the coarser and the earlier ones under it can go
 function tlDone(L){if(L.id==='sat')L.ok=1;const all=L.need&&L.need.every(k=>{const t=L.T.get(k);return t&&t.st!==0});if(!all)return;
  for(const c of [...L.g.children])if(c.dataset.old||Math.abs(+c.dataset.zz-L.zc)>0&&!tlVisible(c)){c.remove();if(c.dataset.k)L.T.delete(c.dataset.k)}}
-function tlVisible(e){const x=+e.getAttribute('x'),y=+e.getAttribute('y'),w=+e.getAttribute('width'),h=+e.getAttribute('height');return x<vb.x+vb.w&&x+w>vb.x&&y<vb.y+vb.h&&y+h>vb.y}
-function tlPrune(L){const far=e=>{const x=+e.getAttribute('x'),y=+e.getAttribute('y'),w=+e.getAttribute('width'),h=+e.getAttribute('height');return x>vb.x+vb.w*2||x+w<vb.x-vb.w||y>vb.y+vb.h*2||y+h<vb.y-vb.h};
+function tlVisible(e){const x=+e.dataset.mx,y=+e.dataset.my,w=+e.dataset.mw,h=+e.dataset.mh;return x<vb.x+vb.w&&x+w>vb.x&&y<vb.y+vb.h&&y+h>vb.y}
+function tlPrune(L){const far=e=>{const x=+e.dataset.mx,y=+e.dataset.my,w=+e.dataset.mw,h=+e.dataset.mh;return x>vb.x+vb.w*2||x+w<vb.x-vb.w||y>vb.y+vb.h*2||y+h<vb.y-vb.h};
  for(const c of [...L.g.children]){const zz=+c.dataset.zz;if(far(c)||(!c.dataset.old&&(zz>L.zc+2||zz<L.zc-5))){c.remove();if(c.dataset.k)L.T.delete(c.dataset.k)}}
  for(const [k,t] of L.T)if(t.st===-1&&!L.need.includes(k))L.T.delete(k)}
 let TLD=0;function tlSoon(){clearTimeout(TLD);TLD=setTimeout(()=>{for(const id in TLS)if(TLS[id].on())tlUpdate(TLS[id])},60)}
@@ -2571,6 +2589,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 

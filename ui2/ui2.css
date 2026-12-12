@@ -542,3 +542,9 @@ html.plaincus:not(.terron) .mapbox,html.plaincus:not(.terron) svg#map{background
 .lpop.u2bs.fpv>.fpgrip{display:none}
 
 .u2vwb img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-position:50% 72%}
+
+/* tiled map pictures: their own layer under the map drawing (see tlLayer) */
+#tlx{position:absolute;left:-35%;top:-35%;width:170%;height:170%;pointer-events:none;overflow:hidden;contain:strict;will-change:transform}
+#tlx .tl{position:absolute;inset:0}
+#tlx img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+svg#map.tlbg{background:transparent!important}
