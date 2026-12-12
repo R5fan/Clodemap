@@ -64,9 +64,6 @@ body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
 .cmore p{font-size:12.5px;color:var(--mute);margin:4px 0}.cmore a{color:var(--acc);font-weight:700}
 .bleg{display:flex;flex-wrap:wrap;gap:4px 12px}.bleg span{display:inline-flex;align-items:center;gap:5px}.bleg i{display:inline-block;width:18px}
 #card{max-height:calc(100dvh - 90px);overflow:auto}
-#map .bolt{display:block;pointer-events:none;opacity:0;animation:flash 2.6s steps(1,end) infinite;filter:drop-shadow(0 0 4px rgba(255,230,80,.9))}#map .bolt svg{width:100%;height:100%;display:block}
-@keyframes flash{0%{opacity:0}6%{opacity:1}10%{opacity:.2}14%{opacity:1}24%{opacity:0}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){#map .bolt{animation:none;opacity:.85}}
 @media(min-width:900px) and (pointer:fine){.panel.fp{resize:both;overflow:auto;min-width:300px;min-height:110px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}#card .hd,#lp h2,#rp .rph{cursor:grab}.panel.drag{cursor:grabbing;user-select:none;opacity:.96}#rp.fp{max-width:none}}
 #btl{position:relative}#tln{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font:800 11px/20px Overpass,sans-serif;font-style:normal;padding:0 5px;box-shadow:0 0 0 2px var(--land)}#tln:empty{display:none}
 #tlp{right:66px;top:calc(10px + env(safe-area-inset-top));width:min(380px,calc(100vw - 80px));max-height:calc(100dvh - 40px);overflow:hidden;padding:8px 10px}
@@ -200,7 +197,7 @@ async function rainSync(){if(!READY)return;RAINK=SIM.on?Math.floor(SIM.t/900e3):
 
 // ---------- thunderstorms: Meteosat lightning (flash area), as on the main site: the last three 5-minute pictures merged,
 // coloured yellow (few flashes, faint) to red (many), smoothed, with flashing bolts where it is busiest. About 10 minutes behind.
-let LTT='',LBOX=null,LREQ=0,LBOLT=[];const BOLTM=[];
+let LTT='',LBOX=null,LREQ=0,LBOLT=[];
 function smoothUp(src,blur,floor){if(floor==null)floor=.62;const f=Math.max(1,Math.min(3,2048/Math.max(src.width,src.height))),W=Math.round(src.width*f),H=Math.round(src.height*f),c=document.createElement('canvas');c.width=W;c.height=H;
  const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';try{g.filter=`blur(${(blur*f).toFixed(1)}px)`}catch(_){}g.drawImage(src,0,0,W,H);try{g.filter='none'}catch(_){}
  const d=g.getImageData(0,0,W,H),p=d.data;for(let i=3;i<p.length;i+=4){const a=p[i]/255;if(!a)continue;let e=Math.min(1,Math.max(0,(a-.15)/.25));e=e*e*(3-2*e);p[i]=Math.round(255*e*Math.max(a,floor))}g.putImageData(d,0,0);return c}
@@ -223,9 +220,13 @@ function ltngSync(force){if(!READY)return;if(!LY.ltng||C.noLtng){drop('ltng');LT
   const co=[[B.w,B.n],[B.e,B.n],[B.e,B.s],[B.w,B.s]],url=n?o.toDataURL('image/png'):'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',src=map.getSource('ltng');
   if(src)src.updateImage({url,coordinates:co});else{map.addSource('ltng',{type:'image',url,coordinates:co});map.addLayer({id:'ltng',type:'raster',source:'ltng',paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':.9}},['netto','day','trk','gl'].find(x=>map.getLayer(x)))}
   bolts(LBOLT)}catch(e){console.error("ltng",e)}})}
-// flashing bolts on top of the map (HTML), each with its own rhythm
-function bolts(L){while(BOLTM.length>L.length)BOLTM.pop().remove();L.forEach((b,i)=>{let m=BOLTM[i];if(!m){const e=document.createElement('i');e.className='bolt';e.innerHTML='<svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h5.5L9 22l9.5-12.5H13z" fill="#ffe14a" stroke="#5a2a00" stroke-width="1.4" stroke-linejoin="round"/></svg>';m=new maplibregl.Marker({element:e,anchor:'bottom'});BOLTM.push(m)}
- const e=m.getElement(),sz=Math.round(16+10*b.k);e.style.width=e.style.height=sz+'px';e.style.animationDelay=(i*.37%2.3).toFixed(2)+'s';e.style.animationDuration=(2.2+(i*.53)%1.6).toFixed(2)+'s';m.setLngLat([b.lo,b.la]).addTo(map)})}
+// flashing bolts, drawn by the map itself (a symbol layer), so they stay exactly in place while the map moves; each bolt
+// flashes in its own rhythm (a timer changes its brightness), the set only changes when a new lightning picture is in
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let BOLTS=[];
+function bolts(L){BOLTS=L.map((b,i)=>({d:(i*.37)%2.3,p:2.2+(i*.53)%1.6,o:-1}));const s_=map.getSource('bolts');if(!s_)return;
+ s_.setData({type:'FeatureCollection',features:L.map((b,i)=>({type:'Feature',id:i,geometry:{type:'Point',coordinates:[b.lo,b.la]},properties:{k:b.k}}))})}
+setInterval(()=>{if(!BOLTS.length||document.hidden||!map.getSource('bolts'))return;const t=performance.now()/1000;
+ BOLTS.forEach((b,i)=>{let o=.85;if(!RM){const ph=(((t-b.d)/b.p)%1+1)%1;o=ph<.06?0:ph<.10?1:ph<.14?.2:ph<.24?1:0}if(o!==b.o){b.o=o;map.setFeatureState({source:'bolts',id:i},{o})}})},70);
 // ---------- live gliders from OGN ----------
 const GLD='M-1,-2.6L-12.5,-1.6L-12.6,-.9L-1,-.3ZM1,-2.6L12.5,-1.6L12.6,-.9L1,-.3ZM0,-8C1.3,-7.6 1.4,-4 1.1,-2L.45,7.5L-.45,7.5L-1.1,-2C-1.4,-4 -1.3,-7.6 0,-8ZM-3.6,6.6H3.6V7.6H-3.6Z';
 const PLN='M-1.2,-7C-1.2,-8.2 1.2,-8.2 1.2,-7L1.2,-2.2L9,0.6L9,2L1.2,.8L.8,5.6L3.4,7L3.4,8L0,7.4L-3.4,8L-3.4,7L-.8,5.6L-1.2,.8L-9,2L-9,.6L-1.2,-2.2Z';
@@ -532,6 +533,9 @@ map.on('load',()=>{READY=true;
  const I=[['g',GLD,'#1d3fa6',1],['g_old',GLD,'#8792a0',1],['g_sel',GLD,'#d6127e',1.15],['p',PLN,'#2f3b45',.9],['p_old',PLN,'#9aa3ab',.9]];for(const [n,p,c,r] of I)map.addImage(n,icon(p,c,r),{pixelRatio:1.4});
  map.addSource('day',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'day',type:'line',source:'day',paint:{'line-color':'#d6127e','line-width':2.2,'line-opacity':.85},layout:{'line-join':'round','line-cap':'round'}});
+ {const c=document.createElement('canvas'),S=56;c.width=c.height=S;const g=c.getContext('2d');g.scale(S/24,S/24);g.shadowColor='rgba(255,230,80,.95)';g.shadowBlur=3;const pth=new Path2D('M13.5 2 5 13.5h5.5L9 22l9.5-12.5H13z');g.fillStyle='#ffe14a';g.fill(pth);g.shadowBlur=0;g.lineWidth=1.4;g.lineJoin='round';g.strokeStyle='#5a2a00';g.stroke(pth);map.addImage('bolt',g.getImageData(0,0,S,S),{pixelRatio:2})}
+ map.addSource('bolts',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'bolts',type:'symbol',source:'bolts',layout:{'icon-image':'bolt','icon-size':['+',.6,['*',.4,['get','k']]],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['coalesce',['feature-state','o'],0],'icon-opacity-transition':{duration:0}}});
  map.addSource('fd',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'fd',type:'line',source:'fd',filter:['==',['get','k'],'l'],paint:{'line-color':'#13242e','line-width':1.6,'line-dasharray':[3,2],'line-opacity':.8}});
  map.addLayer({id:'fdp',type:'circle',source:'fd',filter:['!=',['get','k'],'l'],paint:{'circle-radius':['match',['get','k'],'t',3.5,5],'circle-color':['match',['get','k'],'s','#2b8a3e','f','#c92a2a','#13242e'],'circle-stroke-color':'#fff','circle-stroke-width':1.5}});
@@ -560,7 +564,7 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212221724';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212222152';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
