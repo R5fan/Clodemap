@@ -543,6 +543,10 @@ const ORIG={},ORIGT={};function origin(){const day=SIM.on?SIM.mid:siteMid();if(!
 
 // midnight at the site (its own time zone), in ms
 function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000}
+// closing the card: the × (also caught on the card itself, whatever was redrawn in between) and the Escape key
+function cardClose(){const c=$('card');if(c.dataset.k==='th')LTSEL=null;else if(!c.dataset.k||c.dataset.k===''){SEL=null;dayDrop();fdShow(null);BHOV=null;bDot(null)}c.hidden=true;glDraw()}
+$('card').addEventListener('pointerup',e=>{if(e.button===0&&e.target.closest('#cx')){e.preventDefault();cardClose()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('card').hidden&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName))cardClose()});
 // card refreshes (every few seconds, every replay tick) only replace the parts that changed, so a button being pressed
 // (close, favourite) is never swapped out from under the pointer, and the barogram canvas stays
 function patch(c,html){const t=document.createElement('div');t.innerHTML=html;const a=[...c.children],b=[...t.children];
@@ -898,7 +902,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212232902';let TERR=0,LIVET=0;
+const BUILD='20261212233355';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
