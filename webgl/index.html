@@ -124,7 +124,11 @@ function satSync(){if(!READY)return;const mode=satWant(),key=mode?mode+'|'+CT:nu
  const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:11,attribution:'Meteosat-12 © EUMETSAT, via Glidar'});
  const before=have.length?have[0].id:firstOver();
  map.addLayer({id,type:'raster',source:id,metadata:{k:key},paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},before);
- if(!have.length)return;const t0=Date.now(),chk=()=>{if(!map.getSource(id))return;if(map.isSourceLoaded(id)||Date.now()-t0>8000){for(const l of have)drop(l.id)}else setTimeout(chk,250)};setTimeout(chk,300)}
+ if(!have.length)return;const t0=Date.now(),chk=()=>{if(!map.getSource(id))return;if(satFull(id)||Date.now()-t0>15000){for(const l of have)drop(l.id)}else setTimeout(chk,200)};setTimeout(chk,300)}
+// ready = every tile on screen is there at the right zoom. MapLibre already draws a new layer from coarser tiles while the
+// sharp ones load, and counts the layer as loaded then: swapping at that moment showed blocky clouds for a moment
+function satFull(id){if(!map.isSourceLoaded(id))return false;try{const sc=map.style.sourceCaches[id],z=Math.min(Math.floor(map.getZoom()),11),ids=sc.getRenderableIds();
+ return ids.length>0&&ids.every(k=>{const t=sc.getTileByID(k);return t&&t.tileID.canonical.z===z&&t.state==='loaded'})}catch(e){return true}}
 function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))map.removeSource(id)}
 // layers that sit above the background pictures: weather, then tracks and gliders
 const firstOver=()=>['rain_a','ltng_0','ltng_1','ltng_2','day','trk','gl'].find(id=>map.getLayer(id));
