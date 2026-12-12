@@ -118,7 +118,7 @@ let CT=null,SATN=0,SATOK=false;
 async function satInfo(){if(SIM.on&&CT)return;const c=map.getCenter();try{const r=await fetch(`${SRV}/api/sat/info?la=${c.lat.toFixed(3)}&lo=${c.lng.toFixed(3)}`,{cache:'no-store'});const j=r.ok?await r.json():null;
  SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SIM.on){simSlots(true);return}if(SATOK&&j.t!==CT){CT=j.t;satSync()}}catch(e){SATOK=false}}
 function satWant(){return SATOK&&CT&&(VIEW==='sat'||LY.clouds)?(VIEW==='sat'?'photo':'clouds'):null}
-function satSync(){if(!READY)return;const mode=satWant(),key=mode?mode+'|'+CT:null,have=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));
+function satSync(){if(!READY)return;if(SIM.on&&SIM.t)return simSat();const mode=satWant(),key=mode?mode+'|'+CT:null,have=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));
  {const m=have.find(l=>l.metadata&&l.metadata.k===key);if(m){if(have.length===1)map.setPaintProperty(m.id,'raster-opacity',1);const top=have[have.length-1];if(m===top){for(const l of have)if(l!==m)drop(l.id)}else{for(const l of have)if(l!==m&&l!==top)drop(l.id)}return}}
  if(!key){for(const l of have)drop(l.id);return}
  // the picture on screen is the topmost one; ones still loading under it give way to the newest
@@ -226,14 +226,31 @@ function simState(){const t=SIM.t,list=[],tr={};
   tr[g.id]=p.slice(bis(p,t-10*60e3),i)}
  return {now:t,list,trk:id=>tr[id]}}
 // the pictures of that moment: Meteosat every 10 minutes, lightning every 5 (15 at speed), rain every 15
-function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satSync();satAhead()}ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync()}
+function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satAhead()}simSat();ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync()}
+// replay: the picture of this 10 minutes (A) and the next one (B) are both on the map, B on top fading in as the minutes
+// pass, A fading out a little slower (two half-clear layers together would otherwise look thinner halfway). Until A is
+// complete, whatever was showing before stays.
+function satAdd(key,mode,t,before){const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(t)}`],tileSize:512,maxzoom:11,attribution:'Meteosat-12 © EUMETSAT, via Glidar'});
+ map.addLayer({id,type:'raster',source:id,metadata:{k:key},paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':0,'raster-opacity-transition':{duration:0,delay:0}}},before);return id}
+function satOp(id,v){if(Math.abs((map.getPaintProperty(id,'raster-opacity')??0)-v)>.004)map.setPaintProperty(id,'raster-opacity',v)}
+function simSat(){if(!READY)return;const mode=satWant(),L=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));if(!mode){for(const l of L)drop(l.id);return}
+ const a=Math.floor(SIM.t/600e3)*600e3,b=a+600e3,ta=new Date(a).toISOString(),tb=new Date(b).toISOString(),ka=mode+'|'+ta,kb=mode+'|'+tb,f=(SIM.t-a)/600e3;
+ let A=L.find(l=>l.metadata.k===ka),B=L.find(l=>l.metadata.k===kb);
+ const top=firstOver();if(!A)A={id:satAdd(ka,mode,ta,B?B.id:top)};if(!B&&b<=SIM.hi+600e3)B={id:satAdd(kb,mode,tb,top)};
+ const fa=satFull(A.id),fb=B&&satFull(B.id);
+ if(fa){for(const l of L)if(l.id!==A.id&&(!B||l.id!==B.id))drop(l.id);if(fb){satOp(A.id,1-f*f);satOp(B.id,f)}else{satOp(A.id,1);if(B)satOp(B.id,0)}}
+ else{// A still loading: keep the last picture that was showing; after 20 s show A anyway
+  if(!A.t0)A.t0=SIMA[A.id]||(SIMA[A.id]=Date.now());if(Date.now()-A.t0>20000)satOp(A.id,1);
+  const vis=L.filter(l=>l.id!==A.id&&(!B||l.id!==B.id)&&(map.getPaintProperty(l.id,'raster-opacity')??0)>0);if(!vis.length&&L.length){const last=L.filter(l=>l.id!==A.id&&(!B||l.id!==B.id)).pop();if(last)satOp(last.id,1)}
+  for(const l of vis.slice(0,-1))drop(l.id)}}
+const SIMA={};
 // while playing, the next pictures are asked for ahead (the server makes them if it has not yet; the browser keeps them),
 // so they are in when the replay gets there
 const AHEAD=new Set();function satAhead(){const mode=satWant();if(!SIM.play||!mode)return;const top=map.getStyle().layers.filter(l=>l.id.startsWith('sat_')).pop();if(!top)return;
  let ids=[];try{const sc=map.style.sourceCaches[top.id];ids=sc.getRenderableIds().map(k=>sc.getTileByID(k).tileID.canonical)}catch(e){return}
  // one tile is enough to have the server make the picture; the other tiles are then quick to cut. Few at a time: making
  // pictures is the server's heaviest work, several at once slow everything down
- const n=SIM.sp>=200?3:SIM.sp>=60?2:1;for(let k=1;k<=n;k++){const t=new Date(Math.floor(SIM.t/600e3)*600e3+k*600e3).toISOString(),key=mode+t;if(AHEAD.has(key)||Date.parse(t)>SIM.hi)continue;AHEAD.add(key);
+ const n=SIM.sp>=200?3:SIM.sp>=60?2:1;for(let k=2;k<=n+1;k++){const t=new Date(Math.floor(SIM.t/600e3)*600e3+k*600e3).toISOString(),key=mode+t;if(AHEAD.has(key)||Date.parse(t)>SIM.hi)continue;AHEAD.add(key);
   for(const c of ids.slice(0,1))fetch(`${SRV}/api/sat/tile?s=merc&mode=${mode}&z=${c.z}&x=${c.x}&y=${c.y}&t=${encodeURIComponent(t)}`).catch(()=>{})}}
 let SIMDRAW=0;function simTick(force){const n=performance.now();if(!force&&n-SIMDRAW<90)return;SIMDRAW=n;glDraw();simSlots();rpTime();if(SEL&&!$('card').hidden&&n-(simTick.c||0)>500){simTick.c=n;card(SEL,1)}}
 let SIMRAF=0,SIMLAST=0;function simLoop(ts){if(!SIM.play){SIMRAF=0;return}const dt=SIMLAST?Math.min(250,ts-SIMLAST):0;SIMLAST=ts;SIM.t+=dt*SIM.sp;if(SIM.t>=SIM.hi){SIM.t=SIM.hi;SIM.play=false;rpUI()}simTick();SIMRAF=requestAnimationFrame(simLoop)}
@@ -279,7 +296,7 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212202342';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212202839';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
