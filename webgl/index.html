@@ -245,21 +245,102 @@ function icon(path,fill,r){const s=64,c=document.createElement('canvas');c.width
 const DDB={m:null};fetch('../ddb.json').then(r=>r.json()).then(j=>{DDB.m=j.m;DDB.d=j.d}).catch(()=>{});
 const LD=new Map(),LH={};let SEL=null,LFAIL=0;
 function nm(o){return o.cn||o.reg||o.id}
+const kmD=(a,b,c,d)=>Math.hypot((c-a)*111.2,(d-b)*111.2*Math.cos(a*Math.PI/180));
+// transmitters that send broken positions (one ID's position jumping hundreds of km back and forth): left off the map
+const JUNK=new Set();
+// merge track points into a glider's track, in time order. A point the glider could not have reached from the one before
+// (over 350 km/h, e.g. a late transponder fix between FLARM fixes) is left out; three in a row means the kept one was the odd one
+function hMerge(id,pts){const h=LH[id]||[],m=[...h,...pts].sort((a,b)=>a[0]-b[0]),v=[];let rej=0,bad=0;
+ for(const p of m){const l=v[v.length-1];if(l){const dt=p[0]-l[0];if(dt<1500)continue;if(kmD(l[1],l[2],p[1],p[2])/(dt/3.6e6)>350){bad++;if(++rej<3)continue;v.pop();rej=0}else rej=0}v.push(p)}
+ if(m.length>=30&&bad>=8&&bad>.04*m.length)JUNK.add(id);const cut=Date.now()-11*60e3;let i=0;while(i<v.length-1&&v[i][0]<cut)i++;LH[id]=v.slice(i);return v.length-h.length}
+// ---- extra positions from the Glidar server: transponders (ADS-B), pilots' phones (Traccar), Garmin inReach / SPOT ----
+let XD={},XT=0;
+async function xFetch(){const now=Date.now();if(now-XT<15e3)return;XT=now;try{const r=await fetch(SRV+'/api/recent?age=1800',{cache:'no-store'});if(!r.ok)return;const ac=(await r.json()).ac||{};
+ // the same ID can be heard on another continent: only points around this site
+ for(const k in ac){const v=ac[k];v.p=(v.p||[]).filter(q=>Math.abs(q[1]-C.home[0])<22&&Math.abs(q[2]-C.home[1])<28);if(!v.p.length)delete ac[k]}XD=ac}catch(e){}}
+// a position left out when an OGN glider was within 2 km of it at that time (same flight, OGN is better)
+function xCovered(q,out){for(const o of out){if(o.via)continue;const h=LH[o.id];if(!h||!h.length)continue;let b=null,bd=1e15;
+  for(let k=h.length-1;k>=0;k--){const d=Math.abs(h[k][0]-q[0]);if(d<bd){bd=d;b=h[k]}if(h[k][0]<q[0]-400e3)break}
+  if(b&&bd<=360e3&&kmD(q[1],q[2],b[1],b[2])<2+bd/1000*.04)return true}return false}
+function xObj(dev,v,now,via){const a=v.p,q=a[a.length-1],o=a.length>1?a[via==='ir'?a.length-2:0]:q,dt=(q[0]-o[0])/1000||1,dy=(q[1]-o[1])*111200,dx=(q[2]-o[2])*111200*Math.cos(q[1]*Math.PI/180);
+ return{id:dev,dev:via==='ir'?'':dev,la:q[1],lo:q[2],alt:via==='ir'?(a.slice().reverse().find(p=>p[3]>0)||q)[3]:q[3],t:q[0],age:Math.round((now-q[0])/1000),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),
+  sp:a.length>1?Math.round(Math.hypot(dx,dy)/dt*3.6):0,vz:via==='ads'&&a.length>1?+((q[3]-o[3])/dt).toFixed(1):0,ty:1,reg:v.r||(via==='ir'?'inReach':''),cn:v.c||'',via,irm:v.m||''}}
+const XSRC={ads:1,ph:2,ir:3};
+function xMerge(out,now){for(const dev in XD){const v=XD[dev],q=v.p[v.p.length-1],i=out.findIndex(o=>(o.dev||o.id)===dev);let via;
+  // ADS-B: only while recent and only where OGN has nothing recent for this glider
+  if(v.src==='adsb'){if(now-q[0]>90e3||(i>=0&&out[i].age<=60))continue;via='ads'}
+  // pilot's phone (Traccar Client): where OGN has nothing newer; phones send late when they regain reception
+  else if(v.src==='phone'){if(now-q[0]>1800e3||(i>=0&&out[i].age*1000<=now-q[0]+30e3))continue;via='ph'}
+  else if(v.src==='inreach'||v.src==='spot'||!v.src){if(now-q[0]>1800e3||i>=0)continue;via='ir'}else continue;
+  if(xCovered(q,out))continue;if(i>=0)out.splice(i,1);const o=xObj(dev,v,now,via);out.push(o);hMerge(o.id,v.p.filter(p=>p[0]>now-11*60e3).map(p=>[p[0],p[1],p[2],p[3],XSRC[via]]))}return out}
+// ---- second trackers and transponder shadows ----
+// an anonymous OGN device (no ID, a new random name every day) flying right on top of a known glider is that glider's second
+// tracker: left out instead of drawn as a nameless shadow, and once matched it stays hidden while it is near.
+// Transponder (ADS-B) positions heard by OGN stations come without a name and with pressure height (in Namibian heat
+// 200-400 m below GPS), often a minute late: allowed for, and used to keep a glider moving when its FLARM falls behind
+const ANONP={},ANOFF={};
+function adsUse(o,tw,out,now){const gid=ANONP[o.id];if(!gid)return;
+ if(tw&&tw.age<20&&o.age<20)ANOFF[o.id]=ANOFF[o.id]==null?tw.alt-o.alt:ANOFF[o.id]*.8+(tw.alt-o.alt)*.2;
+ if(tw&&tw.age<=o.age+60)return;
+ // only where the glider could really be: within reach of its last known point
+ {const th=LH[gid],lp=th&&th[th.length-1];if(lp){const t=now-o.age*1000,dt=(t-lp[0])/3.6e6,d=kmD(o.la,o.lo,lp[1],lp[2]);if(dt<=0||(d>3&&d/dt>300))return}}
+ let g=tw;if(!g){const k=LD.get(gid);if(!k)return;g=Object.assign({},k);out.push(g)}
+ Object.assign(g,{la:o.la,lo:o.lo,alt:Math.round(o.alt+(ANOFF[o.id]||0)),age:o.age,t:now-o.age*1000,trk:o.trk,sp:o.sp,vz:0,via:'ads'});
+ if(o.sp>=30)hMerge(gid,[[g.t,+o.la.toFixed(5),+o.lo.toFixed(5),g.alt,1]])}
+function shadows(out,now){const kn=out.filter(o=>o.dev),dk=(o,k)=>kmD(o.la,o.lo,k.la,k.lo)*1000,
+  cl=(o,k,m,h)=>{const ad=/ADSB/i.test(o.rx),da=Math.abs(o.age-k.age);if(!ad&&da>30)return false;return dk(o,k)<m+(ad?Math.min(90,da)*(k.sp||30)/3.6:0)&&Math.abs(o.alt-k.alt)<(ad?h+350:h)};
+ // second trackers first, so a transponder fix is matched against the glider and not its shadow
+ let n=0;for(const pass of [0,1])for(let i=out.length-1;i>=0;i--){const o=out[i];if(o.dev||/ADSB/i.test(o.rx)!==!!pass)continue;const ad=!!pass,tw=ANONP[o.id]&&out.find(k=>k.id===ANONP[o.id]);
+  if(tw&&cl(o,tw,1500,300)){if(ad)adsUse(o,tw,out,now);out.splice(i,1);n++;continue}
+  if(ad&&ANONP[o.id]&&!tw){adsUse(o,null,out,now);out.splice(i,1);n++;continue}
+  const pool=ad?out.filter(x=>x!==o&&(x.dev||!/ADSB/i.test(x.rx))):kn,k=pool.filter(k=>cl(o,k,250,100));
+  if(k.length===1){ANONP[o.id]=k[0].id;if(ad)adsUse(o,k[0],out,now);out.splice(i,1);n++;continue}
+  // a nameless transponder that matches no FLARM glider: left out (no name, wrong height, often late)
+  if(ad){out.splice(i,1);n++}}SHADN=n;return out}
+let SHADN=0;
+// one glider sending from two devices under the same registration (FLARM and an OGN tracker, or a second FLARM ID):
+// shown once, keeping the freshest; a lost copy goes when the same registration is still live
+function dedupReg(now){const key=o=>{const r=String(o.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return r.length>=3&&!/^UNKNOWN/.test(r)?r:null},by={};
+ for(const o of LD.values()){const k=key(o);if(k)(by[k]=by[k]||[]).push(o)}
+ for(const k in by){const g=by[k];if(g.length<2)continue;const gone=o=>now-o.t>120e3;g.sort((x,y)=>(gone(x)-gone(y))||(y.t-x.t));const keep=g[0];
+  for(const o of g.slice(1)){const near=Math.abs(o.la-keep.la)<.03&&Math.abs(o.lo-keep.lo)<.03&&Math.abs((o.alt||0)-(keep.alt||0))<250;if((gone(o)||near)&&o.id!==SEL&&!FAV.has(o.id))LD.delete(o.id)}}}
+// the track can hold newer fixes than the live feed (server, a late packet): a lost glider sits where its track ends
+function fresher(now){for(const o of LD.values()){if(o.via)continue;const h=LH[o.id],q=h&&h[h.length-1];if(!q||q[0]<=o.t+30e3||q[0]>now+5e3)continue;
+ o.la=q[1];o.lo=q[2];if(q[3]>0)o.alt=q[3];o.t=q[0];const p=h[h.length-2];if(p&&kmD(p[1],p[2],q[1],q[2])>.03)o.trk=Math.round((Math.atan2((q[2]-p[2])*Math.cos(q[1]*Math.PI/180),q[1]-p[1])*180/Math.PI+360)%360)}}
+// everything a live update goes through, whether it came from OGN or (when OGN can't be reached) from the Glidar server
+function ingest(out,now){shadows(out,now);xMerge(out,now);
+ for(const o of out){if(JUNK.has(o.id))continue;LD.set(o.id,o);if(!o.via&&o.sp>=30){const l=(LH[o.id]||[]).slice(-1)[0];if(!l||o.t-l[0]>1500)hMerge(o.id,[[o.t,o.la,o.lo,o.alt]])}}
+ for(const [id,o] of LD)if(JUNK.has(id)||now-o.t>(o.via==='ir'||o.via==='ph'?30:15)*60e3||ANONP[id]&&!o.dev)LD.delete(id);
+ dedupReg(now);fresher(now)}
+// a gap in live updates (no signal, phone asleep, tab in the background): the server kept recording, so fetch the missing stretch
+let GAPF=null;
+function gapNote(now){if(LIVET&&now-LIVET>45e3){const f=Math.max(LIVET-60e3,now-11*60e3);GAPF=GAPF==null?f:Math.min(GAPF,f)}}
 async function liveFetch(){if(!LY.gliders||SIM.on)return;const b=map.getBounds(),la0=b.getSouth(),la1=b.getNorth(),lo0=b.getWest(),lo1=b.getEast(),pa=(la1-la0)*.15,po=(lo1-lo0)*.15;
- const url=`https://live.glidernet.org/lxml.php?a=0&b=${(la1+pa).toFixed(4)}&c=${(la0-pa).toFixed(4)}&d=${(lo1+po).toFixed(4)}&e=${(lo0-po).toFixed(4)}&z=9`;
- try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw 0;const doc=new DOMParser().parseFromString(await r.text(),'text/xml'),now=Date.now(),seen=new Set();
+ const url=`https://live.glidernet.org/lxml.php?a=0&b=${(la1+pa).toFixed(4)}&c=${(la0-pa).toFixed(4)}&d=${(lo1+po).toFixed(4)}&e=${(lo0-po).toFixed(4)}&z=9`;xFetch();
+ try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw 0;const doc=new DOMParser().parseFromString(await r.text(),'text/xml'),now=Date.now(),out=[];
   for(const m of doc.getElementsByTagName('m')){const f=(m.getAttribute('a')||'').split(',');if(f.length<14)continue;
-   const o={la:+f[0],lo:+f[1],cn:f[2],reg:f[3],alt:+f[4],age:+f[6],trk:+f[7],sp:+f[8],vz:+f[9],ty:+f[10]};o.id=(f[12]&&f[12]!=='0')?f[12]:f[13];o.dev=(f[12]&&f[12]!=='0')?f[12].toUpperCase():'';
-   if(!(o.age<=900)||o.sp>350||o.alt>9000||isNaN(o.la))continue;o.t=now-o.age*1000;seen.add(o.id);LD.set(o.id,o);
-   if(o.sp>=30){const h=LH[o.id]||(LH[o.id]=[]),l=h[h.length-1];if(!l||o.t-l[0]>1500){h.push([o.t,o.la,o.lo,o.alt]);while(h.length&&h[0][0]<now-11*60e3)h.shift()}}}
-  for(const [id,o] of LD)if(now-o.t>15*60e3)LD.delete(id);
-  if(LFAIL>2)msg('i','OGN back');LFAIL=0;LIVET=Date.now();$('ld').classList.remove('err');glDraw();srvTracks()}catch(e){if(++LFAIL>2){$('ld').classList.add('err');if(LFAIL===3)msg('e','OGN live not answering')}}}
-// the last 10 minutes of track for gliders seen for the first time, from the Glidar server
+   const o={la:+f[0],lo:+f[1],cn:f[2],reg:f[3],alt:+f[4],age:+f[6],trk:+f[7],sp:+f[8],vz:+f[9],ty:+f[10],rx:f[11]||''};o.id=(f[12]&&f[12]!=='0')?f[12]:f[13];o.dev=(f[12]&&f[12]!=='0')?f[12].toUpperCase():'';
+   if(!(o.age<=900)||o.sp>350||o.alt>9000||isNaN(o.la))continue;o.t=now-o.age*1000;out.push(o)}
+  gapNote(now);ingest(out,now);
+  if(LFAIL>2)msg('i','OGN back');LFAIL=0;LIVET=now;$('ld').classList.remove('err');glDraw();srvTracks()}
+ catch(e){++LFAIL;if(LFAIL>=2)srvLive(la0-pa,lo0-po,la1+pa,lo1+po);if(LFAIL>2){$('ld').classList.add('err');if(LFAIL===3)msg('e','OGN live not answering, using the Glidar server')}}}
+// when live.glidernet.org can't be reached (some mobile networks block it): the same OGN gliders from the Glidar server
+let SRVLIVE=0;
+async function srvLive(a0,b0,a1,b1){try{const now=Date.now(),r=await fetch(`${SRV}/api/recent?ogn=1&age=300&bbox=${[a0,b0,a1,b1].map(v=>v.toFixed(3)).join(',')}`,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),out=[];
+ for(const id in j.ac||{}){const v=j.ac[id];if(v.src!=='ogn'||!v.p||!v.p.length)continue;const A=v.p,q=A[A.length-1],o=A[Math.max(0,A.length-3)],dt=(q[0]-o[0])/1000||1,dy=(q[1]-o[1])*111200,dx=(q[2]-o[2])*111200*Math.cos(q[1]*Math.PI/180);
+  const ob={id,dev:id,la:q[1],lo:q[2],alt:q[3],t:q[0],age:Math.max(0,Math.round((now-q[0])/1000)),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:Math.round(Math.hypot(dx,dy)/dt*3.6),vz:+((q[3]-o[3])/dt).toFixed(1),ty:v.y||1,reg:v.r||'',cn:v.c||'',rx:''};
+  if(ob.age>900||ob.sp>350)continue;out.push(ob);if(ob.sp>=30)hMerge(id,A.map(p=>[p[0],p[1],p[2],Math.round(p[3])]))}
+ gapNote(now);ingest(out,now);SRVLIVE=LIVET=now;glDraw();srvTracks()}catch(e){}}
+// the last 10 minutes of track for gliders seen for the first time, and after a gap the missing stretch for all, from the Glidar server
 const SFROM=new Set();
-async function srvTracks(){const need=[...LD.values()].filter(o=>o.dev&&o.ty===1&&!SFROM.has(o.dev)).map(o=>o.dev).slice(0,60);if(!need.length)return;for(const d of need)SFROM.add(d);
- try{const j=await(await fetch(`${SRV}/api/tracks?ids=${need.join(',')}&from=${Date.now()-11*60e3}&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();
-  for(const [dev,rec] of Object.entries(j.ac||{})){const o=[...LD.values()].find(x=>x.dev===dev);if(!o)continue;const h=LH[o.id]||[],m=[...rec.p.map(p=>[p[0],p[1],p[2],p[3]]),...h].sort((a,b)=>a[0]-b[0]),v=[];
-   for(const p of m){const l=v[v.length-1];if(!l||p[0]-l[0]>=1500){if(l&&Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/((p[0]-l[0])/3.6e6)>350)continue;v.push(p)}}LH[o.id]=v}glDraw()}catch(e){}}
+async function srvTracks(){const hex=d=>/^[0-9A-F]{6}$/.test(d),now=Date.now();let gap=null;
+ if(GAPF!=null){gap=GAPF;GAPF=null}
+ const need=gap!=null?[...LD.values()].filter(o=>hex(o.dev)&&now-o.t<15*60e3).map(o=>o.dev).slice(0,150):[...LD.values()].filter(o=>hex(o.dev)&&o.ty===1&&!SFROM.has(o.dev)).map(o=>o.dev).slice(0,60);
+ if(!need.length)return;for(const d of need)SFROM.add(d);const from=gap!=null?gap:now-11*60e3;
+ try{const j=await(await fetch(`${SRV}/api/tracks?ids=${need.join(',')}&from=${from}&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();let n=0;
+  for(const [dev,rec] of Object.entries(j.ac||{})){const o=[...LD.values()].find(x=>x.dev===dev);if(!o)continue;n+=hMerge(o.id,rec.p.map(p=>p[4]?[p[0],p[1],p[2],p[3],p[4]]:[p[0],p[1],p[2],p[3]]))}
+  if(gap!=null&&n>20)msg('i',`Filled in the last ${Math.max(1,Math.round((now-gap)/60e3))} min of tracks from the Glidar server`);
+  fresher(now);glDraw()}catch(e){if(gap!=null)GAPF=gap}}
 // what to draw: live (OGN now) or the replay moment
 function cur(){if(SIM.on)return simState();return {now:Date.now(),list:[...LD.values()],trk:id=>LH[id]}}
 function glDraw(){const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
@@ -283,13 +364,14 @@ async function card(id,refresh){SEL=id;if(!refresh){$('card').dataset.k='';LTSEL
  if(o&&!gone){T.push(tile(Math.round(o.alt).toLocaleString()+' m','height'),tile((o.vz>0?'+':'')+o.vz.toFixed(1),'m/s',o.vz>=1?'up':o.vz<=-1?'down':''))}
  else if(o)T.push(tile('Lost','signal '+(age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h')+' ago','lost'),tile(Math.round(o.alt).toLocaleString()+' m','last height'));
  if(hasW)T.push(tile(Math.round(w.d)+' km','free distance'));if(av)T.push(tile(av,'km/h avg'));
- const sub=[og?`<i class="ogd" style="background:${og.c}"></i>${esc(og.n)}`:'',o&&!gone?Math.round(o.sp)+' km/h':'',o?(age<90?age+' s':Math.round(age/60)+' min')+' ago':''].filter(Boolean).join(' · ');
+ const sub=[og?`<i class="ogd" style="background:${og.c}"></i>${esc(og.n)}`:'',o&&!gone?Math.round(o.sp)+' km/h':'',o&&o.via?{ads:'via transponder',ph:"via pilot's phone",ir:'via '+esc(o.irm||'inReach')}[o.via]:'',o?(age<90?age+' s':Math.round(age/60)+' min')+' ago':''].filter(Boolean).join(' · ');
  const mins=H&&H.length>1?Math.round((H[H.length-1][0]-H[0][0])/60e3):0,dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  const srcs=new Set();for(const q of H||[])if(q[4]&&BSRC[q[4]])srcs.add(q[4]);
  c.innerHTML=`<div class="hd"><b>${esc(o?(o.cn||o.reg||o.id):(g.cn||g.reg||id))}${mdl?` <small class="mdl">${esc(mdl)}</small>`:''}</b><button id="cfav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button id="cx" aria-label="Close">×</button></div>
   ${o&&o.reg&&o.reg!==o.cn?`<div class="sub">${esc(o.reg)}</div>`:''}<div class="tiles">${T.slice(0,4).join('')}</div>${sub?`<div class="sub">${sub}</div>`:''}
   <div class="bw"><canvas id="baro"></canvas><div id="blab"></div></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div>
   <button class="cdt" aria-expanded="${CXP}">${CXP?'Less ▴':'Details ▾'}</button><div class="cmore"${CXP?'':' hidden'}>
+  ${o&&o.via?`<p>${{ads:'Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.',ph:'Position from the pilot\'s phone (Traccar Client): OGN has nothing newer.',ir:`Position from ${esc(o.irm||'inReach')}, which sends about every 10 minutes.`}[o.via]}</p>`:''}
   ${hasW?`<p>Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), turnpoints, finish (red). Based on today's track from your track server.</p>`:''}
   ${srcs.size?`<p class="bleg"><span><i style="border-top:2px solid #0b7285"></i>FLARM / OGN</span>${[...srcs].map(k=>`<span><i style="border-top:2px dashed ${BSRC[k][1]}"></i>${BSRC[k][2]}</span>`).join('')}</p>`:''}
   <p>${H&&H.length>1?`Track today (track server): ${dur}, ${H.length} points`:'No track yet today'}${o&&o.dev?` · <a href="${SRV}/api/igc/${o.dev}?from=${SIM.on?SIM.mid:siteMid()}&near=${C.home[0]},${C.home[1]}" download="${o.dev}.igc">IGC file</a>`:''}</p></div>`;
@@ -570,11 +652,11 @@ map.on('load',()=>{READY=true;
  map.on('mouseenter','gl',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','gl',()=>map.getCanvas().style.cursor='');
  viewApply();rowsRender();satInfo();rainSync();ltngSync();liveFetch();lthLoad(true);ntLoad(true);
  setInterval(()=>{if(!document.hidden&&!SIM.on){lthLoad();ntLoad()}},20e3);
- setInterval(()=>{if(!document.hidden)liveFetch()},5000);setInterval(()=>{if(!document.hidden)satInfo()},120e3);setInterval(()=>{if(!document.hidden){ltngSync();if(LY.rain)rainSync()}},300e3);
+ setInterval(()=>{if(!document.hidden)liveFetch()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveFetch()});setInterval(()=>{if(!document.hidden)satInfo()},120e3);setInterval(()=>{if(!document.hidden){ltngSync();if(LY.rain)rainSync()}},300e3);
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212222654';let TERR=0,LIVET=0;
+const BUILD='20261212223335';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 const LOG=[];function msg(lv,t){const l=LOG[0];if(l&&l.x===t&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t});if(LOG.length>100)LOG.pop()}sbRender()}
 // toasts go into the history too
@@ -592,6 +674,7 @@ function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
  if(satWant()&&CT){const a=now-Date.parse(CT),lim=SITE==='nz'?50:35;it.push([VIEW==='sat'?'Satellite':'Clouds',a<lim*60e3?'g':a<90*60e3?'a':'r',`${fmt(Date.parse(CT))} · ${ageTxt(a)}`,`picture ${fmt(Date.parse(CT))} · ${ageTxt(a)} old${SIM.on?' at the replay time':''}`])}
  if(LY.rain){const t=C.rain==='radar'?RAINT:(SIM.on?Math.floor(SIM.t/900e3)*900e3:null);if(t){const a=now-t;it.push(['Rain',a<30*60e3?'g':a<60*60e3?'a':'r',ageTxt(a),`${C.rain==='radar'?'radar':'satellite estimate'} ${fmt(t)} · ${ageTxt(a)} old`])}}
  if(LY.ltng&&!C.noLtng&&LTT&&+LTT){const a=now-+LTT;it.push(['Thunderstorms',a<25*60e3?'g':'a',ageTxt(a),`${fmt(+LTT)} · ${ageTxt(a)} old · ${LBOLT.length} bolts`])}
+ if(LY.gliders&&!SIM.on){const c={ads:0,ph:0,ir:0};for(const g of LD.values())if(g.via)c[g.via]++;const a=XT?Date.now()-XT:null;it.push(['Other sources',a!=null&&a<60e3?'g':'a',`${c.ads+c.ph+c.ir}`,`${a==null?'…':ageTxt(a)+' ago'} · ADS-B ${c.ads} · phone ${c.ph} · inReach ${c.ir}${SHADN?` · ${SHADN} duplicate${SHADN>1?'s':''} hidden`:''}`])}
  if(LY.lth&&LTD&&LTNM!=='n')it.push(['Thermals','g',ageTxt(Math.abs(now-THT)),`${ageTxt(Math.abs(now-THT))} ago · ${LTD.th.length} thermals`]);
  if(LY.lth&&NTD&&LTNM!=='c')it.push(['Netto map',NTD.n?'g':'a',ageTxt(Math.abs(now-NTT)),NTD.n?`${ageTxt(Math.abs(now-NTT))} ago · ${NTD.n} gliders`:'not enough flying']);
  return it}
