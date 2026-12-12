@@ -11,7 +11,7 @@
 :root{--land:#fbfbf2;--ink:#13242e;--mute:#5d6d74;--line:#d9dccb;--acc:#0b7285}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--ink);font:15px/1.45 Overpass,system-ui,sans-serif}
-#map{position:fixed;inset:0}
+#map{position:fixed;inset:0 0 calc(30px + env(safe-area-inset-bottom)) 0}
 .btn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--land);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;padding:0}
 .btn svg{width:22px;height:22px}
 .btn[aria-expanded=true]{background:var(--ink);color:var(--land)}
@@ -19,9 +19,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .pill{background:var(--land);border:1px solid var(--line);border-radius:14px;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;font:800 14px Overpass,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .pill small{font:600 12px Overpass,sans-serif;color:var(--mute)}
 .pill .ld{width:8px;height:8px;border-radius:50%;background:#2b8a3e}.pill .ld.err{background:#c92a2a}
-#tr{position:fixed;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
+#tr{position:fixed;right:10px;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
 .panel{position:fixed;z-index:10;background:var(--land);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:10px 12px}
-#lp{right:66px;bottom:calc(14px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 80px));max-height:calc(100dvh - 40px);overflow:auto}
+#lp{right:66px;bottom:calc(44px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 80px));max-height:calc(100dvh - 40px);overflow:auto}
 .panel h2{font:800 17px Overpass,sans-serif;margin:2px 0 6px;display:flex;justify-content:space-between;align-items:center}
 .panel h2 button{border:0;background:none;color:var(--acc);font:700 14px Overpass,sans-serif;cursor:pointer;min-height:36px}
 .sec{font:700 11.5px Overpass,sans-serif;letter-spacing:.04em;color:var(--mute);text-transform:uppercase;margin:10px 0 6px}
@@ -33,21 +33,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .tg{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#c9d0d3;position:relative;cursor:pointer;padding:0}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .tg[aria-pressed=true]{background:var(--acc)}.tg[aria-pressed=true]::after{left:21px}
-#card{left:10px;bottom:calc(14px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 80px))}
+#card{left:10px;bottom:calc(44px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 80px))}
 #card .hd{display:flex;align-items:center;gap:8px}#card .hd b{font:800 18px Overpass,sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#eef2ec;border-radius:9px;padding:4px 8px}
 .tiles b{display:block;font:800 17px Overpass,sans-serif}.tiles span{font-size:11px;color:var(--mute)}
 #baro{width:100%;height:120px;display:block}
-#rp{left:10px;right:66px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:760px;padding:8px 12px 6px}
+#rp{left:10px;right:66px;bottom:calc(44px + env(safe-area-inset-bottom));max-width:760px;padding:8px 12px 6px}
 .rph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rph b{font:800 22px Overpass,sans-serif;min-width:62px}
 .rpb{width:44px;height:44px;border-radius:12px;border:0;background:var(--ink);color:var(--land);display:grid;place-items:center;cursor:pointer}.rpb svg{width:22px;height:22px}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:none;color:var(--ink);font:700 12.5px Overpass,sans-serif;padding:0 9px;min-height:34px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--land)}
 .rplive{margin-left:auto;border:0;border-radius:10px;background:#b3261e;color:#fff;font:800 14px Overpass,sans-serif;min-height:40px;padding:0 14px;cursor:pointer}
 #rpd{border:1px solid var(--line);border-radius:9px;background:var(--land);color:var(--ink);font:700 12.5px Overpass,sans-serif;min-height:34px;padding:0 6px}
 #rps{width:100%;accent-color:#b3261e;margin:8px 0 0}.rpax{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}
-body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
+body.sim #card{bottom:calc(180px + env(safe-area-inset-bottom))}
 #card .thdot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .thg{display:flex;flex-direction:column;gap:2px;margin:6px 0}.thg button{border:0;background:#eef2ec;border-radius:8px;text-align:left;padding:6px 9px;font:700 13.5px Overpass,sans-serif;color:var(--ink);cursor:pointer}.thg small{color:var(--mute);font-weight:600}
 .subn{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin:6px 0 2px}
@@ -84,8 +84,18 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 #tlp li.pk{background:rgba(11,114,133,.07)}
 .tfoot{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--line);margin-top:4px;background:var(--land)}.tfb{flex:1;border:0;border-radius:10px;background:var(--ink);color:var(--land);font:700 13px Overpass,sans-serif;min-height:38px;cursor:pointer}.tfb.tfb2{flex:none;padding:0 14px;background:none;color:var(--ink);border:1px solid var(--line)}.tfb:disabled{opacity:.4;cursor:default}.tfb[aria-pressed=true]{background:#0b7285}
 #tlp .empty{color:var(--mute);font-size:13.5px;padding:14px 4px}
+#sb{position:fixed;left:0;right:0;bottom:0;height:calc(30px + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom) 10px;background:var(--land);border-top:1px solid var(--line);display:flex;align-items:center;gap:6px;z-index:12;cursor:pointer;font:12px Overpass,sans-serif;color:var(--mute)}
+.sbl{flex:1;min-width:0;display:flex;align-items:center;gap:14px;white-space:nowrap;overflow:hidden}.sbl b{color:var(--ink);font-weight:700}.sbl .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.dot.g{background:#2b8a3e}.dot.a{background:#e8a317}.dot.r{background:#c92a2a}
+.sbm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#9a6700;text-align:right}.sbm.e{color:#c92a2a}
+.sbt{border:0;background:none;color:var(--ink);min-width:32px;min-height:28px;cursor:pointer;display:grid;place-items:center}.sbt[aria-expanded=true] svg{transform:rotate(180deg)}
+#sbp{left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;max-height:55dvh;overflow:auto;z-index:13;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:10px 14px 12px;font-size:12.5px}
+#sbp[hidden]{display:none}#sbp h3{font:800 13px Overpass,sans-serif;margin:8px 0 4px}#sbp h3:first-child{margin-top:0}
+.sbr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid var(--line);color:var(--mute)}.sbr span:last-child{color:var(--ink);text-align:right}.sbr .w{color:#9a6700!important}.sbr .e{color:#c92a2a!important}
+.sblog{max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:2px}.sblog div{color:var(--mute);display:flex;gap:8px}.sblog div span{flex:none;font-variant-numeric:tabular-nums}.sblog .w{color:#9a6700}.sblog .e{color:#c92a2a}
+.sbc{margin-top:8px;border:1px solid var(--line);background:none;border-radius:9px;font:700 12.5px Overpass,sans-serif;min-height:32px;padding:0 12px;cursor:pointer;color:var(--ink)}
+@media(max-width:700px){#sbp{grid-template-columns:minmax(0,1fr)}.sbl span:nth-child(n+4):not(.sbm){display:none}}
 #note{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:6;background:#13242e;color:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap}
-#fps{position:fixed;left:10px;top:calc(64px + env(safe-area-inset-top));z-index:6;background:rgba(19,36,46,.88);color:#fff;border-radius:8px;padding:6px 9px;font:11.5px/1.4 ui-monospace,monospace;max-width:calc(100vw - 20px);overflow:auto}
 .maplibregl-ctrl-attrib{font-size:10px}
 @media(max-width:600px){#card{width:calc(100vw - 76px)}.tiles b{font-size:15px}}
 </style></head>
@@ -163,7 +173,7 @@ for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{VIEW=b.
 // a new picture every 10 minutes: the new tiles load in a second layer under the old one, which goes when they are in
 let CT=null,SATN=0,SATOK=false;
 async function satInfo(){if(SIM.on&&CT)return;const c=map.getCenter();try{const r=await fetch(`${SRV}/api/sat/info?la=${c.lat.toFixed(3)}&lo=${c.lng.toFixed(3)}`,{cache:'no-store'});const j=r.ok?await r.json():null;
- SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SIM.on){simSlots(true);return}if(SATOK&&j.t!==CT){CT=j.t;satSync()}}catch(e){SATOK=false}}
+ SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SIM.on){simSlots(true);return}if(SATOK&&j.t!==CT){if(CT)msg('i','New cloud picture '+fmt(Date.parse(j.t)));CT=j.t;satSync()}}catch(e){SATOK=false}}
 function satWant(){return SATOK&&CT&&(VIEW==='sat'||LY.clouds)?(VIEW==='sat'?'photo':'clouds'):null}
 function satSync(){if(!READY)return;if(SIM.on&&SIM.t)return simSat();const mode=satWant(),key=mode?mode+'|'+CT:null,have=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));
  {const m=have.find(l=>l.metadata&&l.metadata.k===key);if(m){if(have.length===1)map.setPaintProperty(m.id,'raster-opacity',1);const top=have[have.length-1];if(m===top){for(const l of have)if(l!==m)drop(l.id)}else{for(const l of have)if(l!==m&&l!==top)drop(l.id)}return}}
@@ -243,7 +253,7 @@ async function liveFetch(){if(!LY.gliders||SIM.on)return;const b=map.getBounds()
    if(!(o.age<=900)||o.sp>350||o.alt>9000||isNaN(o.la))continue;o.t=now-o.age*1000;seen.add(o.id);LD.set(o.id,o);
    if(o.sp>=30){const h=LH[o.id]||(LH[o.id]=[]),l=h[h.length-1];if(!l||o.t-l[0]>1500){h.push([o.t,o.la,o.lo,o.alt]);while(h.length&&h[0][0]<now-11*60e3)h.shift()}}}
   for(const [id,o] of LD)if(now-o.t>15*60e3)LD.delete(id);
-  LFAIL=0;LIVET=Date.now();$('ld').classList.remove('err');glDraw();srvTracks()}catch(e){if(++LFAIL>2)$('ld').classList.add('err')}}
+  if(LFAIL>2)msg('i','OGN back');LFAIL=0;LIVET=Date.now();$('ld').classList.remove('err');glDraw();srvTracks()}catch(e){if(++LFAIL>2){$('ld').classList.add('err');if(LFAIL===3)msg('e','OGN live not answering')}}}
 // the last 10 minutes of track for gliders seen for the first time, from the Glidar server
 const SFROM=new Set();
 async function srvTracks(){const need=[...LD.values()].filter(o=>o.dev&&o.ty===1&&!SFROM.has(o.dev)).map(o=>o.dev).slice(0,60);if(!need.length)return;for(const d of need)SFROM.add(d);
@@ -563,27 +573,45 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(!document.hidden)liveFetch()},5000);setInterval(()=>{if(!document.hidden)satInfo()},120e3);setInterval(()=>{if(!document.hidden){ltngSync();if(LY.rain)rainSync()}},300e3);
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
-// ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212222152';let DBGS=null,TERR=0,LIVET=0;
+// ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
+const BUILD='20261212222654';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
-if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
-if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
- const d=document.createElement('div');d.id='fps';document.body.appendChild(d);d.innerHTML='<pre style="margin:0;font:inherit;white-space:pre"></pre><div style="margin-top:4px;display:flex;gap:6px"><button data-c>Copy</button><button data-x>Hide</button></div>';
- for(const b of d.querySelectorAll('button'))Object.assign(b.style,{font:'700 11px Overpass,sans-serif',border:0,borderRadius:'6px',padding:'3px 8px',cursor:'pointer'});
- const pre=d.querySelector('pre');let n=0,t=performance.now(),fps=0;(function f(){n++;const now=performance.now();if(now-t>1000){fps=Math.round(n*1000/(now-t));n=0;t=now}requestAnimationFrame(f)})();
- fetch(SRV+'/api/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{DBGS=j.version||'?'}).catch(()=>{DBGS='not reachable'});
- const txt=()=>{const L=[];L.push(`Glidar WebGL ${BUILD} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${fps} fps`);L.push(`server ${SRV} · ${DBGS||'…'}`);
-  L.push(`view ${VIEW} · z ${map.getZoom().toFixed(2)} · ${SIM.on?'replay '+fmt(SIM.t)+' '+SIM.sp+'×'+(SIM.play?' playing':''):'live'}`);
-  L.push(`clouds: ${LY.clouds?'on':'off'} · info ${SATOK?'ok':'no'} · picture ${CT||'-'}`);
-  for(const l of map.getStyle().layers.filter(l=>l.id.startsWith('sat_'))){let a=0,ld=0,er=0;try{const sc=map.style.sourceCaches[l.id];for(const k of sc.getIds()){const t_=sc.getTileByID(k);a++;if(t_.state==='loaded')ld++;else if(t_.state==='errored')er++}}catch(e){}
-   L.push(`  ${l.id} ${(l.metadata&&l.metadata.k||'').split('|')[1]?.slice(11,16)||''} opacity ${map.getPaintProperty(l.id,'raster-opacity')} · tiles ${ld}/${a} loaded${er?', '+er+' failed':''} · ${satFull(l.id)?'complete':'loading'}`)}
-  const now=performance.now(),E=performance.getEntriesByType('resource').filter(e=>/\/api\/sat\/tile/.test(e.name)&&now-e.responseEnd<120e3);
-  if(E.length){const du=E.map(e=>e.duration).sort((a,b)=>a-b),sv=E.map(e=>(e.serverTiming||[]).reduce((s_,x)=>s_+x.duration,0)).sort((a,b)=>a-b),md=a=>a[a.length>>1];
-   L.push(`cloud tiles last 2 min: ${E.length} · median ${Math.round(md(du))} ms, slowest ${Math.round(du[du.length-1])} ms${sv[sv.length-1]?` · server median ${Math.round(md(sv))} ms, slowest ${Math.round(sv[sv.length-1])} ms`:''}`)}
-  L.push(`tile errors ${TERR} · asked ahead ${AHEAD.size}`);
-  L.push(`gliders ${SIM.on?SIM.list.length+' in the day':LD.size+' live'}${LIVET?' · OGN '+Math.round((Date.now()-LIVET)/1000)+' s ago':''}`);
-  return L.join('\n')};
- d.querySelector('[data-c]').onclick=()=>{try{navigator.clipboard.writeText(txt())}catch(e){}};d.querySelector('[data-x]').onclick=()=>{try{localStorage.removeItem('gl_debug')}catch(e){}d.remove()};
- setInterval(()=>{if(d.isConnected)pre.textContent=txt()},1000)}
+const LOG=[];function msg(lv,t){const l=LOG[0];if(l&&l.x===t&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t});if(LOG.length>100)LOG.pop()}sbRender()}
+// toasts go into the history too
+{const n0=note;note=(t,ms)=>{n0(t,ms);if(t&&!/…$/.test(t))msg('w',t)}}
+const SRVST={ver:null,role:null,ms:null,ok:null,t:0,bk:null,bkver:null,bkok:null};
+async function srvStatus(){const t0=performance.now();try{const j=await(await fetch(SRV+'/api/status',{cache:'no-store'})).json();const was=SRVST.ok;Object.assign(SRVST,{ver:j.version,role:j.role,ms:Math.round(performance.now()-t0),ok:true,t:Date.now(),bk:j.backup_url||null});if(was===false)msg('i','Glidar server back')}
+ catch(e){if(SRVST.ok!==false)msg('e','Glidar server not answering');SRVST.ok=false}
+ if(SRVST.bk&&Date.now()-(srvStatus.bt||0)>300e3){srvStatus.bt=Date.now();fetch(SRVST.bk+'/api/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{SRVST.bkver=j.version;SRVST.bkok=true}).catch(()=>{SRVST.bkok=false})}sbRender()}
+let FPS=0;{let n=0,t=performance.now();(function f(){n++;const now=performance.now();if(now-t>1000){FPS=Math.round(n*1000/(now-t));n=0;t=now}requestAnimationFrame(f)})()}
+const ageTxt=ms=>{const s_=Math.max(0,Math.round(ms/1000));return s_<90?s_+' s':s_<5400?Math.round(s_/60)+' min':Math.round(s_/3600)+' h'};
+// what is shown and how fresh it is: [label, dot colour, short text, long text]
+function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
+ if(LY.gliders){if(SIM.on)it.push(['OGN','g','replay',`replay ${fmt(SIM.t)} · ${SIM.list.length} gliders that day`]);else{const a=LIVET?Date.now()-LIVET:null;it.push(['OGN',a==null?'r':a<30e3?'g':a<120e3?'a':'r',a==null?'…':ageTxt(a),a==null?'not reached yet':`${ageTxt(a)} ago · ${LD.size} aircraft`])}}
+ it.push(['Glidar',SRVST.ok===false?'r':SRVST.ok?'g':'a',SRVST.ver||'…',SRVST.ok===false?'not answering':SRVST.ver?`${SRVST.ver} ${SRVST.role||''} · ${SRVST.ms} ms`:'…']);
+ if(satWant()&&CT){const a=now-Date.parse(CT),lim=SITE==='nz'?50:35;it.push([VIEW==='sat'?'Satellite':'Clouds',a<lim*60e3?'g':a<90*60e3?'a':'r',`${fmt(Date.parse(CT))} · ${ageTxt(a)}`,`picture ${fmt(Date.parse(CT))} · ${ageTxt(a)} old${SIM.on?' at the replay time':''}`])}
+ if(LY.rain){const t=C.rain==='radar'?RAINT:(SIM.on?Math.floor(SIM.t/900e3)*900e3:null);if(t){const a=now-t;it.push(['Rain',a<30*60e3?'g':a<60*60e3?'a':'r',ageTxt(a),`${C.rain==='radar'?'radar':'satellite estimate'} ${fmt(t)} · ${ageTxt(a)} old`])}}
+ if(LY.ltng&&!C.noLtng&&LTT&&+LTT){const a=now-+LTT;it.push(['Thunderstorms',a<25*60e3?'g':'a',ageTxt(a),`${fmt(+LTT)} · ${ageTxt(a)} old · ${LBOLT.length} bolts`])}
+ if(LY.lth&&LTD&&LTNM!=='n')it.push(['Thermals','g',ageTxt(Math.abs(now-THT)),`${ageTxt(Math.abs(now-THT))} ago · ${LTD.th.length} thermals`]);
+ if(LY.lth&&NTD&&LTNM!=='c')it.push(['Netto map',NTD.n?'g':'a',ageTxt(Math.abs(now-NTT)),NTD.n?`${ageTxt(Math.abs(now-NTT))} ago · ${NTD.n} gliders`:'not enough flying']);
+ return it}
+let SBOPEN=st('sbopen',false);
+function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.find(l=>l.lv!=='i'&&Date.now()-l.t<600e3);
+ b.querySelector('.sbl').innerHTML=it.filter(x=>['OGN','Glidar','Clouds','Satellite','Rain'].includes(x[0])).map(x=>`<span><i class="dot ${x[1]}"></i><b>${x[0]}</b> ${esc(x[2])}</span>`).join('')+`<span class="sbm${last&&last.lv==='e'?' e':''}">${last?'⚠ '+esc(last.x):''}</span>`;
+ b.querySelector('.sbt').setAttribute('aria-expanded',SBOPEN);const p_=$('sbp');p_.hidden=!SBOPEN;if(!SBOPEN)return;
+ const row=(a,c,cl)=>`<div class="sbr"><span>${a}</span><span${cl?` class="${cl}"`:''}>${c}</span></div>`;
+ let tiles='';{let a=0,ld=0,er=0;for(const l of map.getStyle().layers.filter(l=>l.id.startsWith('sat_'))){try{const sc=map.style.sourceCaches[l.id];for(const k of sc.getIds()){const t_=sc.getTileByID(k);a++;if(t_.state==='loaded')ld++;else if(t_.state==='errored')er++}}catch(e){}}
+  const E=performance.getEntriesByType('resource').filter(e=>/\/api\/sat\/tile/.test(e.name)&&performance.now()-e.responseEnd<120e3),du=E.map(e=>e.duration).sort((x,y)=>x-y);
+  tiles=`${ld}/${a} loaded${er?' · '+er+' failed':''}${du.length?' · '+(du[du.length>>1]/1000).toFixed(1)+' s each':''}`}
+ p_.innerHTML=`<div><h3>Connections</h3>${row('OGN live',SIM.on?'paused (replay)':LIVET?`${ageTxt(Date.now()-LIVET)} ago · ${LD.size} aircraft`:'…')}${row('Glidar server',SRVST.ok===false?'not answering':`${SRVST.ver||'…'} ${SRVST.role||''}${SRVST.ms!=null?' · '+SRVST.ms+' ms':''}`,SRVST.ok===false?'e':'')}${SRVST.bk?row('Backup server',SRVST.bkok===false?'not answering':`${SRVST.bkver||'…'} · standing by`,SRVST.bkok===false?'w':''):''}
+  <h3>Data</h3>${it.filter(x=>!['OGN','Glidar'].includes(x[0])).map(x=>row(x[0],esc(x[3]),x[1]==='r'?'e':x[1]==='a'?'w':'')).join('')||row('Nothing switched on','')}</div>
+  <div><h3>Messages</h3><div class="sblog">${LOG.length?LOG.map(l=>`<div class="${l.lv}"><span>${new Date(l.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})}</span>${esc(l.x)}${l.n>1?' ×'+l.n:''}</div>`).join(''):'<div class="n">No messages</div>'}</div>
+  <h3>This device</h3>${row('Frame rate',FPS+' fps')}${row('Map','zoom '+map.getZoom().toFixed(1)+' · '+VIEW)}${row('Cloud tiles',tiles)}${row('Version','WebGL '+BUILD)}
+  <button class="sbc">Copy details</button></div>`;
+ p_.querySelector('.sbc').onclick=()=>{const t=[...p_.querySelectorAll('h3,.sbr,.sblog>div')].map(e=>e.tagName==='H3'?'\n'+e.textContent:e.textContent.replace(/\s+/g,' ').trim()).join('\n');try{navigator.clipboard.writeText(`Glidar WebGL ${BUILD} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${SITE}\n`+t);msg('i','Details copied')}catch(e){}}}
+{const b=document.createElement('div');b.id='sb';b.innerHTML='<div class="sbl"></div><button class="sbt" aria-label="Status details" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>';document.body.appendChild(b);
+ const p_=document.createElement('div');p_.id='sbp';p_.className='panel';p_.hidden=true;document.body.appendChild(p_);
+ b.onclick=()=>{SBOPEN=!SBOPEN;sv('sbopen',SBOPEN);sbRender()};
+ srvStatus();setInterval(()=>{if(!document.hidden)srvStatus()},60e3);setInterval(()=>{if(!document.hidden)sbRender()},2000)}
 </script>
 </body></html>
