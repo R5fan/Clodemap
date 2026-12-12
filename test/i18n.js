@@ -1,7 +1,11 @@
 // Glidar translations. English is the source; the page's English text is swapped in place
 // for Dutch, German or French. Exact strings first, then patterns for text with numbers.
 var LANGS={en:'English',nl:'Nederlands',de:'Deutsch',fr:'Français'};
-var LANG=(function(){try{var l=localStorage.getItem('lang');if(LANGS[l])return l}catch(e){}return 'en'})();
+// a shared link (?site=, ?g=, ?lang=) skips the first-visit question: ?lang= or the phone's language. The tour is still offered
+var LANG=(function(){try{var q=new URLSearchParams(location.search),u=(q.get('lang')||'').toLowerCase(),l=localStorage.getItem('lang');
+ if(LANGS[u]){localStorage.setItem('lang',u);return u}
+ if(!l&&(q.get('site')||q.get('g'))){var n=(navigator.language||'en').slice(0,2).toLowerCase();l=LANGS[n]?n:'en';localStorage.setItem('lang',l)}
+ if(LANGS[l])return l}catch(e){}return 'en'})();
 var LOC={en:'en-GB',nl:'nl-BE',de:'de-DE',fr:'fr-BE'}[LANG];
 document.documentElement.lang=LANG;
 var I18=(function(){
