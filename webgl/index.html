@@ -144,7 +144,8 @@ function satFull(id){if(!map.isSourceLoaded(id))return false;try{const sc=map.st
  return ids.length>0&&ids.every(k=>{const t=sc.getTileByID(k);return t&&t.tileID.canonical.z===z&&(t.state==='loaded'||t.state==='errored')})}catch(e){return true}}
 function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))map.removeSource(id)}
 // layers that sit above the background pictures: weather, then tracks and gliders
-const firstOver=()=>['rain_a','ltng_0','ltng_1','ltng_2','day','trk','gl'].find(id=>map.getLayer(id));
+// order from the bottom: cloud pictures, rain, lightning, netto map, tracks, thermals, gliders
+const firstOver=()=>['rain_a','ltng_0','ltng_1','ltng_2','netto','day','trk','gl'].find(id=>map.getLayer(id));
 
 // ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
 let RAINT=null,RAINK=0;
@@ -152,14 +153,14 @@ async function rainSync(){if(!READY)return;RAINK=SIM.on?Math.floor(SIM.t/900e3):
  if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),ps=j.radar.past,f=SIM.on?ps.filter(x=>x.time*1000<=SIM.t&&SIM.t-x.time*1000<=15*60e3).pop():ps[ps.length-1];if(!f){if(SIM.on)note('Rain radar only goes back 2 hours',4000);return}RAINT=f.time*1000;tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
  else{tiles=['https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true'+(SIM.on?'&time='+new Date(Math.floor(SIM.t/900e3)*900e3).toISOString():'')];attr='Rain estimate © EUMETSAT H SAF';mz=9}
  if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles,tileSize:512,maxzoom:mz,attribution:attr});
- map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},['ltng_0','day','trk','gl'].find(id=>map.getLayer(id)))}
+ map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},['ltng_0','netto','day','trk','gl'].find(id=>map.getLayer(id)))}
 
 // ---------- thunderstorms: Meteosat lightning (flash area), the last three 5-minute pictures, about 10 minutes behind ----------
 let LTT='';
 function ltngSync(){if(!READY)return;const st=SIM.on&&SIM.play&&SIM.sp>=10?900e3:300e3,t=SIM.on?Math.floor((SIM.t-300e3)/st)*st:Math.floor((Date.now()-12*60e3)/300e3)*300e3,key=LY.ltng?String(t):'';if(key===LTT)return;LTT=key;
  for(let k=0;k<3;k++){drop('ltng_'+k);if(!LY.ltng)continue;const tm=new Date(t-k*300e3).toISOString();
   map.addSource('ltng_'+k,{type:'raster',tiles:[`https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows?service=WMS&version=1.3.0&request=GetMap&layers=li_afa&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true&time=${tm}`],tileSize:512,maxzoom:8,attribution:k?'':'Lightning © EUMETSAT'});
-  map.addLayer({id:'ltng_'+k,type:'raster',source:'ltng_'+k,paint:{'raster-opacity':.4,'raster-fade-duration':0,'raster-resampling':'linear'}},['day','trk','gl'].find(id=>map.getLayer(id)))}}
+  map.addLayer({id:'ltng_'+k,type:'raster',source:'ltng_'+k,paint:{'raster-opacity':.4,'raster-fade-duration':0,'raster-resampling':'linear'}},['netto','day','trk','gl'].find(id=>map.getLayer(id)))}}
 
 // ---------- live gliders from OGN ----------
 const GLD='M-1,-2.6L-12.5,-1.6L-12.6,-.9L-1,-.3ZM1,-2.6L12.5,-1.6L12.6,-.9L1,-.3ZM0,-8C1.3,-7.6 1.4,-4 1.1,-2L.45,7.5L-.45,7.5L-1.1,-2C-1.4,-4 -1.3,-7.6 0,-8ZM-3.6,6.6H3.6V7.6H-3.6Z';
@@ -356,7 +357,7 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212203727';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212205509';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
