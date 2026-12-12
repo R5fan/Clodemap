@@ -40,6 +40,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#eef2ec;border-radius:9px;padding:4px 8px}
 .tiles b{display:block;font:800 17px Overpass,sans-serif}.tiles span{font-size:11px;color:var(--mute)}
 #baro{width:100%;height:110px;display:block;margin-top:8px}
+#rp{left:10px;right:66px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:760px;padding:8px 12px 6px}
+.rph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rph b{font:800 22px Overpass,sans-serif;min-width:62px}
+.rpb{width:44px;height:44px;border-radius:12px;border:0;background:var(--ink);color:var(--land);display:grid;place-items:center;cursor:pointer}.rpb svg{width:22px;height:22px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:none;color:var(--ink);font:700 12.5px Overpass,sans-serif;padding:0 9px;min-height:34px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.rplive{margin-left:auto;border:0;border-radius:10px;background:#b3261e;color:#fff;font:800 14px Overpass,sans-serif;min-height:40px;padding:0 14px;cursor:pointer}
+#rps{width:100%;accent-color:#b3261e;margin:8px 0 0}.rpax{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}
+body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
 #note{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:6;background:#13242e;color:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap}
 #fps{position:fixed;left:10px;top:calc(64px + env(safe-area-inset-top));z-index:6;background:rgba(19,36,46,.85);color:#fff;border-radius:8px;padding:4px 8px;font:12px ui-monospace,monospace;white-space:pre}
 .maplibregl-ctrl-attrib{font-size:10px}
@@ -48,7 +55,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 <body>
 <div id="map"></div>
 <div id="tl"><a class="btn" href="../" title="Back to Glidar" aria-label="Back to Glidar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
- <div class="pill"><span class="ld" id="ld"></span><span id="site">Glidar</span><small>WebGL test</small></div></div>
+ <div class="pill"><span class="ld" id="ld"></span><span id="site">Glidar</span><small id="mode">WebGL test</small></div>
+ <button class="btn" id="brp" aria-label="Replay" aria-expanded="false" title="Replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button></div>
 <div id="tr">
  <button class="btn" id="bhome" aria-label="Back to the site" title="Back to the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
  <button class="btn" id="blay" aria-label="Map and layers" aria-expanded="false" title="Map and layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
@@ -62,6 +70,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
  <p class="row" style="border:0;min-height:0;margin:10px 0 0"><small>A test of Glidar on a WebGL map engine. Only the map views, live gliders and the live weather so far; the rest follows step by step.</small></p>
 </div>
 <div class="panel" id="card" hidden></div>
+<div class="panel" id="rp" hidden>
+ <div class="rph"><button class="rpb" id="rpp" aria-label="Play or pause"></button><b id="rpt">--:--</b>
+  <div class="seg"><button data-day="-1">Yesterday</button><button data-day="0">Today</button></div>
+  <div class="seg"><button data-sp="1">1×</button><button data-sp="10">10×</button><button data-sp="60">60×</button><button data-sp="200">200×</button></div>
+  <button class="rplive" id="rpx">Live</button></div>
+ <input type="range" id="rps" aria-label="Replay time"><div class="rpax"><span id="rpl"></span><span id="rph"></span></div>
+</div>
 <div id="note" hidden></div>
 <script>
 'use strict';
@@ -100,8 +115,8 @@ for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{VIEW=b.
 // ---------- Meteosat from the Glidar server: clouds (with shadows) or the whole picture, as web map tiles ----------
 // a new picture every 10 minutes: the new tiles load in a second layer under the old one, which goes when they are in
 let CT=null,SATN=0,SATOK=false;
-async function satInfo(){const c=map.getCenter();try{const r=await fetch(`${SRV}/api/sat/info?la=${c.lat.toFixed(3)}&lo=${c.lng.toFixed(3)}`,{cache:'no-store'});const j=r.ok?await r.json():null;
- SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SATOK&&j.t!==CT){CT=j.t;satSync()}}catch(e){SATOK=false}}
+async function satInfo(){if(SIM.on&&CT)return;const c=map.getCenter();try{const r=await fetch(`${SRV}/api/sat/info?la=${c.lat.toFixed(3)}&lo=${c.lng.toFixed(3)}`,{cache:'no-store'});const j=r.ok?await r.json():null;
+ SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SIM.on){simSlots(true);return}if(SATOK&&j.t!==CT){CT=j.t;satSync()}}catch(e){SATOK=false}}
 function satWant(){return SATOK&&CT&&(VIEW==='sat'||LY.clouds)?(VIEW==='sat'?'photo':'clouds'):null}
 function satSync(){if(!READY)return;const mode=satWant(),key=mode?mode+'|'+CT:null,have=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));
  if(have.some(l=>l.metadata&&l.metadata.k===key)){for(const l of have)if(l.metadata.k!==key)drop(l.id);return}
@@ -115,16 +130,16 @@ function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))m
 const firstOver=()=>['rain_a','ltng_0','ltng_1','ltng_2','day','trk','gl'].find(id=>map.getLayer(id));
 
 // ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
-let RAINT=null;
-async function rainSync(){if(!READY)return;drop('rain_a');if(!LY.rain)return;let tiles,attr,mz=10;
- if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),f=j.radar.past[j.radar.past.length-1];RAINT=f.time*1000;tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
- else{tiles=['https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true'];attr='Rain estimate © EUMETSAT H SAF';mz=9}
+let RAINT=null,RAINK=0;
+async function rainSync(){if(!READY)return;RAINK=SIM.on?Math.floor(SIM.t/900e3):0;drop('rain_a');if(!LY.rain)return;let tiles,attr,mz=10;
+ if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),ps=j.radar.past,f=SIM.on?ps.filter(x=>x.time*1000<=SIM.t&&SIM.t-x.time*1000<=15*60e3).pop():ps[ps.length-1];if(!f){if(SIM.on)note('Rain radar only goes back 2 hours',4000);return}RAINT=f.time*1000;tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
+ else{tiles=['https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true'+(SIM.on?'&time='+new Date(Math.floor(SIM.t/900e3)*900e3).toISOString():'')];attr='Rain estimate © EUMETSAT H SAF';mz=9}
  if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles,tileSize:512,maxzoom:mz,attribution:attr});
  map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},['ltng_0','day','trk','gl'].find(id=>map.getLayer(id)))}
 
 // ---------- thunderstorms: Meteosat lightning (flash area), the last three 5-minute pictures, about 10 minutes behind ----------
 let LTT='';
-function ltngSync(){if(!READY)return;const t=Math.floor((Date.now()-12*60e3)/300e3)*300e3,key=LY.ltng?String(t):'';if(key===LTT)return;LTT=key;
+function ltngSync(){if(!READY)return;const st=SIM.on&&SIM.play&&SIM.sp>=10?900e3:300e3,t=SIM.on?Math.floor((SIM.t-300e3)/st)*st:Math.floor((Date.now()-12*60e3)/300e3)*300e3,key=LY.ltng?String(t):'';if(key===LTT)return;LTT=key;
  for(let k=0;k<3;k++){drop('ltng_'+k);if(!LY.ltng)continue;const tm=new Date(t-k*300e3).toISOString();
   map.addSource('ltng_'+k,{type:'raster',tiles:[`https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows?service=WMS&version=1.3.0&request=GetMap&layers=li_afa&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true&time=${tm}`],tileSize:512,maxzoom:8,attribution:k?'':'Lightning © EUMETSAT'});
   map.addLayer({id:'ltng_'+k,type:'raster',source:'ltng_'+k,paint:{'raster-opacity':.4,'raster-fade-duration':0,'raster-resampling':'linear'}},['day','trk','gl'].find(id=>map.getLayer(id)))}}
@@ -137,7 +152,7 @@ function icon(path,fill,r){const s=64,c=document.createElement('canvas');c.width
 const DDB={m:null};fetch('../ddb.json').then(r=>r.json()).then(j=>{DDB.m=j.m;DDB.d=j.d}).catch(()=>{});
 const LD=new Map(),LH={};let SEL=null,LFAIL=0;
 function nm(o){return o.cn||o.reg||o.id}
-async function liveFetch(){if(!LY.gliders)return;const b=map.getBounds(),la0=b.getSouth(),la1=b.getNorth(),lo0=b.getWest(),lo1=b.getEast(),pa=(la1-la0)*.15,po=(lo1-lo0)*.15;
+async function liveFetch(){if(!LY.gliders||SIM.on)return;const b=map.getBounds(),la0=b.getSouth(),la1=b.getNorth(),lo0=b.getWest(),lo1=b.getEast(),pa=(la1-la0)*.15,po=(lo1-lo0)*.15;
  const url=`https://live.glidernet.org/lxml.php?a=0&b=${(la1+pa).toFixed(4)}&c=${(la0-pa).toFixed(4)}&d=${(lo1+po).toFixed(4)}&e=${(lo0-po).toFixed(4)}&z=9`;
  try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw 0;const doc=new DOMParser().parseFromString(await r.text(),'text/xml'),now=Date.now(),seen=new Set();
   for(const m of doc.getElementsByTagName('m')){const f=(m.getAttribute('a')||'').split(',');if(f.length<14)continue;
@@ -152,31 +167,66 @@ async function srvTracks(){const need=[...LD.values()].filter(o=>o.dev&&o.ty===1
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${need.join(',')}&from=${Date.now()-11*60e3}&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();
   for(const [dev,rec] of Object.entries(j.ac||{})){const o=[...LD.values()].find(x=>x.dev===dev);if(!o)continue;const h=LH[o.id]||[],m=[...rec.p.map(p=>[p[0],p[1],p[2],p[3]]),...h].sort((a,b)=>a[0]-b[0]),v=[];
    for(const p of m){const l=v[v.length-1];if(!l||p[0]-l[0]>=1500){if(l&&Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/((p[0]-l[0])/3.6e6)>350)continue;v.push(p)}}LH[o.id]=v}glDraw()}catch(e){}}
-function glDraw(){const src=map.getSource('gl');if(!src)return;const now=Date.now(),F=[],T=[];
- for(const o of LD.values()){const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:o.id,ic:o.id===SEL?'g_sel':o.ty===1?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?'  '+Math.round(o.alt)+' m':''),s:o.id===SEL?1:0}});
-  const h=LH[o.id];if(LY.tracks&&h&&h.length>1&&o.ty===1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:[...h.map(p=>[p[2],p[1]]),[o.lo,o.la]]},properties:{s:o.id===SEL?1:0}})}
+// what to draw: live (OGN now) or the replay moment
+function cur(){if(SIM.on)return simState();return {now:Date.now(),list:[...LD.values()],trk:id=>LH[id]}}
+function glDraw(){const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[];
+ for(const o of list){const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:o.id,ic:o.id===SEL?'g_sel':o.ty===1?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?'  '+Math.round(o.alt)+' m':''),s:o.id===SEL?1:0}});
+  const h=trk(o.id);if(LY.tracks&&h&&h.length>1&&o.ty===1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:[...h.map(p=>[p[2],p[1]]),[o.lo,o.la]]},properties:{s:o.id===SEL?1:0}})}
  src.setData({type:'FeatureCollection',features:F});map.getSource('trk').setData({type:'FeatureCollection',features:T})}
 
 // ---------- glider card ----------
 let DAY=null;
-async function card(id){SEL=id;glDraw();const o=LD.get(id),c=$('card');if(!o){c.hidden=true;return}c.hidden=false;
- const mdl=o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'';
- const age=Math.round((Date.now()-o.t)/1000);
+async function card(id,refresh){SEL=id;if(!refresh)glDraw();const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o){if(!SIM.on){c.hidden=true}return}c.hidden=false;
+ const mdl=o.m||(o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
+ const age=Math.max(0,Math.round((now-o.t)/1000));
  c.innerHTML=`<div class="hd"><b>${esc(o.cn||o.reg||o.id)}</b><button id="cx" aria-label="Close">×</button></div><div class="sub">${esc([o.reg&&o.reg!==o.cn?o.reg:'',mdl].filter(Boolean).join(' · '))} · ${age<60?age+' s':Math.round(age/60)+' min'} ago</div>
   <div class="tiles"><div><b>${Math.round(o.alt).toLocaleString()} m</b><span>height</span></div><div><b>${o.vz>0?'+':''}${o.vz.toFixed(1)}</b><span>m/s</span></div><div><b>${Math.round(o.sp)}</b><span>km/h</span></div><div><b>${Math.round(o.trk)}°</b><span>track</span></div></div><canvas id="baro"></canvas>`;
- $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();glDraw()};baro(null);
+ $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();glDraw()};
+ if(SIM.on){const g=SIM.by[id];DAY=g?g.p:null;baro(DAY,now);if(!refresh&&DAY)dayShow(DAY);return}
+ if(refresh&&DAY){baro(DAY);return}baro(null);
  if(o.dev){try{const j=await(await fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}&step=10`,{cache:'no-store'})).json(),r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;baro(r.p);dayShow(r.p)}}catch(e){}}}
 // midnight at the site (its own time zone), in ms
 function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000}
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function baro(p){const cv=$('baro');if(!cv)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=110;cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#f3f6f4';g.fillRect(0,0,W,H);
+function baro(p,cx){const cv=$('baro');if(!cv)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=110;cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#f3f6f4';g.fillRect(0,0,W,H);
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(p?'No track today':'Loading today’s track…',8,20);return}
  const t0=p[0][0],t1=p[p.length-1][0],a1=Math.max(...p.map(q=>q[3]))*1.08,a0=Math.min(...p.map(q=>q[3]))*.9,X=t=>(t-t0)/(t1-t0||1)*W,Y=a=>H-(a-a0)/(a1-a0||1)*H;
  g.beginPath();g.moveTo(X(p[0][0]),H);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(t1),H);g.fillStyle='rgba(11,114,133,.15)';g.fill();
  g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[3])):g.moveTo(X(q[0]),Y(q[3])));g.strokeStyle='#0b7285';g.lineWidth=1.5;g.stroke();
+ if(cx&&cx>=t0&&cx<=t1){g.strokeStyle='#d6127e';g.lineWidth=1.5;g.beginPath();g.moveTo(X(cx),0);g.lineTo(X(cx),H);g.stroke()}
  g.fillStyle='#5d6d74';g.font='11px Overpass';const f=t=>new Date(t).toLocaleTimeString([], {timeZone:C.tz,hour:'2-digit',minute:'2-digit',hour12:false});g.fillText(f(t0),4,H-4);g.textAlign='right';g.fillText(f(t1),W-4,H-4);g.fillText('max '+Math.round(Math.max(...p.map(q=>q[3])))+' m',W-4,12)}
 function dayShow(p){const s=map.getSource('day');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:p.map(q=>[q[2],q[1]])},properties:{}})}
 function dayDrop(){DAY=null;const s=map.getSource('day');if(s)s.setData({type:'FeatureCollection',features:[]})}
+
+// ---------- replay: the whole day's tracks from the Glidar server, clouds / rain / lightning of that moment ----------
+const SIM={on:false,day:0,t:0,play:false,sp:Math.max(1,+st('sp',60)),list:[],by:{},lo:0,hi:0,mid:0,k:''};
+function bis(p,t){let a=0,b=p.length;while(a<b){const m=(a+b)>>1;if(p[m][0]<=t)a=m+1;else b=m}return a}   // first index with time > t
+async function simLoad(){const mid=siteMid()+SIM.day*864e5,d=4,c=C.home;SIM.mid=mid;note('Loading the day’s tracks…');
+ try{const j=await(await fetch(`${SRV}/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${mid}&to=${mid+864e5}&step=4&near=${c[0]},${c[1]}`,{cache:'no-store'})).json();
+  SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push([p[0],p[1],p[2],p[3]])}
+   if(v.length<3)continue;const g={id:dev,dev,cn:r.c||'',reg:r.r||'',m:r.m||'',ty:r.y||1,p:v};SIM.list.push(g);SIM.by[dev]=g}
+  const ts=SIM.list.filter(g=>g.ty===1).flatMap(g=>[g.p[0][0],g.p[g.p.length-1][0]]);SIM.lo=ts.length?Math.max(mid,Math.min(...ts)-15*60e3):mid+6*3600e3;SIM.hi=ts.length?Math.min(mid+864e5,Math.max(...ts)+5*60e3):mid+20*3600e3;
+  if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=SIM.lo+(SIM.hi-SIM.lo)*.4;note(SIM.list.length?'':'No tracks that day',4000);rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000)}}
+function simState(){const t=SIM.t,list=[],tr={};
+ for(const g of SIM.list){const p=g.p,i=bis(p,t);if(i===0)continue;const a=p[i-1];if(t-a[0]>300e3)continue;const b=p[i];let la=a[1],lo=a[2],al=a[3],tt=a[0];
+  if(b&&b[0]-a[0]<120e3){const f=(t-a[0])/(b[0]-a[0]);la+=(b[1]-a[1])*f;lo+=(b[2]-a[2])*f;al+=(b[3]-a[3])*f;tt=t}
+  const n=b&&b[0]-a[0]<120e3?b:a,q=b&&b[0]-a[0]<120e3?a:(p[i-2]||a),dx=(n[2]-q[2])*Math.cos(la*Math.PI/180),dy=n[1]-q[1],dt=Math.max(1,(n[0]-q[0])/1000);
+  const k=bis(p,t-20e3),o_=p[Math.max(0,k-1)],vz=t-o_[0]>3e3&&t-o_[0]<90e3?(al-o_[3])/((t-o_[0])/1000):0;
+  list.push({id:g.id,dev:g.dev,cn:g.cn,reg:g.reg,m:g.m,ty:g.ty,la,lo,alt:al,t:tt,trk:(Math.atan2(dx,dy)*180/Math.PI+360)%360,sp:Math.hypot(dx,dy)*111.2/dt*3600,vz});
+  tr[g.id]=p.slice(bis(p,t-10*60e3),i)}
+ return {now:t,list,trk:id=>tr[id]}}
+// the pictures of that moment: Meteosat every 10 minutes, lightning every 5 (15 at speed), rain every 15
+function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satSync()}ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync()}
+let SIMDRAW=0;function simTick(force){const n=performance.now();if(!force&&n-SIMDRAW<90)return;SIMDRAW=n;glDraw();simSlots();rpTime();if(SEL&&!$('card').hidden)card(SEL,1)}
+let SIMRAF=0,SIMLAST=0;function simLoop(ts){if(!SIM.play){SIMRAF=0;return}const dt=SIMLAST?Math.min(250,ts-SIMLAST):0;SIMLAST=ts;SIM.t+=dt*SIM.sp;if(SIM.t>=SIM.hi){SIM.t=SIM.hi;SIM.play=false;rpUI()}simTick();SIMRAF=requestAnimationFrame(simLoop)}
+function simPlay(v){SIM.play=v;SIMLAST=0;if(v&&!SIMRAF)SIMRAF=requestAnimationFrame(simLoop);rpUI()}
+async function simOn(v){if(v===SIM.on)return;SIM.on=v;document.body.classList.toggle('sim',v);SEL=null;$('card').hidden=true;dayDrop();$('rp').hidden=!v;$('brp').setAttribute('aria-expanded',v);$('mode').textContent=v?'Replay':'WebGL test';
+ if(v){await simLoad()}else{simPlay(false);LTT='-';CT=null;satInfo();ltngSync();if(LY.rain)rainSync();liveFetch();glDraw()}}
+const fmt=t=>new Date(t).toLocaleTimeString([], {timeZone:C.tz,hour:'2-digit',minute:'2-digit',hour12:false});
+function rpTime(){$('rpt').textContent=fmt(SIM.t);const r=$('rps');if(document.activeElement!==r)r.value=SIM.t}
+function rpUI(){const r=$('rps');r.min=SIM.lo;r.max=SIM.hi;r.step=60000;rpTime();$('rpp').innerHTML=SIM.play?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+ $('rpl').textContent=fmt(SIM.lo);$('rph').textContent=fmt(SIM.hi);
+ for(const b of document.querySelectorAll('[data-day]'))b.setAttribute('aria-pressed',+b.dataset.day===SIM.day);for(const b of document.querySelectorAll('[data-sp]'))b.setAttribute('aria-pressed',+b.dataset.sp===SIM.sp)}
 
 // ---------- panel ----------
 const ROWS=[['clouds','Clouds','Live Meteosat with shadows, every 10 minutes'],['rain','Rain',C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable'],['ltng','Thunderstorms','Lightning of the last 15 minutes, about 10 minutes behind'],['gliders','Gliders','Live from OGN'],['tracks','Tracks','Last 10 minutes behind each glider']];
@@ -184,6 +234,10 @@ function rowsRender(){$('rows').innerHTML=ROWS.map(([k,t,d])=>{const dis=k==='cl
  for(const b of document.querySelectorAll('#rows .tg'))b.onclick=()=>{const k=b.dataset.k;LY[k]=!LY[k];sv('ly',LY);rowsRender();apply(k)}}
 function apply(k){if(k==='clouds')satSync();else if(k==='rain')rainSync();else if(k==='ltng'){LTT='-';ltngSync()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');map.setLayoutProperty('trk','visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
 $('blay').onclick=()=>{const o=$('lp').hidden;$('lp').hidden=!o;$('blay').setAttribute('aria-expanded',o);if(o)rowsRender()};$('lpx').onclick=()=>{$('lp').hidden=true;$('blay').setAttribute('aria-expanded',false)};
+$('brp').onclick=()=>simOn(!SIM.on);$('rpx').onclick=()=>simOn(false);$('rpp').onclick=()=>simPlay(!SIM.play);
+for(const b of document.querySelectorAll('[data-day]'))b.onclick=()=>{SIM.day=+b.dataset.day;SIM.t=0;simPlay(false);simLoad()};
+for(const b of document.querySelectorAll('[data-sp]'))b.onclick=()=>{SIM.sp=+b.dataset.sp;sv('sp',SIM.sp);rpUI()};
+$('rps').oninput=e=>{SIM.t=+e.target.value;simTick(true)};
 $('bhome').onclick=()=>map.flyTo({center:[C.home[1],C.home[0]],zoom:C.z,bearing:0});
 
 // ---------- start ----------
@@ -202,7 +256,7 @@ map.on('load',()=>{READY=true;
  map.on('mouseenter','gl',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','gl',()=>map.getCanvas().style.cursor='');
  viewApply();rowsRender();satInfo();rainSync();ltngSync();liveFetch();
  setInterval(()=>{if(!document.hidden)liveFetch()},5000);setInterval(()=>{if(!document.hidden)satInfo()},120e3);setInterval(()=>{if(!document.hidden){ltngSync();if(LY.rain)rainSync()}},300e3);
- setInterval(()=>{if(SEL&&!$('card').hidden&&LD.get(SEL))card(SEL)},10e3);
+ setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo()},400)})});
 // ?debug=1: frames per second while the map moves
 if(Q.get('debug')==='1'){const d=document.createElement('div');d.id='fps';document.body.appendChild(d);let n=0,t=performance.now();(function f(){n++;const now=performance.now();if(now-t>1000){d.textContent=`${Math.round(n*1000/(now-t))} fps · z ${map.getZoom().toFixed(2)}`;n=0;t=now}requestAnimationFrame(f)})()}
