@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glidar WebGL test</title>
+<meta name="theme-color" content="#13242e">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<script src="lib/maplibre-gl.js"></script>
+<style>
+/* Glidar on a WebGL map engine (MapLibre): a test of smooth zooming. Milestone 1: map views, live gliders, clouds, rain, thunderstorms. */
+:root{--land:#fbfbf2;--ink:#13242e;--mute:#5d6d74;--line:#d9dccb;--acc:#0b7285}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--ink);font:15px/1.45 Overpass,system-ui,sans-serif}
+#map{position:fixed;inset:0}
+.btn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--land);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;padding:0}
+.btn svg{width:22px;height:22px}
+.btn[aria-expanded=true]{background:var(--ink);color:var(--land)}
+#tl{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;gap:8px;align-items:center;z-index:5}
+.pill{background:var(--land);border:1px solid var(--line);border-radius:14px;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;font:800 14px Overpass,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.pill small{font:600 12px Overpass,sans-serif;color:var(--mute)}
+.pill .ld{width:8px;height:8px;border-radius:50%;background:#2b8a3e}.pill .ld.err{background:#c92a2a}
+#tr{position:fixed;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
+.panel{position:fixed;z-index:10;background:var(--land);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:10px 12px}
+#lp{right:66px;bottom:calc(14px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 80px));max-height:calc(100dvh - 40px);overflow:auto}
+.panel h2{font:800 17px Overpass,sans-serif;margin:2px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.panel h2 button{border:0;background:none;color:var(--acc);font:700 14px Overpass,sans-serif;cursor:pointer;min-height:36px}
+.sec{font:700 11.5px Overpass,sans-serif;letter-spacing:.04em;color:var(--mute);text-transform:uppercase;margin:10px 0 6px}
+.views{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.views button{border:1px solid var(--line);background:none;border-radius:10px;min-height:40px;font:700 12.5px Overpass,sans-serif;color:var(--ink);cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.tg{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#c9d0d3;position:relative;cursor:pointer;padding:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg[aria-pressed=true]{background:var(--acc)}.tg[aria-pressed=true]::after{left:21px}
+#card{left:10px;bottom:calc(14px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 80px))}
+#card .hd{display:flex;align-items:center;gap:8px}#card .hd b{font:800 18px Overpass,sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
+#card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#eef2ec;border-radius:9px;padding:4px 8px}
+.tiles b{display:block;font:800 17px Overpass,sans-serif}.tiles span{font-size:11px;color:var(--mute)}
+#baro{width:100%;height:110px;display:block;margin-top:8px}
+#note{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:6;background:#13242e;color:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap}
+#fps{position:fixed;left:10px;top:calc(64px + env(safe-area-inset-top));z-index:6;background:rgba(19,36,46,.85);color:#fff;border-radius:8px;padding:4px 8px;font:12px ui-monospace,monospace;white-space:pre}
+.maplibregl-ctrl-attrib{font-size:10px}
+@media(max-width:600px){#card{width:calc(100vw - 76px)}.tiles b{font-size:15px}}
+</style></head>
+<body>
+<div id="map"></div>
+<div id="tl"><a class="btn" href="../" title="Back to Glidar" aria-label="Back to Glidar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+ <div class="pill"><span class="ld" id="ld"></span><span id="site">Glidar</span><small>WebGL test</small></div></div>
+<div id="tr">
+ <button class="btn" id="bhome" aria-label="Back to the site" title="Back to the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+ <button class="btn" id="blay" aria-label="Map and layers" aria-expanded="false" title="Map and layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+</div>
+<div class="panel" id="lp" hidden>
+ <h2>Map and layers <button id="lpx">Done</button></h2>
+ <div class="sec">View</div>
+ <div class="views" id="views"></div>
+ <div class="sec">Layers</div>
+ <div id="rows"></div>
+ <p class="row" style="border:0;min-height:0;margin:10px 0 0"><small>A test of Glidar on a WebGL map engine. Only the map views, live gliders and the live weather so far; the rest follows step by step.</small></p>
+</div>
+<div class="panel" id="card" hidden></div>
+<div id="note" hidden></div>
+<script>
+'use strict';
+const SRV='https://tracks.glidar.org';
+const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek'},
+ benelux:{name:'Benelux',home:[51.4,4.9],z:7.4,bg:'#dfe6cf',rain:'radar',tz:'Europe/Brussels'}};
+const Q=new URLSearchParams(location.search);
+let SITE=Q.get('site')||(()=>{try{return localStorage.getItem('site')}catch(e){return null}})()||'veronica';if(!SITES[SITE])SITE='veronica';
+const C=SITES[SITE];document.getElementById('site').textContent=C.name;
+const $=id=>document.getElementById(id);
+const st=(k,d)=>{try{const v=localStorage.getItem('gl_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('gl_'+k,JSON.stringify(v))}catch(e){}};
+let VIEW=st('view','relief');const LY=Object.assign({clouds:true,rain:false,ltng:true,gliders:true,tracks:true},st('ly',{}));
+function note(t,ms){const n=$('note');n.textContent=t;n.hidden=!t;clearTimeout(note.t);if(t&&ms)note.t=setTimeout(()=>n.hidden=true,ms)}
+
+// ---------- the map ----------
+const map=new maplibregl.Map({container:'map',center:[C.home[1],C.home[0]],zoom:C.z,maxZoom:15,minZoom:3,dragRotate:true,pitchWithRotate:false,attributionControl:{compact:true},
+ style:{version:8,glyphs:location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+'fonts/{fontstack}/{range}.pbf',
+  sources:{
+   dem:{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:12,encoding:'terrarium',attribution:'Elevation <a href="https://mapterhorn.com">Mapterhorn</a>'},
+   photo:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:15,attribution:'Sentinel-2 cloudless 2023 by <a href="https://s2maps.eu">EOX</a> (Copernicus Sentinel data)'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':C.bg}},
+   {id:'photo',type:'raster',source:'photo',layout:{visibility:'none'}},
+   {id:'shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.55,'hillshade-shadow-color':'#5a4630','hillshade-highlight-color':'#fffaf0','hillshade-illumination-direction':315}}]}});
+map.touchZoomRotate.disableRotation();
+window.map=map;
+
+// views: Relief (shaded elevation), Hi-res photo (EOX, cloud-free), Satellite (today's Meteosat picture), Plain
+const VIEWS=[['relief','Relief'],['photo','Hi-res photo'],['sat','Satellite'],['plain','Plain']];
+function viewApply(){if(!READY)return;map.setLayoutProperty('photo','visibility',VIEW==='photo'?'visible':'none');
+ map.setLayoutProperty('shade','visibility',VIEW==='relief'||VIEW==='plain'&&false?'visible':'none');
+ map.setPaintProperty('bg','background-color',VIEW==='plain'?'#e7e3d6':C.bg);satSync();
+ for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.dataset.v===VIEW)}
+$('views').innerHTML=VIEWS.map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('');
+for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{VIEW=b.dataset.v;sv('view',VIEW);viewApply();rowsRender()};
+
+// ---------- Meteosat from the Glidar server: clouds (with shadows) or the whole picture, as web map tiles ----------
+// a new picture every 10 minutes: the new tiles load in a second layer under the old one, which goes when they are in
+let CT=null,SATN=0,SATOK=false;
+async function satInfo(){const c=map.getCenter();try{const r=await fetch(`${SRV}/api/sat/info?la=${c.lat.toFixed(3)}&lo=${c.lng.toFixed(3)}`,{cache:'no-store'});const j=r.ok?await r.json():null;
+ SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SATOK&&j.t!==CT){CT=j.t;satSync()}}catch(e){SATOK=false}}
+function satWant(){return SATOK&&CT&&(VIEW==='sat'||LY.clouds)?(VIEW==='sat'?'photo':'clouds'):null}
+function satSync(){if(!READY)return;const mode=satWant(),key=mode?mode+'|'+CT:null,have=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));
+ if(have.some(l=>l.metadata&&l.metadata.k===key)){for(const l of have)if(l.metadata.k!==key)drop(l.id);return}
+ if(!key){for(const l of have)drop(l.id);return}
+ const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:11,attribution:'Meteosat-12 © EUMETSAT, via Glidar'});
+ const before=have.length?have[0].id:firstOver();
+ map.addLayer({id,type:'raster',source:id,metadata:{k:key},paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},before);
+ if(!have.length)return;const t0=Date.now(),chk=()=>{if(!map.getSource(id))return;if(map.isSourceLoaded(id)||Date.now()-t0>8000){for(const l of have)drop(l.id)}else setTimeout(chk,250)};setTimeout(chk,300)}
+function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))map.removeSource(id)}
+// layers that sit above the background pictures: weather, then tracks and gliders
+const firstOver=()=>['rain_a','ltng_0','ltng_1','ltng_2','day','trk','gl'].find(id=>map.getLayer(id));
+
+// ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
+let RAINT=null;
+async function rainSync(){if(!READY)return;drop('rain_a');if(!LY.rain)return;let tiles,attr,mz=10;
+ if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),f=j.radar.past[j.radar.past.length-1];RAINT=f.time*1000;tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
+ else{tiles=['https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true'];attr='Rain estimate © EUMETSAT H SAF';mz=9}
+ if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles,tileSize:512,maxzoom:mz,attribution:attr});
+ map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},['ltng_0','day','trk','gl'].find(id=>map.getLayer(id)))}
+
+// ---------- thunderstorms: Meteosat lightning (flash area), the last three 5-minute pictures, about 10 minutes behind ----------
+let LTT='';
+function ltngSync(){if(!READY)return;const t=Math.floor((Date.now()-12*60e3)/300e3)*300e3,key=LY.ltng?String(t):'';if(key===LTT)return;LTT=key;
+ for(let k=0;k<3;k++){drop('ltng_'+k);if(!LY.ltng)continue;const tm=new Date(t-k*300e3).toISOString();
+  map.addSource('ltng_'+k,{type:'raster',tiles:[`https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows?service=WMS&version=1.3.0&request=GetMap&layers=li_afa&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true&time=${tm}`],tileSize:512,maxzoom:8,attribution:k?'':'Lightning © EUMETSAT'});
+  map.addLayer({id:'ltng_'+k,type:'raster',source:'ltng_'+k,paint:{'raster-opacity':.4,'raster-fade-duration':0,'raster-resampling':'linear'}},['day','trk','gl'].find(id=>map.getLayer(id)))}}
+
+// ---------- live gliders from OGN ----------
+const GLD='M-1,-2.6L-12.5,-1.6L-12.6,-.9L-1,-.3ZM1,-2.6L12.5,-1.6L12.6,-.9L1,-.3ZM0,-8C1.3,-7.6 1.4,-4 1.1,-2L.45,7.5L-.45,7.5L-1.1,-2C-1.4,-4 -1.3,-7.6 0,-8ZM-3.6,6.6H3.6V7.6H-3.6Z';
+const PLN='M-1.2,-7C-1.2,-8.2 1.2,-8.2 1.2,-7L1.2,-2.2L9,0.6L9,2L1.2,.8L.8,5.6L3.4,7L3.4,8L0,7.4L-3.4,8L-3.4,7L-.8,5.6L-1.2,.8L-9,2L-9,.6L-1.2,-2.2Z';
+function icon(path,fill,r){const s=64,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');g.translate(s/2,s/2);g.scale(2.3*r,2.3*r);const p=new Path2D(path);
+ g.lineJoin='round';g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.6;g.stroke(p);g.fillStyle=fill;g.fill(p);return g.getImageData(0,0,s,s)}
+const DDB={m:null};fetch('../ddb.json').then(r=>r.json()).then(j=>{DDB.m=j.m;DDB.d=j.d}).catch(()=>{});
+const LD=new Map(),LH={};let SEL=null,LFAIL=0;
+function nm(o){return o.cn||o.reg||o.id}
+async function liveFetch(){if(!LY.gliders)return;const b=map.getBounds(),la0=b.getSouth(),la1=b.getNorth(),lo0=b.getWest(),lo1=b.getEast(),pa=(la1-la0)*.15,po=(lo1-lo0)*.15;
+ const url=`https://live.glidernet.org/lxml.php?a=0&b=${(la1+pa).toFixed(4)}&c=${(la0-pa).toFixed(4)}&d=${(lo1+po).toFixed(4)}&e=${(lo0-po).toFixed(4)}&z=9`;
+ try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw 0;const doc=new DOMParser().parseFromString(await r.text(),'text/xml'),now=Date.now(),seen=new Set();
+  for(const m of doc.getElementsByTagName('m')){const f=(m.getAttribute('a')||'').split(',');if(f.length<14)continue;
+   const o={la:+f[0],lo:+f[1],cn:f[2],reg:f[3],alt:+f[4],age:+f[6],trk:+f[7],sp:+f[8],vz:+f[9],ty:+f[10]};o.id=(f[12]&&f[12]!=='0')?f[12]:f[13];o.dev=(f[12]&&f[12]!=='0')?f[12].toUpperCase():'';
+   if(!(o.age<=900)||o.sp>350||o.alt>9000||isNaN(o.la))continue;o.t=now-o.age*1000;seen.add(o.id);LD.set(o.id,o);
+   if(o.sp>=30){const h=LH[o.id]||(LH[o.id]=[]),l=h[h.length-1];if(!l||o.t-l[0]>1500){h.push([o.t,o.la,o.lo,o.alt]);while(h.length&&h[0][0]<now-11*60e3)h.shift()}}}
+  for(const [id,o] of LD)if(now-o.t>15*60e3)LD.delete(id);
+  LFAIL=0;$('ld').classList.remove('err');glDraw();srvTracks()}catch(e){if(++LFAIL>2)$('ld').classList.add('err')}}
+// the last 10 minutes of track for gliders seen for the first time, from the Glidar server
+const SFROM=new Set();
+async function srvTracks(){const need=[...LD.values()].filter(o=>o.dev&&o.ty===1&&!SFROM.has(o.dev)).map(o=>o.dev).slice(0,60);if(!need.length)return;for(const d of need)SFROM.add(d);
+ try{const j=await(await fetch(`${SRV}/api/tracks?ids=${need.join(',')}&from=${Date.now()-11*60e3}&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();
+  for(const [dev,rec] of Object.entries(j.ac||{})){const o=[...LD.values()].find(x=>x.dev===dev);if(!o)continue;const h=LH[o.id]||[],m=[...rec.p.map(p=>[p[0],p[1],p[2],p[3]]),...h].sort((a,b)=>a[0]-b[0]),v=[];
+   for(const p of m){const l=v[v.length-1];if(!l||p[0]-l[0]>=1500){if(l&&Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/((p[0]-l[0])/3.6e6)>350)continue;v.push(p)}}LH[o.id]=v}glDraw()}catch(e){}}
+function glDraw(){const src=map.getSource('gl');if(!src)return;const now=Date.now(),F=[],T=[];
+ for(const o of LD.values()){const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:o.id,ic:o.id===SEL?'g_sel':o.ty===1?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?'  '+Math.round(o.alt)+' m':''),s:o.id===SEL?1:0}});
+  const h=LH[o.id];if(LY.tracks&&h&&h.length>1&&o.ty===1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:[...h.map(p=>[p[2],p[1]]),[o.lo,o.la]]},properties:{s:o.id===SEL?1:0}})}
+ src.setData({type:'FeatureCollection',features:F});map.getSource('trk').setData({type:'FeatureCollection',features:T})}
+
+// ---------- glider card ----------
+let DAY=null;
+async function card(id){SEL=id;glDraw();const o=LD.get(id),c=$('card');if(!o){c.hidden=true;return}c.hidden=false;
+ const mdl=o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'';
+ const age=Math.round((Date.now()-o.t)/1000);
+ c.innerHTML=`<div class="hd"><b>${esc(o.cn||o.reg||o.id)}</b><button id="cx" aria-label="Close">×</button></div><div class="sub">${esc([o.reg&&o.reg!==o.cn?o.reg:'',mdl].filter(Boolean).join(' · '))} · ${age<60?age+' s':Math.round(age/60)+' min'} ago</div>
+  <div class="tiles"><div><b>${Math.round(o.alt).toLocaleString()} m</b><span>height</span></div><div><b>${o.vz>0?'+':''}${o.vz.toFixed(1)}</b><span>m/s</span></div><div><b>${Math.round(o.sp)}</b><span>km/h</span></div><div><b>${Math.round(o.trk)}°</b><span>track</span></div></div><canvas id="baro"></canvas>`;
+ $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();glDraw()};baro(null);
+ if(o.dev){try{const j=await(await fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}&step=10`,{cache:'no-store'})).json(),r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;baro(r.p);dayShow(r.p)}}catch(e){}}}
+// midnight at the site (its own time zone), in ms
+function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function baro(p){const cv=$('baro');if(!cv)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=110;cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#f3f6f4';g.fillRect(0,0,W,H);
+ if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(p?'No track today':'Loading today’s track…',8,20);return}
+ const t0=p[0][0],t1=p[p.length-1][0],a1=Math.max(...p.map(q=>q[3]))*1.08,a0=Math.min(...p.map(q=>q[3]))*.9,X=t=>(t-t0)/(t1-t0||1)*W,Y=a=>H-(a-a0)/(a1-a0||1)*H;
+ g.beginPath();g.moveTo(X(p[0][0]),H);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(t1),H);g.fillStyle='rgba(11,114,133,.15)';g.fill();
+ g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[3])):g.moveTo(X(q[0]),Y(q[3])));g.strokeStyle='#0b7285';g.lineWidth=1.5;g.stroke();
+ g.fillStyle='#5d6d74';g.font='11px Overpass';const f=t=>new Date(t).toLocaleTimeString([], {timeZone:C.tz,hour:'2-digit',minute:'2-digit',hour12:false});g.fillText(f(t0),4,H-4);g.textAlign='right';g.fillText(f(t1),W-4,H-4);g.fillText('max '+Math.round(Math.max(...p.map(q=>q[3])))+' m',W-4,12)}
+function dayShow(p){const s=map.getSource('day');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:p.map(q=>[q[2],q[1]])},properties:{}})}
+function dayDrop(){DAY=null;const s=map.getSource('day');if(s)s.setData({type:'FeatureCollection',features:[]})}
+
+// ---------- panel ----------
+const ROWS=[['clouds','Clouds','Live Meteosat with shadows, every 10 minutes'],['rain','Rain',C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable'],['ltng','Thunderstorms','Lightning of the last 15 minutes, about 10 minutes behind'],['gliders','Gliders','Live from OGN'],['tracks','Tracks','Last 10 minutes behind each glider']];
+function rowsRender(){$('rows').innerHTML=ROWS.map(([k,t,d])=>{const dis=k==='clouds'&&VIEW==='sat';return `<div class="row"><span>${t}<small>${dis?'Already in the satellite picture':d}</small></span><button class="tg" data-k="${k}" aria-pressed="${!!LY[k]&&!dis}"${dis?' disabled':''} aria-label="${t}"></button></div>`}).join('');
+ for(const b of document.querySelectorAll('#rows .tg'))b.onclick=()=>{const k=b.dataset.k;LY[k]=!LY[k];sv('ly',LY);rowsRender();apply(k)}}
+function apply(k){if(k==='clouds')satSync();else if(k==='rain')rainSync();else if(k==='ltng'){LTT='-';ltngSync()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');map.setLayoutProperty('trk','visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
+$('blay').onclick=()=>{const o=$('lp').hidden;$('lp').hidden=!o;$('blay').setAttribute('aria-expanded',o);if(o)rowsRender()};$('lpx').onclick=()=>{$('lp').hidden=true;$('blay').setAttribute('aria-expanded',false)};
+$('bhome').onclick=()=>map.flyTo({center:[C.home[1],C.home[0]],zoom:C.z,bearing:0});
+
+// ---------- start ----------
+let READY=false;
+map.on('load',()=>{READY=true;
+ const I=[['g',GLD,'#1d3fa6',1],['g_old',GLD,'#8792a0',1],['g_sel',GLD,'#d6127e',1.15],['p',PLN,'#2f3b45',.9],['p_old',PLN,'#9aa3ab',.9]];for(const [n,p,c,r] of I)map.addImage(n,icon(p,c,r),{pixelRatio:1.4});
+ map.addSource('day',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'day',type:'line',source:'day',paint:{'line-color':'#d6127e','line-width':2.2,'line-opacity':.85},layout:{'line-join':'round','line-cap':'round'}});
+ map.addSource('trk',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['case',['==',['get','s'],1],'#d6127e','#1d3fa6'],'line-width':['case',['==',['get','s'],1],2.6,1.6],'line-opacity':.75},layout:{'line-join':'round','line-cap':'round'}});
+ map.addSource('gl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],6,.75,11,1.05],
+   'text-field':['get','l'],'text-font':['NotoSansBold'],'text-size':12,'text-offset':[1.1,-.9],'text-anchor':'left','text-allow-overlap':false,'text-optional':true,'symbol-sort-key':['get','s']},
+  paint:{'text-color':'#13242e','text-halo-color':'#ffffff','text-halo-width':1.6}});
+ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties.id)});
+ map.on('mouseenter','gl',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','gl',()=>map.getCanvas().style.cursor='');
+ viewApply();rowsRender();satInfo();rainSync();ltngSync();liveFetch();
+ setInterval(()=>{if(!document.hidden)liveFetch()},5000);setInterval(()=>{if(!document.hidden)satInfo()},120e3);setInterval(()=>{if(!document.hidden){ltngSync();if(LY.rain)rainSync()}},300e3);
+ setInterval(()=>{if(SEL&&!$('card').hidden&&LD.get(SEL))card(SEL)},10e3);
+ let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo()},400)})});
+// ?debug=1: frames per second while the map moves
+if(Q.get('debug')==='1'){const d=document.createElement('div');d.id='fps';document.body.appendChild(d);let n=0,t=performance.now();(function f(){n++;const now=performance.now();if(now-t>1000){d.textContent=`${Math.round(n*1000/(now-t))} fps · z ${map.getZoom().toFixed(2)}`;n=0;t=now}requestAnimationFrame(f)})()}
+</script>
+</body></html>
