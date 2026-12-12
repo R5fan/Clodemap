@@ -744,6 +744,16 @@ function gpsUI(){$('bgps').setAttribute('aria-pressed',GW!=null);$('bgps').class
 $('bgps').onclick=()=>{if(GW==null)gpsSet(true);else if(!FOL&&ME){FOL=true;map.easeTo({center:[ME.lo,ME.la],duration:500});gpsUI()}else gpsSet(false)};
 map.on('dragstart',()=>{if(FOL){FOL=false;gpsUI()}});
 
+// ---------- glider links: ?g=DTS (competition sign, registration or FLARM ID) opens the map on that glider, selected ----------
+(function(){let g='';try{g=(Q.get('g')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'')}catch(e){}if(!g)return;const N=x=>(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');let wide=0;const t0=Date.now();
+ const tm=setInterval(()=>{if(Date.now()-t0>60e3){clearInterval(tm);note(g+' is not in view right now.',5000,'i');return}if(!READY)return;
+  const L=[...LD.values()],o=L.find(x=>N(x.cn)===g)||L.find(x=>N(x.reg)===g)||L.find(x=>x.dev===g);
+  // not in view: look for it once in a wide area around the site and move the map there; the next update then finds it
+  if(!o){if(!wide&&Date.now()-t0>2500){wide=1;const[la,lo]=C.home;fetch(`https://live.glidernet.org/lxml.php?a=0&b=${(la+4).toFixed(4)}&c=${(la-4).toFixed(4)}&d=${(lo+5).toFixed(4)}&e=${(lo-5).toFixed(4)}&z=9`,{cache:'no-store'}).then(r=>r.text()).then(x=>{
+    for(const m of new DOMParser().parseFromString(x,'text/xml').getElementsByTagName('m')){const f=(m.getAttribute('a')||'').split(',');if(f.length<14||!(N(f[2])===g||N(f[3])===g||N(f[12])===g))continue;map.jumpTo({center:[+f[1],+f[0]],zoom:Math.max(map.getZoom(),10)});liveFetch();break}}).catch(()=>{})}return}
+  clearInterval(tm);if(SIM.on)return;map.jumpTo({center:[o.lo,o.la],zoom:Math.max(map.getZoom(),10)});card(o.id)},500)})();
+function gLink(o){const k=o.cn&&!o.cn.startsWith('_')?o.cn:o.reg||o.dev||o.id,u=new URL(location.href);u.search='';u.searchParams.set('site',SITE);u.searchParams.set('g',k);return u.toString()}
+
 // ---------- glider card ----------
 let DAY=null,DAYID=null,CXP=st('cxp',false);const FAV=new Set(st('fav',[]));
 // where a track point came from (5th value; none = FLARM/OGN): stretches filled by something else get their own colour
@@ -770,7 +780,8 @@ async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card
   ${o&&o.via?`<p>${{ads:'Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.',ph:'Position from the pilot\'s phone (Traccar Client): OGN has nothing newer.',ir:`Position from ${esc(o.irm||'inReach')}, which sends about every 10 minutes.`}[o.via]}</p>`:''}
   ${hasW?`<p>Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), turnpoints, finish (red). Based on today's track from your track server.</p>`:''}
   ${srcs.size?`<p class="bleg"><span><i style="border-top:2px solid #0b7285"></i>FLARM / OGN</span>${[...srcs].map(k=>`<span><i style="border-top:2px dashed ${BSRC[k][1]}"></i>${BSRC[k][2]}</span>`).join('')}</p>`:''}
-  <p>${H&&H.length>1?`Track today (track server): ${dur}, ${H.length} points`:'No track yet today'}${o&&o.dev?` · <a href="${SRV}/api/igc/${o.dev}?from=${SIM.on?SIM.mid:siteMid()}&near=${C.home[0]},${C.home[1]}" download="${o.dev}.igc">IGC file</a>`:''}</p></div>`);
+  <p>${H&&H.length>1?`Track today (track server): ${dur}, ${H.length} points`:'No track yet today'}${o&&o.dev?` · <a href="${SRV}/api/igc/${o.dev}?from=${SIM.on?SIM.mid:siteMid()}&near=${C.home[0]},${C.home[1]}" download="${o.dev}.igc">IGC file</a>`:''}${o&&!SIM.on?` · <a href="${esc(gLink(o))}" id="glink">Link to this glider</a>`:''}</p></div>`);
+ {const gl=$('glink');if(gl)gl.onclick=e=>{e.preventDefault();const u=gl.href;(navigator.share&&COARSE?navigator.share({title:'Glidar',url:u}):navigator.clipboard.writeText(u).then(()=>note('Link copied',2500,'i'))).catch(()=>{})}}
  $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();fdShow(null);BHOV=null;bDot(null);glDraw()};
  $('cfav').onclick=()=>{FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);card(id,1)};
  c.querySelector('.cdt').onclick=()=>{CXP=!CXP;sv('cxp',CXP);card(id,1)};
@@ -1211,7 +1222,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261213000955';let TERR=0,LIVET=0;
+const BUILD='20261213001105';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
