@@ -551,3 +551,6 @@ svg#map.tlbg{background:transparent!important}
 
 #dbgo{position:fixed;left:8px;top:64px;z-index:200;max-width:min(560px,calc(100vw - 16px));background:rgba(10,20,26,.82);color:#d9f2e6;border-radius:10px;padding:8px 10px;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;pointer-events:auto}
 #dbgo pre{margin:0;white-space:pre-wrap}#dbgo div{display:flex;gap:6px;margin-top:6px}#dbgo button{font:inherit;border:0;border-radius:6px;padding:3px 8px;background:#2b4651;color:#fff;cursor:pointer}
+
+.u2ntl{margin-top:4px}.u2ntl i{display:block;height:10px;border-radius:3px;background:linear-gradient(90deg,#3b4cc0 0%,#4f8ff0 25%,#3ad6e6 40%,#4cd17a 50%,#b8e04a 62%,#ffe23d 75%,#ff9a1f 90%,#e8461e 100%)}.u2ntl span{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}.u2ntl b{font-weight:600}
+svg#map image.u2nt{opacity:.78}
