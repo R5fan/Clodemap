@@ -448,7 +448,7 @@ function tlUI(){const b=document.querySelector('.simbar');if(!b||b.dataset.u2)re
   for(const x of m.querySelectorAll('button'))x.onclick=e=>{e.stopPropagation();m.remove();pick(x.dataset.v)};setTimeout(()=>addEventListener('click',function cl(){m.remove();removeEventListener('click',cl)}),0)};
  const chipUpd=()=>{$('u2rpd').textContent=T(SIM.day<0?'Yesterday':'Today');$('u2rps').textContent=SIM.speed+'×'};
  $('u2rpd').onclick=e=>{e.stopPropagation();pop(e.currentTarget,[[-1,'Yesterday'],[0,'Today']],SIM.day,v=>{const b_=b.querySelector(`[data-day="${v}"]`);if(b_)b_.click();chipUpd()})};
- $('u2rps').onclick=e=>{e.stopPropagation();pop(e.currentTarget,[[1,'1×'],[10,'10×'],[60,'60×']],SIM.speed,v=>{const b_=b.querySelector(`[data-sp="${v}"]`);if(b_)b_.click();chipUpd()})};
+ $('u2rps').onclick=e=>{e.stopPropagation();pop(e.currentTarget,[[1,'1×'],[10,'10×'],[60,'60×'],[200,'200×']],SIM.speed,v=>{const b_=b.querySelector(`[data-sp="${v}"]`);if(b_)b_.click();chipUpd()})};
  chipUpd();setInterval(chipUpd,1000);b.classList.add('u2rp2');
  new ResizeObserver(()=>{document.documentElement.style.setProperty('--u2tl',(b.offsetHeight||0)+'px');sizeUpd()}).observe(b);
  upd();setInterval(upd,1000);return true}
