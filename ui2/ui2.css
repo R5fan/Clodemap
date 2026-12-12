@@ -506,3 +506,6 @@ body.u2card #lvc{z-index:42!important}
 body.u2card #lvc{overscroll-behavior:contain}
 #lvc .grab{position:sticky!important;top:0;z-index:3;background:var(--land)!important}
 #lvc .lvh{position:sticky;top:20px;z-index:3;background:var(--land);margin:0 -12px;padding:0 12px 4px}
+.gpsinfo .gpsgo,#u2toasts .gpsgo,#u2strip .gpsgo{display:inline-block!important;margin-left:6px;border:0;border-radius:8px;padding:4px 8px;background:#0b7285;color:#fff;font:700 12px Overpass,sans-serif;cursor:pointer;pointer-events:auto}
+#u2toasts .gpsinfo:has(.gpsgo){pointer-events:auto}
+#u2strip .gpsgo{pointer-events:auto}#u2strip:has(.gpsgo){pointer-events:auto}

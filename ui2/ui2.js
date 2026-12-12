@@ -136,6 +136,7 @@ function u2upd(){
  // strip: radio position + airspace, while GPS is on
  const gi=$('gpsinfo'),on=typeof wid!=='undefined'&&wid!==null&&gi&&!gi.hidden&&gi.textContent;
  strip.hidden=!on||SIM;if(on){const parts=gi.textContent.split(' · '),me=myXY();const as=me&&typeof asHere==='function'?asHere(me[0],me[1]):'';
+  const go=gi.querySelector('.gpsgo');if(go){strip.innerHTML=`<span>${esc(parts[0])}</span>`;const b2=go.cloneNode(true);b2.onclick=go.onclick;strip.appendChild(b2)}else
   strip.innerHTML=`<span>${esc(parts[0])}</span>`+(as?`<span class="u2as ${/no-entry/.test(as)?'r':/ATC|RMZ|TMZ/.test(as)?'w':''}">${esc(T(as.charAt(0).toUpperCase()+as.slice(1)))}</span>`:'')}
  if(TAB==='as'&&sh.classList.contains('open')){const hh=pane('as').querySelector('.u2here');if(hh&&(D&&D.ref&&D.ref.as)){const t=asHereHTML();if(hh.innerHTML!==t)hh.innerHTML=t}}
  {const rv=document.getElementById('u2rcr');if(rv)rv.hidden=!(RAIN&&RSRC==='radar')||document.body.classList.contains('u2fm');}
