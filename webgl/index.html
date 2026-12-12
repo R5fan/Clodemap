@@ -62,7 +62,8 @@ body:has(#card:not([hidden])) #safp{display:none}body.sim #safp{bottom:180px}
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#eef2ec;border-radius:9px;padding:4px 8px}
 .tiles b{display:block;font:800 17px Overpass,sans-serif}.tiles span{font-size:11px;color:var(--mute)}
-#baro{width:100%;height:120px;display:block}
+#baro{width:100%;height:120px;display:block}#card.sized{display:flex;flex-direction:column}#card.sized .bw{flex:1 1 auto;min-height:120px;display:flex}#card.sized #baro{position:absolute;inset:0;height:100%}#card.sized>*{flex-shrink:0}#card.sized .bw{flex-shrink:1}
+.bw{touch-action:none;cursor:crosshair}#bcur{position:absolute;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:#13242e;pointer-events:none;z-index:1}.brd{font-size:12.5px;color:var(--mute);min-height:18px;margin-top:6px}.brd b{color:var(--ink)}
 #rp{left:10px;right:66px;bottom:calc(44px + env(safe-area-inset-bottom));max-width:760px;padding:8px 12px 6px}
 .rph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rph b{font:800 22px Overpass,sans-serif;min-width:62px}
 .rpb{width:44px;height:44px;border-radius:12px;border:0;background:var(--ink);color:var(--land);display:grid;place-items:center;cursor:pointer}.rpb svg{width:22px;height:22px}
@@ -479,7 +480,7 @@ setInterval(()=>{if(!SAF||document.hidden)return;if(SIM.on){if(SAFK!=='r'+SIM.mi
 let DAY=null,DAYID=null,CXP=st('cxp',false);const FAV=new Set(st('fav',[]));
 // where a track point came from (5th value; none = FLARM/OGN): stretches filled by something else get their own colour
 const BSRC={1:['ADS-B','#ba7517','Transponder (ADS-B), height corrected'],2:['Traccar','#7f77dd','Traccar (pilot\'s phone)'],3:['inReach','#c2255c','Garmin inReach / SPOT']};
-async function card(id,refresh){SEL=id;if(!refresh){$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;
+async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;
  const g=SIM.on?SIM.by[id]:null,mdl=(o&&o.m)||(g&&g.m)||(o&&o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
  if(SIM.on){if(DAYID!==id){DAYID=id;DAY=g?g.p:null;if(DAY)dayShow(DAY)}}
  else if(!refresh||DAYID!==id){DAYID=id;DAY=null;if(o&&o.dev){fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}&step=10`,{cache:'no-store'}).then(r=>r.json()).then(j=>{const r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;dayShow(DAY);card(id,1)}}).catch(()=>{})}}
@@ -496,13 +497,13 @@ async function card(id,refresh){SEL=id;if(!refresh){$('card').dataset.k='';LTSEL
  const srcs=new Set();for(const q of H||[])if(q[4]&&BSRC[q[4]])srcs.add(q[4]);
  c.innerHTML=`<div class="hd"><b>${esc(o?(o.cn||o.reg||o.id):(g.cn||g.reg||id))}${mdl?` <small class="mdl">${esc(mdl)}</small>`:''}</b><button id="cfav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button id="cx" aria-label="Close">×</button></div>
   ${o&&o.reg&&o.reg!==o.cn?`<div class="sub">${esc(o.reg)}</div>`:''}<div class="tiles">${T.slice(0,4).join('')}</div>${sub?`<div class="sub">${sub}</div>`:''}
-  <div class="bw"><canvas id="baro"></canvas><div id="blab"></div></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div>
+  <div class="brd" id="brd"></div><div class="bw"><i id="bcur" hidden></i><canvas id="baro"></canvas><div id="blab"></div></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div>
   <button class="cdt" aria-expanded="${CXP}">${CXP?'Less ▴':'Details ▾'}</button><div class="cmore"${CXP?'':' hidden'}>
   ${o&&o.via?`<p>${{ads:'Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.',ph:'Position from the pilot\'s phone (Traccar Client): OGN has nothing newer.',ir:`Position from ${esc(o.irm||'inReach')}, which sends about every 10 minutes.`}[o.via]}</p>`:''}
   ${hasW?`<p>Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), turnpoints, finish (red). Based on today's track from your track server.</p>`:''}
   ${srcs.size?`<p class="bleg"><span><i style="border-top:2px solid #0b7285"></i>FLARM / OGN</span>${[...srcs].map(k=>`<span><i style="border-top:2px dashed ${BSRC[k][1]}"></i>${BSRC[k][2]}</span>`).join('')}</p>`:''}
   <p>${H&&H.length>1?`Track today (track server): ${dur}, ${H.length} points`:'No track yet today'}${o&&o.dev?` · <a href="${SRV}/api/igc/${o.dev}?from=${SIM.on?SIM.mid:siteMid()}&near=${C.home[0]},${C.home[1]}" download="${o.dev}.igc">IGC file</a>`:''}</p></div>`;
- $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();fdShow(null);glDraw()};
+ $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();fdShow(null);BHOV=null;bDot(null);glDraw()};
  $('cfav').onclick=()=>{FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);card(id,1)};
  c.querySelector('.cdt').onclick=()=>{CXP=!CXP;sv('cxp',CXP);card(id,1)};
  if(o&&o.dev)origin();
@@ -544,10 +545,25 @@ async function elev(la,lo){const n=1024,fx=(lo+180)/360*n,r=la*Math.PI/180,fy=(1
 const GRD={};function grdGet(id,h){const g=GRD[id],last=h[h.length-1][0];if(g&&(g.busy||g.fail>Date.now()-6e5||(g.t1>=last-6e5&&g.t0<=h[0][0]+6e4)))return;GRD[id]=Object.assign(g||{},{busy:true});
  const n=Math.min(150,h.length),pts=[];for(let k=0;k<n;k++)pts.push(h[Math.round(k*(h.length-1)/(n-1||1))]);
  Promise.all(pts.map(p=>elev(p[1],p[2]))).then(e=>{const G=pts.map((p,k)=>[p[0],e[k]]).filter(x=>x[1]!=null);if(!G.length)throw 0;GRD[id]={t0:pts[0][0],t1:pts[pts.length-1][0],g:G};if(SEL===id)card(id,1)}).catch(()=>{GRD[id]={fail:Date.now(),g:g&&g.g}})}
-function baro(p,cx,id){const cv=$('baro');if(!cv)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=120;cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
+// pointing at the barogram (mouse over it, or a finger dragged along it) shows that moment: time, height, height above
+// the ground, and a dot on the map where the glider was. Live and in replay.
+let BARO=null,BHOV=null;const BDEF='Point at the graph to see where the glider was then';
+const gAt=(G,t)=>{if(!G||!G.length)return null;if(t<=G[0][0])return G[0][1];for(let k=1;k<G.length;k++)if(t<=G[k][0]){const a=G[k-1],b=G[k],f=(t-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*f}return G[G.length-1][1]};
+function bDot(q){const s_=map.getSource('bdot');if(s_)s_.setData({type:'FeatureCollection',features:q?[{type:'Feature',geometry:{type:'Point',coordinates:[q[2],q[1]]},properties:{}}]:[]})}
+function bShow(t){const b=BARO,cur=$('bcur'),rd=$('brd');if(!b||!cur||!rd)return;if(t==null||!b.p||b.p.length<2){cur.hidden=true;rd.textContent=b&&b.p&&b.p.length>1?BDEF:'';bDot(null);return}
+ const p=b.p;t=Math.max(p[0][0],Math.min(p[p.length-1][0],t));let lo=0,hi=p.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(p[m][0]<t)lo=m;else hi=m}const q=Math.abs(p[lo][0]-t)<Math.abs(p[hi][0]-t)?p[lo]:p[hi],gr=gAt(GRD[b.id]&&GRD[b.id].g,q[0]);
+ cur.hidden=false;cur.style.left=((q[0]-b.t0)/(b.t1-b.t0)*100).toFixed(2)+'%';rd.innerHTML=`<b>${fmt(q[0])}</b> · ${Math.round(q[3]).toLocaleString()} m${gr!=null?` · ${Math.round(q[3]-gr).toLocaleString()} m above ground`:''}${q[4]&&BSRC[q[4]]?' · '+BSRC[q[4]][0]:''}`;bDot(q)}
+function bWire(){const w=document.querySelector('#card .bw');if(!w||w.dataset.w)return;w.dataset.w=1;const at=e=>{const r=w.getBoundingClientRect(),b=BARO;if(!b)return null;return b.t0+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(b.t1-b.t0)};
+ w.addEventListener('pointerdown',e=>{w.setPointerCapture(e.pointerId);clearTimeout(bWire.t);BHOV=at(e);bShow(BHOV)});
+ w.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons){BHOV=at(e);bShow(BHOV)}});
+ w.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')bWire.t=setTimeout(()=>{BHOV=null;bShow(null)},1500)});
+ w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){BHOV=null;bShow(null)}})}
+// a card resized on a big screen: the barogram takes the new width, and any extra height
+new ResizeObserver(()=>{const c=$('card');if(c.hidden||!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
+function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO&&BARO.k,p,id,t0:0,t1:1};bWire();const r=devicePixelRatio||1,W=cv.clientWidth,H=Math.max(120,cv.clientHeight||120);cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(p?'No track today':'Loading today’s track…',8,20);return}
  const full=DAY||p;grdGet(id,full);const G=GRD[id]&&GRD[id].g;
- const t0=full[0][0],t1=Math.max(full[full.length-1][0],t0+1),A=p.map(q=>q[3]),mx=Math.max(...A),mi=A.indexOf(mx),gv=G?G.map(x=>x[1]):[],lo=Math.floor(Math.min(...A,...gv)/1000)*1000,hi=Math.max(lo+1000,Math.ceil((Math.max(...full.map(q=>q[3]))+100)/1000)*1000);
+ const t0=full[0][0],t1=Math.max(full[full.length-1][0],t0+1);BARO.t0=t0;BARO.t1=t1;queueMicrotask(()=>bShow(BHOV));const A=p.map(q=>q[3]),mx=Math.max(...A),mi=A.indexOf(mx),gv=G?G.map(x=>x[1]):[],lo=Math.floor(Math.min(...A,...gv)/1000)*1000,hi=Math.max(lo+1000,Math.ceil((Math.max(...full.map(q=>q[3]))+100)/1000)*1000);
  const X=t=>(t-t0)/(t1-t0)*W,Y=a=>H-(a-lo)/(hi-lo)*H;
  g.strokeStyle='rgba(19,36,46,.15)';g.lineWidth=1;g.fillStyle='#5d6d74';g.font='10px Overpass';for(let v=lo+1000;v<hi;v+=1000){g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.fillText(v/1000+'k',3,Y(v)-2)}
  g.beginPath();g.moveTo(X(p[0][0]),H);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(p[p.length-1][0]),H);g.fillStyle='rgba(11,114,133,.15)';g.fill();
@@ -842,6 +858,7 @@ map.on('load',()=>{READY=true;
  map.addLayer({id:'lth',type:'symbol',source:'lth',layout:{'icon-image':['get','ic'],'icon-size':['interpolate',['linear'],['zoom'],6,.8,11,1.1],'text-field':['get','v'],'text-font':['NotoSansBold'],'text-size':['interpolate',['linear'],['zoom'],6,10,11,12.5],'symbol-sort-key':['get','k'],'icon-padding':1},
   paint:{'icon-opacity':['get','op'],'text-opacity':['get','op'],'text-color':['case',['==',['get','dk'],1],'#3a2a00','#ffffff']}});
  map.on('click','lth',e=>{const f=e.features&&e.features[0];if(f)thCard(f.properties.i)});map.on('mouseenter','lth',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','lth',()=>map.getCanvas().style.cursor='');
+ map.addSource('bdot',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'bdot',type:'circle',source:'bdot',paint:{'circle-radius':7,'circle-color':'#d6336c','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
  map.addSource('gl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],6,.75,11,1.05],
    'text-field':['case',['==',['get','s'],1],'',['get','l']],'text-font':['NotoSansBold'],'text-size':12,'text-offset':[1.1,-.9],'text-anchor':'left','text-allow-overlap':false,'text-optional':true,'symbol-sort-key':['get','s']},
@@ -857,7 +874,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212231223';let TERR=0,LIVET=0;
+const BUILD='20261212231420';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
