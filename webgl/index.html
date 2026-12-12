@@ -92,7 +92,7 @@ let VIEW=st('view','relief');const LY=Object.assign({clouds:true,rain:false,ltng
 function note(t,ms){const n=$('note');n.textContent=t;n.hidden=!t;clearTimeout(note.t);if(t&&ms)note.t=setTimeout(()=>n.hidden=true,ms)}
 
 // ---------- the map ----------
-const map=new maplibregl.Map({container:'map',center:[C.home[1],C.home[0]],zoom:C.z,maxZoom:15,minZoom:3,dragRotate:true,pitchWithRotate:false,attributionControl:{compact:true},
+const map=new maplibregl.Map({container:'map',fadeDuration:0,center:[C.home[1],C.home[0]],zoom:C.z,maxZoom:15,minZoom:3,dragRotate:true,pitchWithRotate:false,attributionControl:{compact:true},
  style:{version:8,glyphs:location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+'fonts/{fontstack}/{range}.pbf',
   sources:{
    dem:{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:12,encoding:'terrarium',attribution:'Elevation <a href="https://mapterhorn.com">Mapterhorn</a>'},
@@ -119,12 +119,14 @@ async function satInfo(){if(SIM.on&&CT)return;const c=map.getCenter();try{const 
  SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SIM.on){simSlots(true);return}if(SATOK&&j.t!==CT){CT=j.t;satSync()}}catch(e){SATOK=false}}
 function satWant(){return SATOK&&CT&&(VIEW==='sat'||LY.clouds)?(VIEW==='sat'?'photo':'clouds'):null}
 function satSync(){if(!READY)return;const mode=satWant(),key=mode?mode+'|'+CT:null,have=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));
- if(have.some(l=>l.metadata&&l.metadata.k===key)){for(const l of have)if(l.metadata.k!==key)drop(l.id);return}
+ {const m=have.find(l=>l.metadata&&l.metadata.k===key);if(m){const top=have[have.length-1];if(m===top){for(const l of have)if(l!==m)drop(l.id)}else{for(const l of have)if(l!==m&&l!==top)drop(l.id)}return}}
  if(!key){for(const l of have)drop(l.id);return}
+ // the picture on screen is the topmost one; ones still loading under it give way to the newest
+ for(const l of have.slice(0,-1))drop(l.id);have.splice(0,have.length-1);
  const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:11,attribution:'Meteosat-12 © EUMETSAT, via Glidar'});
  const before=have.length?have[0].id:firstOver();
  map.addLayer({id,type:'raster',source:id,metadata:{k:key},paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},before);
- if(!have.length)return;const t0=Date.now(),chk=()=>{if(!map.getSource(id))return;if(satFull(id)||Date.now()-t0>15000){for(const l of have)drop(l.id)}else setTimeout(chk,200)};setTimeout(chk,300)}
+ if(!have.length)return;const t0=Date.now(),chk=()=>{if(!map.getSource(id))return;if(satFull(id)||Date.now()-t0>30000){for(const l of have)drop(l.id)}else setTimeout(chk,200)};setTimeout(chk,300)}
 // ready = every tile on screen is there at the right zoom. MapLibre already draws a new layer from coarser tiles while the
 // sharp ones load, and counts the layer as loaded then: swapping at that moment showed blocky clouds for a moment
 function satFull(id){if(!map.isSourceLoaded(id))return false;try{const sc=map.style.sourceCaches[id],z=Math.min(Math.floor(map.getZoom()),11),ids=sc.getRenderableIds();
@@ -220,8 +222,14 @@ function simState(){const t=SIM.t,list=[],tr={};
   tr[g.id]=p.slice(bis(p,t-10*60e3),i)}
  return {now:t,list,trk:id=>tr[id]}}
 // the pictures of that moment: Meteosat every 10 minutes, lightning every 5 (15 at speed), rain every 15
-function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satSync()}ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync()}
-let SIMDRAW=0;function simTick(force){const n=performance.now();if(!force&&n-SIMDRAW<90)return;SIMDRAW=n;glDraw();simSlots();rpTime();if(SEL&&!$('card').hidden)card(SEL,1)}
+function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satSync();satAhead()}ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync()}
+// while playing, the next pictures are asked for ahead (the server makes them if it has not yet; the browser keeps them),
+// so they are in when the replay gets there
+const AHEAD=new Set();function satAhead(){const mode=satWant();if(!SIM.play||!mode)return;const top=map.getStyle().layers.filter(l=>l.id.startsWith('sat_')).pop();if(!top)return;
+ let ids=[];try{const sc=map.style.sourceCaches[top.id];ids=sc.getRenderableIds().map(k=>sc.getTileByID(k).tileID.canonical)}catch(e){return}
+ const n=SIM.sp>=200?6:SIM.sp>=60?3:1;for(let k=1;k<=n;k++){const t=new Date(Math.floor(SIM.t/600e3)*600e3+k*600e3).toISOString(),key=mode+t;if(AHEAD.has(key)||Date.parse(t)>SIM.hi)continue;AHEAD.add(key);
+  for(const c of ids.slice(0,40))fetch(`${SRV}/api/sat/tile?s=merc&mode=${mode}&z=${c.z}&x=${c.x}&y=${c.y}&t=${encodeURIComponent(t)}`).catch(()=>{})}}
+let SIMDRAW=0;function simTick(force){const n=performance.now();if(!force&&n-SIMDRAW<90)return;SIMDRAW=n;glDraw();simSlots();rpTime();if(SEL&&!$('card').hidden&&n-(simTick.c||0)>500){simTick.c=n;card(SEL,1)}}
 let SIMRAF=0,SIMLAST=0;function simLoop(ts){if(!SIM.play){SIMRAF=0;return}const dt=SIMLAST?Math.min(250,ts-SIMLAST):0;SIMLAST=ts;SIM.t+=dt*SIM.sp;if(SIM.t>=SIM.hi){SIM.t=SIM.hi;SIM.play=false;rpUI()}simTick();SIMRAF=requestAnimationFrame(simLoop)}
 function simPlay(v){SIM.play=v;SIMLAST=0;if(v&&!SIMRAF)SIMRAF=requestAnimationFrame(simLoop);rpUI()}
 async function simOn(v){if(v===SIM.on)return;SIM.on=v;document.body.classList.toggle('sim',v);SEL=null;$('card').hidden=true;dayDrop();$('rp').hidden=!v;$('brp').setAttribute('aria-expanded',v);$('mode').textContent=v?'Replay':'WebGL test';
@@ -254,8 +262,10 @@ map.on('load',()=>{READY=true;
  map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['case',['==',['get','s'],1],'#d6127e','#1d3fa6'],'line-width':['case',['==',['get','s'],1],2.6,1.6],'line-opacity':.75},layout:{'line-join':'round','line-cap':'round'}});
  map.addSource('gl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],6,.75,11,1.05],
-   'text-field':['get','l'],'text-font':['NotoSansBold'],'text-size':12,'text-offset':[1.1,-.9],'text-anchor':'left','text-allow-overlap':false,'text-optional':true,'symbol-sort-key':['get','s']},
+   'text-field':['case',['==',['get','s'],1],'',['get','l']],'text-font':['NotoSansBold'],'text-size':12,'text-offset':[1.1,-.9],'text-anchor':'left','text-allow-overlap':false,'text-optional':true,'symbol-sort-key':['get','s']},
   paint:{'text-color':'#13242e','text-halo-color':'#ffffff','text-halo-width':1.6}});
+ // the selected glider's label always shows (its own layer, never hidden by others)
+ map.addLayer({id:'glsel',type:'symbol',source:'gl',filter:['==',['get','s'],1],layout:{'text-field':['get','l'],'text-font':['NotoSansBold'],'text-size':12.5,'text-offset':[1.1,-.9],'text-anchor':'left','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#d6127e','text-halo-color':'#ffffff','text-halo-width':1.8}});
  map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties.id)});
  map.on('mouseenter','gl',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','gl',()=>map.getCanvas().style.cursor='');
  viewApply();rowsRender();satInfo();rainSync();ltngSync();liveFetch();
