@@ -162,6 +162,15 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 <script>
 'use strict';
 const SRV='https://tracks.glidar.org';
+// backup Glidar server: the main server names it in a header on every answer. When the main server fails twice within a
+// minute (or Cloudflare says it is gone), reads go to the backup for 2 minutes, then the main server is tried again.
+let SRVB=(()=>{try{return localStorage.getItem('trkbak:'+SRV)||''}catch(e){return''}})(),SRVDN=0,SRVF1=0,SRVBK=false,SRVBT=0;const SRVF0=window.fetch.bind(window);
+{const f0=SRVF0,ok=(r,bk)=>{try{if(r.ok){const was=SRVBK;SRVBK=bk;if(bk)SRVBT=Date.now();else{SRVDN=0;SRVF1=0;const h=r.headers.get('X-Glidar-Backup')||'';if(/^https:\/\//.test(h)&&h!==SRVB){SRVB=h;try{localStorage.setItem('trkbak:'+SRV,h)}catch(e){}}}
+   if(was!==bk&&typeof msg==='function'){if(bk)msg('w','Glidar server not answering: using the backup server','bk');else{msg('i','Glidar server back');msgOk('bk')}}}}catch(e){}return r};
+ window.fetch=(u,o)=>{if(typeof u!=='string'||!u.startsWith(SRV))return f0(u,o);const n=Date.now(),rd=!o||!o.method||o.method.toUpperCase()==='GET',alt=SRVB&&rd&&!/\/admin|\/api\/sync/.test(u)?SRVB+u.slice(SRV.length):null,toBk=()=>f0(alt,o).then(r=>ok(r,true));
+  if(alt&&n<SRVDN)return toBk();const fail=()=>{const t=Date.now();if(t-SRVF1<60e3)SRVDN=t+120e3;SRVF1=t};
+  return f0(u,o).then(r=>{if(alt&&[502,503,504,520,521,522,523,524,530].includes(r.status)){if(r.status!==503)fail();return toBk()}return ok(r,false)},e=>{if(alt&&!(o&&o.signal&&o.signal.aborted)){fail();return toBk()}throw e})}}
+
 const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,rings:true,bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek',fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#2f9e44'},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#a78bfa'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2b3fbf'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#e8590c'}]},
  benelux:{name:'Benelux',home:[51.4,4.9],convek:true,z:7.4,bg:'#dfe6cf',rain:'radar',tz:'Europe/Brussels'},
  // clouds from Himawari-9 (via the Glidar server and NASA GIBS); Meteosat's lightning does not reach this far
@@ -1222,7 +1231,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261213001105';let TERR=0,LIVET=0;
+const BUILD='20261213001203';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
@@ -1238,7 +1247,7 @@ const ageTxt=ms=>{const s_=Math.max(0,Math.round(ms/1000));return s_<90?s_+' s':
 // what is shown and how fresh it is: [label, dot colour, short text, long text]
 function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
  if(LY.gliders){if(SIM.on)it.push(['OGN','g','replay',`replay ${fmt(SIM.t)} · ${SIM.list.length} gliders that day`]);else if(LFAIL>=1&&SRVLIVE&&Date.now()-SRVLIVE<60e3){const a=Date.now()-SRVLIVE;it.push(['OGN','a','via Glidar',`live.glidernet.org not answering; the same OGN gliders from the Glidar server, ${ageTxt(a)} ago · ${LD.size} aircraft`])}else{const a=LIVET?Date.now()-LIVET:null;it.push(['OGN',a==null?'r':a<30e3?'g':a<120e3?'a':'r',a==null?'…':ageTxt(a),a==null?'not reached yet':`${ageTxt(a)} ago · ${LD.size} aircraft`])}}
- it.push(['Glidar',SRVST.ok===false?'r':SRVST.ok?'g':'a',SRVST.ver||'…',SRVST.ok===false?'not answering':SRVST.ver?`${SRVST.ver} ${SRVST.role||''} · ${SRVST.ms} ms`:'…']);
+ if(SRVBK&&Date.now()<SRVDN+60e3)it.push(['Glidar','a','backup',`main server not answering; using the backup ${SRVB.replace(/^https:\/\//,'')}`]);else it.push(['Glidar',SRVST.ok===false?'r':SRVST.ok?'g':'a',SRVST.ver||'…',SRVST.ok===false?'not answering':SRVST.ver?`${SRVST.ver} ${SRVST.role||''} · ${SRVST.ms} ms`:'…']);
  if(satWant()&&CT){const a=now-Date.parse(CT),lim=SITE==='nz'?50:35;it.push([VIEW==='sat'?'Live Sat':'Clouds',a<lim*60e3?'g':a<90*60e3?'a':'r',`${fmt(Date.parse(CT))} · ${ageTxt(a)}`,`picture ${fmt(Date.parse(CT))} · ${ageTxt(a)} old${SIM.on?' at the replay time':''}`])}
  if(LY.rain){const t=C.rain==='radar'?RAINT:(SIM.on?Math.floor(SIM.t/900e3)*900e3:null);if(t){const a=now-t;it.push(['Rain',a<30*60e3?'g':a<60*60e3?'a':'r',ageTxt(a),`${C.rain==='radar'?'radar':'satellite estimate'} ${fmt(t)} · ${ageTxt(a)} old`])}}
  if(LY.ltng&&!C.noLtng&&LTT&&+LTT){const a=now-+LTT;it.push(['Thunderstorms',a<25*60e3?'g':'a',ageTxt(a),`${fmt(+LTT)} · ${ageTxt(a)} old · ${LBOLT.length} bolts`])}
