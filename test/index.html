@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212111035';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1785"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212111927';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1785"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -1790,9 +1791,14 @@ async function srvLive(a,b){try{const now=Date.now(),bb=[Math.min(a[0],b[0]),Mat
  irMerge(out,now);irFetch();origFetch();LD=keepMerge(out,now);ownDetect();window.SRVLIVE=now;LTS=now;liveBtn();liveRedraw();if(LSEL)lvCard();tlRender(false)}catch(e){}}
 // ?g=DTS (competition number or registration): select that glider and zoom to it once traffic has loaded
 (function(){let g='';try{g=(new URLSearchParams(location.search).get('g')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'')}catch(e){}if(!g)return;
- const t0=Date.now(),tm=setInterval(()=>{if(Date.now()-t0>60e3){clearInterval(tm);typeof asInfo==='function'&&asInfo(g+' is not in view right now.');return}
+ let wide=0;const t0=Date.now(),tm=setInterval(()=>{if(Date.now()-t0>60e3){clearInterval(tm);typeof asInfo==='function'&&asInfo(g+' is not in view right now.');return}
   if(typeof LD==='undefined'||!LD.length||!vb)return;const nm=x=>(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  const o=LD.find(x=>nm(x.cn)===g)||LD.find(x=>nm(x.reg)===g)||LD.find(x=>x.dev===g);if(!o)return;clearInterval(tm);
+  const o=LD.find(x=>nm(x.cn)===g)||LD.find(x=>nm(x.reg)===g)||LD.find(x=>x.dev===g);
+  // not in view: look for it once in a wide area around the site and move the map there; the next update then finds it
+  if(!o){if(!wide&&Date.now()-t0>2500){wide=1;const la=HOME[0],lo=HOME[1];fetch(`https://live.glidernet.org/lxml.php?a=0&b=${(la+4).toFixed(4)}&c=${(la-4).toFixed(4)}&d=${(lo+5).toFixed(4)}&e=${(lo-5).toFixed(4)}&z=9`,{cache:'no-store'}).then(r=>r.text()).then(x=>{
+    for(const m of new DOMParser().parseFromString(x,'text/xml').getElementsByTagName('m')){const f=(m.getAttribute('a')||'').split(',');if(f.length<14||!(nm(f[2])===g||nm(f[3])===g||nm(f[12])===g))continue;
+     const q=P(+f[0],+f[1]),h=.25*S;fit(q[0]-h/2,q[1]-h/2,q[0]+h/2,q[1]+h/2);typeof liveFetch==='function'&&liveFetch();break}}).catch(()=>{})}return}
+  clearInterval(tm);
   if(!LV){LV=true;liveBtn()}LSEL=o.id;LMIN=false;const q=P(o.la,o.lo),h=.25*S;fit(q[0]-h/2,q[1]-h/2,q[0]+h/2,q[1]+h/2);draw();lvCard();typeof srvSync==='function'&&srvSync()},500)})();
 var ANONP={},ANOFF={};
 // the transponder of a known glider: learn how far its pressure height is off while FLARM is fresh, and when FLARM falls
@@ -2441,6 +2447,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
