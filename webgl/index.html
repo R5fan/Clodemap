@@ -67,6 +67,20 @@ body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
 @keyframes flash{0%{opacity:0}6%{opacity:1}10%{opacity:.2}14%{opacity:1}24%{opacity:0}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#map .bolt{animation:none;opacity:.85}}
 @media(min-width:900px) and (pointer:fine){.panel.fp{resize:both;overflow:auto;min-width:300px;min-height:110px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}#card .hd,#lp h2,#rp .rph{cursor:grab}.panel.drag{cursor:grabbing;user-select:none;opacity:.96}#rp.fp{max-width:none}}
+#btl{position:relative}#tln{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font:800 11px/20px Overpass,sans-serif;font-style:normal;padding:0 5px;box-shadow:0 0 0 2px var(--land)}#tln:empty{display:none}
+#tlp{right:66px;top:calc(10px + env(safe-area-inset-top));width:min(380px,calc(100vw - 80px));max-height:calc(100dvh - 40px);overflow:auto;padding:8px 10px}
+body.sim #tlp{max-height:calc(100dvh - 170px)}
+#tlp .hd{display:flex;align-items:center}#tlp .hd b{flex:1;font:800 18px Overpass,sans-serif}#tlp .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
+.tsub{color:var(--mute);font-size:12.5px;margin:-2px 0 6px}
+.tbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.tch{border:1px solid var(--line);background:none;border-radius:999px;padding:0 10px;min-height:32px;font:700 12.5px Overpass,sans-serif;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px}.tch[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
+.tq input{width:100%;font:15px Overpass,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;margin-bottom:6px}
+.tsec{display:flex;justify-content:space-between;font:700 11.5px Overpass,sans-serif;letter-spacing:.03em;color:var(--mute);text-transform:uppercase;margin:8px 0 2px}
+#tlp ul{list-style:none;margin:0;padding:0}#tlp li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:48px;cursor:pointer;padding:2px 0}#tlp li:hover{background:#f3f6f1}#tlp li.sel{background:rgba(214,18,126,.08)}#tlp li.gone{opacity:.6}
+.tic{flex:none}.tic svg{width:30px;height:30px;display:block}.tnm{flex:1;min-width:0}.t1{display:flex;align-items:baseline;gap:6px}.t1 b{font-size:15px}.t1 small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.tst{border:0;background:none;color:#c9a227;font-size:17px;cursor:pointer;min-width:30px;min-height:30px;padding:0}.tst[aria-pressed=true]{color:#d6336c}
+.t2{display:block;color:var(--mute);font-size:12.5px}.tup{color:#2b8a3e;font-weight:700}.tdn{color:#c92a2a;font-weight:700}.tlost{color:#c92a2a;font-weight:700}
+.tk{text-align:right;min-width:48px}.tk b{display:block;font-size:15px}.tk small{color:var(--mute);font-size:11px;white-space:nowrap}
+#tlp .empty{color:var(--mute);font-size:13.5px;padding:14px 4px}
 #note{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:6;background:#13242e;color:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap}
 #fps{position:fixed;left:10px;top:calc(64px + env(safe-area-inset-top));z-index:6;background:rgba(19,36,46,.88);color:#fff;border-radius:8px;padding:6px 9px;font:11.5px/1.4 ui-monospace,monospace;max-width:calc(100vw - 20px);overflow:auto}
 .maplibregl-ctrl-attrib{font-size:10px}
@@ -78,6 +92,7 @@ body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
  <div class="pill"><span class="ld" id="ld"></span><span id="site">Glidar</span><small id="mode">WebGL test</small></div>
  <button class="btn" id="brp" aria-label="Replay" aria-expanded="false" title="Replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button></div>
 <div id="tr">
+ <button class="btn" id="btl" aria-label="Traffic list" aria-expanded="false" title="Traffic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg><i id="tln"></i></button>
  <button class="btn" id="bhome" aria-label="Back to the site" title="Back to the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
  <button class="btn" id="blay" aria-label="Map and layers" aria-expanded="false" title="Map and layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
 </div>
@@ -92,6 +107,7 @@ body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
  <p class="row" style="border:0;min-height:0;margin:10px 0 0"><small>A test of Glidar on a WebGL map engine. Map views, gliders, live weather, thermals, netto map and replay so far; the rest follows step by step.</small></p>
 </div>
 <div class="panel" id="card" hidden></div>
+<div class="panel" id="tlp" hidden></div>
 <div class="panel" id="rp" hidden>
  <div class="rph"><button class="rpb" id="rpp" aria-label="Play or pause"></button><b id="rpt">--:--</b>
   <div class="seg"><button data-day="-1">Yesterday</button><button data-day="0">Today</button></div>
@@ -262,7 +278,7 @@ async function card(id,refresh){SEL=id;if(!refresh){$('card').dataset.k='';LTSEL
  $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();fdShow(null);glDraw()};
  $('cfav').onclick=()=>{FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);card(id,1)};
  c.querySelector('.cdt').onclick=()=>{CXP=!CXP;sv('cxp',CXP);card(id,1)};
- if(o&&o.dev)origin(o.dev);
+ if(o&&o.dev)origin();
  baro(H,now,id)}
 // ---- free distance (WeGlide rules), as on the main site ----
 function hv(a,b){const r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[2]-a[2])*r,s=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(s))}
@@ -285,8 +301,8 @@ function avgKm(h,d){let a=-1,b=-1;for(let i=1;i<h.length;i++){const p=h[i-1],q=h
 function fdShow(w){const s=map.getSource('fd');if(!s)return;if(!w||!w.r){s.setData({type:'FeatureCollection',features:[]});return}
  const r=w.r,F=[{type:'Feature',geometry:{type:'LineString',coordinates:r.map(q=>[q[2],q[1]])},properties:{k:'l'}}];r.forEach((q,i)=>F.push({type:'Feature',geometry:{type:'Point',coordinates:[q[2],q[1]]},properties:{k:i===0?'s':i===r.length-1?'f':'t'}}));s.setData({type:'FeatureCollection',features:F})}
 // take-off field (the Glidar server knows where each glider's day began)
-const ORIG={},ORIGT={};function origin(dev){const day=SIM.on?SIM.mid:siteMid(),k=dev+day;if(!C.fields||Date.now()-(ORIGT[k]||0)<300e3)return;ORIGT[k]=Date.now();
- fetch(`${SRV}/api/origins?fields=${C.fields.map(f=>f.la+','+f.lo).join(';')}&from=${day}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{const o=(j.o||j)[dev];if(o!=null){const f=C.fields[o.i!=null?o.i:o];if(f){const had=ORIG[dev+day];ORIG[dev+day]=f;if(!had&&SEL)card(SEL,1)}}}).catch(()=>{})}
+const ORIG={},ORIGT={};function origin(){const day=SIM.on?SIM.mid:siteMid();if(!C.fields||Date.now()-(ORIGT[day]||0)<60e3)return;ORIGT[day]=Date.now();
+ fetch(`${SRV}/api/origins?fields=${C.fields.map(f=>f.la+','+f.lo).join(';')}&from=${day}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{let n=0;for(const [dev,ix] of Object.entries(j.o||{})){const f=C.fields[ix];if(f&&!ORIG[dev+day]){ORIG[dev+day]=f;n++}}if(n&&SEL&&!$('card').hidden)card(SEL,1);if(n)tlRender()}).catch(()=>{})}
 
 // midnight at the site (its own time zone), in ms
 function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000}
@@ -419,6 +435,49 @@ async function ntLoad(force){if(!LY.lth||LTNM==='c')return;if(NTB){ntLoad.again=
 function ntShow(){if(!READY)return;const on=LY.lth&&LTNM!=='c'&&NTD&&NTD.img&&NTD.b;if(!on){drop('netto');return}const b=NTD.b,co=[[b[1],b[2]],[b[3],b[2]],[b[3],b[0]],[b[1],b[0]]],s_=map.getSource('netto');
  if(s_)s_.updateImage({url:NTD.img,coordinates:co});else{map.addSource('netto',{type:'image',url:NTD.img,coordinates:co});map.addLayer({id:'netto',type:'raster',source:'netto',paint:{'raster-opacity':.78,'raster-fade-duration':0,'raster-resampling':'linear'}},['day','trk','lth','gl'].find(id=>map.getLayer(id)))}}
 
+// ---------- traffic list: what is in view, flying / on the ground / lost signal ----------
+let TLS=st('tls','near'),TLF=st('tlf','all'),TLHL=st('tlhl',false),TLQ='',TLSQ=false;const FLOWN={},FLOWND={};let FLOWNT=0;
+// km per glider today from the Glidar server (the same free distance as on the card), every 2 minutes
+function flownLoad(){if(SIM.on||Date.now()-FLOWNT<110e3)return;FLOWNT=Date.now();fetch(`${SRV}/api/flown?since=${siteMid()}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{for(const [k,v] of Object.entries(j.km||j.f||{}))FLOWN[k]=v;for(const [k,v] of Object.entries(j.dur||j.d||{}))FLOWND[k]=v;tlRender()}).catch(()=>{})}
+const onGround=o=>o.sp<35&&Math.abs(o.vz)<.6;
+const GLD_=GLD;
+function tlRender(){const b=$('tlp');if(b.hidden)return;flownLoad();origin();const {now,list}=cur(),bb=map.getBounds(),c=map.getCenter(),day=SIM.on?SIM.mid:siteMid(),q=TLQ.trim().toLowerCase(),fld=TLF.startsWith('f');
+ const gone=o=>now-o.t>120e3,inV=o=>bb.contains([o.lo,o.la]),mdl=o=>o.m||(o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
+ let L=list.filter(o=>fld?true:inV(o)).map(o=>({o,d:hv([0,c.lat,c.lng],[0,o.la,o.lo]),f:FAV.has(o.id),km:FLOWN[o.dev||o.id]||null,du:FLOWND[o.dev||o.id]||0}));
+ if(TLF==='fav')L=L.filter(r=>r.f);if(fld){const f=C.fields[+TLF.slice(1)];L=L.filter(r=>ORIG[(r.o.dev||r.o.id)+day]===f)}
+ if(TLHL)L=L.filter(r=>!gone(r.o));if(q)L=L.filter(r=>(nm(r.o)+' '+(r.o.reg||'')+' '+mdl(r.o)).toLowerCase().includes(q));
+ const av=r=>r.km>=5&&r.du>=900?Math.round(r.km/(r.du/3600)):null,key=r=>TLS==='km'?(r.km||0):TLS==='spd'?(av(r)||0):0;
+ L.sort((a,b)=>TLS==='near'?(b.f-a.f)||a.d-b.d:(key(b)-key(a))||a.d-b.d);
+ const fly=L.filter(r=>!gone(r.o)&&!onGround(r.o)),gnd=L.filter(r=>!gone(r.o)&&onGround(r.o)),lost=L.filter(r=>gone(r.o));
+ const ic=o=>`<svg viewBox="-14 -14 28 28" aria-hidden="true"><g transform="rotate(${Math.round(o.trk||0)})"><path d="${GLD_}" fill="${o.id===SEL?'#d6127e':o.ty===1?'#1d3fa6':'#2f3b45'}" stroke="#16191d" stroke-width=".9" stroke-linejoin="round"/></g></svg>`;
+ const row=r=>{const o=r.o,og=ORIG[(o.dev||o.id)+day],ty=mdl(o),a=av(r),ag=Math.round((now-o.t)/60e3);
+  const l2=gone(o)?`<span class="tlost">lost ${ag<60?ag+' min':Math.floor(ag/60)+' h'} ago</span> · last ${Math.round(o.alt).toLocaleString()} m`:onGround(o)?'On the ground'+(og?' · '+esc(og.n):''):`${Math.round(o.alt).toLocaleString()} m · <span class="${o.vz>=.5?'tup':o.vz<=-.5?'tdn':''}">${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</span>`;
+  return `<li class="${o.id===SEL?'sel':''}${gone(o)?' gone':''}" data-id="${esc(o.id)}"><span class="tic">${ic(o)}</span><span class="tnm"><span class="t1"><b>${esc(nm(o))}</b><small>${esc([o.reg&&o.reg!==o.cn?o.reg:'',ty].filter(Boolean).join(' · '))}</small><button class="tst" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button></span><span class="t2">${og&&!onGround(o)?`<i class="ogd" style="background:${og.c}"></i>`:''}${l2}</span></span><span class="tk">${r.km>=1?`<b>${Math.round(r.km)}</b><small>${a?a+' km/h':'km'}</small>`:''}</span></li>`};
+ const sec=(t,a,x)=>a.length?`<div class="tsec"><span>${t} · ${a.length}</span>${x||''}</div><ul>${a.map(row).join('')}</ul>`:'';
+ const fl=fld?C.fields[+TLF.slice(1)]:null,nf=list.filter(o=>inV(o)&&!gone(o)&&!onGround(o)).length,ng=list.filter(o=>inV(o)&&!gone(o)&&onGround(o)).length;
+ $('tln').textContent=nf||'';
+ const body=L.length?sec('Flying',fly,SIM.on?'':'<span>km · avg km/h</span>')+sec('On the ground',gnd)+sec('Lost signal',lost):`<div class="empty">${TLF==='fav'?'None of your favourites are in view. Tap ☆ next to a name to add it.':fld?'No gliders from this field today.':q?'No match.':'No traffic in view.'}</div>`;
+ if(!b.querySelector('.tll')){b.innerHTML=`<div class="hd"><b>Traffic</b><button id="tlx" aria-label="Close">×</button></div><div class="tsub"></div>
+  <div class="tbar"><button class="tch" data-k="sort"></button>${C.fields?'<button class="tch" data-k="fld"></button>':''}<button class="tch" data-k="fav"></button><button class="tch" data-k="hl">Hide lost</button><button class="tch" data-k="q" aria-label="Search">⌕</button></div>
+  <div class="tq" hidden><input type="search" placeholder="Search name, reg, type" aria-label="Search traffic"></div><div class="tll"></div>`;
+  $('tlx').onclick=()=>tlOpen(false);
+  for(const x of b.querySelectorAll('.tch'))x.onclick=()=>{const k=x.dataset.k;
+   if(k==='sort'){TLS={near:'km',km:'spd',spd:'near'}[TLS];sv('tls',TLS)}
+   else if(k==='fld'){const n=C.fields.length,cur_=TLF.startsWith('f')?+TLF.slice(1):-1;TLF=cur_+1<n?'f'+(cur_+1):'all';sv('tlf',TLF)}
+   else if(k==='fav'){TLF=TLF==='fav'?'all':'fav';sv('tlf',TLF)}else if(k==='hl'){TLHL=!TLHL;sv('tlhl',TLHL)}
+   else if(k==='q'){TLSQ=!TLSQ;b.querySelector('.tq').hidden=!TLSQ&&!TLQ;if(TLSQ)b.querySelector('.tq input').focus()}tlRender()};
+  b.querySelector('.tq input').oninput=e=>{TLQ=e.target.value;tlRender()};
+  b.querySelector('.tll').onclick=e=>{const li=e.target.closest('li');if(!li)return;const id=li.dataset.id;
+   if(e.target.closest('.tst')){FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);tlRender();if(SEL===id)card(id,1);return}
+   const o=cur().list.find(x=>x.id===id);if(o&&!map.getBounds().contains([o.lo,o.la]))map.easeTo({center:[o.lo,o.la],duration:600});card(id)}}
+ b.querySelector('.tsub').textContent=`${fld?'All gliders from '+fl.n:'In view'}: ${nf} flying${ng?' · '+ng+' on the ground':''}`;
+ const ch=k=>b.querySelector(`[data-k="${k}"]`);ch('sort').textContent='Sort: '+{near:'Nearest',km:'Distance',spd:'Speed'}[TLS];
+ if(ch('fld'))ch('fld').innerHTML=fl?`<i class="ogd" style="background:${fl.c}"></i>${esc(fl.n)}`:'All fields';
+ ch('fav').textContent='★ Favourites';ch('fav').setAttribute('aria-pressed',TLF==='fav');ch('hl').setAttribute('aria-pressed',TLHL);ch('q').setAttribute('aria-pressed',TLSQ||!!q);
+ const ll=b.querySelector('.tll'),sc=ll.scrollTop;ll.innerHTML=body;ll.scrollTop=sc}
+function tlOpen(v){$('tlp').hidden=!v;$('btl').setAttribute('aria-expanded',v);if(v)tlRender()}
+setInterval(()=>{if(!$('tlp').hidden&&!document.hidden)tlRender();else{const {now,list}=cur(),bb=map.getBounds();$('tln').textContent=list.filter(o=>bb.contains([o.lo,o.la])&&now-o.t<=120e3&&!onGround(o)).length||''}},SIM.on?1000:2000);
+
 // ---------- panel ----------
 const ROWS=[['lth','Live thermals','Where gliders circled and climbed recently'],['clouds','Clouds',SITE==='nz'?'Live Himawari-9, every 10 minutes, about 40 minutes behind':'Live Meteosat with shadows, every 10 minutes'],['rain','Rain',C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable'],...(C.noLtng?[]:[['ltng','Thunderstorms','Lightning of the last 15 minutes, about 10 minutes behind']]),['gliders','Gliders','Live from OGN'],['tracks','Tracks','Last 10 minutes behind each glider']];
 function rowsRender(){$('rows').innerHTML=ROWS.map(([k,t,d])=>{const dis=k==='clouds'&&VIEW==='sat';return `<div class="row"><span>${t}<small>${dis?'Already in the satellite picture':d}</small></span><button class="tg" data-k="${k}" aria-pressed="${!!LY[k]&&!dis}"${dis?' disabled':''} aria-label="${t}"></button></div>`+(k==='lth'&&LY.lth?lthOpts():'')}).join('');
@@ -430,6 +489,7 @@ $('brp').onclick=()=>simOn(!SIM.on);$('rpx').onclick=()=>simOn(false);$('rpp').o
 for(const b of document.querySelectorAll('[data-day]'))b.onclick=()=>{SIM.day=+b.dataset.day;SIM.t=0;simPlay(false);simLoad()};
 for(const b of document.querySelectorAll('[data-sp]'))b.onclick=()=>{SIM.sp=+b.dataset.sp;sv('sp',SIM.sp);rpUI()};
 $('rps').oninput=e=>{SIM.t=+e.target.value;SIMSCRUB=Date.now();simTick(true)};
+$('btl').onclick=()=>tlOpen($('tlp').hidden);
 $('bhome').onclick=()=>map.flyTo({center:[C.home[1],C.home[0]],zoom:C.z,bearing:0});
 
 // ---------- large screens: cards and panels can be dragged by their title and resized from the corner (remembered) ----------
@@ -445,7 +505,7 @@ function floaty(el,handle,key){const put=()=>{const v=st('fp_'+key,null);if(!BIG
  // resizing from the corner (CSS): remember it, and redraw what depends on the width
  let rt=0,w0=0;new ResizeObserver(()=>{if(!BIG()||el.hidden)return;const w=el.offsetWidth;if(Math.abs(w-w0)<2)return;w0=w;clearTimeout(rt);rt=setTimeout(()=>{if(el.matches(':active')||el.style.height||el.style.width)save();if(el.id==='card'&&SEL)card(SEL,1)},150)}).observe(el);
  el.addEventListener('pointerup',()=>{if(BIG()&&el.style.height!==''){save()}})}
-floaty($('card'),'.hd','card');floaty($('lp'),'h2','lp');floaty($('rp'),'.rph','rp');
+floaty($('card'),'.hd','card');floaty($('tlp'),'.hd','tl');floaty($('lp'),'h2','lp');floaty($('rp'),'.rph','rp');
 
 // ---------- start ----------
 let READY=false;
@@ -480,7 +540,7 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212213556';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212215735';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
