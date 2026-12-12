@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212165704';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1788"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212170048';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1788"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar TEST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,7 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
 
 
 
@@ -2341,7 +2342,9 @@ let TLSATBAD=0;
 const TLS={
  terr:tlLayer({id:'terr',s:'merc',ts:256,zmin:3,zmax:()=>TSTY==='sat'?15:12,on:()=>TERR,key:()=>TSTY,
   get:(z,x,y)=>TSTY==='sat'?Promise.resolve(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${z}/${y}/${x}.jpg`):tlRelief(z,x,y)}),
- sat:tlLayer({id:'sat',s:'deg',ts:512,ov:()=>CM===3?1:.5,zmin:0,zmax:()=>9,on:()=>CL&&(CM===1||CM===3)&&!!SRV&&satSrvOk()&&Date.now()-TLSATBAD>600e3,key:()=>CM+'|'+CT,
+ // see-through clouds: a new zoom level or picture waits hidden until complete, then replaces the old one at once
+ // (two half-transparent levels on top of each other would darken clouds and shadows for a moment)
+ sat:tlLayer({id:'sat',s:'deg',ts:512,ov:()=>CM===3?1:.5,see:()=>CM===1,zmin:0,zmax:()=>9,on:()=>CL&&(CM===1||CM===3)&&!!SRV&&satSrvOk()&&Date.now()-TLSATBAD>600e3,key:()=>CM+'|'+CT,
   get:(z,x,y)=>Promise.resolve(`${SRV}/api/sat/tile?mode=${CM===3?'photo':'clouds'}&z=${z}&x=${x}&y=${y}${CT?'&t='+encodeURIComponent(CT):''}`)})};
 // a hair larger than the tile (one tile pixel), so no light seams show between neighbours
 function tlPlace(L,e,z,x,y){const b=tlBox(L.s,z,x,y),p0=P(b[0],b[1]),p1=P(b[2],b[3]),ov=L.ov?L.ov():1,ox=(p1[0]-p0[0])/L.ts*ov,oy=(p1[1]-p0[1])/L.ts*ov,d=e.dataset;d.mx=p0[0]-ox/2;d.my=p0[1]-oy/2;d.mw=p1[0]-p0[0]+ox;d.mh=p1[1]-p0[1]+oy;tlPos(e)}
@@ -2357,7 +2360,7 @@ function tlUpdate(L){if(!vb||!SVW()||!L.on())return;if(!TRDY){if(!L.q){L.q=1;TRQ
  L.zc=z;L.need=need.map(([x,y])=>key+'|'+z+'/'+x+'/'+y);
  for(const [x,y] of need){const k=key+'|'+z+'/'+x+'/'+y,o_=L.T.get(k);if(o_&&!(o_.st===-1&&Date.now()-o_.ft>15e3))continue;const t={key,z,x,y,st:0};L.T.set(k,t);
   L.get(z,x,y).then(u=>{if(!u)throw 0;t.u=u;const im=new Image();im.decoding='async';im.src=u;return im.decode().catch(()=>{if(!im.complete||!im.naturalWidth)throw 0})}).then(()=>{if(L.T.get(k)!==t)return;
-   const e=document.createElement('img');e.src=t.u;e.alt='';e.draggable=false;e.className='tli';e.dataset.zz=z;e.dataset.k=k;tlPlace(L,e,z,x,y);t.e=e;t.st=1;tlIns(L,e);tlDone(L)})
+   const e=document.createElement('img');e.src=t.u;e.alt='';e.draggable=false;e.className='tli';e.dataset.zz=z;e.dataset.k=k;if(L.see&&L.see())e.style.visibility='hidden';tlPlace(L,e,z,x,y);t.e=e;t.st=1;tlIns(L,e);tlDone(L)})
     .catch(()=>{t.st=-1;t.ft=Date.now();if(L.id==='sat'&&++L.err>12&&!L.ok){TLSATBAD=Date.now();draw();cloudLoad()}});}
  tlPrune(L);tlWarm(L,z,bb)}
 // for patchy mobile internet: quietly fetch two levels coarser for an area three times as wide, so zooming out or panning
@@ -2367,7 +2370,7 @@ const TLW=new Set();function tlWarm(L,z,bb){if((L.id==='terr'&&TSTY!=='sat')||z-
    L.get(zz,x,y).then(u=>{if(u&&typeof u==='string'&&!u.startsWith('blob:')){const im=new Image();im.src=u}}).catch(()=>{})}},2500)}
 // when every tile of the current view is in, the coarser and the earlier ones under it can go
 function tlDone(L){if(L.id==='sat')L.ok=1;const all=L.need&&L.need.every(k=>{const t=L.T.get(k);return t&&t.st!==0});if(!all)return;
- for(const c of [...L.g.children])if(c.dataset.old||+c.dataset.zz!==L.zc){c.remove();if(c.dataset.k)L.T.delete(c.dataset.k)}}
+ for(const c of [...L.g.children])if(c.dataset.old||+c.dataset.zz!==L.zc){c.remove();if(c.dataset.k)L.T.delete(c.dataset.k)}else c.style.visibility=''}
 function tlVisible(e){const x=+e.dataset.mx,y=+e.dataset.my,w=+e.dataset.mw,h=+e.dataset.mh;return x<vb.x+vb.w&&x+w>vb.x&&y<vb.y+vb.h&&y+h>vb.y}
 function tlPrune(L){const far=e=>{const x=+e.dataset.mx,y=+e.dataset.my,w=+e.dataset.mw,h=+e.dataset.mh;return x>vb.x+vb.w*2||x+w<vb.x-vb.w||y>vb.y+vb.h*2||y+h<vb.y-vb.h};
  for(const c of [...L.g.children]){const zz=+c.dataset.zz;if(far(c)||(!c.dataset.old&&(zz>L.zc+2||zz<L.zc-5))){c.remove();if(c.dataset.k)L.T.delete(c.dataset.k)}}
@@ -2623,6 +2626,7 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
 
 
 
