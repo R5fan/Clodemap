@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212160152';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1787"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212161256';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1787"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,10 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
+
+
 
 
 
@@ -1158,7 +1162,7 @@ let PXo=0,PYo=0,PCT=0,PCL=0;
 function panTf(t){PANW.style.transform=t;const wc=document.getElementById('u2wc');if(wc&&wc.parentNode!==PANW)wc.style.transform=t}
 function panPx(dx,dy){if(!svg.classList.contains('panning'))svg.classList.add('panning');PXo+=dx;PYo+=dy;panTf(`translate3d(${PXo}px,${PYo}px,0)`);const r=SVR();if(Math.abs(PXo)>r.width*OVS*.8||Math.abs(PYo)>r.height*OVS*.8)panCommit();else{clearTimeout(PCT);PCT=setTimeout(panCommit,180)}}
 function panCommit(){clearTimeout(PCT);PCT=0;if(!PXo&&!PYo)return;PCL=performance.now();const r=SVR(),dx=PXo,dy=PYo;PXo=PYo=0;panTf('');setVB(vb.x-dx/r.width*vb.w,vb.y-dy/r.height*vb.h,vb.w,vb.h)}
-let TLT=0;function setVB(x,y,w,h){if(PXo||PYo){PXo=PYo=0;clearTimeout(PCT);PCT=0;panTf('')}clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=SVW()/SVH()||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}const MX=2500;if(Math.max(w,h)>MX){const k=MX/Math.max(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x-w*OVS} ${y-h*OVS} ${w*(1+2*OVS)} ${h*(1+2*OVS)}`);scaleMarks();if(typeof terrUnder==='function')terrUnder()}
+let TLT=0;function setVB(x,y,w,h){if(typeof tlSoon==='function')tlSoon();if(PXo||PYo){PXo=PYo=0;clearTimeout(PCT);PCT=0;panTf('')}clearTimeout(TLT);TLT=setTimeout(()=>typeof tlRender==='function'&&tlRender(false),150);if(typeof cloudSoon==='function')setTimeout(cloudSoon,0);if(typeof terrSoon==='function')terrSoon();const r=SVW()/SVH()||1;if(w/h<r)w=h*r;else h=w/r;const MW=0.4;if(Math.min(w,h)<MW){const k=MW/Math.min(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}const MX=2500;if(Math.max(w,h)>MX){const k=MX/Math.max(w,h),cx=x+w/2,cy=y+h/2;w*=k;h*=k;x=cx-w/2;y=cy-h/2}vb={x,y,w,h};svg.setAttribute('viewBox',`${x-w*OVS} ${y-h*OVS} ${w*(1+2*OVS)} ${h*(1+2*OVS)}`);scaleMarks();if(typeof terrUnder==='function')terrUnder()}
 function fit(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,r=SVW()/SVH()||1;let w=x1-x0,h=y1-y0;if(w/h<r)w=h*r;else h=w/r;setVB(cx-w/2,cy-h/2,w,h)}
 const near=()=>CFG.near();
 function full(){let a=[1e9,1e9,-1e9,-1e9];if(D.bb){const p1=P(D.bb[0],D.bb[1]),p2=P(D.bb[2],D.bb[3]);a=[Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),Math.max(p1[0],p2[0]),Math.max(p1[1],p2[1])]}else for(const f of D.fl)for(const p of f.tr){const[x,y]=P(p[0],p[1]);a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}fit(a[0]-5,a[1]-5,a[2]+5,a[3]+5)}
@@ -1507,7 +1511,8 @@ function draw(){layersSave();
  g=el('g',{});svg.appendChild(g);WPS=[];{const wd=waterD();if(wd&&!TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}if(TERR){const cov=e=>e&&e.x<=vb.x&&e.y<=vb.y&&e.x+e.w>=vb.x+vb.w&&e.y+e.h>=vb.y+vb.h;
   // zooming out faster than the new pictures load: an earlier, wider picture fills the edges meanwhile (no blank border)
   if(!cov(TOV)){const u_=TRC.filter(e=>e.sty===TSTY&&e!==TOV&&e!==TIMG&&cov(e)).sort((a,b)=>b.ppu-a.ppu)[0];if(u_)BASE.push(tImg(u_,'terr terrb'))}}
- if(TERR&&TOV)BASE.push(tImg(TOV,'terr terr0'));if(TERR&&TIMG)BASE.push(tImg(TIMG,'terr'));
+ if(TERR&&typeof TLS!=='undefined'&&TLS.terr.on())BASE.length=0,BASE.push(TLS.terr.g);
+ else{if(TERR&&TOV)BASE.push(tImg(TOV,'terr terr0'));if(TERR&&TIMG)BASE.push(tImg(TIMG,'terr'))}
  {const wd=waterD();if(wd&&TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}
  if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:(TERR||CM>0)?.72:1,style:'image-rendering:optimizeSpeed'}))}}
  drawSat();baseSync();
@@ -2132,7 +2137,7 @@ const satSrvOk=()=>(CM===1||CM===3)&&SATS&&Date.now()-SATSBAD>600e3;
 async function satSrvInfo(){if(!(CM===1||CM===3)||Date.now()-SATSBAD<600e3||!vb)return false;SATSI=Date.now();try{const c=unP(vb.x+vb.w/2,vb.y+vb.h/2),r=await fetch(SRV+`/api/sat/info?la=${c[0].toFixed(3)}&lo=${c[1].toFixed(3)}`,{cache:'no-store'});
  const j=r.ok?await r.json():null;SATS=!!(j&&j.ok&&j.t);if(SATS){SATSA=j.area;CT=j.t}return SATS}catch(e){SATS=false;return false}}
 const CRC=[];function crcAdd(e){CRC.push(e);while(CRC.length>8){const i=CRC.findIndex(x=>x!==CIMG&&x!==e);if(i<0)break;const [o]=CRC.splice(i,1);setTimeout(u=>URL.revokeObjectURL(u),3000,o.href)}}
-function cloudLoadSrv(){const r=Math.min(2,devicePixelRatio||1),need=SVW()*r/vb.w;
+function cloudLoadSrv(){if(TLS.sat.on()){tlUpdate(TLS.sat);draw();return}const r=Math.min(2,devicePixelRatio||1),need=SVW()*r/vb.w;
  {const cv=e=>e.srv&&e.t===CT&&e.m===CM&&vb.x>=e.rx&&vb.y>=e.ry&&vb.x+vb.w<=e.rx+e.rw&&vb.y+vb.h<=e.ry+e.rh&&e.ppu>=need*.55;
   if(!(CIMG&&cv(CIMG))){const hit=CRC.filter(cv).sort((a,b)=>a.rw-b.rw)[0];if(hit){CIMG=hit;CREQ='';draw();return}}}
  if(CIMG&&CIMG.srv&&CIMG.t===CT&&CIMG.m===CM&&vb.x>=CIMG.rx&&vb.y>=CIMG.ry&&vb.x+vb.w<=CIMG.rx+CIMG.rw&&vb.y+vb.h<=CIMG.ry+CIMG.rh&&CIMG.ppu>=need*.55)return;
@@ -2205,7 +2210,7 @@ function tCol(h){if(h<=TRAMP[0][0])return TRAMP[0][1];for(let i=1;i<TRAMP.length
 addEventListener('online',()=>{if(TOV)TOV.miss=true;if(TIMG)TIMG.miss=true;setTimeout(()=>{terrSoon();if(typeof draw==='function')draw()},1500)});
 function terrSoon(){if(!TERR)return;clearTimeout(TDEB);TDEB=setTimeout(function f(){if(typeof ptrs!=='undefined'&&ptrs.size){TDEB=setTimeout(f,250);return}terrLoad()},200)}
 // two passes: a quick coarse image first (few small tiles), then the sharper one; both at reduced resolution and smoothed by the browser
-async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(!TRDY){if(!terrLoad.q){terrLoad.q=1;TRQ.push(()=>{terrLoad.q=0;terrLoad()})}return}if(coarse===undefined){++TREQ;await terrLoad(true);return terrLoad(false)}const id=TREQ,m=coarse?1.6:.4,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
+async function terrLoad(coarse){if(!TERR||!vb||!SVW())return;if(typeof TLS!=='undefined'&&TLS.terr.on()){tlSoon();return}if(!TRDY){if(!terrLoad.q){terrLoad.q=1;TRQ.push(()=>{terrLoad.q=0;terrLoad()})}return}if(coarse===undefined){++TREQ;await terrLoad(true);return terrLoad(false)}const id=TREQ,m=coarse?1.6:.4,bx=vb.x-vb.w*m,by=vb.y-vb.h*m,bw=vb.w*(1+2*m),bh=vb.h*(1+2*m);
  const cur=coarse?TOV:TIMG,mm=coarse?.6:.12;if(cur&&!cur.miss&&cur.x<=vb.x-vb.w*mm&&cur.y<=vb.y-vb.h*mm&&cur.x+cur.w>=vb.x+vb.w*(1+mm)&&cur.y+cur.h>=vb.y+vb.h*(1+mm)&&cur.w<vb.w*(coarse?7:3))return;
  {const need=(SVW()||800)*(coarse?.25:.7)/vb.w*.75;const hit=TRC.find(e=>e.sty===TSTY&&e.coarse===!!coarse&&!e.miss&&e.x<=vb.x-vb.w*mm&&e.y<=vb.y-vb.h*mm&&e.x+e.w>=vb.x+vb.w*(1+mm)&&e.y+e.h>=vb.y+vb.h*(1+mm)&&e.w<vb.w*(coarse?7:3)&&e.ppu>=need);
   if(hit&&hit!==cur){   // (each new view bumps TREQ, so a picture still being made for an earlier view is dropped)
@@ -2278,7 +2283,58 @@ var BASE=[];
 // put the wanted base pictures in order in their group, moving nothing that is already in place
 function baseSync(){const gb=svg.querySelector('#gbase');if(!gb)return;BASE.forEach((n,i)=>{if(gb.children[i]!==n)gb.insertBefore(n,gb.children[i]||null)});while(gb.children.length>BASE.length)gb.lastChild.remove()}
 var KEEPI={};function keepImg(I,extra){let im=KEEPI[I.href];if(im){delete KEEPI[I.href];for(const[k,v]of[['x',I.x],['y',I.y],['width',I.w],['height',I.h]])im.setAttribute(k,v);return im}return el('image',Object.assign({href:I.href,x:I.x,y:I.y,width:I.w,height:I.h,preserveAspectRatio:'none',class:'keep',style:'pointer-events:none'},extra||{}))}
-function drawSat(){if(!CL||!CIMG)return;BASE.push(keepImg(CIMG))}
+function drawSat(){if(!CL)return;if(typeof TLS!=='undefined'&&TLS.sat.on()){BASE.push(TLS.sat.g);return}if(!CIMG)return;BASE.push(keepImg(CIMG))}
+// ---- tiled pictures. The base map (hi-res photo, relief) and the Glidar server's clouds or live satellite come as small
+// square tiles, fetched side by side and in parallel and kept by the browser. Each tile sits at its own place on the map, so
+// panning and zooming only move them; coarser tiles stay underneath until the sharper ones are in, so the map never goes
+// blank while zooming. Tiles are as sharp as the screen (up to 2 device pixels per screen pixel). ----
+function tlBox(s,z,x,y){if(s==='deg'){const D=16/2**z,w=x*D-180,n=90-y*D;return[n,w,n-D,w+D]}const n=2**z,lat=k=>Math.atan(Math.sinh(Math.PI*(1-2*k/n)))*180/Math.PI;return[lat(y),x/n*360-180,lat(y+1),(x+1)/n*360-180]}
+function tlRange(s,z,b){if(s==='deg'){const D=16/2**z;return[Math.floor((b[1]+180)/D),Math.floor((b[3]+180)/D),Math.floor((90-b[0])/D),Math.floor((90-b[2])/D)]}
+ const n=2**z,cl=v=>Math.max(0,Math.min(n-1,v)),X=lo=>cl(Math.floor((lo+180)/360*n)),Y=la=>{const r=Math.max(-85,Math.min(85,la))*Math.PI/180;return cl(Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n))};return[X(b[1]),X(b[3]),Y(b[0]),Y(b[2])]}
+function tlZ(L){const ppk=SVW()*Math.min(2,devicePixelRatio||1)/vb.w,lat=unP(vb.x+vb.w/2,vb.y+vb.h/2)[0],c=Math.cos(lat*Math.PI/180);
+ const z=L.s==='deg'?Math.log2(16*111.2*c*ppk/L.ts):Math.log2(40075*c*ppk/L.ts);return Math.max(L.zmin,Math.min(L.zmax(),Math.round(z+.2)))}
+function tlLayer(o){const L=Object.assign({T:new Map(),k:null,err:0,g:el('g',{class:'tl tl-'+o.id})},o);return L}
+// relief tiles: shaded on the phone from Mapterhorn elevation, the same colours and light as before, one tile at a time
+const TLRC=new Map();
+async function tlRelief(z,x,y){const k=z+'/'+x+'/'+y;if(TLRC.has(k))return TLRC.get(k);const E=await tTile(z,x,y);if(!E)return null;
+ const W=256,b=tlBox('merc',z,x,y),lat=(b[0]+b[2])/2,m=40075016*Math.cos(lat*Math.PI/180)/2**z/W,ex=Math.min(1.8,Math.max(1.2,Math.sqrt(m/80))),az=315*Math.PI/180,al=45*Math.PI/180;
+ const c=document.createElement('canvas');c.width=c.height=W;const ctx=c.getContext('2d'),img=ctx.createImageData(W,W),o=img.data;
+ for(let j=0;j<W;j++)for(let i=0;i<W;i++){const q=j*W+i,h=E[q],l=E[q-(i>0)],r=E[q+(i<W-1)],u=E[q-(j>0)*W],d=E[q+(j<W-1)*W],dzx=(r-l)/(m*((i>0)+(i<W-1)))*ex,dzy=(d-u)/(m*((j>0)+(j<W-1)))*ex,
+  sl=Math.atan(Math.hypot(dzx,dzy)),asp=Math.atan2(dzy,-dzx),sh=Math.max(0,Math.cos(Math.PI/2-al)*Math.cos(sl)+Math.sin(Math.PI/2-al)*Math.sin(sl)*Math.cos(az-Math.PI/2-asp)),f=Math.max(.5,Math.min(1.12,1+1.1*(sh-.707))),col=tCol(h);
+  o[q*4]=Math.min(255,col[0]*f);o[q*4+1]=Math.min(255,col[1]*f);o[q*4+2]=Math.min(255,col[2]*f);o[q*4+3]=255}
+ ctx.putImageData(img,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!bl)return null;const u=URL.createObjectURL(bl);TLRC.set(k,u);
+ if(TLRC.size>400){const [k0,u0]=TLRC.entries().next().value;TLRC.delete(k0);setTimeout(()=>URL.revokeObjectURL(u0),5000)}return u}
+let TLSATBAD=0;
+const TLS={
+ terr:tlLayer({id:'terr',s:'merc',ts:256,zmin:3,zmax:()=>TSTY==='sat'?15:12,on:()=>TERR,key:()=>TSTY,
+  get:(z,x,y)=>TSTY==='sat'?Promise.resolve(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/${z}/${y}/${x}.jpg`):tlRelief(z,x,y)}),
+ sat:tlLayer({id:'sat',s:'deg',ts:512,ov:()=>CM===3?1:.5,zmin:0,zmax:()=>7,on:()=>CL&&(CM===1||CM===3)&&!!SRV&&satSrvOk()&&Date.now()-TLSATBAD>600e3,key:()=>CM+'|'+CT,
+  get:(z,x,y)=>Promise.resolve(`${SRV}/api/sat/tile?mode=${CM===3?'photo':'clouds'}&z=${z}&x=${x}&y=${y}${CT?'&t='+encodeURIComponent(CT):''}`)})};
+// a hair larger than the tile (one tile pixel), so no light seams show between neighbours
+function tlPlace(L,e,z,x,y){const b=tlBox(L.s,z,x,y),p0=P(b[0],b[1]),p1=P(b[2],b[3]),ov=L.ov?L.ov():1,ox=(p1[0]-p0[0])/L.ts*ov,oy=(p1[1]-p0[1])/L.ts*ov;e.setAttribute('x',p0[0]-ox/2);e.setAttribute('y',p0[1]-oy/2);e.setAttribute('width',p1[0]-p0[0]+ox);e.setAttribute('height',p1[1]-p0[1]+oy)}
+function tlIns(L,e){const zz=+e.dataset.zz;for(const c of L.g.children)if(+c.dataset.zz>zz){L.g.insertBefore(e,c);return}L.g.appendChild(e)}
+function tlUpdate(L){if(!vb||!SVW()||!L.on())return;if(!TRDY){if(!L.q){L.q=1;TRQ.push(()=>{L.q=0;tlUpdate(L)})}return}
+ const key=L.key();if(key!==L.k){for(const c of L.g.children){if(!c.dataset.old){c.dataset.old=1;c.dataset.zz=+c.dataset.zz-100}}L.k=key;
+  for(const [k,t] of L.T)if(t.key!==key)L.T.delete(k)}
+ let z=tlZ(L);const mw=vb.w*.15,mh=vb.h*.15,a=unP(vb.x-mw,vb.y-mh),b=unP(vb.x+vb.w+mw,vb.y+vb.h+mh),bb=[a[0],a[1],b[0],b[1]];
+ let r=tlRange(L.s,z,bb);while((r[1]-r[0]+1)*(r[3]-r[2]+1)>220&&z>L.zmin){z--;r=tlRange(L.s,z,bb)}
+ const need=[];for(let x=r[0];x<=r[1];x++)for(let y=r[2];y<=r[3];y++)need.push([x,y]);
+ // nearest the middle first
+ const cx=(r[0]+r[1])/2,cy=(r[2]+r[3])/2;need.sort((p,q)=>Math.hypot(p[0]-cx,p[1]-cy)-Math.hypot(q[0]-cx,q[1]-cy));
+ L.zc=z;L.need=need.map(([x,y])=>key+'|'+z+'/'+x+'/'+y);
+ for(const [x,y] of need){const k=key+'|'+z+'/'+x+'/'+y,o_=L.T.get(k);if(o_&&!(o_.st===-1&&Date.now()-o_.ft>15e3))continue;const t={key,z,x,y,st:0};L.T.set(k,t);
+  L.get(z,x,y).then(u=>{if(!u)throw 0;t.u=u;const im=new Image();im.decoding='async';im.src=u;return im.decode().catch(()=>{if(!im.complete||!im.naturalWidth)throw 0})}).then(()=>{if(L.T.get(k)!==t)return;
+   const e=el('image',{href:t.u,preserveAspectRatio:'none',class:'tli',style:'pointer-events:none'});e.dataset.zz=z;e.dataset.k=k;tlPlace(L,e,z,x,y);t.e=e;t.st=1;tlIns(L,e);tlDone(L)})
+    .catch(()=>{t.st=-1;t.ft=Date.now();if(L.id==='sat'&&++L.err>12&&!L.ok){TLSATBAD=Date.now();draw();cloudLoad()}});}
+ tlPrune(L)}
+// when every tile of the current view is in, the coarser and the earlier ones under it can go
+function tlDone(L){if(L.id==='sat')L.ok=1;const all=L.need&&L.need.every(k=>{const t=L.T.get(k);return t&&t.st!==0});if(!all)return;
+ for(const c of [...L.g.children])if(c.dataset.old||Math.abs(+c.dataset.zz-L.zc)>0&&!tlVisible(c)){c.remove();if(c.dataset.k)L.T.delete(c.dataset.k)}}
+function tlVisible(e){const x=+e.getAttribute('x'),y=+e.getAttribute('y'),w=+e.getAttribute('width'),h=+e.getAttribute('height');return x<vb.x+vb.w&&x+w>vb.x&&y<vb.y+vb.h&&y+h>vb.y}
+function tlPrune(L){const far=e=>{const x=+e.getAttribute('x'),y=+e.getAttribute('y'),w=+e.getAttribute('width'),h=+e.getAttribute('height');return x>vb.x+vb.w*2||x+w<vb.x-vb.w||y>vb.y+vb.h*2||y+h<vb.y-vb.h};
+ for(const c of [...L.g.children]){const zz=+c.dataset.zz;if(far(c)||(!c.dataset.old&&(zz>L.zc+2||zz<L.zc-5))){c.remove();if(c.dataset.k)L.T.delete(c.dataset.k)}}
+ for(const [k,t] of L.T)if(t.st===-1&&!L.need.includes(k))L.T.delete(k)}
+let TLD=0;function tlSoon(){clearTimeout(TLD);TLD=setTimeout(()=>{for(const id in TLS)if(TLS[id].on())tlUpdate(TLS[id])},60)}
 // the previous lightning stays until the new one is ready (each image knows where it belongs on the map)
 function drawLight(){boltPos();if(!lightOn())return;lightSoon();if(!LIMG)return;g.appendChild(keepImg(LIMG))}
 // flashing bolts where it is lightning: HTML on top of the map (an animation inside the map would make it redraw all the time)
@@ -2511,6 +2567,10 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
+
+
 
 
 
