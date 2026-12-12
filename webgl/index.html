@@ -208,7 +208,10 @@ function satFull(id){if(!map.isSourceLoaded(id))return false;try{const sc=map.st
 function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))map.removeSource(id)}
 // layers that sit above the background pictures: weather, then tracks and gliders
 // order from the bottom: cloud pictures, rain, lightning, netto map, tracks, thermals, gliders
-const firstOver=()=>['rain_a','ltng','netto','saft','day','trk','gl'].find(id=>map.getLayer(id));
+// the lowest layer (in the map's actual order) of those that must stay above: weather in its fixed order, then everything else
+const WXO=['rain_a','ltng','netto'];
+function below(skip){const order=map.getLayersOrder();return order.find(id=>!/^(bg|photo|shade|sat_\d+)$/.test(id)&&!skip.includes(id))}
+const firstOver=()=>below([]);
 
 // ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
 let RAINT=null,RAINK=0;
@@ -216,7 +219,7 @@ async function rainSync(){if(!READY)return;RAINK=SIM.on?Math.floor(SIM.t/900e3):
  if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),ps=j.radar.past,f=SIM.on?ps.filter(x=>x.time*1000<=SIM.t&&SIM.t-x.time*1000<=15*60e3).pop():ps[ps.length-1];if(!f){if(SIM.on)note('Rain radar only goes back 2 hours',4000);return}RAINT=f.time*1000;tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
  else{tiles=['https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true'+(SIM.on?'&time='+new Date(Math.floor(SIM.t/900e3)*900e3).toISOString():'')];attr='Rain estimate © EUMETSAT H SAF';mz=9}
  if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles,tileSize:512,maxzoom:mz,attribution:attr});
- map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},['ltng','netto','day','trk','gl'].find(id=>map.getLayer(id)))}
+ map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},below(['rain_a']))}
 
 // ---------- thunderstorms: Meteosat lightning (flash area), as on the main site (fetched in web map projection, so the picture
 // lines up with the map over its whole height; a lat/lon picture stretched onto the map was kilometres off when zoomed out): the last three 5-minute pictures merged,
@@ -242,7 +245,7 @@ function ltngSync(force){if(!READY)return;if(!LY.ltng||C.noLtng){drop('ltng');LT
   LBOLT=n?[...cells.values()].map(o=>({la:o.la,lo:o.lo,k:Math.min(1,o.v/205)})).sort((a,b)=>b.k-a.k).slice(0,40):[];
   g2.putImageData(d,0,0);const cs=smoothUp(c,2.5,0),o=document.createElement('canvas');o.width=cs.width;o.height=cs.height;const og=o.getContext('2d');og.shadowColor='rgba(60,0,40,.45)';og.shadowBlur=2*cs.width/W;og.drawImage(cs,0,0);
   const co=[[B.w,B.n],[B.e,B.n],[B.e,B.s],[B.w,B.s]],url=n?o.toDataURL('image/png'):'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',src=map.getSource('ltng');
-  if(src)src.updateImage({url,coordinates:co});else{map.addSource('ltng',{type:'image',url,coordinates:co});map.addLayer({id:'ltng',type:'raster',source:'ltng',paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':.9}},['netto','day','trk','gl'].find(x=>map.getLayer(x)))}
+  if(src)src.updateImage({url,coordinates:co});else{map.addSource('ltng',{type:'image',url,coordinates:co});map.addLayer({id:'ltng',type:'raster',source:'ltng',paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':.9}},below(['rain_a','ltng']))}
   bolts(LBOLT)}catch(e){console.error("ltng",e)}})}
 // flashing bolts, drawn by the map itself (a symbol layer), so they stay exactly in place while the map moves; each bolt
 // flashes in its own rhythm (a timer changes its brightness), the set only changes when a new lightning picture is in
@@ -443,7 +446,7 @@ async function safRun(){if(!SAF||SAFB||!SAFREF[SITE])return;SAFB=1;try{
  if(key!==(SIM.on?'r'+SIM.mid:'l'))return;SAFD=data;SAFEV=out;SAFT=Date.now();SAFK=key;safDraw()}finally{SAFB=0}}
 const safNow=()=>{const t=cur().now;return SAFEV.filter(e=>e.t0<=t).sort((a,b)=>b.t0-a.t0)};
 const safName=id=>{const v=(SAFD&&SAFD[id])||{};return[v.c&&!String(v.c).startsWith('_')?v.c:'',v.r||''].filter(Boolean).join(' · ')||id};
-function safDraw(){const s=map.getSource('saf'),pl=$('safp');if(!s)return;if(map.getLayer('day'))for(const l of ['saft','safe','safd','safm'])map.moveLayer(l,'day');if(!SAF||!SAFD){s.setData({type:'FeatureCollection',features:[]});pl.hidden=true;return}
+function safDraw(){const s=map.getSource('saf'),pl=$('safp');if(!s)return;if(!SAF||!SAFD){s.setData({type:'FeatureCollection',features:[]});pl.hidden=true;return}
  const now=cur().now,evs=safNow(),F=[],by={};for(const e of evs)(by[e.id]=by[e.id]||[]).push(e);
  for(const id in by){const a=(SAFD[id].p||[]).filter(q=>q[3]>0&&q[0]<=now);if(a.length<2)continue;const k=Math.max(1,Math.ceil(a.length/700));
   F.push({type:'Feature',geometry:{type:'LineString',coordinates:a.filter((q,i)=>i%k===0||i===a.length-1).map(q=>[q[2],q[1]])},properties:{k:'t'}});
@@ -658,7 +661,7 @@ let NTD=null,NTT=0,NTB=0;
 async function ntLoad(force){if(!LY.lth||LTNM==='c')return;if(NTB){ntLoad.again=1;return}const now=cur().now;if(!force&&NTD&&Math.abs(now-NTT)<(SIM.on?120e3:115e3))return;NTB=1;
  try{const r=await fetch(`${SRV}/api/netto?near=${C.home[0]},${C.home[1]}${SIM.on?'&t='+Math.round(now):''}`,{cache:'no-store'});if(r.ok){NTD=await r.json();NTT=now;ntShow();if(!$('lp').hidden)rowsRender()}}catch(e){}NTB=0;if(ntLoad.again){ntLoad.again=0;ntLoad()}}
 function ntShow(){if(!READY)return;const on=LY.lth&&LTNM!=='c'&&NTD&&NTD.img&&NTD.b;if(!on){drop('netto');return}const b=NTD.b,co=[[b[1],b[2]],[b[3],b[2]],[b[3],b[0]],[b[1],b[0]]],s_=map.getSource('netto');
- if(s_)s_.updateImage({url:NTD.img,coordinates:co});else{map.addSource('netto',{type:'image',url:NTD.img,coordinates:co});map.addLayer({id:'netto',type:'raster',source:'netto',paint:{'raster-opacity':.78,'raster-fade-duration':0,'raster-resampling':'linear'}},['day','trk','lth','gl'].find(id=>map.getLayer(id)))}}
+ if(s_)s_.updateImage({url:NTD.img,coordinates:co});else{map.addSource('netto',{type:'image',url:NTD.img,coordinates:co});map.addLayer({id:'netto',type:'raster',source:'netto',paint:{'raster-opacity':.78,'raster-fade-duration':0,'raster-resampling':'linear'}},below(WXO))}}
 
 // ---------- traffic list: what is in view, flying / on the ground / lost signal ----------
 let TLS=st('tls','near'),TLF=st('tlf','all'),TLHL=st('tlhl',false),TLQ='',TLSQ=false;const FLOWN={},FLOWND={};let FLOWNT=0;
@@ -826,6 +829,7 @@ map.on('load',()=>{READY=true;
  map.addLayer({id:'safe',type:'line',source:'saf',filter:['==',['get','k'],'e'],paint:{'line-color':['get','c'],'line-width':4,'line-opacity':.9},layout:{'line-cap':'round','line-join':'round'}});
  map.addLayer({id:'safd',type:'line',source:'saf',filter:['==',['get','k'],'d'],paint:{'line-color':['get','c'],'line-width':4,'line-opacity':.6,'line-dasharray':[1.5,1]}});
  map.addLayer({id:'safm',type:'symbol',source:'saf',filter:['==',['get','k'],'m'],layout:{'icon-image':['get','ic'],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-anchor':'bottom','icon-size':1},paint:{'icon-opacity':['get','o']}});
+ for(const l of ['saft','safe','safd','safm'])map.moveLayer(l,'day');
  map.addSource('trk',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['match',['get','s'],1,'#d6127e',2,'#0b7285','#1d3fa6'],'line-width':['match',['get','s'],1,2.6,2,2,1.6],'line-opacity':.8},layout:{'line-join':'round','line-cap':'round'}});
  map.addSource('pick',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'pick',type:'circle',source:'pick',paint:{'circle-radius':17,'circle-color':'rgba(11,114,133,.12)','circle-stroke-color':'#0b7285','circle-stroke-width':2}});
@@ -852,7 +856,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212230136';let TERR=0,LIVET=0;
+const BUILD='20261212230630';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 const LOG=[];function msg(lv,t){const l=LOG[0];if(l&&l.x===t&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t});if(LOG.length>100)LOG.pop()}sbRender()}
 // toasts go into the history too
