@@ -548,3 +548,6 @@ html.plaincus:not(.terron) .mapbox,html.plaincus:not(.terron) svg#map{background
 #tlx .tl{position:absolute;inset:0}
 #tlx img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 svg#map.tlbg{background:transparent!important}
+
+#dbgo{position:fixed;left:8px;top:64px;z-index:200;max-width:min(560px,calc(100vw - 16px));background:rgba(10,20,26,.82);color:#d9f2e6;border-radius:10px;padding:8px 10px;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;pointer-events:auto}
+#dbgo pre{margin:0;white-space:pre-wrap}#dbgo div{display:flex;gap:6px;margin-top:6px}#dbgo button{font:inherit;border:0;border-radius:6px;padding:3px 8px;background:#2b4651;color:#fff;cursor:pointer}
