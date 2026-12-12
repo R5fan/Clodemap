@@ -218,7 +218,8 @@ async function rainSync(){if(!READY)return;RAINK=SIM.on?Math.floor(SIM.t/900e3):
  if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles,tileSize:512,maxzoom:mz,attribution:attr});
  map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},['ltng','netto','day','trk','gl'].find(id=>map.getLayer(id)))}
 
-// ---------- thunderstorms: Meteosat lightning (flash area), as on the main site: the last three 5-minute pictures merged,
+// ---------- thunderstorms: Meteosat lightning (flash area), as on the main site (fetched in web map projection, so the picture
+// lines up with the map over its whole height; a lat/lon picture stretched onto the map was kilometres off when zoomed out): the last three 5-minute pictures merged,
 // coloured yellow (few flashes, faint) to red (many), smoothed, with flashing bolts where it is busiest. About 10 minutes behind.
 let LTT='',LBOX=null,LREQ=0,LBOLT=[];
 function smoothUp(src,blur,floor){if(floor==null)floor=.62;const f=Math.max(1,Math.min(3,2048/Math.max(src.width,src.height))),W=Math.round(src.width*f),H=Math.round(src.height*f),c=document.createElement('canvas');c.width=W;c.height=H;
@@ -229,7 +230,7 @@ function ltngSync(force){if(!READY)return;if(!LY.ltng||C.noLtng){drop('ltng');LT
  const b=map.getBounds(),inB=LBOX&&b.getSouth()>=LBOX.s&&b.getNorth()<=LBOX.n&&b.getWest()>=LBOX.w&&b.getEast()<=LBOX.e&&(b.getEast()-b.getWest())>(LBOX.e-LBOX.w)*.2;
  if(!force&&inB&&LTT===String(t))return;LTT=String(t);
  if(!inB){const c=map.getCenter(),K=Math.cos(c.lat*Math.PI/180),half=Math.max(2.2,(b.getNorth()-b.getSouth())*.75,(b.getEast()-b.getWest())*K*.75);LBOX={s:c.lat-half,n:c.lat+half,w:c.lng-half/K,e:c.lng+half/K}}
- const B=LBOX,id=++LREQ,W=1000,u=k=>`https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows?service=WMS&version=1.3.0&request=GetMap&layers=li_afa&styles=&crs=EPSG:4326&bbox=${B.s.toFixed(4)},${B.w.toFixed(4)},${B.n.toFixed(4)},${B.e.toFixed(4)}&width=${W}&height=${W}&format=image/png&transparent=true&time=${new Date(t-k*300e3).toISOString()}`;
+ const B=LBOX,id=++LREQ,W=1000,mx=lo=>lo*20037508.34/180,my=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360))*6378137,iy=v=>(2*Math.atan(Math.exp(v/6378137))-Math.PI/2)*180/Math.PI,u=k=>`https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows?service=WMS&version=1.3.0&request=GetMap&layers=li_afa&styles=&crs=EPSG:3857&bbox=${mx(B.w).toFixed(0)},${my(B.s).toFixed(0)},${mx(B.e).toFixed(0)},${my(B.n).toFixed(0)}&width=${W}&height=${W}&format=image/png&transparent=true&time=${new Date(t-k*300e3).toISOString()}`;
  const one=s_=>new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=s_});
  Promise.all([0,1,2].map(k=>one(u(k)))).then(ims=>{if(id!==LREQ||!LY.ltng)return;ims=ims.filter(Boolean);if(!ims.length)return;try{
   const c=document.createElement('canvas');c.width=W;c.height=W;const g2=c.getContext('2d',{willReadFrequently:true});let d=null;
@@ -237,7 +238,7 @@ function ltngSync(force){if(!READY)return;if(!LY.ltng||C.noLtng){drop('ltng');LT
   for(const m of ims){g2.clearRect(0,0,W,W);g2.drawImage(m,0,0,W,W);const e=g2.getImageData(0,0,W,W);if(!d){d=e;continue}const a=d.data,bb=e.data;for(let i=0;i<a.length;i+=4)if(bb[i+3]&&(!a[i+3]||bb[i+2]<a[i+2])){a[i]=bb[i];a[i+1]=bb[i+1];a[i+2]=bb[i+2];a[i+3]=bb[i+3]}}
   const p=d.data;let n=0;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;n++;const k=Math.min(1,Math.max(0,(250-p[i+2])/200));p[i]=255;p[i+1]=Math.round(225-175*k);p[i+2]=Math.round(40-40*k);p[i+3]=k<.08?0:Math.round(70+170*Math.min(1,k*1.3))}
   // bolts: the busiest spot per cell of about 12 km
-  const cells=new Map(),G=12/111.2;for(let y=0;y<W;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(!p[i+3])continue;const v=255-p[i+1];if(v<=60)continue;const la=B.n-(y/W)*(B.n-B.s),lo=B.w+(x/W)*(B.e-B.w),key=Math.floor(la/G)+','+Math.floor(lo/G),o=cells.get(key);if(!o||v>o.v)cells.set(key,{v,la:(Math.floor(la/G)+.5)*G,lo:(Math.floor(lo/G)+.5)*G})}
+  const cells=new Map(),G=12/111.2;for(let y=0;y<W;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(!p[i+3])continue;const v=255-p[i+1];if(v<=60)continue;const la=iy(my(B.n)-(y/W)*(my(B.n)-my(B.s))),lo=B.w+(x/W)*(B.e-B.w),key=Math.floor(la/G)+','+Math.floor(lo/G),o=cells.get(key);if(!o||v>o.v)cells.set(key,{v,la:(Math.floor(la/G)+.5)*G,lo:(Math.floor(lo/G)+.5)*G})}
   LBOLT=n?[...cells.values()].map(o=>({la:o.la,lo:o.lo,k:Math.min(1,o.v/205)})).sort((a,b)=>b.k-a.k).slice(0,40):[];
   g2.putImageData(d,0,0);const cs=smoothUp(c,2.5,0),o=document.createElement('canvas');o.width=cs.width;o.height=cs.height;const og=o.getContext('2d');og.shadowColor='rgba(60,0,40,.45)';og.shadowBlur=2*cs.width/W;og.drawImage(cs,0,0);
   const co=[[B.w,B.n],[B.e,B.n],[B.e,B.s],[B.w,B.s]],url=n?o.toDataURL('image/png'):'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',src=map.getSource('ltng');
@@ -851,7 +852,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212225521';let TERR=0,LIVET=0;
+const BUILD='20261212230136';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 const LOG=[];function msg(lv,t){const l=LOG[0];if(l&&l.x===t&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t});if(LOG.length>100)LOG.pop()}sbRender()}
 // toasts go into the history too
