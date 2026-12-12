@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212142844';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1786"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212154952';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1787"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,22 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1017,6 +1033,35 @@ body.u2card #lvc{overscroll-behavior:contain}
 body.u2card #det:not([hidden]),body.u2card #wpc:not([hidden]){z-index:43!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;margin:0!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;max-height:85dvh!important}
 @media (min-width:700px) and (orientation:landscape){body.u2card #det:not([hidden]),body.u2card #wpc:not([hidden]){left:8px!important;right:auto!important;width:440px!important;bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important;border-radius:18px!important}}
 body.u2card:has(#det:not([hidden])) .mapbox .fabs,body.u2card:has(#wpc:not([hidden])) .mapbox .fabs{display:none!important}
+
+/* floating panels on wide screens with a mouse (see the end of ui2.js) */
+.fpd{border-radius:18px!important;border:1px solid var(--line)!important;box-shadow:0 6px 26px rgba(0,0,0,.25)!important}
+.fpd>.fpgrip{position:absolute;right:3px;bottom:3px;width:16px;height:16px;cursor:nwse-resize;z-index:60;border-radius:0 0 14px 0;
+ background:linear-gradient(135deg,transparent 52%,color-mix(in srgb,var(--ink) 35%,transparent) 52% 58%,transparent 58% 70%,color-mix(in srgb,var(--ink) 35%,transparent) 70% 76%,transparent 76%)}
+body.fpon .fpd .lvh,body.fpon .fpd .u2bsh,body.fpon .fpd .u2lth,body.fpon .fpd>.grab,body.fpon .fpd>.u2grab,body.fpon #det.fpd>h2,body.fpon #wpc.fpd>h2{cursor:grab}
+body.fpmv,body.fpmv *{cursor:grabbing!important;user-select:none!important}
+.lpop.u2bs.fpd{border-bottom:1px solid var(--line)!important;padding-bottom:0!important;transition:none!important}
+.lpop.u2bs.fpd.u2full{display:flex!important}
+.lpop.u2bs.fpd .u2hd{display:none}
+#u2sheet.fpd{transition:none!important}
+#u2sheet.fpd.fph .u2pane:not([hidden]){flex:1 1 auto;overflow:auto;min-height:0}
+#lvc.fpd.fph{overflow:auto}
+#lvc.fpd .lvmore{max-height:none}
+.u2ltc.fpd{transition:none!important}
+
+/* plain view colours (View menu) */
+html.plaincus:not(.terron) .mapbox,html.plaincus:not(.terron) svg#map{background:var(--plainbg)!important}
+.u2plc{display:flex;gap:10px;flex-wrap:wrap;padding:4px 2px 2px}
+.u2plc button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--pc,linear-gradient(135deg,#d8cdb3 50%,#c9d3c2 50%));cursor:pointer;padding:0}
+.u2plc button[aria-pressed=true]{outline:2.5px solid #0e7c86;outline-offset:2px}
+.u2lrw.dis{opacity:.5}.u2lrw.dis .tg{pointer-events:none}
+
+/* View on wide screens: a small menu beside its button, not a floating panel */
+.lpop.u2bs.fpv{border-radius:16px!important;border:1px solid var(--line)!important;box-shadow:0 6px 26px rgba(0,0,0,.25)!important;transition:none!important}
+.lpop.u2bs.fpv .u2hd{display:none}
+.lpop.u2bs.fpv>.fpgrip{display:none}
+
+.u2vwb img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-position:50% 72%}
 </style><!--/U2-->
 </head><body>
 <div class="mapcol"><div class="mapbox" id="mb"><svg id="map" aria-label="Map of climbs"></svg>
@@ -1463,7 +1508,7 @@ function draw(){layersSave();
   if(!cov(TOV)){const u_=TRC.filter(e=>e.sty===TSTY&&e!==TOV&&e!==TIMG&&cov(e)).sort((a,b)=>b.ppu-a.ppu)[0];if(u_)BASE.push(tImg(u_,'terr terrb'))}}
  if(TERR&&TOV)BASE.push(tImg(TOV,'terr terr0'));if(TERR&&TIMG)BASE.push(tImg(TIMG,'terr'));
  {const wd=waterD();if(wd&&TERR)g.appendChild(el('path',{d:wd,class:'water',style:'pointer-events:none'}))}
- if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',style:'image-rendering:optimizeSpeed'}))}}
+ if(L.heat){const hu=heatURL();if(hu){const h=D.heat,[sx,sy]=wShift();g.appendChild(el('image',{href:hu,x:h.x0+sx,y:h.y0+sy,width:h.nx,height:h.ny,preserveAspectRatio:'none',opacity:(TERR||CM>0)?.72:1,style:'image-rendering:optimizeSpeed'}))}}
  drawSat();baseSync();
  if(RAINDRAW)RAINDRAW();
  drawLight();
@@ -2770,6 +2815,22 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /*U2JS*/
 // ---- Glidar UI 2: map + bottom sheet, fly mode, one timeline ----
 (function(){
@@ -3010,15 +3071,16 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  let hint='';try{if(false)hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
  const cv=VWCUR(),bgSeg=w=>{const b=VWBG();return `<div class="sg3" role="group" aria-label="${T('Background')}">${[['relief','Relief'],['photo','Hi-res photo'],['plain','Plain map']].map(([k,t])=>`<button data-u2vbg="${k}" data-vw="${w}" aria-pressed="${b===k}">${T(t)}</button>`).join('')}</div>`};
  const vopt={map:()=>tg('vwcl',CM===1,'Clouds','Live from Meteosat, every 10 minutes')+(CM===1?tg('rain',RAIN,'Rain',RSRC==='sat'?'Satellite estimate; the quality of the rain data varies':''):'')+`<div class="u2vol" style="margin-top:8px">${T('Background')}</div>`+bgSeg('map'),
-  sat:()=>`<div class="u2vol">${T('Live Meteosat picture, ground included, every 10 minutes')}</div>`,
-  thermals:()=>`<div class="u2vol">${T('Where climbs were found on past flights, with live thermals. No clouds.')}</div>`+subs.heat(),
-  forecast:()=>`<div class="u2vol">${T('Convek thermal forecast on shaded relief')}</div>`};
- const views=`<div class="u2vw"><div class="u2vws">${VWS.map(v=>{const off=v==='forecast'&&!FCOK();return `<button class="u2vwb${cv===v?' on':''}" data-u2vw="${v}" aria-pressed="${cv===v}"${off?' disabled':''}><img src="sites/vw_${VWI[v]}.jpg" alt="" loading="lazy"><span>${T(VWN[v])}</span>${off?`<em>${T('Not available right now')}</em>`:''}</button>`}).join('')}</div>
-  <div class="u2vo">${cv?vopt[cv]():`<div class="u2vol">${T('Custom mix of layers. Tap a view to go back to one.')}</div>`}</div></div>`;
+  sat:()=>`<div class="u2vol">${T('Live Meteosat picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.')}</div>`,
+  relief:()=>`<div class="u2vol">${T('Elevation from Mapterhorn, shaded from the north-west.')}</div>`,
+  photo:()=>`<div class="u2vol">${T('Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.')}</div>`,
+  plain:()=>{const c=plainC();return `<div class="u2vol">${T('Colour')}</div><div class="u2plc" role="group" aria-label="${T('Colour')}">${[['','',T('Default')],...PLC].map(([k,col,t])=>`<button data-u2pc="${k}" aria-pressed="${(c?c[0]:'')===k}" title="${T(t)}" aria-label="${T(t)}"${col?` style="--pc:${col}"`:''}></button>`).join('')}</div>`}};
+ const views=`<div class="u2vw"><div class="u2vws">${VWS.map(v=>{const off=false;return `<button class="u2vwb${cv===v?' on':''}" data-u2vw="${v}" aria-pressed="${cv===v}"${off?' disabled':''}><img src="sites/vw2_${VWI[v]}.jpg" alt="" loading="lazy"><span>${T(VWN[v])}</span>${off?`<em>${T('Not available right now')}</em>`:''}</button>`}).join('')}</div>
+  <div class="u2vo">${vopt[cv]()}</div></div>`;
  // layers: one list; a row opens its settings right below it (one at a time)
- const RF2=(D&&D.ref)||{},lrows=[['lth',LTH,'Live thermals','lth'],['trk',LTRK!=='off','Tracks','trk'],...(RF2.as?[['as',L.as,'Airspace','as']]:[]),['wind',WIND,'Wind','wind'],['ol',L.ol,'Fields and map','map'],['rings',L.rings!==false,'Distance rings',''],['cov',!!L.cov,'FLARM coverage','cov']];
- const lsub={lth:stat.lth,trk:trkSub,as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'Off',wind:WIND?windSub():'Off',map:'Fields, roads, borders',cov:'Experimental · where OGN receives FLARM',rings:CFG.marker||''};
- const lls=`<div class="u2lls">${lrows.map(([k,on,l,sk])=>{const op=sk&&LPOPEN===sk;return `<div class="u2lrw${op?' open':''}${on?'':' off'}"${sk?` data-u2op="${sk}"`:''} style="--c:${IC[k][0]}">${ico(k)}<span class="u2lrt"><b>${T(l)}</b><small>${esc(T(lsub[sk||k]||(on?'':'Off')))}</small></span>${sk?'<i class="u2lch" aria-hidden="true">›</i>':'<i class="u2lch"></i>'}<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div>${op?`<div class="u2lop">${subs[sk]()}</div>`:''}`}).join('')}</div>`;
+ const RF2=(D&&D.ref)||{},lrows=[['sat',CM===1,'Clouds',''],['rain',RAIN,'Rain',''],['heat',!!L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Thermal forecast','fc']]:[]),['lth',LTH,'Live thermals','lth'],['trk',LTRK!=='off','Tracks','trk'],...(RF2.as?[['as',L.as,'Airspace','as']]:[]),['wind',WIND,'Wind','wind'],['ol',L.ol,'Fields and map','map'],['rings',L.rings!==false,'Distance rings',''],['cov',!!L.cov,'FLARM coverage','cov']];
+ const lsub={sat:CM===3?'Already in the satellite picture':'Live Meteosat, with shadows',rain:RSRC==='sat'?'Satellite estimate; the quality of the rain data varies':'Rain radar',heat:'Where climbs were found on past flights',fc:FCOK()?'Convek thermal forecast':'Not available here right now',lth:stat.lth,trk:trkSub,as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'Off',wind:WIND?windSub():'Off',map:'Fields, roads, borders',cov:'Experimental · where OGN receives FLARM',rings:CFG.marker||''};
+ const lls=`<div class="u2lls">${lrows.map(([k,on,l,sk])=>{const dis=(k==='sat'&&CM===3)||(k==='fc'&&!FCOK()),op=!dis&&sk&&LPOPEN===sk;return `<div class="u2lrw${op?' open':''}${on?'':' off'}${dis?' dis':''}"${sk?` data-u2op="${sk}"`:''} style="--c:${IC[k][0]}">${ico(k)}<span class="u2lrt"><b>${T(l)}</b><small>${esc(T(lsub[sk||k]||(on?'':'Off')))}</small></span>${sk?'<i class="u2lch" aria-hidden="true">›</i>':'<i class="u2lch"></i>'}<button class="tg" data-u2l="${k==='sat'?'vwcl':k}" aria-pressed="${!!on}" aria-label="${T(l)}"${dis?' disabled':''}></button></div>${op?`<div class="u2lop">${subs[sk]()}</div>`:''}`}).join('')}</div>`;
  let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T(LPMODE==='view'?'View':'Layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div>${LPMODE==='view'?`<div class="u2tiles">${views}</div>`:lls}<div class="u2bsb" id="u2bsb">`;
  if(true){}else if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${T('More settings')}</button>`;
  else h+=defs.filter(d=>d[3]&&d[3]!=='map'&&d[3]!=='heat').map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Fields and map')}</b><small>${T('Green: arrive 500 m+ above the field · purple dashed: unverified pans')}</small></span></div>${subs.map()}</section>`;
@@ -3037,6 +3099,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();try{localStorage.removeItem('tsatheat')}catch(_){}terrStyle(b.dataset.u2ts);lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2vw]'))b.onclick=async e=>{e.stopPropagation();await vwApply(b.dataset.u2vw);lpRender();u2upd()};
+ for(const b of lpop.querySelectorAll('[data-u2pc]'))b.onclick=e=>{e.stopPropagation();try{b.dataset.u2pc?localStorage.setItem('plainc',b.dataset.u2pc):localStorage.removeItem('plainc')}catch(_){}plainApply();lpRender();draw()};
  for(const b of lpop.querySelectorAll('[data-u2vbg]'))b.onclick=e=>{e.stopPropagation();try{localStorage.setItem('vwbg_'+b.dataset.vw,b.dataset.u2vbg)}catch(_){}vwBg(b.dataset.u2vbg);lpRender();u2upd()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
@@ -3049,7 +3112,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='terr')terrSet(!TERR);
   else if(k==='sat'){let last=1;try{last=+localStorage.getItem('cmlast')||1}catch(_){}if(CM>0||RAIN){try{localStorage.setItem('rainwas',RAIN?'1':'0')}catch(_){}if(RAIN)rainSet(false);await satSet(0)}else{await satSet(last);let w='0';try{w=localStorage.getItem('rainwas')||'0'}catch(_){}if(w==='1')rainSet(true)}}
   else if(k==='rain')rainSet(!RAIN);
-  else if(k==='vwcl'){const on=CM!==1;try{localStorage.setItem('vwcl',on?'1':'0')}catch(_){}if(!on&&RAIN)rainSet(false);await satSet(on?1:0)}
+  else if(k==='vwcl'){if(CM===3)return;const on=CM!==1;try{localStorage.setItem('vwcl',on?'1':'0')}catch(_){}await satSet(on?1:0)}
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
   else if(k==='lhide'){LHIDE=!LHIDE;try{localStorage.setItem('lhide',LHIDE?'1':'0')}catch(_){}draw()}
@@ -3059,23 +3122,26 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
 // ---- views: one tap sets the background layers that belong together; the overlays on top stay as they are ----
-const VWS=['sat','map','thermals','forecast'],VWN={map:'Map',sat:'Satellite',thermals:'Heatmap',forecast:'Forecast'},VWI={map:'clouds',sat:'sat',thermals:'thermals',forecast:'forecast'};
+// The view is only what lies underneath: the live satellite picture, shaded relief, a hi-res photo or a plain colour.
+// Clouds, rain, heatmap and forecast are layers on top (clouds not with the satellite view: they are in that picture).
+const VWS=['sat','relief','photo','plain'],VWN={sat:'Satellite',relief:'Relief',photo:'Hi-res photo',plain:'Plain'},VWI={sat:'sat',relief:'relief',photo:'photo',plain:'plain'};
+const PLC=[['sand','#d8cdb3','Sand'],['grey','#e4e4df','Light grey'],['green','#cad8c0','Green'],['dark','#2f363b','Dark']];
+function plainC(){let c='';try{c=localStorage.getItem('plainc')||''}catch(_){}return PLC.find(x=>x[0]===c)||null}
+function plainApply(){const c=plainC();document.documentElement.style.setProperty('--plainbg',c?c[1]:'');document.documentElement.classList.toggle('plaincus',!!c);document.documentElement.classList.toggle('plaindark',!!c&&c[0]==='dark')}
+plainApply();
 const VWTOP=['lth','trk','saf','as','wind','ol','rings'];
 // the Convek forecast is not available for Namibia at the moment
 function FCOK(){return !!CFG.convek&&!(CFG.home&&CFG.home[0]<0)}
 function VWBG(){return !TERR?'plain':TSTY==='sat'?'photo':'relief'}
-function VWCUR(){const h=!!L.heat,f=!!FCF;if(f&&!h&&CM===0)return 'forecast';if(f)return null;if(h)return CM===0?'thermals':null;return CM===3?'sat':CM<=1?'map':null}
+function VWCUR(){return CM===3?'sat':!TERR?'plain':TSTY==='sat'?'photo':'relief'}
 window.VWCUR=VWCUR;window.VWN=VWN;
 function vwBg(b){if(b==='plain'){if(TERR)terrSet(false)}else{const st=b==='photo'?'sat':'relief';if(TSTY!==st)terrStyle(st);else if(!TERR)terrSet(true)}}
 function vwHeat(v){if(!!L.heat===v)return;L.heat=v;const lb=document.querySelector('[data-l="heat"]');if(lb)lb.setAttribute('aria-pressed',v);try{localStorage.setItem('heat',v?'1':'0')}catch(_){}}
-async function vwApply(v){let bg='relief';try{bg=localStorage.getItem('vwbg_'+v)||'relief'}catch(_){}
- try{localStorage.removeItem('tsatheat')}catch(_){}
- if(v==='sat'){if(TERR)terrSet(false)}else vwBg(v==='map'?bg:'relief');
- vwHeat(v==='thermals');if(v==='thermals'&&!LTH)ltSet(true);
- if(v==='forecast'){if(!FCF){FCF='wstar_ms';if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}}else FCF='';
+async function vwApply(v){try{localStorage.removeItem('tsatheat')}catch(_){}
+ if(v==='sat'){await satSet(3);draw();return}
+ vwBg(v==='plain'?'plain':v==='photo'?'photo':'relief');
  let cl=true;try{cl=localStorage.getItem('vwcl')!=='0'}catch(_){}
- if((v!=='map'||!cl)&&RAIN)rainSet(false);
- await satSet(v==='sat'?3:v==='map'&&cl?1:0);draw()}
+ await satSet(cl?1:0);draw()}
 // ---- layer sheet: 0 closed (a small tab above the status bar), 1 half (tiles), 2 full (tiles and settings) ----
 let LPST=0,LPMODE='layers',LPOPEN=null;
 // [key, on, label, settings section, beta]
@@ -3478,7 +3544,7 @@ function ltBuild(){if(!LTD)return null;
   if(!live)h+=`<text class="ltx" x="11.5" y="-1" style="font:800 7px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.2px">${Math.round(t.a1/10)*10} m</text><text class="ltx" x="11.5" y="7" style="font:700 6px Overpass,sans-serif;fill:#3b4a52;paint-order:stroke;stroke:#fff;stroke-width:2px">${live?T('now'):Math.round(age)+'′'}${t.n>1?' · '+t.n+'×':''}</text>`;
   h+=`</g><text class="ltu" y="22" text-anchor="middle" style="display:none;font:800 9px Overpass,sans-serif;fill:#13242e;paint-order:stroke;stroke:#fff;stroke-width:2.6px">${t.r.toFixed(1)}</text><circle r="14" fill="transparent"/>`;m.innerHTML=h;
   m.dataset.sc=((live?4:1)*Math.max(.3,t.r)*(1-age/(LTMAX*1.34))*(1+.3*(t.n-1))).toFixed(3);
-  m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;ltCard()});lg.appendChild(m)}
+  m.addEventListener('click',e=>{if(typeof moved!=='undefined'&&moved)return;e.stopPropagation();LTSEL=i;window.LTEL=m;window.LTNEW=1;ltCard()});lg.appendChild(m)}
  return lg}
 // with many thermals, keep the best one where markers would overlap (live, strong, recent, used by several)
 let LTU=0,LTQ=0;function ltDecl(){if(!vb||!SVW())return;const u=vb.w/SVW();if(LTU&&Math.abs(LTU-u)<u*1e-6)return;LTU=u;
@@ -3504,6 +3570,70 @@ if(LTH)setTimeout(ltLoad,1200);
 })();
 
 {const lc=$('lvc');if(lc)new MutationObserver(()=>{if(lc.hidden)document.body.classList.remove('lvtall')}).observe(lc,{attributes:true,attributeFilter:['hidden']})}
+
+// ---- wide screens with a mouse: panels float. Drag one by its top, resize it from the bottom-right corner, double-click
+// its top to put it back. Cards about one glider, field or airspace start bottom left; lists and menus start on the right,
+// beside the buttons. Each panel remembers where you put it (the thermal box opens next to its thermal instead).
+(function(){
+ const MQ=matchMedia('(min-width:1000px) and (pointer:fine)'),R=68,TOP=68,
+  PN={lvc:{d:{l:12,b:12,w:420}},det:{d:{l:12,b:12,w:420}},wpc:{d:{l:12,b:12,w:420}},
+   u2sheet:{d:{r:R,t:TOP,w:400},on:e=>e.classList.contains('open')},
+   lpop:{d:{r:R,b:12,w:420}},
+   u2ltc:{d:{l:12,b:12,w:340},near:1}};
+ const ST=(()=>{try{return JSON.parse(localStorage.getItem('fpos')||'{}')}catch(e){return{}}})(),save=()=>{try{localStorage.setItem('fpos',JSON.stringify(ST))}catch(e){}};
+ const stb=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stb'))||0;
+ const SP=['left','top','right','bottom','width','height','max-height','max-width'],set=(e,k,v)=>e.style.setProperty(k,v,'important');
+ const vis=(id,e)=>e&&!e.hidden&&(!PN[id].on||PN[id].on(e))&&getComputedStyle(e).display!=='none';
+ let Z=60,DRAG=null;
+ function clear(e){for(const k of SP)e.style.removeProperty(k);e.classList.remove('fpd','fph')}
+ function apply(id,e,r){// r: {l,t,w,h} in px of the panel's container
+  const W=innerWidth,H=innerHeight-stb(),w=Math.min(r.w,W-24),h=r.h?Math.min(r.h,H-24):0,l=Math.max(8,Math.min(r.l,W-w-8));
+  set(e,'width',w+'px');set(e,'max-width','none');if(!h){set(e,'height','auto');e.style.removeProperty('max-height')}
+  const t=Math.max(8,Math.min(r.t,H-(h||Math.min(e.offsetHeight,H*.6))-8));
+  set(e,'left',l+'px');set(e,'top',t+'px');set(e,'right','auto');set(e,'bottom','auto');
+  if(h){set(e,'height',h+'px');set(e,'max-height','none');if(!e.classList.contains('fph'))e.classList.add('fph')}else{set(e,'height','auto');set(e,'max-height',(H-t-8)+'px');if(e.classList.contains('fph'))e.classList.remove('fph')}
+  if(id==='lvc'){const m=e.classList.contains('lmin'),z=!!h&&!m;if(e.classList.contains('lvsz')!==z)e.classList.toggle('lvsz',z);if(m){e.style.removeProperty('height');if(e.classList.contains('fph'))e.classList.remove('fph')}}}
+ function place(id){const e=$(id);if(!e||DRAG===id)return;if(!MQ.matches){if(e.classList.contains('fpd'))clear(e);return}
+  if(!vis(id,e))return;
+  if(id==='lpop'&&e.querySelector('.u2vws')){const b=$('fabV');if(e.classList.contains('fpd'))e.classList.remove('fpd','fph');if(!e.classList.contains('fpv'))e.classList.add('fpv');
+   const r=b?b.getBoundingClientRect():{left:innerWidth-60,bottom:innerHeight-60};set(e,'width','380px');set(e,'max-width','none');set(e,'height','auto');set(e,'max-height',(innerHeight-24)+'px');
+   set(e,'right',(innerWidth-r.left+10)+'px');set(e,'left','auto');set(e,'bottom',Math.max(8,innerHeight-r.bottom)+'px');set(e,'top','auto');return}
+  if(e.classList.contains('fpv'))e.classList.remove('fpv');
+  if(!e.classList.contains('fpd'))e.classList.add('fpd');grip(e);const s=ST[id];
+  if(s&&!PN[id].near){apply(id,e,s);return}
+  if(PN[id].near&&window.LTEL&&window.LTNEW){window.LTNEW=0;const m=window.LTEL.getBoundingClientRect(),w=340,W=innerWidth;let l=m.right+18;if(l+w>W-R-8)l=m.left-18-w;
+   apply(id,e,{l,t:m.top+m.height/2-90,w});return}
+  if(PN[id].near&&e.style.getPropertyValue('top'))return;
+  const d=PN[id].d,H=innerHeight-stb(),h=d.h?Math.min(d.h,H-TOP-24):0;
+  set(e,'width',d.w+'px');set(e,'max-width','none');
+  if(d.l!=null){set(e,'left',d.l+'px');set(e,'right','auto')}else{set(e,'right',d.r+'px');set(e,'left','auto')}
+  if(d.t!=null){set(e,'top',d.t+'px');set(e,'bottom','auto')}else{set(e,'bottom',(d.b+stb())+'px');set(e,'top','auto')}
+  if(h){set(e,'height',h+'px');set(e,'max-height','none');if(!e.classList.contains('fph'))e.classList.add('fph')}else{set(e,'height','auto');set(e,'max-height',(H-TOP-24)+'px');if(e.classList.contains('fph'))e.classList.remove('fph')}
+}
+ function grip(e){if(e.querySelector(':scope>.fpgrip'))return;const g=document.createElement('div');g.className='fpgrip';g.setAttribute('aria-hidden','true');e.appendChild(g)}
+ const box=e=>{const r=e.getBoundingClientRect(),o=e.offsetParent?e.offsetParent.getBoundingClientRect():{left:0,top:0};return{l:r.left-o.left,t:r.top-o.top,w:r.width,h:r.height}};
+ const ban='button:not(.grab):not(.u2grab),input,select,textarea,a,label,.tg,[role=tab],.fpgrip';
+ function hook(id){const e=$(id);if(!e||e.dataset.fp)return;e.dataset.fp=1;
+  let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;place(id)})}).observe(e,{attributes:true,attributeFilter:['hidden','class'],childList:true});
+  e.addEventListener('pointerdown',ev=>{if(!MQ.matches||!e.classList.contains('fpd')||ev.button!==0)return;
+   const rz=ev.target.closest('.fpgrip'),r=e.getBoundingClientRect();
+   if(!rz&&(ev.clientY-r.top>46||ev.target.closest(ban)))return;
+   ev.stopPropagation();ev.preventDefault();set(e,'z-index',String(++Z));DRAG=id;
+   const b0=box(e),x0=ev.clientX,y0=ev.clientY,lmin=id==='lvc'&&e.classList.contains('lmin');let mv=false;
+   const mvf=m=>{m.stopPropagation();const dx=m.clientX-x0,dy=m.clientY-y0;if(!mv&&Math.hypot(dx,dy)<4)return;mv=true;
+    if(rz)apply(id,e,{l:b0.l,t:b0.t,w:Math.max(300,b0.w+dx),h:lmin?0:Math.max(160,b0.h+dy)});
+    else apply(id,e,{l:b0.l+dx,t:b0.t+dy,w:b0.w,h:e.classList.contains('fph')?b0.h:0})};
+   const up=u=>{u.stopPropagation();removeEventListener('pointermove',mvf,true);removeEventListener('pointerup',up,true);document.body.classList.remove('fpmv');DRAG=null;
+    if(!mv)return;const b=box(e);if(!PN[id].near){ST[id]={l:Math.round(b.l),t:Math.round(b.t),w:Math.round(b.w),h:e.classList.contains('fph')?Math.round(b.h):0};save()}
+    const k=c=>{c.stopPropagation();c.preventDefault()};addEventListener('click',k,{capture:true,once:true});setTimeout(()=>removeEventListener('click',k,true),300)};
+   document.body.classList.add('fpmv');addEventListener('pointermove',mvf,true);addEventListener('pointerup',up,true)},true);
+  e.addEventListener('dblclick',ev=>{if(!MQ.matches||ev.clientY-e.getBoundingClientRect().top>46||ev.target.closest(ban))return;delete ST[id];save();clear(e);place(id)},true);
+  place(id)}
+ const all=()=>{for(const id in PN){hook(id);place(id)}};
+ setInterval(()=>{for(const id in PN)hook(id)},1000);
+ addEventListener('resize',()=>{for(const id in PN)place(id)});MQ.addEventListener?.('change',all);setTimeout(all,600);
+ document.body.classList.toggle('fpon',MQ.matches);MQ.addEventListener?.('change',()=>document.body.classList.toggle('fpon',MQ.matches));
+})();
 
 /*/U2JS*/
 }
