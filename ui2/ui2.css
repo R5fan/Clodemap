@@ -535,3 +535,10 @@ html.plaincus:not(.terron) .mapbox,html.plaincus:not(.terron) svg#map{background
 .u2plc button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--pc,linear-gradient(135deg,#d8cdb3 50%,#c9d3c2 50%));cursor:pointer;padding:0}
 .u2plc button[aria-pressed=true]{outline:2.5px solid #0e7c86;outline-offset:2px}
 .u2lrw.dis{opacity:.5}.u2lrw.dis .tg{pointer-events:none}
+
+/* View on wide screens: a small menu beside its button, not a floating panel */
+.lpop.u2bs.fpv{border-radius:16px!important;border:1px solid var(--line)!important;box-shadow:0 6px 26px rgba(0,0,0,.25)!important;transition:none!important}
+.lpop.u2bs.fpv .u2hd{display:none}
+.lpop.u2bs.fpv>.fpgrip{display:none}
+
+.u2vwb img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-position:50% 72%}

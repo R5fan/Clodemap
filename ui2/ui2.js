@@ -760,7 +760,12 @@ if(LTH)setTimeout(ltLoad,1200);
   if(h){set(e,'height',h+'px');set(e,'max-height','none');if(!e.classList.contains('fph'))e.classList.add('fph')}else{set(e,'height','auto');set(e,'max-height',(H-t-8)+'px');if(e.classList.contains('fph'))e.classList.remove('fph')}
   if(id==='lvc'){const m=e.classList.contains('lmin'),z=!!h&&!m;if(e.classList.contains('lvsz')!==z)e.classList.toggle('lvsz',z);if(m){e.style.removeProperty('height');if(e.classList.contains('fph'))e.classList.remove('fph')}}}
  function place(id){const e=$(id);if(!e||DRAG===id)return;if(!MQ.matches){if(e.classList.contains('fpd'))clear(e);return}
-  if(!vis(id,e))return;if(!e.classList.contains('fpd'))e.classList.add('fpd');grip(e);const s=ST[id];
+  if(!vis(id,e))return;
+  if(id==='lpop'&&e.querySelector('.u2vws')){const b=$('fabV');if(e.classList.contains('fpd'))e.classList.remove('fpd','fph');if(!e.classList.contains('fpv'))e.classList.add('fpv');
+   const r=b?b.getBoundingClientRect():{left:innerWidth-60,bottom:innerHeight-60};set(e,'width','380px');set(e,'max-width','none');set(e,'height','auto');set(e,'max-height',(innerHeight-24)+'px');
+   set(e,'right',(innerWidth-r.left+10)+'px');set(e,'left','auto');set(e,'bottom',Math.max(8,innerHeight-r.bottom)+'px');set(e,'top','auto');return}
+  if(e.classList.contains('fpv'))e.classList.remove('fpv');
+  if(!e.classList.contains('fpd'))e.classList.add('fpd');grip(e);const s=ST[id];
   if(s&&!PN[id].near){apply(id,e,s);return}
   if(PN[id].near&&window.LTEL&&window.LTNEW){window.LTNEW=0;const m=window.LTEL.getBoundingClientRect(),w=340,W=innerWidth;let l=m.right+18;if(l+w>W-R-8)l=m.left-18-w;
    apply(id,e,{l,t:m.top+m.height/2-90,w});return}
