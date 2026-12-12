@@ -216,7 +216,7 @@ const firstOver=()=>below([]);
 // ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
 let RAINT=null,RAINK=0;
 async function rainSync(){if(!READY)return;RAINK=SIM.on?Math.floor(SIM.t/900e3):0;drop('rain_a');if(!LY.rain)return;let tiles,attr,mz=10;
- if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),ps=j.radar.past,f=SIM.on?ps.filter(x=>x.time*1000<=SIM.t&&SIM.t-x.time*1000<=15*60e3).pop():ps[ps.length-1];if(!f){if(SIM.on)note('Rain radar only goes back 2 hours',4000);return}RAINT=f.time*1000;tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
+ if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),ps=j.radar.past,f=SIM.on?ps.filter(x=>x.time*1000<=SIM.t&&SIM.t-x.time*1000<=15*60e3).pop():ps[ps.length-1];if(!f){if(SIM.on)note('Rain radar only goes back 2 hours',4000,'rain');return}RAINT=f.time*1000;msgOk('rain');tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
  else{tiles=['https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true'+(SIM.on?'&time='+new Date(Math.floor(SIM.t/900e3)*900e3).toISOString():'')];attr='Rain estimate © EUMETSAT H SAF';mz=9}
  if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles,tileSize:512,maxzoom:mz,attribution:attr});
  map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},below(['rain_a']))}
@@ -344,8 +344,8 @@ async function liveFetch(){if(!LY.gliders||SIM.on)return;const b=map.getBounds()
    const o={la:+f[0],lo:+f[1],cn:f[2],reg:f[3],alt:+f[4],age:+f[6],trk:+f[7],sp:+f[8],vz:+f[9],ty:+f[10],rx:f[11]||''};o.id=(f[12]&&f[12]!=='0')?f[12]:f[13];o.dev=(f[12]&&f[12]!=='0')?f[12].toUpperCase():'';
    if(!(o.age<=900)||o.sp>350||o.alt>9000||isNaN(o.la))continue;o.t=now-o.age*1000;out.push(o)}
   gapNote(now);ingest(out,now);
-  if(LFAIL>2)msg('i','OGN back');LFAIL=0;LIVET=now;$('ld').classList.remove('err');glDraw();srvTracks();dayFetch()}
- catch(e){++LFAIL;if(LFAIL>=2)srvLive(la0-pa,lo0-po,la1+pa,lo1+po);if(LFAIL>2){$('ld').classList.add('err');if(LFAIL===3)msg('e','OGN live not answering, using the Glidar server')}}}
+  if(LFAIL>2)msg('i','OGN back');msgOk('ogn');LFAIL=0;LIVET=now;$('ld').classList.remove('err');glDraw();srvTracks();dayFetch()}
+ catch(e){++LFAIL;if(LFAIL>=2)srvLive(la0-pa,lo0-po,la1+pa,lo1+po);if(LFAIL>2){$('ld').classList.add('err');if(LFAIL===3)msg('e','OGN live not answering, using the Glidar server','ogn')}}}
 // when live.glidernet.org can't be reached (some mobile networks block it): the same OGN gliders from the Glidar server
 let SRVLIVE=0;
 async function srvLive(a0,b0,a1,b1){try{const now=Date.now(),r=await fetch(`${SRV}/api/recent?ogn=1&age=300&bbox=${[a0,b0,a1,b1].map(v=>v.toFixed(3)).join(',')}`,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),out=[];
@@ -571,7 +571,8 @@ async function simLoad(){const mid=siteMid()+SIM.day*864e5,d=4,c=C.home;SIM.mid=
   SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push(p[4]?[p[0],p[1],p[2],p[3],p[4]]:[p[0],p[1],p[2],p[3]])}
    if(v.length<3)continue;const g={id:dev,dev,cn:r.c||'',reg:r.r||'',m:r.m||'',ty:r.y||1,p:v};SIM.list.push(g);SIM.by[dev]=g}
   const ts=SIM.list.filter(g=>g.ty===1).flatMap(g=>[g.p[0][0],g.p[g.p.length-1][0]]);SIM.lo=ts.length?Math.max(mid,Math.min(...ts)-15*60e3):mid+6*3600e3;SIM.hi=ts.length?Math.min(mid+864e5,Math.max(...ts)+5*60e3):mid+20*3600e3;
-  if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=SIM.lo+(SIM.hi-SIM.lo)*.4;note(SIM.list.length?'':'No tracks that day',4000);rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000)}}
+  if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=SIM.lo+(SIM.hi-SIM.lo)*.4;const first=SIM.first;SIM.first=0;if(!SIM.list.length&&SIM.day===0&&first){SIM.day=-1;SIM.t=0;SIM.yest=1;return simLoad()}
+  if(SIM.list.length){msgOk('sim');if(SIM.yest)note('Nothing flown yet today, showing yesterday',4000,'i');else note('')}else note('No tracks that day',4000,'sim');SIM.yest=0;rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000,'sim')}}
 function simState(){const t=SIM.t,list=[],tr={};
  for(const g of SIM.list){const p=g.p,i=bis(p,t);if(i===0)continue;const a=p[i-1];if(t-a[0]>300e3)continue;const b=p[i];let la=a[1],lo=a[2],al=a[3],tt=a[0];
   if(b&&b[0]-a[0]<120e3){const f=(t-a[0])/(b[0]-a[0]);la+=(b[1]-a[1])*f;lo+=(b[2]-a[2])*f;al+=(b[3]-a[3])*f;tt=t}
@@ -617,7 +618,7 @@ const AHEAD=new Set();function satAhead(){const mode=satWant();if(!SIM.play||!mo
 let SIMDRAW=0;function simTick(force){const n=performance.now();if(!force&&n-SIMDRAW<90)return;SIMDRAW=n;glDraw();simSlots();if(LY.lth){lthLoad(force);ntLoad(force);if(n-(simTick.l||0)>400){simTick.l=n;lthDraw()}}rpTime();if(SEL&&!$('card').hidden&&n-(simTick.c||0)>500){simTick.c=n;card(SEL,1)}}
 let SIMRAF=0,SIMLAST=0;function simLoop(ts){if(!SIM.play){SIMRAF=0;return}const dt=SIMLAST?Math.min(250,ts-SIMLAST):0;SIMLAST=ts;SIM.t+=dt*SIM.sp;if(SIM.t>=SIM.hi){SIM.t=SIM.hi;SIM.play=false;rpUI()}simTick();SIMRAF=requestAnimationFrame(simLoop)}
 function simPlay(v){SIM.play=v;SIMLAST=0;if(v&&!SIMRAF)SIMRAF=requestAnimationFrame(simLoop);rpUI()}
-async function simOn(v){if(v===SIM.on)return;SIM.on=v;fdShow(null);DAYID=null;document.body.classList.toggle('sim',v);SEL=null;$('card').hidden=true;dayDrop();$('rp').hidden=!v;$('brp').setAttribute('aria-expanded',v);$('mode').textContent=v?'Replay':'WebGL test';
+async function simOn(v){if(v===SIM.on)return;SIM.first=v?1:0;if(!v){msgOk('sim');msgOk('rain')}SIM.on=v;fdShow(null);DAYID=null;document.body.classList.toggle('sim',v);SEL=null;$('card').hidden=true;dayDrop();$('rp').hidden=!v;$('brp').setAttribute('aria-expanded',v);$('mode').textContent=v?'Replay':'WebGL test';
  LTD=null;NTD=null;ntShow();lthDraw();
  if(v){await simLoad()}else{simPlay(false);lthLoad(true);ntLoad(true);LTT='-';CT=null;satInfo();ltngSync();if(LY.rain)rainSync();liveFetch();glDraw()}}
 const fmt=t=>new Date(t).toLocaleTimeString([], {timeZone:C.tz,hour:'2-digit',minute:'2-digit',hour12:false});
@@ -781,7 +782,7 @@ function mmRender(){const sec=t=>`<div class="sec">${t}</div>`,row=(a,b,id)=>`<d
  const m=$('mm');$('mmx').onclick=()=>menu('mm',false);
  for(const b of m.querySelectorAll('[data-s]'))b.onclick=()=>siteGo(b.dataset.s);
  $('mmrp').onclick=()=>{menu('mm',false);simOn(!SIM.on)};$('mmhome').onclick=()=>{menu('mm',false);map.flyTo({center:[C.home[1],C.home[0]],zoom:Math.max(C.z,10),bearing:0})};
- $('mmall').onclick=()=>{menu('mm',false);const L=cur().list.filter(o=>cur().now-o.t<15*60e3&&hv([0,C.home[0],C.home[1]],[0,o.la,o.lo])<400);if(!L.length){note('No gliders live in the area',3000);return}const b=new maplibregl.LngLatBounds();for(const o of L)b.extend([o.lo,o.la]);map.fitBounds(b,{padding:80,maxZoom:11,duration:800})};
+ $('mmall').onclick=()=>{menu('mm',false);const L=cur().list.filter(o=>cur().now-o.t<15*60e3&&hv([0,C.home[0],C.home[1]],[0,o.la,o.lo])<400);if(!L.length){note('No gliders live in the area',3000,'i');return}const b=new maplibregl.LngLatBounds();for(const o of L)b.extend([o.lo,o.la]);map.fitBounds(b,{padding:80,maxZoom:11,duration:800})};
  $('mmst').onclick=()=>{menu('mm',false);SBOPEN=true;sv('sbopen',true);sbRender()};
  for(const b of m.querySelectorAll('[data-twof]'))b.onclick=()=>{TWOF=b.dataset.twof==='1';sv('twof',TWOF);twofApply();mmRender()}}
 setInterval(()=>{if(!$('mm').hidden&&!document.hidden)mmRender()},5000);
@@ -856,14 +857,16 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212230630';let TERR=0,LIVET=0;
+const BUILD='20261212231223';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
-const LOG=[];function msg(lv,t){const l=LOG[0];if(l&&l.x===t&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t});if(LOG.length>100)LOG.pop()}sbRender()}
+// a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
+const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
+function msgOk(key){let ch=0;for(const l of LOG)if(l.k===key&&!l.ok){l.ok=1;ch=1}if(ch)sbRender()}
 // toasts go into the history too
-{const n0=note;note=(t,ms)=>{n0(t,ms);if(t&&!/…$/.test(t))msg('w',t)}}
+{const n0=note;note=(t,ms,key)=>{n0(t,ms);if(t&&!/…$/.test(t))msg(key==='i'?'i':'w',t,key==='i'?null:key)}}
 const SRVST={ver:null,role:null,ms:null,ok:null,t:0,bk:null,bkver:null,bkok:null};
-async function srvStatus(){const t0=performance.now();try{const j=await(await fetch(SRV+'/api/status',{cache:'no-store'})).json();const was=SRVST.ok;Object.assign(SRVST,{ver:j.version,role:j.role,ms:Math.round(performance.now()-t0),ok:true,t:Date.now(),bk:j.backup_url||null});if(was===false)msg('i','Glidar server back')}
- catch(e){if(SRVST.ok!==false)msg('e','Glidar server not answering');SRVST.ok=false}
+async function srvStatus(){const t0=performance.now();try{const j=await(await fetch(SRV+'/api/status',{cache:'no-store'})).json();const was=SRVST.ok;Object.assign(SRVST,{ver:j.version,role:j.role,ms:Math.round(performance.now()-t0),ok:true,t:Date.now(),bk:j.backup_url||null});if(was===false)msg('i','Glidar server back');msgOk('srv')}
+ catch(e){if(SRVST.ok!==false)msg('e','Glidar server not answering','srv');SRVST.ok=false}
  if(SRVST.bk&&Date.now()-(srvStatus.bt||0)>300e3){srvStatus.bt=Date.now();fetch(SRVST.bk+'/api/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{SRVST.bkver=j.version;SRVST.bkok=true}).catch(()=>{SRVST.bkok=false})}sbRender()}
 let FPS=0;{let n=0,t=performance.now();(function f(){n++;const now=performance.now();if(now-t>1000){FPS=Math.round(n*1000/(now-t));n=0;t=now}requestAnimationFrame(f)})()}
 const ageTxt=ms=>{const s_=Math.max(0,Math.round(ms/1000));return s_<90?s_+' s':s_<5400?Math.round(s_/60)+' min':Math.round(s_/3600)+' h'};
@@ -879,7 +882,7 @@ function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
  if(LY.lth&&NTD&&LTNM!=='c')it.push(['Netto map',NTD.n?'g':'a',ageTxt(Math.abs(now-NTT)),NTD.n?`${ageTxt(Math.abs(now-NTT))} ago · ${NTD.n} gliders`:'not enough flying']);
  return it}
 let SBOPEN=st('sbopen',false);
-function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.find(l=>l.lv!=='i'&&Date.now()-l.t<600e3);
+function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.find(l=>l.lv!=='i'&&!l.ok&&Date.now()-l.t<(l.k?600e3:120e3));
  b.querySelector('.sbl').innerHTML=it.filter(x=>['OGN','Glidar','Clouds','Satellite','Rain'].includes(x[0])).map(x=>`<span><i class="dot ${x[1]}"></i><b>${x[0]}</b> ${esc(x[2])}</span>`).join('')+`<span class="sbm${last&&last.lv==='e'?' e':''}">${last?'⚠ '+esc(last.x):''}</span>`;
  b.querySelector('.sbt').setAttribute('aria-expanded',SBOPEN);const p_=$('sbp');p_.hidden=!SBOPEN;if(!SBOPEN)return;
  const row=(a,c,cl)=>`<div class="sbr"><span>${a}</span><span${cl?` class="${cl}"`:''}>${c}</span></div>`;
@@ -888,7 +891,7 @@ function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.fin
   tiles=`${ld}/${a} loaded${er?' · '+er+' failed':''}${du.length?' · '+(du[du.length>>1]/1000).toFixed(1)+' s each':''}`}
  p_.innerHTML=`<div><h3>Connections</h3>${row('OGN live',SIM.on?'paused (replay)':LIVET?`${ageTxt(Date.now()-LIVET)} ago · ${LD.size} aircraft`:'…')}${row('Glidar server',SRVST.ok===false?'not answering':`${SRVST.ver||'…'} ${SRVST.role||''}${SRVST.ms!=null?' · '+SRVST.ms+' ms':''}`,SRVST.ok===false?'e':'')}${SRVST.bk?row('Backup server',SRVST.bkok===false?'not answering':`${SRVST.bkver||'…'} · standing by`,SRVST.bkok===false?'w':''):''}
   <h3>Data</h3>${it.filter(x=>!['OGN','Glidar'].includes(x[0])).map(x=>row(x[0],esc(x[3]),x[1]==='r'?'e':x[1]==='a'?'w':'')).join('')||row('Nothing switched on','')}</div>
-  <div><h3>Messages</h3><div class="sblog">${LOG.length?LOG.map(l=>`<div class="${l.lv}"><span>${new Date(l.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})}</span>${esc(l.x)}${l.n>1?' ×'+l.n:''}</div>`).join(''):'<div class="n">No messages</div>'}</div>
+  <div><h3>Messages</h3><div class="sblog">${LOG.length?LOG.map(l=>`<div class="${l.lv}"><span>${new Date(l.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})}</span>${esc(l.x)}${l.n>1?' ×'+l.n:''}${l.ok?' <i>· resolved</i>':''}</div>`).join(''):'<div class="n">No messages</div>'}</div>
   <h3>This device</h3>${row('Frame rate',FPS+' fps')}${row('Map','zoom '+map.getZoom().toFixed(1)+' · '+VIEW)}${row('Cloud tiles',tiles)}${row('Version','WebGL '+BUILD)}
   <button class="sbc">Copy details</button></div>`;
  p_.querySelector('.sbc').onclick=()=>{const t=[...p_.querySelectorAll('h3,.sbr,.sblog>div')].map(e=>e.tagName==='H3'?'\n'+e.textContent:e.textContent.replace(/\s+/g,' ').trim()).join('\n');try{navigator.clipboard.writeText(`Glidar WebGL ${BUILD} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${SITE}\n`+t);msg('i','Details copied')}catch(e){}}}
