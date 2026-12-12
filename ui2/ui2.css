@@ -509,3 +509,7 @@ body.u2card #lvc{overscroll-behavior:contain}
 .gpsinfo .gpsgo,#u2toasts .gpsgo,#u2strip .gpsgo{display:inline-block!important;margin-left:6px;border:0;border-radius:8px;padding:4px 8px;background:#0b7285;color:#fff;font:700 12px Overpass,sans-serif;cursor:pointer;pointer-events:auto}
 #u2toasts .gpsinfo:has(.gpsgo){pointer-events:auto}
 #u2strip .gpsgo{pointer-events:auto}#u2strip:has(.gpsgo){pointer-events:auto}
+/* airspace, field and waypoint cards: like the glider card, edge to edge over the status bar and the map buttons */
+body.u2card #det:not([hidden]),body.u2card #wpc:not([hidden]){z-index:43!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;margin:0!important;border-radius:18px 18px 0 0!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.16)!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;max-height:85dvh!important}
+@media (min-width:700px) and (orientation:landscape){body.u2card #det:not([hidden]),body.u2card #wpc:not([hidden]){left:8px!important;right:auto!important;width:440px!important;bottom:calc(8px + var(--stb,0px) + env(safe-area-inset-bottom))!important;border-radius:18px!important}}
+body.u2card:has(#det:not([hidden])) .mapbox .fabs,body.u2card:has(#wpc:not([hidden])) .mapbox .fabs{display:none!important}
