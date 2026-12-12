@@ -237,15 +237,16 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  let hint='';try{if(false)hint=`<p class="u2bshint">${T('Tap a tile to switch a layer on or off. Drag down or tap Done to hide.')}</p>`}catch(e){}
  const cv=VWCUR(),bgSeg=w=>{const b=VWBG();return `<div class="sg3" role="group" aria-label="${T('Background')}">${[['relief','Relief'],['photo','Hi-res photo'],['plain','Plain map']].map(([k,t])=>`<button data-u2vbg="${k}" data-vw="${w}" aria-pressed="${b===k}">${T(t)}</button>`).join('')}</div>`};
  const vopt={map:()=>tg('vwcl',CM===1,'Clouds','Live from Meteosat, every 10 minutes')+(CM===1?tg('rain',RAIN,'Rain',RSRC==='sat'?'Satellite estimate; the quality of the rain data varies':''):'')+`<div class="u2vol" style="margin-top:8px">${T('Background')}</div>`+bgSeg('map'),
-  sat:()=>`<div class="u2vol">${T('Live Meteosat picture, ground included, every 10 minutes')}</div>`,
-  thermals:()=>`<div class="u2vol">${T('Where climbs were found on past flights, with live thermals. No clouds.')}</div>`+subs.heat(),
-  forecast:()=>`<div class="u2vol">${T('Convek thermal forecast on shaded relief')}</div>`};
- const views=`<div class="u2vw"><div class="u2vws">${VWS.map(v=>{const off=v==='forecast'&&!FCOK();return `<button class="u2vwb${cv===v?' on':''}" data-u2vw="${v}" aria-pressed="${cv===v}"${off?' disabled':''}><img src="../sites/vw2_${VWI[v]}.jpg" alt="" loading="lazy"><span>${T(VWN[v])}</span>${off?`<em>${T('Not available right now')}</em>`:''}</button>`}).join('')}</div>
-  <div class="u2vo">${cv?vopt[cv]():`<div class="u2vol">${T('Custom mix of layers. Tap a view to go back to one.')}</div>`}</div></div>`;
+  sat:()=>`<div class="u2vol">${T('Live Meteosat picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.')}</div>`,
+  relief:()=>`<div class="u2vol">${T('Elevation from Mapterhorn, shaded from the north-west.')}</div>`,
+  photo:()=>`<div class="u2vol">${T('Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.')}</div>`,
+  plain:()=>{const c=plainC();return `<div class="u2vol">${T('Colour')}</div><div class="u2plc" role="group" aria-label="${T('Colour')}">${[['','',T('Default')],...PLC].map(([k,col,t])=>`<button data-u2pc="${k}" aria-pressed="${(c?c[0]:'')===k}" title="${T(t)}" aria-label="${T(t)}"${col?` style="--pc:${col}"`:''}></button>`).join('')}</div>`}};
+ const views=`<div class="u2vw"><div class="u2vws">${VWS.map(v=>{const off=false;return `<button class="u2vwb${cv===v?' on':''}" data-u2vw="${v}" aria-pressed="${cv===v}"${off?' disabled':''}><img src="../sites/vw2_${VWI[v]}.jpg" alt="" loading="lazy"><span>${T(VWN[v])}</span>${off?`<em>${T('Not available right now')}</em>`:''}</button>`}).join('')}</div>
+  <div class="u2vo">${vopt[cv]()}</div></div>`;
  // layers: one list; a row opens its settings right below it (one at a time)
- const RF2=(D&&D.ref)||{},lrows=[['lth',LTH,'Live thermals','lth'],['trk',LTRK!=='off','Tracks','trk'],...(RF2.as?[['as',L.as,'Airspace','as']]:[]),['wind',WIND,'Wind','wind'],['ol',L.ol,'Fields and map','map'],['rings',L.rings!==false,'Distance rings',''],['cov',!!L.cov,'FLARM coverage','cov']];
- const lsub={lth:stat.lth,trk:trkSub,as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'Off',wind:WIND?windSub():'Off',map:'Fields, roads, borders',cov:'Experimental · where OGN receives FLARM',rings:CFG.marker||''};
- const lls=`<div class="u2lls">${lrows.map(([k,on,l,sk])=>{const op=sk&&LPOPEN===sk;return `<div class="u2lrw${op?' open':''}${on?'':' off'}"${sk?` data-u2op="${sk}"`:''} style="--c:${IC[k][0]}">${ico(k)}<span class="u2lrt"><b>${T(l)}</b><small>${esc(T(lsub[sk||k]||(on?'':'Off')))}</small></span>${sk?'<i class="u2lch" aria-hidden="true">›</i>':'<i class="u2lch"></i>'}<button class="tg" data-u2l="${k}" aria-pressed="${!!on}" aria-label="${T(l)}"></button></div>${op?`<div class="u2lop">${subs[sk]()}</div>`:''}`}).join('')}</div>`;
+ const RF2=(D&&D.ref)||{},lrows=[['sat',CM===1,'Clouds',''],['rain',RAIN,'Rain',''],['heat',!!L.heat,'Heatmap','heat'],...(CFG.convek?[['fc',!!FCF,'Thermal forecast','fc']]:[]),['lth',LTH,'Live thermals','lth'],['trk',LTRK!=='off','Tracks','trk'],...(RF2.as?[['as',L.as,'Airspace','as']]:[]),['wind',WIND,'Wind','wind'],['ol',L.ol,'Fields and map','map'],['rings',L.rings!==false,'Distance rings',''],['cov',!!L.cov,'FLARM coverage','cov']];
+ const lsub={sat:CM===3?'Already in the satellite picture':'Live Meteosat, with shadows',rain:RSRC==='sat'?'Satellite estimate; the quality of the rain data varies':'Rain radar',heat:'Where climbs were found on past flights',fc:FCOK()?'Convek thermal forecast':'Not available here right now',lth:stat.lth,trk:trkSub,as:L.as?(ASM==='glider'?'Simplified':'Full chart'):'Off',wind:WIND?windSub():'Off',map:'Fields, roads, borders',cov:'Experimental · where OGN receives FLARM',rings:CFG.marker||''};
+ const lls=`<div class="u2lls">${lrows.map(([k,on,l,sk])=>{const dis=(k==='sat'&&CM===3)||(k==='fc'&&!FCOK()),op=!dis&&sk&&LPOPEN===sk;return `<div class="u2lrw${op?' open':''}${on?'':' off'}${dis?' dis':''}"${sk?` data-u2op="${sk}"`:''} style="--c:${IC[k][0]}">${ico(k)}<span class="u2lrt"><b>${T(l)}</b><small>${esc(T(lsub[sk||k]||(on?'':'Off')))}</small></span>${sk?'<i class="u2lch" aria-hidden="true">›</i>':'<i class="u2lch"></i>'}<button class="tg" data-u2l="${k==='sat'?'vwcl':k}" aria-pressed="${!!on}" aria-label="${T(l)}"${dis?' disabled':''}></button></div>${op?`<div class="u2lop">${subs[sk]()}</div>`:''}`}).join('')}</div>`;
  let h=`<div class="u2bsh" id="u2bsh"><div id="u2stslot"></div><div class="lph"><h2>${T(LPMODE==='view'?'View':'Layers')}</h2><button id="lpx">${T('Done')}</button></div>${hint}</div>${LPMODE==='view'?`<div class="u2tiles">${views}</div>`:lls}<div class="u2bsb" id="u2bsb">`;
  if(true){}else if(LPST<2)h+=`<button class="u2bsmore" id="u2bsm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${T('More settings')}</button>`;
  else h+=defs.filter(d=>d[3]&&d[3]!=='map'&&d[3]!=='heat').map(d=>sec(d[0],d[1],d[2],d[3])).join('')+`<section class="u2sec" id="u2sec-map" style="--c:${IC.ol[0]}"><div class="u2sech">${ico('ol')}<span><b>${T('Fields and map')}</b><small>${T('Green: arrive 500 m+ above the field · purple dashed: unverified pans')}</small></span></div>${subs.map()}</section>`;
@@ -264,6 +265,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
  for(const b of lpop.querySelectorAll('[data-u2wl]'))b.onclick=e=>{e.stopPropagation();WLV=b.dataset.u2wl;try{localStorage.setItem('wlv',WLV)}catch(_){}WDATA=null;if(!WIND)windSet(true);else windLoad();lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2ts]'))b.onclick=e=>{e.stopPropagation();try{localStorage.removeItem('tsatheat')}catch(_){}terrStyle(b.dataset.u2ts);lpRender()};
  for(const b of lpop.querySelectorAll('[data-u2vw]'))b.onclick=async e=>{e.stopPropagation();await vwApply(b.dataset.u2vw);lpRender();u2upd()};
+ for(const b of lpop.querySelectorAll('[data-u2pc]'))b.onclick=e=>{e.stopPropagation();try{b.dataset.u2pc?localStorage.setItem('plainc',b.dataset.u2pc):localStorage.removeItem('plainc')}catch(_){}plainApply();lpRender();draw()};
  for(const b of lpop.querySelectorAll('[data-u2vbg]'))b.onclick=e=>{e.stopPropagation();try{localStorage.setItem('vwbg_'+b.dataset.vw,b.dataset.u2vbg)}catch(_){}vwBg(b.dataset.u2vbg);lpRender();u2upd()};
  for(const b of lpop.querySelectorAll('[data-u2sat]'))b.onclick=async e=>{e.stopPropagation();await satSet(+b.dataset.u2sat);lpRender()};
  for(const b of lpop.querySelectorAll('[data-fc]'))b.onclick=e=>{e.stopPropagation();FCF=b.dataset.fc;if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw();lpRender()};
@@ -276,7 +278,7 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='terr')terrSet(!TERR);
   else if(k==='sat'){let last=1;try{last=+localStorage.getItem('cmlast')||1}catch(_){}if(CM>0||RAIN){try{localStorage.setItem('rainwas',RAIN?'1':'0')}catch(_){}if(RAIN)rainSet(false);await satSet(0)}else{await satSet(last);let w='0';try{w=localStorage.getItem('rainwas')||'0'}catch(_){}if(w==='1')rainSet(true)}}
   else if(k==='rain')rainSet(!RAIN);
-  else if(k==='vwcl'){const on=CM!==1;try{localStorage.setItem('vwcl',on?'1':'0')}catch(_){}if(!on&&RAIN)rainSet(false);await satSet(on?1:0)}
+  else if(k==='vwcl'){if(CM===3)return;const on=CM!==1;try{localStorage.setItem('vwcl',on?'1':'0')}catch(_){}await satSet(on?1:0)}
   else if(k==='wind')windSet(!WIND);
   else if(k==='lth')ltSet(!LTH);
   else if(k==='lhide'){LHIDE=!LHIDE;try{localStorage.setItem('lhide',LHIDE?'1':'0')}catch(_){}draw()}
@@ -286,23 +288,26 @@ lpRender=function(){if(LPDN&&!LPFORCE){LPPEND=1;return}const RF=(D&&D.ref)||{},s
   else if(k==='fc'){FCF=FCF?'':'wstar_ms';if(FCF&&FCD&&FCD.sandbox)asInfo('Convek test data from '+FCD.date+', not today\'s forecast.');if(FCF){if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}draw()}
   lpRender();u2upd();if(TAB==='as'&&sh.classList.contains('open'))asRender();if(!lsh.hidden)lshRender()}};
 // ---- views: one tap sets the background layers that belong together; the overlays on top stay as they are ----
-const VWS=['sat','map','thermals','forecast'],VWN={map:'Map',sat:'Satellite',thermals:'Heatmap',forecast:'Forecast'},VWI={map:'clouds',sat:'sat',thermals:'thermals',forecast:'forecast'};
+// The view is only what lies underneath: the live satellite picture, shaded relief, a hi-res photo or a plain colour.
+// Clouds, rain, heatmap and forecast are layers on top (clouds not with the satellite view: they are in that picture).
+const VWS=['sat','relief','photo','plain'],VWN={sat:'Satellite',relief:'Relief',photo:'Hi-res photo',plain:'Plain'},VWI={sat:'sat',relief:'relief',photo:'photo',plain:'plain'};
+const PLC=[['sand','#d8cdb3','Sand'],['grey','#e4e4df','Light grey'],['green','#cad8c0','Green'],['dark','#2f363b','Dark']];
+function plainC(){let c='';try{c=localStorage.getItem('plainc')||''}catch(_){}return PLC.find(x=>x[0]===c)||null}
+function plainApply(){const c=plainC();document.documentElement.style.setProperty('--plainbg',c?c[1]:'');document.documentElement.classList.toggle('plaincus',!!c);document.documentElement.classList.toggle('plaindark',!!c&&c[0]==='dark')}
+plainApply();
 const VWTOP=['lth','trk','saf','as','wind','ol','rings'];
 // the Convek forecast is not available for Namibia at the moment
 function FCOK(){return !!CFG.convek&&!(CFG.home&&CFG.home[0]<0)}
 function VWBG(){return !TERR?'plain':TSTY==='sat'?'photo':'relief'}
-function VWCUR(){const h=!!L.heat,f=!!FCF;if(f&&!h&&CM===0)return 'forecast';if(f)return null;if(h)return CM===0?'thermals':null;return CM===3?'sat':CM<=1?'map':null}
+function VWCUR(){return CM===3?'sat':!TERR?'plain':TSTY==='sat'?'photo':'relief'}
 window.VWCUR=VWCUR;window.VWN=VWN;
 function vwBg(b){if(b==='plain'){if(TERR)terrSet(false)}else{const st=b==='photo'?'sat':'relief';if(TSTY!==st)terrStyle(st);else if(!TERR)terrSet(true)}}
 function vwHeat(v){if(!!L.heat===v)return;L.heat=v;const lb=document.querySelector('[data-l="heat"]');if(lb)lb.setAttribute('aria-pressed',v);try{localStorage.setItem('heat',v?'1':'0')}catch(_){}}
-async function vwApply(v){let bg='relief';try{bg=localStorage.getItem('vwbg_'+v)||'relief'}catch(_){}
- try{localStorage.removeItem('tsatheat')}catch(_){}
- if(v==='sat'){if(TERR)terrSet(false)}else vwBg(v==='map'?bg:'relief');
- vwHeat(v==='thermals');if(v==='thermals'&&!LTH)ltSet(true);
- if(v==='forecast'){if(!FCF){FCF='wstar_ms';if(!FCD)fcLoad(true);else if(!fcTimes().includes(FCT))FCT=fcTimes()[Math.floor(fcTimes().length/2)]||''}}else FCF='';
+async function vwApply(v){try{localStorage.removeItem('tsatheat')}catch(_){}
+ if(v==='sat'){await satSet(3);draw();return}
+ vwBg(v==='plain'?'plain':v==='photo'?'photo':'relief');
  let cl=true;try{cl=localStorage.getItem('vwcl')!=='0'}catch(_){}
- if((v!=='map'||!cl)&&RAIN)rainSet(false);
- await satSet(v==='sat'?3:v==='map'&&cl?1:0);draw()}
+ await satSet(cl?1:0);draw()}
 // ---- layer sheet: 0 closed (a small tab above the status bar), 1 half (tiles), 2 full (tiles and settings) ----
 let LPST=0,LPMODE='layers',LPOPEN=null;
 // [key, on, label, settings section, beta]

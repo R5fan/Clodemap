@@ -528,3 +528,10 @@ body.fpmv,body.fpmv *{cursor:grabbing!important;user-select:none!important}
 #lvc.fpd.fph{overflow:auto}
 #lvc.fpd .lvmore{max-height:none}
 .u2ltc.fpd{transition:none!important}
+
+/* plain view colours (View menu) */
+html.plaincus:not(.terron) .mapbox,html.plaincus:not(.terron) svg#map{background:var(--plainbg)!important}
+.u2plc{display:flex;gap:10px;flex-wrap:wrap;padding:4px 2px 2px}
+.u2plc button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--pc,linear-gradient(135deg,#d8cdb3 50%,#c9d3c2 50%));cursor:pointer;padding:0}
+.u2plc button[aria-pressed=true]{outline:2.5px solid #0e7c86;outline-offset:2px}
+.u2lrw.dis{opacity:.5}.u2lrw.dis .tg{pointer-events:none}
