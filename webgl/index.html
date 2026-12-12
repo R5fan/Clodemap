@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiles div{background:#eef2ec;border-radius:9px;padding:4px 8px}
 .tiles b{display:block;font:800 17px Overpass,sans-serif}.tiles span{font-size:11px;color:var(--mute)}
-#baro{width:100%;height:110px;display:block;margin-top:8px}
+#baro{width:100%;height:120px;display:block}
 #rp{left:10px;right:66px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:760px;padding:8px 12px 6px}
 .rph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rph b{font:800 22px Overpass,sans-serif;min-width:62px}
 .rpb{width:44px;height:44px;border-radius:12px;border:0;background:var(--ink);color:var(--land);display:grid;place-items:center;cursor:pointer}.rpb svg{width:22px;height:22px}
@@ -53,6 +53,16 @@ body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
 .subp{background:#f1f4ee;border-radius:10px;padding:6px 8px 8px;margin:0 0 8px}.subr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.subr small{color:var(--mute);font-size:12px}
 .seg.sub button{min-height:30px;font-size:12px;padding:0 8px}
 .ntl{margin-top:6px}.ntl i{display:block;height:10px;border-radius:3px;background:linear-gradient(90deg,#3b4cc0 0%,#4f8ff0 25%,#3ad6e6 40%,#4cd17a 50%,#b8e04a 62%,#ffe23d 75%,#ff9a1f 90%,#e8461e 100%)}.ntl span{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}.ntl b{font-weight:600}
+#card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}#cfav[aria-pressed=true]{color:#d6336c}
+#card .mdl{font:600 12px Overpass,sans-serif;color:var(--mute);margin-left:4px}
+.tiles div.up b{color:#2b8a3e}.tiles div.down b{color:#c92a2a}.tiles div.lost b{color:#c92a2a}
+.ogd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
+.bw{position:relative;margin-top:8px}#blab b{position:absolute;transform:translate(-50%,-115%);font:700 10px Overpass,sans-serif;background:#fff;border:1px solid;border-radius:5px;padding:0 4px;pointer-events:none;white-space:nowrap}
+.bax{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute);margin-top:2px}
+.cdt{border:0;background:none;color:var(--acc);font:700 13px Overpass,sans-serif;cursor:pointer;width:100%;min-height:32px}
+.cmore p{font-size:12.5px;color:var(--mute);margin:4px 0}.cmore a{color:var(--acc);font-weight:700}
+.bleg{display:flex;flex-wrap:wrap;gap:4px 12px}.bleg span{display:inline-flex;align-items:center;gap:5px}.bleg i{display:inline-block;width:18px}
+#card{max-height:calc(100dvh - 90px);overflow:auto}
 #note{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:6;background:#13242e;color:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap}
 #fps{position:fixed;left:10px;top:calc(64px + env(safe-area-inset-top));z-index:6;background:rgba(19,36,46,.88);color:#fff;border-radius:8px;padding:6px 9px;font:11.5px/1.4 ui-monospace,monospace;max-width:calc(100vw - 20px);overflow:auto}
 .maplibregl-ctrl-attrib{font-size:10px}
@@ -87,7 +97,7 @@ body.sim #card{bottom:calc(150px + env(safe-area-inset-bottom))}
 <script>
 'use strict';
 const SRV='https://tracks.glidar.org';
-const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek'},
+const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek',fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#2f9e44'},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#a78bfa'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2b3fbf'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#e8590c'}]},
  benelux:{name:'Benelux',home:[51.4,4.9],z:7.4,bg:'#dfe6cf',rain:'radar',tz:'Europe/Brussels'}};
 const Q=new URLSearchParams(location.search);
 let SITE=Q.get('site')||(()=>{try{return localStorage.getItem('site')}catch(e){return null}})()||'veronica';if(!SITES[SITE])SITE='veronica';
@@ -193,28 +203,90 @@ function glDraw(){const src=map.getSource('gl');if(!src)return;const {now,list,t
  src.setData({type:'FeatureCollection',features:F});map.getSource('trk').setData({type:'FeatureCollection',features:T})}
 
 // ---------- glider card ----------
-let DAY=null;
-async function card(id,refresh){SEL=id;if(!refresh){$('card').dataset.k='';LTSEL=null}if(!refresh)glDraw();const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o){if(!SIM.on){c.hidden=true}return}c.hidden=false;
- const mdl=o.m||(o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
- const age=Math.max(0,Math.round((now-o.t)/1000));
- c.innerHTML=`<div class="hd"><b>${esc(o.cn||o.reg||o.id)}</b><button id="cx" aria-label="Close">×</button></div><div class="sub">${esc([o.reg&&o.reg!==o.cn?o.reg:'',mdl].filter(Boolean).join(' · '))} · ${age<60?age+' s':Math.round(age/60)+' min'} ago</div>
-  <div class="tiles"><div><b>${Math.round(o.alt).toLocaleString()} m</b><span>height</span></div><div><b>${o.vz>0?'+':''}${o.vz.toFixed(1)}</b><span>m/s</span></div><div><b>${Math.round(o.sp)}</b><span>km/h</span></div><div><b>${Math.round(o.trk)}°</b><span>track</span></div></div><canvas id="baro"></canvas>`;
- $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();glDraw()};
- if(SIM.on){const g=SIM.by[id];DAY=g?g.p:null;baro(DAY,now);if(!refresh&&DAY)dayShow(DAY);return}
- if(refresh&&DAY){baro(DAY);return}baro(null);
- if(o.dev){try{const j=await(await fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}&step=10`,{cache:'no-store'})).json(),r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;baro(r.p);dayShow(r.p)}}catch(e){}}}
+let DAY=null,DAYID=null,CXP=st('cxp',false);const FAV=new Set(st('fav',[]));
+// where a track point came from (5th value; none = FLARM/OGN): stretches filled by something else get their own colour
+const BSRC={1:['ADS-B','#ba7517','Transponder (ADS-B), height corrected'],2:['Traccar','#7f77dd','Traccar (pilot\'s phone)'],3:['inReach','#c2255c','Garmin inReach / SPOT']};
+async function card(id,refresh){SEL=id;if(!refresh){$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;
+ const g=SIM.on?SIM.by[id]:null,mdl=(o&&o.m)||(g&&g.m)||(o&&o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
+ if(SIM.on){if(DAYID!==id){DAYID=id;DAY=g?g.p:null;if(DAY)dayShow(DAY)}}
+ else if(!refresh||DAYID!==id){DAYID=id;DAY=null;if(o&&o.dev){fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}&step=10`,{cache:'no-store'}).then(r=>r.json()).then(j=>{const r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;dayShow(DAY);card(id,1)}}).catch(()=>{})}}
+ // what the day looked like up to now (replay: up to the replay moment)
+ const H=DAY?(SIM.on?DAY.slice(0,bis(DAY,now)):DAY):null,w=H&&H.length>2?fdGet(id,H):null,hasW=w&&w.d>=5,av=hasW?avgKm(H,w.d):null;
+ fdShow(hasW&&CXP!==null?w:null);
+ const age=o?Math.max(0,Math.round((now-o.t)/1000)):null,gone=!o||age>120,fav=FAV.has(id),og=o&&ORIG[o.dev+(SIM.on?SIM.mid:siteMid())];
+ const tile=(v,l,cl)=>`<div${cl?` class="${cl}"`:''}><b>${v}</b><span>${l}</span></div>`,T=[];
+ if(o&&!gone){T.push(tile(Math.round(o.alt).toLocaleString()+' m','height'),tile((o.vz>0?'+':'')+o.vz.toFixed(1),'m/s',o.vz>=1?'up':o.vz<=-1?'down':''))}
+ else if(o)T.push(tile('Lost','signal '+(age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h')+' ago','lost'),tile(Math.round(o.alt).toLocaleString()+' m','last height'));
+ if(hasW)T.push(tile(Math.round(w.d)+' km','free distance'));if(av)T.push(tile(av,'km/h avg'));
+ const sub=[og?`<i class="ogd" style="background:${og.c}"></i>${esc(og.n)}`:'',o&&!gone?Math.round(o.sp)+' km/h':'',o?(age<90?age+' s':Math.round(age/60)+' min')+' ago':''].filter(Boolean).join(' · ');
+ const mins=H&&H.length>1?Math.round((H[H.length-1][0]-H[0][0])/60e3):0,dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
+ const srcs=new Set();for(const q of H||[])if(q[4]&&BSRC[q[4]])srcs.add(q[4]);
+ c.innerHTML=`<div class="hd"><b>${esc(o?(o.cn||o.reg||o.id):(g.cn||g.reg||id))}${mdl?` <small class="mdl">${esc(mdl)}</small>`:''}</b><button id="cfav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button id="cx" aria-label="Close">×</button></div>
+  ${o&&o.reg&&o.reg!==o.cn?`<div class="sub">${esc(o.reg)}</div>`:''}<div class="tiles">${T.slice(0,4).join('')}</div>${sub?`<div class="sub">${sub}</div>`:''}
+  <div class="bw"><canvas id="baro"></canvas><div id="blab"></div></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div>
+  <button class="cdt" aria-expanded="${CXP}">${CXP?'Less ▴':'Details ▾'}</button><div class="cmore"${CXP?'':' hidden'}>
+  ${hasW?`<p>Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), turnpoints, finish (red). Based on today's track from your track server.</p>`:''}
+  ${srcs.size?`<p class="bleg"><span><i style="border-top:2px solid #0b7285"></i>FLARM / OGN</span>${[...srcs].map(k=>`<span><i style="border-top:2px dashed ${BSRC[k][1]}"></i>${BSRC[k][2]}</span>`).join('')}</p>`:''}
+  <p>${H&&H.length>1?`Track today (track server): ${dur}, ${H.length} points`:'No track yet today'}${o&&o.dev?` · <a href="${SRV}/api/igc/${o.dev}?from=${SIM.on?SIM.mid:siteMid()}&near=${C.home[0]},${C.home[1]}" download="${o.dev}.igc">IGC file</a>`:''}</p></div>`;
+ $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();fdShow(null);glDraw()};
+ $('cfav').onclick=()=>{FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);card(id,1)};
+ c.querySelector('.cdt').onclick=()=>{CXP=!CXP;sv('cxp',CXP);card(id,1)};
+ if(o&&o.dev)origin(o.dev);
+ baro(H,now,id)}
+// ---- free distance (WeGlide rules), as on the main site ----
+function hv(a,b){const r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[2]-a[2])*r,s=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(s))}
+// keep the n points that shape the track most (Douglas-Peucker order): turn points and the far end of a leg survive
+function wgDown(h,n){if(h.length<=n)return h.slice();const N=h.length,k=Math.cos(h[0][1]*Math.PI/180),X=h.map(q=>q[2]*111.2*k),Y=h.map(q=>q[1]*111.2),imp=new Float64Array(N);imp[0]=imp[N-1]=1e9;
+ const st_=[[0,N-1]];while(st_.length){const[a,b]=st_.pop();if(b-a<2)continue;const dx=X[b]-X[a],dy=Y[b]-Y[a],L=Math.hypot(dx,dy)||1e-9;let m=-1,mi=-1;
+  for(let i=a+1;i<b;i++){const d=L>1e-6?Math.abs(dx*(Y[a]-Y[i])-dy*(X[a]-X[i]))/L:Math.hypot(X[i]-X[a],Y[i]-Y[a]);if(d>m){m=d;mi=i}}imp[mi]=m;st_.push([a,mi],[mi,b])}
+ let lo=0;for(let i=1;i<N;i++)if(h[i][3]>0&&(h[lo][3]<=0||h[i][3]<h[lo][3]))lo=i;imp[lo]=1e9;
+ const ix=[...imp.keys()].sort((a,b)=>imp[b]-imp[a]).slice(0,n).sort((a,b)=>a-b);return ix.map(i=>h[i])}
+// start, 5 turnpoints, finish: the longest 6-leg path, with the finish no more than 1000 m below the start
+function wgFree(h){if(!h||h.length<3)return null;const p=wgDown(h,180),n=p.length,D=[];for(let i=0;i<n;i++){D[i]=new Float64Array(n);for(let j=0;j<i;j++)D[i][j]=D[j][i]=hv(p[i],p[j])}
+ const best={d:0,r:null},ths=[...new Set(p.map(q=>Math.floor((q[3]+1000)/50)*50))].sort((a,b)=>a-b);
+ const run=T=>{let L=new Float64Array(n).fill(-1),B=[];for(let i=0;i<n;i++)if(p[i][3]<=T)L[i]=0;
+  for(let k=0;k<6;k++){const N=new Float64Array(n).fill(-1),bk=new Int32Array(n).fill(-1);for(let j=0;j<n;j++){let v=-1,vi=-1;for(let i=0;i<=j;i++)if(L[i]>=0){const c=L[i]+D[i][j];if(c>v){v=c;vi=i}}N[j]=v;bk[j]=vi}B.push(bk);L=N}return{L,B}};
+ for(const T of ths){const{L,B}=run(T);for(let f=0;f<n;f++){if(p[f][3]+1000<T||p[f][3]+1000>=T+50)continue;if(L[f]>best.d){const r=[f];let j=f;for(let k=5;k>=0;k--){j=B[k][j];r.unshift(j)}best.d=L[f];best.r=r}}}
+ return{d:best.d,r:best.r&&best.r.map(i=>p[i])}}
+const FDC={};function fdGet(id,h){const c=FDC[id];if(c&&c.f===h[0][0]&&(c.n===h.length||performance.now()-c.t<(SIM.on?2000:30000)))return c.v;const v=wgFree(h);FDC[id]={n:h.length,f:h[0][0],t:performance.now(),v};return v}
+// average speed: free distance over the time flying (between the first and the last stretch faster than 40 km/h)
+function avgKm(h,d){let a=-1,b=-1;for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],dt=q[0]-p[0];if(dt<=0||dt>600e3)continue;if(hv(p,q)/(dt/3.6e6)>=40){if(a<0)a=i-1;b=i}}const hrs=a>=0?(h[b][0]-h[a][0])/3.6e6:0;return hrs>=.25?Math.round(d/hrs):null}
+function fdShow(w){const s=map.getSource('fd');if(!s)return;if(!w||!w.r){s.setData({type:'FeatureCollection',features:[]});return}
+ const r=w.r,F=[{type:'Feature',geometry:{type:'LineString',coordinates:r.map(q=>[q[2],q[1]])},properties:{k:'l'}}];r.forEach((q,i)=>F.push({type:'Feature',geometry:{type:'Point',coordinates:[q[2],q[1]]},properties:{k:i===0?'s':i===r.length-1?'f':'t'}}));s.setData({type:'FeatureCollection',features:F})}
+// take-off field (the Glidar server knows where each glider's day began)
+const ORIG={},ORIGT={};function origin(dev){const day=SIM.on?SIM.mid:siteMid(),k=dev+day;if(!C.fields||Date.now()-(ORIGT[k]||0)<300e3)return;ORIGT[k]=Date.now();
+ fetch(`${SRV}/api/origins?fields=${C.fields.map(f=>f.la+','+f.lo).join(';')}&from=${day}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{const o=(j.o||j)[dev];if(o!=null){const f=C.fields[o.i!=null?o.i:o];if(f){const had=ORIG[dev+day];ORIG[dev+day]=f;if(!had&&SEL)card(SEL,1)}}}).catch(()=>{})}
+
 // midnight at the site (its own time zone), in ms
 function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000}
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function baro(p,cx){const cv=$('baro');if(!cv)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=110;cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#f3f6f4';g.fillRect(0,0,W,H);
+// barogram: height (teal), ground below (brown, Open-Meteo), stretches filled by another source dashed in its colour
+// ground heights from the same Mapterhorn terrain tiles as the Relief view (zoom 10, about 150 m): no outside service to
+// ask, so no limits on how often
+const ETC=new Map();function eTile(x,y){const k=x+'/'+y;if(ETC.has(k))return ETC.get(k);const pr=new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height);ok({w:c.width,d:d.data})};im.onerror=()=>ok(null);im.src=`https://tiles.mapterhorn.com/10/${x}/${y}.webp`});ETC.set(k,pr);if(ETC.size>200)ETC.delete(ETC.keys().next().value);return pr}
+async function elev(la,lo){const n=1024,fx=(lo+180)/360*n,r=la*Math.PI/180,fy=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n,x=Math.floor(fx),y=Math.floor(fy),t=await eTile(x,y);if(!t)return null;
+ const px=Math.min(t.w-1,Math.floor((fx-x)*t.w)),py=Math.min(t.w-1,Math.floor((fy-y)*t.w)),i=(py*t.w+px)*4;return t.d[i]*256+t.d[i+1]+t.d[i+2]/256-32768}
+const GRD={};function grdGet(id,h){const g=GRD[id],last=h[h.length-1][0];if(g&&(g.busy||g.fail>Date.now()-6e5||(g.t1>=last-6e5&&g.t0<=h[0][0]+6e4)))return;GRD[id]=Object.assign(g||{},{busy:true});
+ const n=Math.min(150,h.length),pts=[];for(let k=0;k<n;k++)pts.push(h[Math.round(k*(h.length-1)/(n-1||1))]);
+ Promise.all(pts.map(p=>elev(p[1],p[2]))).then(e=>{const G=pts.map((p,k)=>[p[0],e[k]]).filter(x=>x[1]!=null);if(!G.length)throw 0;GRD[id]={t0:pts[0][0],t1:pts[pts.length-1][0],g:G};if(SEL===id)card(id,1)}).catch(()=>{GRD[id]={fail:Date.now(),g:g&&g.g}})}
+function baro(p,cx,id){const cv=$('baro');if(!cv)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=120;cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(p?'No track today':'Loading today’s track…',8,20);return}
- const t0=p[0][0],t1=p[p.length-1][0],a1=Math.max(...p.map(q=>q[3]))*1.08,a0=Math.min(...p.map(q=>q[3]))*.9,X=t=>(t-t0)/(t1-t0||1)*W,Y=a=>H-(a-a0)/(a1-a0||1)*H;
- g.beginPath();g.moveTo(X(p[0][0]),H);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(t1),H);g.fillStyle='rgba(11,114,133,.15)';g.fill();
- g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[3])):g.moveTo(X(q[0]),Y(q[3])));g.strokeStyle='#0b7285';g.lineWidth=1.5;g.stroke();
+ const full=DAY||p;grdGet(id,full);const G=GRD[id]&&GRD[id].g;
+ const t0=full[0][0],t1=Math.max(full[full.length-1][0],t0+1),A=p.map(q=>q[3]),mx=Math.max(...A),mi=A.indexOf(mx),gv=G?G.map(x=>x[1]):[],lo=Math.floor(Math.min(...A,...gv)/1000)*1000,hi=Math.max(lo+1000,Math.ceil((Math.max(...full.map(q=>q[3]))+100)/1000)*1000);
+ const X=t=>(t-t0)/(t1-t0)*W,Y=a=>H-(a-lo)/(hi-lo)*H;
+ g.strokeStyle='rgba(19,36,46,.15)';g.lineWidth=1;g.fillStyle='#5d6d74';g.font='10px Overpass';for(let v=lo+1000;v<hi;v+=1000){g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.fillText(v/1000+'k',3,Y(v)-2)}
+ g.beginPath();g.moveTo(X(p[0][0]),H);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(p[p.length-1][0]),H);g.fillStyle='rgba(11,114,133,.15)';g.fill();
+ if(G){g.beginPath();g.moveTo(0,H);for(const x of G)g.lineTo(Math.max(0,Math.min(W,X(x[0]))),Y(x[1]));g.lineTo(W,H);g.fillStyle='rgba(138,106,74,.55)';g.fill()}
+ // the track: solid where OGN had it, dotted across gaps, dashed in colour where another source filled in
+ g.lineWidth=1.7;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],s=b[4]||a[4]||0;g.strokeStyle=s&&BSRC[s]?BSRC[s][1]:'#0b7285';g.setLineDash(s&&BSRC[s]?[5,3]:b[0]-a[0]>180e3?[2,4]:[]);g.beginPath();g.moveTo(X(a[0]),Y(a[3]));g.lineTo(X(b[0]),Y(b[3]));g.stroke()}g.setLineDash([]);
+ // a label per filled stretch, just above the ground
+ let run=null;const runs=[];for(let i=1;i<p.length;i++){const s=p[i][4]||p[i-1][4]||0;if(s&&BSRC[s]){if(run&&run.s===s&&run.j===i-1)run.j=i;else runs.push(run={s,i:i-1,j:i})}}
+ for(const r_ of runs){const xa=X(p[r_.i][0]),xb=X(p[r_.j][0]);g.fillStyle=BSRC[r_.s][1]+'1a';g.fillRect(xa,0,Math.max(1,xb-xa),H);if(xb-xa>=W*.07){const ta=p[r_.i][0],tb=p[r_.j][0],gm=G?Math.max(lo,...G.filter(x=>x[0]>=ta&&x[0]<=tb).map(x=>x[1])):lo;lab.innerHTML+=`<b style="left:${((xa+xb)/2/W*100).toFixed(1)}%;top:${(Y(gm)/H*100).toFixed(1)}%;color:${BSRC[r_.s][1]};border-color:${BSRC[r_.s][1]}">${BSRC[r_.s][0]}</b>`}}
  if(cx&&cx>=t0&&cx<=t1){g.strokeStyle='#d6127e';g.lineWidth=1.5;g.beginPath();g.moveTo(X(cx),0);g.lineTo(X(cx),H);g.stroke()}
- g.fillStyle='#5d6d74';g.font='11px Overpass';const f=t=>new Date(t).toLocaleTimeString([], {timeZone:C.tz,hour:'2-digit',minute:'2-digit',hour12:false});g.fillText(f(t0),4,H-4);g.textAlign='right';g.fillText(f(t1),W-4,H-4);g.fillText('max '+Math.round(Math.max(...p.map(q=>q[3])))+' m',W-4,12)}
+ g.fillStyle='#13242e';g.beginPath();g.arc(X(p[mi][0]),Y(mx),2.6,0,7);g.fill();
+ $('b0').textContent=fmt(t0);$('b1').textContent=fmt(t1);$('bm').textContent=`Max ${Math.round(mx).toLocaleString()} m at ${fmt(p[mi][0])}${G?'':' · loading ground…'}`}
 function dayShow(p){const s=map.getSource('day');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:p.map(q=>[q[2],q[1]])},properties:{}})}
-function dayDrop(){DAY=null;const s=map.getSource('day');if(s)s.setData({type:'FeatureCollection',features:[]})}
+function dayDrop(){DAY=null;DAYID=null;const s=map.getSource('day');if(s)s.setData({type:'FeatureCollection',features:[]})}
 
 // ---------- replay: the whole day's tracks from the Glidar server, clouds / rain / lightning of that moment ----------
 const SIM={on:false,day:0,t:0,play:false,sp:Math.max(1,+st('sp',60)),list:[],by:{},lo:0,hi:0,mid:0,k:''};
@@ -270,7 +342,7 @@ const AHEAD=new Set();function satAhead(){const mode=satWant();if(!SIM.play||!mo
 let SIMDRAW=0;function simTick(force){const n=performance.now();if(!force&&n-SIMDRAW<90)return;SIMDRAW=n;glDraw();simSlots();if(LY.lth){lthLoad(force);ntLoad(force);if(n-(simTick.l||0)>400){simTick.l=n;lthDraw()}}rpTime();if(SEL&&!$('card').hidden&&n-(simTick.c||0)>500){simTick.c=n;card(SEL,1)}}
 let SIMRAF=0,SIMLAST=0;function simLoop(ts){if(!SIM.play){SIMRAF=0;return}const dt=SIMLAST?Math.min(250,ts-SIMLAST):0;SIMLAST=ts;SIM.t+=dt*SIM.sp;if(SIM.t>=SIM.hi){SIM.t=SIM.hi;SIM.play=false;rpUI()}simTick();SIMRAF=requestAnimationFrame(simLoop)}
 function simPlay(v){SIM.play=v;SIMLAST=0;if(v&&!SIMRAF)SIMRAF=requestAnimationFrame(simLoop);rpUI()}
-async function simOn(v){if(v===SIM.on)return;SIM.on=v;document.body.classList.toggle('sim',v);SEL=null;$('card').hidden=true;dayDrop();$('rp').hidden=!v;$('brp').setAttribute('aria-expanded',v);$('mode').textContent=v?'Replay':'WebGL test';
+async function simOn(v){if(v===SIM.on)return;SIM.on=v;fdShow(null);DAYID=null;document.body.classList.toggle('sim',v);SEL=null;$('card').hidden=true;dayDrop();$('rp').hidden=!v;$('brp').setAttribute('aria-expanded',v);$('mode').textContent=v?'Replay':'WebGL test';
  LTD=null;NTD=null;ntShow();lthDraw();
  if(v){await simLoad()}else{simPlay(false);lthLoad(true);ntLoad(true);LTT='-';CT=null;satInfo();ltngSync();if(LY.rain)rainSync();liveFetch();glDraw()}}
 const fmt=t=>new Date(t).toLocaleTimeString([], {timeZone:C.tz,hour:'2-digit',minute:'2-digit',hour12:false});
@@ -335,6 +407,9 @@ map.on('load',()=>{READY=true;
  const I=[['g',GLD,'#1d3fa6',1],['g_old',GLD,'#8792a0',1],['g_sel',GLD,'#d6127e',1.15],['p',PLN,'#2f3b45',.9],['p_old',PLN,'#9aa3ab',.9]];for(const [n,p,c,r] of I)map.addImage(n,icon(p,c,r),{pixelRatio:1.4});
  map.addSource('day',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'day',type:'line',source:'day',paint:{'line-color':'#d6127e','line-width':2.2,'line-opacity':.85},layout:{'line-join':'round','line-cap':'round'}});
+ map.addSource('fd',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'fd',type:'line',source:'fd',filter:['==',['get','k'],'l'],paint:{'line-color':'#13242e','line-width':1.6,'line-dasharray':[3,2],'line-opacity':.8}});
+ map.addLayer({id:'fdp',type:'circle',source:'fd',filter:['!=',['get','k'],'l'],paint:{'circle-radius':['match',['get','k'],'t',3.5,5],'circle-color':['match',['get','k'],'s','#2b8a3e','f','#c92a2a','#13242e'],'circle-stroke-color':'#fff','circle-stroke-width':1.5}});
  map.addSource('trk',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['case',['==',['get','s'],1],'#d6127e','#1d3fa6'],'line-width':['case',['==',['get','s'],1],2.6,1.6],'line-opacity':.75},layout:{'line-join':'round','line-cap':'round'}});
  for(const [k,c] of [[0,'#f3d046'],[1,'#f6a019'],[2,'#ee5a24'],[3,'#c81d25']]){const s=56,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');g.beginPath();g.arc(s/2,s/2,s/2-3,0,7);g.fillStyle=c;g.globalAlpha=.9;g.fill();g.globalAlpha=1;g.lineWidth=3;g.strokeStyle='#fff';g.stroke();map.addImage('th'+k,g.getImageData(0,0,s,s),{pixelRatio:2})}
@@ -359,7 +434,7 @@ map.on('load',()=>{READY=true;
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo()},400)})});
 // ?debug=1: what the map is doing (remembered until Hide): frame rate, cloud pictures and their tiles, server times
-const BUILD='20261212205957';let DBGS=null,TERR=0,LIVET=0;
+const BUILD='20261212210428';let DBGS=null,TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 if(Q.get('debug')==='1'){try{localStorage.setItem('gl_debug','1')}catch(e){}}
 if(Q.get('debug')==='1'||st('debug',0)===1||(()=>{try{return localStorage.getItem('gl_debug')==='1'}catch(e){return false}})()){
