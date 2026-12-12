@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212124621';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1786"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script>/* auto-update: when a newer version is published, load it with a cache-busting address */const BUILD='20261212142844';(function(){let busy=0;const chk=async()=>{if(busy)return;busy=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.v&&j.v!==BUILD){const n=+(sessionStorage.getItem('glv_'+j.v)||0);if(n<3){sessionStorage.setItem('glv_'+j.v,n+1);if(n>0){try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}}const u=new URL(location.href);u.searchParams.set('v',j.v+'_'+n);location.replace(u)}}}catch(e){}busy=0};setTimeout(chk,4000);setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script><script src="i18n.js?v=1786"></script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b6f80"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glidar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#13242e"><script>try{var t=(function(){try{return localStorage.getItem("theme")}catch(e){}})()||"light";if(t!=="auto")document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <style>
@@ -201,6 +201,8 @@ button[data-l="hs"],#tblsum,#tbl,.k:has(#rule){display:none!important}
 .tourb{position:fixed;z-index:90;background:var(--ink);color:var(--land);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14.5px;pointer-events:auto}.tourb p{margin:0 0 8px}.tourb div{display:flex;align-items:center;gap:8px}.tourb span{flex:1;opacity:.7;font-size:12px}.tourb button{border:0;border-radius:8px;min-height:36px;padding:0 12px;font:700 14px Overpass,sans-serif;cursor:pointer}.tourb .tx{background:none;color:inherit;opacity:.8}.tourb .tn{background:var(--land);color:var(--ink)}.tourc{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:420px;margin:auto}
 #tourspot{position:fixed;z-index:89;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #f7b500,0 0 0 9999px rgba(0,0,0,.5);animation:tsp 1.2s ease-in-out infinite}@keyframes tsp{50%{box-shadow:0 0 0 8px #f7b500,0 0 0 9999px rgba(0,0,0,.5)}}@media(prefers-reduced-motion:reduce){#tourspot{animation:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+
 
 
 
@@ -1812,7 +1814,7 @@ function adsUse(o,tw,out,now){const gid=ANONP[o.id];if(!gid)return;
  if(tw&&tw.age<=o.age+20)return;let g=tw;
  if(!g){const k=LKP[gid];if(!k)return;g=Object.assign({},k);out.push(g)}
  g.la=o.la;g.lo=o.lo;g.alt=Math.round(o.alt+(ANOFF[o.id]||0));g.age=o.age;g.trk=o.trk;g.sp=o.sp;g.vz=0;g.viaAds=1;
- if(o.sp>=30){const t=now-o.age*1000,h=LH[gid]||(LH[gid]=[]),l=h[h.length-1];if(!l||t-l[0]>1500){h.push([t,+o.la.toFixed(5),+o.lo.toFixed(5),g.alt,1]);h.sort((x,y)=>x[0]-y[0])}}}
+ if(o.sp>=30){const t=now-o.age*1000,h=LH[gid]||(LH[gid]=[]),l=h[h.length-1],th=TH(gid),lt=th&&th.length?th[th.length-1][0]:0;if((!l||t-l[0]>1500)&&t>lt+1500)h.push([t,+o.la.toFixed(5),+o.lo.toFixed(5),g.alt,1])}}
 async function liveFetch(){if(!LV||!vb)return;if(SIM)return simFetch();ddbLoad();const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,hw=Math.max(vb.w/2,100),hh=Math.max(vb.h/2,100),a=unP(cx-hw,cy-hh),b=unP(cx+hw,cy+hh);
  // first load: the Glidar server answers much faster than OGN's website, so ask both and show whichever comes first
  if(!LD.length&&SRV&&!liveFetch.f){liveFetch.f=1;srvLive(a,b).then(()=>{if(LD.length)trafficReady()})}
@@ -1927,8 +1929,12 @@ function wgGet(id){const h=TH(id);if(!h||h.length<3)return null;const c=WGC[id];
 const SRV=(()=>{try{const u=new URLSearchParams(location.search).get('trk');if(u==='off'){localStorage.removeItem('trksrv');return''}if(u){localStorage.setItem('trksrv',u.replace(/\/+$/,''));return u.replace(/\/+$/,'')}return localStorage.getItem('trksrv')||'https://tracks.glidar.org'}catch(e){return'https://tracks.glidar.org'}})();
 const SH={},SFROM={},SLAST={},THC={};let SBUSY=false,SERR=false,SSEL=0;
 const tzMid=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:TZN,hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()),g=k=>+(p.find(x=>x.type===k)||{value:0}).value;return Date.now()-((g('hour')*60+g('minute'))*60+g('second'))*1000};
-function TH(id){const a=SH[id],b=LH[id];if(!a||!a.length)return b;if(!b||!b.length)return a;const k=a.length+':'+b.length+':'+a[a.length-1][0]+':'+b[b.length-1][0];if(THC[id]&&THC[id].k===k)return THC[id].v;
- const m=[...a,...b].sort((x,y)=>x[0]-y[0]),v=[];for(const p of m){const l=v[v.length-1];if(!l||p[0]-l[0]>1500)v.push(p)}THC[id]={k,v};return v}
+// one glider's track from the server and from this page, in time order. A point the glider could not have reached from
+// the one before (over 400 km/h, e.g. a late transponder fix mixed between FLARM fixes) is left out
+function TH(id){const a=SH[id]||[],b=LH[id]||[];if(!a.length&&!b.length)return SH[id]||LH[id];const k=a.length+':'+b.length+':'+(a.length?a[a.length-1][0]:0)+':'+(b.length?b[b.length-1][0]:0);if(THC[id]&&THC[id].k===k)return THC[id].v;
+ const m=a.length&&b.length?[...a,...b].sort((x,y)=>x[0]-y[0]):a.length?a:b,v=[];
+ for(const p of m){const l=v[v.length-1];if(l){const dt=p[0]-l[0];if(dt<=1500)continue;if(dt<6e5&&Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/(dt/3.6e6)>400)continue}v.push(p)}
+ THC[id]={k,v};return v}
 // Backup track server: the main server names it in a header on every answer. When the main server doesn't answer (or Cloudflare
 // says it is gone), reads go to the backup for 2 minutes, then the main server is tried again. Changes (adding trackers) stay on the main one.
 let SRVF1=0,SRVF0=window.fetch.bind(window),SRVT=0,SRVTM=0,SRVTB=0,SRVBK=false,SRVB=(()=>{try{return localStorage.getItem('trkbak:'+SRV)||''}catch(e){return''}})(),SRVDN=0;
@@ -2453,6 +2459,8 @@ if(SIM){for(const k in LH)delete LH[k];LKP={};
  for(const x of b.querySelectorAll('[data-day]'))x.onclick=()=>{if(+x.dataset.day!==SIM.day)replayGo(+x.dataset.day)};
  setInterval(()=>{ui();if(SIM.play&&SIM.speed>1)liveFetch();if(CL&&CT!==simCT()){CT=simCT();CREQ='';cloudLoad();satBtn()}},1000);ui()}
 (function liveAuto(){if(!vb||!g){setTimeout(liveAuto,300);return}if(!LV){LV=true;liveFetch();LTI=setInterval(liveFetch,5000);liveBtn()}})();
+
+
 
 
 
