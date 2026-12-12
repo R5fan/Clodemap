@@ -403,6 +403,8 @@ var X=[
 ['Hardly any reception','Nauwelijks ontvangst','Kaum Empfang','Presque aucune réception'],
 ['days of flights','dagen vluchten','Tagen Flügen','jours de vols'],
 ['Phones and inReach count too, so it is a little optimistic.','Telefoons en inReach tellen ook mee, dus het is wat optimistisch.','Handys und inReach zählen mit, daher etwas optimistisch.','Les téléphones et inReach comptent aussi, c’est donc un peu optimiste.'],
+['Transponder (ADS-B), height corrected','Transponder (ADS-B), hoogte gecorrigeerd','Transponder (ADS-B), Höhe korrigiert','Transpondeur (ADS-B), hauteur corrigée'],
+['Traccar (pilot\'s phone)','Traccar (telefoon van de piloot)','Traccar (Handy des Piloten)','Traccar (téléphone du pilote)'],
 ['Choose site','Kies gebied','Gebiet wählen','Choisir la zone'],
 ['Open layers','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
 ['Open settings','Instellingen openen','Einstellungen öffnen','Ouvrir les réglages'],
