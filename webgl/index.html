@@ -62,7 +62,7 @@ body:has(#card:not([hidden])) #safp{display:none}body.sim #safp{bottom:180px}
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tiles div{background:#eef2ec;border-radius:7px;padding:2px 7px 3px;min-width:0}
 .tiles b{display:block;font:800 15px/1.2 Overpass,sans-serif;white-space:nowrap}.tiles span{display:block;font-size:10.5px;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#baro{width:100%;height:120px;display:block}#card.sized{display:flex;flex-direction:column}#card.sized .bw{flex:1 1 auto;min-height:120px;display:flex}#card.sized #baro{position:absolute;inset:0;height:100%}#card.sized>*{flex-shrink:0}#card.sized .bw{flex-shrink:1}
+#baro{width:100%;height:120px;display:block}#card.sized{display:flex;flex-direction:column}.panel[hidden],#card[hidden]{display:none!important}#card.sized .bw{flex:1 1 auto;min-height:120px;display:flex}#card.sized #baro{position:absolute;inset:0;height:100%}#card.sized>*{flex-shrink:0}#card.sized .bw{flex-shrink:1}
 .bw{touch-action:none;cursor:crosshair}#bcur{position:absolute;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:#13242e;pointer-events:none;z-index:1}.brd{font-size:12.5px;color:var(--mute);min-height:18px;margin-top:6px}.brd b{color:var(--ink)}
 #rp{left:10px;right:66px;bottom:calc(44px + env(safe-area-inset-bottom));max-width:760px;padding:8px 12px 6px}
 .rph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rph b{font:800 22px Overpass,sans-serif;min-width:62px}
@@ -92,7 +92,7 @@ body.sim #card{bottom:calc(180px + env(safe-area-inset-bottom))}
 #btl{position:relative}#tln{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font:800 11px/20px Overpass,sans-serif;font-style:normal;padding:0 5px;box-shadow:0 0 0 2px var(--land)}#tln:empty{display:none}
 #tlp{right:66px;top:calc(10px + env(safe-area-inset-top));width:min(380px,calc(100vw - 80px));max-height:calc(100dvh - 40px);overflow:hidden;padding:8px 10px}
 body.sim #tlp{max-height:calc(100dvh - 170px)}
-#tlp .hd{display:flex;align-items:center}#tlp .hd b{flex:1;font:800 18px Overpass,sans-serif}#tlp .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
+#tlp .hd{display:flex;align-items:center}#tlp .hd b{flex:1;font:800 18px Overpass,sans-serif}#tlp .hd button{border:0;background:none;font:400 28px/1 Overpass,sans-serif;min-width:40px;min-height:40px;border-radius:10px;cursor:pointer;color:var(--ink)}#tlp .hd button:hover{background:#eef1ea}
 .tsub{color:var(--mute);font-size:12.5px;margin:-2px 0 6px}
 .tbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.tch{border:1px solid var(--line);background:none;border-radius:999px;padding:0 10px;min-height:32px;font:700 12.5px Overpass,sans-serif;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px}.tch[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
 .tq input{width:100%;font:15px Overpass,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;margin-bottom:6px}
@@ -121,7 +121,10 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 @media(max-width:700px){#sbp{grid-template-columns:minmax(0,1fr)}.sbl span:nth-child(n+4):not(.sbm){display:none}}
 #note{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:6;background:#13242e;color:#fff;border-radius:999px;padding:6px 14px;font:700 12.5px Overpass,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap}
 .maplibregl-ctrl-attrib{font-size:10px}
-@media(max-width:600px){#card{width:calc(100vw - 76px)}.tiles b{font-size:15px}}
+@media(max-width:700px){#card,#tlp{left:0!important;right:0!important;width:auto!important;top:auto!important;bottom:calc(30px + env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0;padding-top:20px;max-height:calc(100dvh - 120px);box-shadow:0 -4px 18px rgba(0,0,0,.2);border-bottom:0;touch-action:auto}
+ #card::before,#tlp::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c4cbce;cursor:ns-resize}
+ #tlp:not([style*="height"]){height:55dvh}body.sim #card,body.sim #tlp{bottom:calc(52px + var(--rph,150px) + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 140px - var(--rph,150px))}
+ #card.sized{max-height:none}.tiles b{font-size:15px}}
 </style></head>
 <body>
 <div id="map"></div>
@@ -344,20 +347,22 @@ let GAPF=null;
 function gapNote(now){if(LIVET&&now-LIVET>45e3){const f=Math.max(LIVET-60e3,now-11*60e3);GAPF=GAPF==null?f:Math.min(GAPF,f)}}
 async function liveFetch(){if(!LY.gliders||SIM.on)return;const b=map.getBounds(),la0=b.getSouth(),la1=b.getNorth(),lo0=b.getWest(),lo1=b.getEast(),pa=(la1-la0)*.15,po=(lo1-lo0)*.15;
  const url=`https://live.glidernet.org/lxml.php?a=0&b=${(la1+pa).toFixed(4)}&c=${(la0-pa).toFixed(4)}&d=${(lo1+po).toFixed(4)}&e=${(lo0-po).toFixed(4)}&z=9`;xFetch();
- try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw 0;const doc=new DOMParser().parseFromString(await r.text(),'text/xml'),now=Date.now(),out=[];
+ // OGN sometimes doesn't answer at all: give up after 8 s (and don't stack requests), so the Glidar server takes over
+ if(LBUSY&&Date.now()-LBUSY<10e3)return;LBUSY=Date.now();const ac=new AbortController(),tmo=setTimeout(()=>ac.abort(),8e3);
+ try{const r=await fetch(url,{cache:'no-store',signal:ac.signal});if(!r.ok)throw 0;const doc=new DOMParser().parseFromString(await r.text(),'text/xml'),now=Date.now(),out=[];
   for(const m of doc.getElementsByTagName('m')){const f=(m.getAttribute('a')||'').split(',');if(f.length<14)continue;
    const o={la:+f[0],lo:+f[1],cn:f[2],reg:f[3],alt:+f[4],age:+f[6],trk:+f[7],sp:+f[8],vz:+f[9],ty:+f[10],rx:f[11]||''};o.id=(f[12]&&f[12]!=='0')?f[12]:f[13];o.dev=(f[12]&&f[12]!=='0')?f[12].toUpperCase():'';
    if(!(o.age<=900)||o.sp>350||o.alt>9000||isNaN(o.la))continue;o.t=now-o.age*1000;out.push(o)}
   gapNote(now);ingest(out,now);
   if(LFAIL>2)msg('i','OGN back');msgOk('ogn');LFAIL=0;LIVET=now;$('ld').classList.remove('err');glDraw();srvTracks();dayFetch()}
- catch(e){++LFAIL;if(LFAIL>=2)srvLive(la0-pa,lo0-po,la1+pa,lo1+po);if(LFAIL>2){$('ld').classList.add('err');if(LFAIL===3)msg('e','OGN live not answering, using the Glidar server','ogn')}}}
+ catch(e){++LFAIL;if(LFAIL>=1)srvLive(la0-pa,lo0-po,la1+pa,lo1+po);if(LFAIL>2){$('ld').classList.add('err');if(LFAIL===3)msg('e','OGN live not answering, using the Glidar server','ogn')}}finally{clearTimeout(tmo);LBUSY=0}}
 // when live.glidernet.org can't be reached (some mobile networks block it): the same OGN gliders from the Glidar server
-let SRVLIVE=0;
-async function srvLive(a0,b0,a1,b1){try{const now=Date.now(),r=await fetch(`${SRV}/api/recent?ogn=1&age=300&bbox=${[a0,b0,a1,b1].map(v=>v.toFixed(3)).join(',')}`,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),out=[];
+let SRVLIVE=0,LBUSY=0,SLBUSY=0;
+async function srvLive(a0,b0,a1,b1){if(SLBUSY&&Date.now()-SLBUSY<20e3)return;SLBUSY=Date.now();const ac=new AbortController(),tmo=setTimeout(()=>ac.abort(),15e3);try{const now=Date.now(),r=await fetch(`${SRV}/api/recent?ogn=1&age=300&bbox=${[a0,b0,a1,b1].map(v=>v.toFixed(3)).join(',')}`,{cache:'no-store',signal:ac.signal});if(!r.ok)return;const j=await r.json(),out=[];
  for(const id in j.ac||{}){const v=j.ac[id];if(v.src!=='ogn'||!v.p||!v.p.length)continue;const A=v.p,q=A[A.length-1],o=A[Math.max(0,A.length-3)],dt=(q[0]-o[0])/1000||1,dy=(q[1]-o[1])*111200,dx=(q[2]-o[2])*111200*Math.cos(q[1]*Math.PI/180);
   const ob={id,dev:id,la:q[1],lo:q[2],alt:q[3],t:q[0],age:Math.max(0,Math.round((now-q[0])/1000)),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:Math.round(Math.hypot(dx,dy)/dt*3.6),vz:+((q[3]-o[3])/dt).toFixed(1),ty:v.y||1,reg:v.r||'',cn:v.c||'',rx:''};
   if(ob.age>900||ob.sp>350)continue;out.push(ob);if(ob.sp>=30)hMerge(id,A.map(p=>[p[0],p[1],p[2],Math.round(p[3])]))}
- gapNote(now);ingest(out,now);SRVLIVE=LIVET=now;glDraw();srvTracks()}catch(e){}}
+ gapNote(now);ingest(out,now);SRVLIVE=LIVET=now;glDraw();srvTracks()}catch(e){}finally{clearTimeout(tmo);SLBUSY=0}}
 // the last 10 minutes of track for gliders seen for the first time, and after a gap the missing stretch for all, from the Glidar server
 const SFROM=new Set();
 async function srvTracks(){const hex=d=>/^[0-9A-F]{6}$/.test(d),now=Date.now();let gap=null;
@@ -843,7 +848,14 @@ $('bhome').onclick=()=>map.flyTo({center:[C.home[1],C.home[0]],zoom:C.z,bearing:
 
 // ---------- large screens: cards and panels can be dragged by their title and resized from the corner (remembered) ----------
 const BIG=()=>matchMedia('(min-width:900px) and (pointer:fine)').matches;
-function floaty(el,handle,key){const put=()=>{const v=st('fp_'+key,null);if(!BIG()||!v){el.classList.toggle('fp',BIG());return}el.classList.add('fp');
+// phone-sized screen: the glider card and the traffic list are sheets across the bottom; drag the bar on top to set the height
+const PHONE=()=>matchMedia('(max-width:700px)').matches;
+function sheetDrag(el,key){el.addEventListener('pointerdown',e=>{if(!PHONE()||e.button>0)return;const r=el.getBoundingClientRect();if(e.clientY-r.top>24||e.target.closest('button,a,input,select'))return;e.preventDefault();el.setPointerCapture(e.pointerId);
+ const y0=e.clientY,h0=r.height,mv=ev=>{el.style.height=Math.round(Math.max(150,Math.min(innerHeight-120,h0+(y0-ev.clientY))))+'px'},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);sv('sh_'+key,parseInt(el.style.height)||0)};
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
+function floaty(el,handle,key){const put=()=>{const v=st('fp_'+key,null);if(!BIG()||!v){el.classList.toggle('fp',BIG());
+  // left the big-screen layout (window made narrow): drop the floating position, or the panel sits half off screen
+  if(!BIG()){for(const k of ['left','top','right','bottom','width','height'])el.style[k]='';const h=PHONE()&&st('sh_'+key,0);if(h)el.style.height=Math.min(h,innerHeight-120)+'px'}return}el.classList.add('fp');
   const w=Math.min(v.w,innerWidth-20),h=Math.min(v.h,innerHeight-20);Object.assign(el.style,{left:Math.max(0,Math.min(v.l,innerWidth-w))+'px',top:Math.max(0,Math.min(v.t,innerHeight-60))+'px',right:'auto',bottom:'auto',width:w+'px',height:h?h+'px':''})};
  const save=()=>{if(!BIG())return;const r=el.getBoundingClientRect();if(!r.width)return;sv('fp_'+key,{l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:el.style.height?Math.round(r.height):0})};
  put();addEventListener('resize',put);
@@ -854,7 +866,8 @@ function floaty(el,handle,key){const put=()=>{const v=st('fp_'+key,null);if(!BIG
  // resizing from the corner (CSS): remember it, and redraw what depends on the width
  let rt=0,w0=0;new ResizeObserver(()=>{if(!BIG()||el.hidden)return;const w=el.offsetWidth;if(Math.abs(w-w0)<2)return;w0=w;clearTimeout(rt);rt=setTimeout(()=>{if(el.matches(':active')||el.style.height||el.style.width)save();},150)}).observe(el);
  el.addEventListener('pointerup',()=>{if(BIG()&&el.style.height!==''){save()}})}
-floaty($('card'),'.hd','card');floaty($('tlp'),'.hd','tl');floaty($('lp'),'h2','lp');floaty($('rp'),'.rph','rp');
+floaty($('card'),'.hd','card');floaty($('tlp'),'.hd','tl');sheetDrag($('card'),'card');sheetDrag($('tlp'),'tl');
+new ResizeObserver(()=>document.body.style.setProperty('--rph',($('rp').hidden?0:$('rp').offsetHeight)+'px')).observe($('rp'));floaty($('lp'),'h2','lp');floaty($('rp'),'.rph','rp');
 
 // ---------- start ----------
 let READY=false;
@@ -902,7 +915,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261212233355';let TERR=0,LIVET=0;
+const BUILD='20261212234447';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
@@ -917,7 +930,7 @@ let FPS=0;{let n=0,t=performance.now();(function f(){n++;const now=performance.n
 const ageTxt=ms=>{const s_=Math.max(0,Math.round(ms/1000));return s_<90?s_+' s':s_<5400?Math.round(s_/60)+' min':Math.round(s_/3600)+' h'};
 // what is shown and how fresh it is: [label, dot colour, short text, long text]
 function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
- if(LY.gliders){if(SIM.on)it.push(['OGN','g','replay',`replay ${fmt(SIM.t)} · ${SIM.list.length} gliders that day`]);else{const a=LIVET?Date.now()-LIVET:null;it.push(['OGN',a==null?'r':a<30e3?'g':a<120e3?'a':'r',a==null?'…':ageTxt(a),a==null?'not reached yet':`${ageTxt(a)} ago · ${LD.size} aircraft`])}}
+ if(LY.gliders){if(SIM.on)it.push(['OGN','g','replay',`replay ${fmt(SIM.t)} · ${SIM.list.length} gliders that day`]);else if(LFAIL>=1&&SRVLIVE&&Date.now()-SRVLIVE<60e3){const a=Date.now()-SRVLIVE;it.push(['OGN','a','via Glidar',`live.glidernet.org not answering; the same OGN gliders from the Glidar server, ${ageTxt(a)} ago · ${LD.size} aircraft`])}else{const a=LIVET?Date.now()-LIVET:null;it.push(['OGN',a==null?'r':a<30e3?'g':a<120e3?'a':'r',a==null?'…':ageTxt(a),a==null?'not reached yet':`${ageTxt(a)} ago · ${LD.size} aircraft`])}}
  it.push(['Glidar',SRVST.ok===false?'r':SRVST.ok?'g':'a',SRVST.ver||'…',SRVST.ok===false?'not answering':SRVST.ver?`${SRVST.ver} ${SRVST.role||''} · ${SRVST.ms} ms`:'…']);
  if(satWant()&&CT){const a=now-Date.parse(CT),lim=SITE==='nz'?50:35;it.push([VIEW==='sat'?'Live Sat':'Clouds',a<lim*60e3?'g':a<90*60e3?'a':'r',`${fmt(Date.parse(CT))} · ${ageTxt(a)}`,`picture ${fmt(Date.parse(CT))} · ${ageTxt(a)} old${SIM.on?' at the replay time':''}`])}
  if(LY.rain){const t=C.rain==='radar'?RAINT:(SIM.on?Math.floor(SIM.t/900e3)*900e3:null);if(t){const a=now-t;it.push(['Rain',a<30*60e3?'g':a<60*60e3?'a':'r',ageTxt(a),`${C.rain==='radar'?'radar':'satellite estimate'} ${fmt(t)} · ${ageTxt(a)} old`])}}
