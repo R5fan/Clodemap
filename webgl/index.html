@@ -149,6 +149,7 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 .lpt{font:800 11px Overpass,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:8px 2px 6px}
 #lp .vdesc{margin:6px 2px 4px;font-size:12px}
 @media(max-width:700px){#lp{left:0!important;right:0!important;width:auto!important;bottom:calc(30px + env(safe-area-inset-bottom))!important;top:auto!important;border-radius:18px 18px 0 0;max-height:72dvh;animation:none}}
+body.sim #lp{bottom:calc(52px + var(--rph,150px) + env(safe-area-inset-bottom));max-height:calc(100dvh - 120px - var(--rph,150px))}
 </style></head>
 <body>
 <div id="map"></div>
@@ -562,7 +563,7 @@ function wpCard(i){const w=WPL[i];if(!w)return;const o=w.o,kind=w.kind,c=$('card
   ${kind==='pan'?`<p class="safp" style="background:#fff4df;border-radius:8px;padding:6px 8px"><b>Not a checked outlanding field.</b> From OpenStreetMap, about ${(o.len||0).toLocaleString()} km long, more than 15 km from any known field. Surface, wetness, bushes and fences are unknown: look at it well before you commit.</p>`:''}
   <table class="wpt">${row('Runway',run)}${row('Surface',esc(o.s||''))}${row('Elevation',el)}${row('Radio',o.fq?esc(o.fq)+' MHz':'')}${row('Rating',o.c?'Category '+esc(o.c)+(o.yr?' · checked '+o.yr:''):'')}${row('Notes',esc(o.nt||''))}${row('Position',la.toFixed(4)+', '+lo.toFixed(4))}</table>
   ${o.ph&&o.ph.length?`<div class="wph">${o.ph.map(p=>{const u='../sites/pics/'+SITE+'/'+encodeURIComponent(p);return `<a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="Aerial photo of ${esc(o.n)}"></a>`}).join('')}</div><p class="safw">Photo: streckenflug.at</p>`:''}
-  ${(()=>{const r=reach(o);if(!r)return GW==null?'<p class="safw">Turn on My position to see if you can reach it.</p>':'';const W=r.W,ws=W?Math.hypot(W.u,W.v)*3.6:0,wd=W?(Math.atan2(-W.u,-W.v)*180/Math.PI+360)%360:0;return `<p class="rch ${r.arr>=RSAFE?'ok':r.arr>=0?'tight':'no'}"><b>${r.arr>=0?'Reachable':'Not reachable'}</b> · ${r.arr>=0?'arrive '+Math.round(r.arr).toLocaleString()+' m above the field':Math.round(-r.arr).toLocaleString()+' m short'}<small>${esc(r.pl.name)} · MC 1.5 · ${W?'wind '+Math.round(ws)+' km/h from '+['N','NE','E','SE','S','SW','W','NW'][Math.round(wd/45)%8]:'no wind (switch on the Wind layer to include it)'} · glide 1:${Math.round(r.ld)} at ${Math.round(r.V*3.6)} km/h · ${(r.d/1000).toFixed(1)} km · terrain not checked</small></p>`})()}
+  ${(()=>{const r=reach(o);if(!r)return GW==null?'<p class="safw">Turn on My position to see if you can reach it.</p>':'';const W=r.W,ws=W?Math.hypot(W.u,W.v)*3.6:0,wd=W?(Math.atan2(-W.u,-W.v)*180/Math.PI+360)%360:0;return `<p class="rch ${r.arr>=RSAFE?'ok':r.arr>=0?'tight':'no'}"><b>${r.arr>=0?'Reachable':'Not reachable'}</b> · ${r.arr>=0?'arrive '+Math.round(r.arr).toLocaleString()+' m above the field':Math.round(-r.arr).toLocaleString()+' m short'}<small>${esc(r.pl.name)} · MC ${RMC} · ${W?'wind '+Math.round(ws)+' km/h from '+['N','NE','E','SE','S','SW','W','NW'][Math.round(wd/45)%8]:'no wind (switch on the Wind layer to include it)'} · glide 1:${Math.round(r.ld)} at ${Math.round(r.V*3.6)} km/h · ${(r.d/1000).toFixed(1)} km · terrain not checked</small></p>`})()}
   ${kind!=='pan'?`<div class="safb"><button id="wphome">${HOMEF&&Math.abs(HOMEF.la-la)<1e-4&&Math.abs(HOMEF.lo-lo)<1e-4?'✓ Your home field':'Make this my home field'}</button></div>`:''}
   <p class="safw">Source: ${esc(o.src||(kind==='af'?'OpenAIP':'XCSoar map (2022)'))}. Check before you rely on it. <a href="https://www.google.com/maps/@${la.toFixed(5)},${lo.toFixed(5)},900m/data=!3m1!1e3" target="_blank" rel="noopener">Satellite view</a></p>`;
  $('cx').onclick=()=>{c.hidden=true};const hb=$('wphome');if(hb)hb.onclick=()=>{homeSet({n:o.n,la:+la.toFixed(5),lo:+lo.toFixed(5)});wpCard(i);note(o.n+' is your home field now',3000,'i')}}
@@ -590,20 +591,27 @@ function ringsDraw(force){const s_=map.getSource('rings');if(!s_)return;const no
   for(let k=Math.max(1,Math.ceil(dmin/stp));k*stp<=dmax&&k<60;k++){const r=k*stp,pts=[];for(let i=0;i<=128;i++){const a=i/128*2*Math.PI;pts.push([h[1]+r*Math.sin(a)/(111.2*K),h[0]+r*Math.cos(a)/111.2])}
    F.push({type:'Feature',geometry:{type:'LineString',coordinates:pts},properties:{}});F.push({type:'Feature',geometry:{type:'Point',coordinates:[h[1]+r*Math.sin(la)/(111.2*K),h[0]+r*Math.cos(la)/111.2]},properties:{t:(r<1?r*1000+' m':r+' km')}})}}
  s_.setData(fc(F));grDraw(c0)}
-// glide range: how far the selected glider (or you) can glide with its polar, MC 1.5 and the forecast wind, arriving at the
-// height of the ground below it now. Terrain on the way is not checked.
-const GRE={};
-function gElev(la,lo){const k=la.toFixed(2)+','+lo.toFixed(2);if(GRE[k]!==undefined)return GRE[k];GRE[k]=null;elev(la,lo).then(v=>{GRE[k]=v;ringsDraw(true)});return null}
+// glide range: how far the selected glider (or you) can glide with its polar, the MC setting and the forecast wind (Wind layer
+// on), staying 200 m above the terrain all the way. Each of 72 directions is followed outward over the terrain (Mapterhorn,
+// about 1 km detail): where a ridge comes within 200 m of the glide path, that direction ends there.
+const GRES=200;let GRC={k:'',F:null},GRBUSY=0;
 function polarFor(o){if(!o)return rPolar();const m=(o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'')||o.reg||'',hit=POLARS.find(x=>x[0].test(m));return hit?{name:hit[1],E:hit[2],Vb:hit[3]/3.6}:{name:'Generic (L/D 40)',E:40,Vb:95/3.6}}
 function windAt(la,lo,alt){if(!WIND||!WG)return null;const lvs=[['10m',0],['850',1500],['700',3000],['600',4200]];let best=lvs[0];for(const l of lvs)if(Math.abs(l[1]-alt)<Math.abs(best[1]-alt))best=l;const k=WLV;WLV=best[0];const v=wAt(la,lo);WLV=k;return v?{u:v[0]/3.6,v:v[1]/3.6}:null}
+function ldDir(pl,W,a){const q=pl.Vb*pl.Vb/(2*pl.E),pp=q/Math.pow(pl.Vb,4),w=V=>pp*V*V*V+q/V,crs=a*Math.PI/180,al=W?W.u*Math.sin(crs)+W.v*Math.cos(crs):0,cr=W?W.u*Math.cos(crs)-W.v*Math.sin(crs):0;let best=null;
+ for(let V=pl.Vb*.85;V<pl.Vb*2.6;V+=.5){if(V<=Math.abs(cr))continue;const gs=Math.sqrt(V*V-cr*cr)+al;if(gs<=1)continue;const sc=gs/(w(V)+RMC);if(!best||sc>best.sc)best={sc,ld:gs/w(V)}}return best?best.ld:0}
+async function grCalc(who,key){GRBUSY=1;try{const pl=who.pl,W=windAt(who.la,who.lo,who.alt),K=Math.cos(who.la*Math.PI/180),Z=8,step=1,LD=[];for(let a=0;a<360;a+=5)LD.push(ldDir(pl,W,a));
+  const cap=Math.min(250,Math.max(...LD)*(who.alt-GRES)/1000),pre=[];for(let i=0;i<LD.length;i++){const a=i*5*Math.PI/180,dm=Math.min(cap,LD[i]*(who.alt-GRES)/1000);for(let d=0;d<=dm;d+=8)pre.push([who.la+d*Math.cos(a)/111.2,who.lo+d*Math.sin(a)/(111.2*K)])}
+  await sePre(pre,Z);const g0=seAt(who.la,who.lo,Z);if(g0==null||who.alt-g0<GRES+50){GRC={k:key,F:[]};return}
+  const ring=[];let mx=0;
+  for(let i=0;i<LD.length;i++){const a=i*5*Math.PI/180,ld=LD[i];let d=0;if(ld>0)for(let dd=step;dd<=250;dd+=step){const h=who.alt-dd*1000/ld;if(h<GRES)break;const t=seAt(who.la+dd*Math.cos(a)/111.2,who.lo+dd*Math.sin(a)/(111.2*K),Z);if(t!=null&&h<t+GRES)break;d=dd}
+   mx=Math.max(mx,d);ring.push([who.lo+d*Math.sin(a)/(111.2*K),who.la+d*Math.cos(a)/111.2])}
+  ring.push(ring[0]);const top=ring.reduce((a,p)=>p[1]>a[1]?p:a,ring[0]);
+  GRC={k:key,F:mx<.5?[]:[{type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{}},{type:'Feature',geometry:{type:'Point',coordinates:top},properties:{t:`Glide range ${who.n==='you'?'(you)':'of '+who.n} · ${pl.name} · MC ${RMC} · ${GRES} m above terrain · up to ${Math.round(mx)} km`}}]}}
+ catch(e){GRC={k:key,F:[]}}finally{GRBUSY=0}const s_=map.getSource('grng');if(s_&&GRC.k===key)s_.setData(fc(GRC.F))}
 function grDraw(c0){const s_=map.getSource('grng');if(!s_)return;let who=null;if(GRNG){if(c0.k==='sel')who={la:c0.la,lo:c0.lo,alt:c0.o.alt,pl:polarFor(c0.o),n:nm(c0.o)};else if(c0.k==='me'&&ME&&ME.alt!=null)who={la:ME.la,lo:ME.lo,alt:ME.alt,pl:rPolar(),n:'you'}}
- if(!who||!(who.alt>0)){s_.setData(fc([]));return}const g=gElev(who.la,who.lo);if(g==null){s_.setData(fc([]));return}const hgt=who.alt-g;if(hgt<100){s_.setData(fc([]));return}
- const pl=who.pl,q=pl.Vb*pl.Vb/(2*pl.E),pp=q/Math.pow(pl.Vb,4),w=V=>pp*V*V*V+q/V,W=windAt(who.la,who.lo,who.alt),K=Math.cos(who.la*Math.PI/180),ring=[];let mx=0;
- for(let a=0;a<=360;a+=5){const crs=a*Math.PI/180,al=W?W.u*Math.sin(crs)+W.v*Math.cos(crs):0,cr=W?W.u*Math.cos(crs)-W.v*Math.sin(crs):0;let best=null;
-  for(let V=pl.Vb*.85;V<pl.Vb*2.6;V+=.5){if(V<=Math.abs(cr))continue;const gs=Math.sqrt(V*V-cr*cr)+al;if(gs<=1)continue;const sc=gs/(w(V)+RMC);if(!best||sc>best.sc)best={sc,ld:gs/w(V)}}
-  const dk=best?hgt*best.ld/1000:0;mx=Math.max(mx,dk);ring.push([who.lo+dk*Math.sin(crs)/(111.2*K),who.la+dk*Math.cos(crs)/111.2])}
- const top=ring.reduce((a,p)=>p[1]>a[1]?p:a,ring[0]);
- s_.setData(fc([{type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{}},{type:'Feature',geometry:{type:'Point',coordinates:top},properties:{t:`Glide range ${who.n==='you'?'(you)':'of '+who.n} · ${pl.name} · up to ${Math.round(mx)} km`}}]))}
+ if(!who||!(who.alt>0)){GRC={k:'',F:null};s_.setData(fc([]));return}
+ // worked out again when the glider has moved 500 m or 25 m in height, or a setting changed
+ const key=[who.n,who.la.toFixed(2),(who.lo*2).toFixed(2),Math.round(who.alt/25),RMC,who.pl.name,WIND&&WG?WGK:''].join('|');if(GRC.k===key){if(GRC.F)s_.setData(fc(GRC.F));return}if(GRBUSY)return;grCalc(who,key)}
 // home field: chosen on an airfield or outlanding field card; the rings, "Zoom to", the home button and "… km of …" use it
 let HOMEF=st('homef_'+SITE,null);
 const homeF=()=>HOMEF||(C.fields&&C.fields[0]?{n:C.fields[0].n,la:C.fields[0].la,lo:C.fields[0].lo}:{n:C.name,la:C.home[0],lo:C.home[1]});
@@ -770,11 +778,11 @@ const ownName=()=>{const o=OWN&&LD.get(OWN);if(o)return nm(o);try{return localSt
 // your own FLARM shows up in OGN next to your phone's GPS: one aircraft within 300 m (150 m in height) of you in flight for 3 updates is you
 function ownDetect(){if(OWNM||!ME||Date.now()-ME.t>20e3||!(ME.sp>11))return;for(const o of LD.values()){const age=(Date.now()-o.t)/1000;if(age>30)continue;const d=kmD(o.la,o.lo,ME.la,ME.lo),dz=ME.alt!=null?Math.abs(o.alt-ME.alt):0,lag=age+(Date.now()-ME.t)/1000;
  if(d<.3+o.sp/3600*lag&&dz<150+Math.abs(o.vz||0)*lag){OWNC[o.id]=(OWNC[o.id]||0)+1;if(OWNC[o.id]>=3&&OWN!==o.id){ownSet(o.id,false);msg('i',`Recognised your glider: ${nm(o)}. It is hidden from the traffic so you don't see yourself twice.`);note(`Recognised your glider: ${nm(o)}`,5000,'i')}}else OWNC[o.id]=0}}
-// final glide: polar from the glider type (or chosen in the menu), MC 1.5, wind at your height from the wind layer when it is on
+// final glide: polar from the glider type (or chosen in the menu), MC as set (1.5 unless changed), wind at your height from the wind layer when it is on
 const POLARS=[[/EB ?28|EB ?29/,'EB 28',64,105],[/ASH.?25/,'ASH 25',57,100],[/ASH.?31/,'ASH 31 Mi (21 m)',56,105],[/Arcus/,'Arcus M',50,105],[/JS.?5/,'JS5 (24 m)',60,105],[/JS.?3/,'JS3 (18 m)',52,110],[/JS.?1/,'JS1 (18 m)',52,110],
  [/Ventus.?3/,'Ventus 3 (18 m)',52,105],[/Ventus/,'Ventus 2 (18 m)',49,105],[/Twin ?Shark/,'Twin Shark',50,100],[/HPH|Shark/,'Shark (18 m)',50,105],[/AS ?33/,'AS 33 (18 m)',52,110],[/DG.?808|DG.?800/,'DG-808 (18 m)',50,105],
  [/DG.?1000/,'DG-1000 (20 m)',47,100],[/Duo/,'Duo Discus',45,100],[/ASG.?29|ASW.?27/,'ASG 29 (18 m)',52,110],[/ASW.?28/,'ASW 28',45,100],[/LS.?8/,'LS8 (18 m)',48,100],[/Discus/,'Discus 2',45,100],[/LS.?4/,'LS4',40,95],[/ASK.?21/,'ASK 21',34,90]];
-const RMC=1.5,RSAFE=500;let RGL=(()=>{try{return localStorage.getItem('rglider')||'auto'}catch(e){return'auto'}})();
+let RMC=st('mc',1.5);const RSAFE=500;let RGL=(()=>{try{return localStorage.getItem('rglider')||'auto'}catch(e){return'auto'}})();
 function rPolar(){let n=RGL;if(n==='auto'){const o=OWN&&LD.get(OWN);n=(o&&((o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'')||o.reg))||(()=>{try{return localStorage.getItem('ownname')}catch(e){return''}})()||''}
  const hit=POLARS.find(x=>x[1]===n)||POLARS.find(x=>x[0].test(n));return hit?{name:hit[1],E:hit[2],Vb:hit[3]/3.6}:{name:'Generic (L/D 40)',E:40,Vb:95/3.6}}
 function meWind(){if(!WIND||!WG||!ME)return null;const lvs=[['10m',0],['850',1500],['700',3000],['600',4200]],a=ME.alt||0;let best=lvs[0];for(const l of lvs)if(Math.abs(l[1]-a)<Math.abs(best[1]-a))best=l;const k=WLV;WLV=best[0];const v=wAt(ME.la,ME.lo);WLV=k;return v?{u:v[0]/3.6,v:v[1]/3.6}:null}
@@ -1198,7 +1206,7 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
   ['map',mapOn(),'Fields and map',[MAPL.af&&SAFREF[SITE]?'airfields':'',MAPL.ol&&SAFREF[SITE]?'outlanding fields':'',MAPL.roads?'roads, towns':'',MAPL.bord?'borders':''].filter(Boolean).join(' · ')||'Off',()=>`<div class="subp">`+
     (SAFREF[SITE]?tgl('af',MAPL.af,'Airfields','Tap one for runway, height and radio')+tgl('ol',MAPL.ol,'Outlanding fields','Green A/B/C by rating, brown road strips, purple unverified salt pans'):'<small class="subn">No airfield or outlanding list for this area yet.</small>')+
     tgl('roads',MAPL.roads,'Roads and towns','OpenStreetMap')+tgl('bord',MAPL.bord,'Country borders','')+`</div>`],
-  ['rings',MAPL.rings||GRNG,'Distance rings',(MAPL.rings?{auto:'Auto',home:'Around '+esc(homeF().n),me:'Around you',sel:'Around the selected glider'}[RCTR]:'Off')+(GRNG?' · glide range':''),()=>`<div class="subp">${tgl('rng',MAPL.rings,'Rings','About 4 rings across the screen at any zoom')}<div class="subr"><small>Around</small>${sg('rctr',RCTR,[['auto','Auto'],['home','Home'],['me','Me'],['sel','Selected']])}</div><small class="subn">${{auto:'The selected glider while its card is open, else you when My position is on, else '+esc(homeF().n)+'.',home:esc(homeF().n)+'. Choose another home field on any airfield card.',me:'Your position (turn on My position).',sel:'The glider whose card is open.'}[RCTR]}</small>${tgl('grng',GRNG,'Glide range','Around the selected glider (or you): how far it can glide with its polar, MC 1.5 and the forecast wind (with the Wind layer on), arriving at the height of the ground below it. Terrain on the way is not checked.')}</div>`]];
+  ['rings',MAPL.rings||GRNG,'Distance rings',(MAPL.rings?{auto:'Auto',home:'Around '+esc(homeF().n),me:'Around you',sel:'Around the selected glider'}[RCTR]:'Off')+(GRNG?' · glide range':''),()=>`<div class="subp">${tgl('rng',MAPL.rings,'Rings','About 4 rings across the screen at any zoom')}<div class="subr"><small>Around</small>${sg('rctr',RCTR,[['auto','Auto'],['home','Home'],['me','Me'],['sel','Selected']])}</div><small class="subn">${{auto:'The selected glider while its card is open, else you when My position is on, else '+esc(homeF().n)+'.',home:esc(homeF().n)+'. Choose another home field on any airfield card.',me:'Your position (turn on My position).',sel:'The glider whose card is open.'}[RCTR]}</small>${tgl('grng',GRNG,'Glide range','Around the selected glider (or you): how far it can glide with its polar and the forecast wind (with the Wind layer on), staying 200 m above the terrain all the way')}${GRNG?`<div class="subr"><small>MC</small>${sg('mc',String(RMC),[['0','0'],['0.5','0.5'],['1','1'],['1.5','1.5'],['2','2'],['3','3']])}</div><small class="subn">The same MC is used for the reach colours on fields.</small>`:''}</div>`]];
  $('rows').innerHTML=G.map(([k,on,t,d,o])=>`<div class="lrw${on?' on':''}${LPOPEN===k?' open':''}" data-g="${k}" style="--c:${IC[k][0]}"><i class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${IC[k][1]}</svg></i><span class="lt"><b>${t}</b><small>${d}</small></span>${o?'<i class="lch">›</i>':'<i class="lch"></i>'}<button class="tg" data-k="${k}" aria-pressed="${!!on}" aria-label="${t}"></button></div>`+(LPOPEN===k&&o?o():'')).join('');
  lthWire();
  for(const r of document.querySelectorAll('#rows .lrw'))r.onclick=e=>{if(e.target.closest('button'))return;LPOPEN=LPOPEN===r.dataset.g?null:r.dataset.g;lpRows()};
@@ -1215,6 +1223,7 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
   else if(k==='lth'||k==='gl'){}else{if(wxOn()){sv('wxlast',{clouds:LY.clouds,rain:LY.rain,ltng:LY.ltng});LY.clouds=LY.rain=LY.ltng=false}else{const w=st('wxlast',{clouds:true,rain:false,ltng:true});Object.assign(LY,w);if(!wxOn())LY.clouds=LY.ltng=true;LPOPEN='wx'}for(const x of ['clouds','rain','ltng'])apply(x)}
   sv('ly',LY);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-wx]'))b.onclick=()=>{const k=b.dataset.wx;if(k==='saf'){safSet(!SAF);lpRows();return}if(k==='other'){OTHER=!OTHER;sv('other',OTHER);glDraw();tlRender();lpRows();return}if(k==='rng'){MAPL.rings=!MAPL.rings;sv('mapl',MAPL);ringsDraw(true);lpRows();return}if(k==='grng'){GRNG=!GRNG;sv('grng',GRNG);ringsDraw(true);lpRows();return}if(k.startsWith('hx_')){const x=k.slice(3);HX[x]=!HX[x];sv('hx',HX);hxShow();lpRows();return}if(k.startsWith('gs_')){const id=k.slice(3);GSEC[id]=!gsecOpen(SD.ref.as.find(z=>(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'')===id));try{localStorage.setItem('gsec',JSON.stringify(GSEC))}catch(_){}asDraw();lpRows();return}if(['af','ol','roads','bord'].includes(k)){MAPL[k]=!MAPL[k];sv('mapl',MAPL);mapSync();lpRows();return}LY[k]=!LY[k];sv('ly',LY);apply(k);lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-mc]'))b.onclick=()=>{RMC=+b.dataset.mc;sv('mc',RMC);RCH=0;reachUpd();ringsDraw(true);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-rctr]'))b.onclick=()=>{RCTR=b.dataset.rctr;sv('rctr',RCTR);ringsDraw(true);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-wlv]'))b.onclick=()=>{WLV=b.dataset.wlv;sv('wlv',WLV);windShow();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-wsty]'))b.onclick=()=>{WSTY=b.dataset.wsty;sv('wsty',WSTY);windShow();lpRows()};
@@ -1232,7 +1241,7 @@ function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if
 // ---------- View menu: the background, as pictures ----------
 const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.',
  sat:SITE==='nz'?'Live Himawari-9 picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.':'Live Meteosat picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.',plain:'A plain background, so gliders, tracks and weather stand out.'};
-function vpRender(){$('views').innerHTML=[['sat','Live Sat'],['relief','Relief'],['photo','Hi-res photo'],['plain','Plain']].map(([k,t])=>`<button data-v="${k}" aria-pressed="${VIEW===k}"><img src="../sites/vw2_${k}.jpg" alt="" loading="lazy"><span>${t}</span></button>`).join('');$('vdesc').textContent=VWD[VIEW]||'';
+function vpRender(){$('views').innerHTML=[['sat','Live Sat'],['relief','Relief'],['photo','Hi-res photo'],['plain','Plain']].map(([k,t])=>`<button data-v="${k}" aria-pressed="${VIEW===k}"><img src="img/vw_${k}.jpg" alt="" loading="lazy"><span>${t}</span></button>`).join('');$('vdesc').textContent=VWD[VIEW]||'';
  for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{VIEW=b.dataset.v;sv('view',VIEW);viewApply();vpRender()}}
 // one menu at a time
 const MENUS={lp:'blay',mm:'bmenu',ap:'parea',tlp:'btl'};
@@ -1256,7 +1265,7 @@ function mmRender(){const sec=t=>`<div class="sec">${t}</div>`,row=(a,b,id)=>`<d
   lnk('','Your phone as tracker','Free Traccar app, sends whenever there is mobile reception',SRV+'/phone')+(C.cams?lnk('mmcam','Webcams',C.cams.map(f=>esc(f.f)).join(', ')):'')+
   sec('Your flight')+row(`My position<small>${GW==null?'Off · the ⌖ button on the map':ME?'On'+(FOL?' · following you':''):'Waiting for GPS…'}</small>`,`<button class="tg" id="mmgps" aria-pressed="${GW!=null}" aria-label="My position"></button>`)+
    row(`My glider<small>${OWN?esc(ownName())+(OWNM?'':' · recognised automatically')+' · hidden from traffic while My position is on':'Recognised automatically in flight when My position is on'}</small>`,OWN?'<button class="mbtn" id="mmown">Forget</button>':'')+
-   row(`Glider for final glide<small>MC 1.5. Green: arrive 500+ m above the field, amber: 0–500 m. Terrain is not checked.</small>`,`<select id="mmrgl" class="tsel"><option value="auto"${RGL==='auto'?' selected':''}>Auto: ${esc(rPolar().name)}</option>${POLARS.map(x=>`<option${RGL===x[1]?' selected':''}>${x[1]}</option>`).join('')}<option${RGL==='Generic (L/D 40)'?' selected':''}>Generic (L/D 40)</option></select>`)+
+   row(`Glider for final glide<small>MC ${RMC} (set under Layers → Distance rings). Green: arrive 500+ m above the field, amber: 0–500 m. Terrain is not checked.</small>`,`<select id="mmrgl" class="tsel"><option value="auto"${RGL==='auto'?' selected':''}>Auto: ${esc(rPolar().name)}</option>${POLARS.map(x=>`<option${RGL===x[1]?' selected':''}>${x[1]}</option>`).join('')}<option${RGL==='Generic (L/D 40)'?' selected':''}>Generic (L/D 40)</option></select>`)+
   sec('Replay')+lnk('mmrp',SIM.on?'Back to live':'Replay today','Tracks, clouds and weather of any of the last 30 days')+
   lnk('mmigc','Load an IGC file',IGC?'Loaded: '+esc(IGC.name):'Its track and barogram, only on this device')+
   sec('Map')+lnk('mmhome',`Zoom to ${esc(homeF().n)}`,HOMEF?'Your home field · change it on any airfield card':'')+lnk('mmall','Zoom to all gliders','Everything live from OGN in the area')+
@@ -1357,7 +1366,7 @@ map.on('click','gl',e=>{const f=e.features&&e.features[0];if(f)card(f.properties
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261213084656';let TERR=0,LIVET=0;
+const BUILD='20261213085310';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
