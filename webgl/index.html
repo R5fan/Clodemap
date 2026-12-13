@@ -13,7 +13,7 @@
 :root{--land:#fbfbf2;--ink:#13242e;--mute:#5d6d74;--line:#d9dccb;--acc:#0b7285}
 *{box-sizing:border-box}
 #tourd{position:fixed;inset:0;z-index:60;pointer-events:auto}#tourd.free{background:rgba(10,20,26,.5)}
-#tours{position:fixed;border-radius:14px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(10,20,26,.5);pointer-events:none;transition:all .25s}
+#tours{position:fixed;border-radius:14px;box-shadow:0 0 0 4px #ff9f1c,0 0 18px 6px rgba(255,159,28,.85),0 0 0 9999px rgba(10,20,26,.55);pointer-events:none;transition:all .25s;animation:tpul 1.4s ease-in-out infinite}@keyframes tpul{50%{box-shadow:0 0 0 6px #ff9f1c,0 0 26px 10px rgba(255,159,28,.6),0 0 0 9999px rgba(10,20,26,.55)}}
 #tourb{position:fixed;z-index:61;width:min(380px,calc(100vw - 20px));background:var(--land);color:var(--ink);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px 16px 12px;font:14.5px/1.45 Overpass,sans-serif;max-height:calc(100dvh - 60px);overflow:auto}
 #tourb img{display:block;width:100%;border-radius:10px;margin:0 0 10px;border:1px solid var(--line);background:#e9e4cf;aspect-ratio:var(--ar,1.6)}
 #tourb h3{font:800 17px Overpass,sans-serif;margin:0 0 4px}#tourb p{margin:0 0 6px}#tourb .tn{display:flex;align-items:center;gap:8px;margin-top:8px}#tourb .tn span{flex:1;color:var(--mute);font-size:12.5px}
@@ -589,7 +589,7 @@ function wpCard(i){const w=WPL[i];if(!w)return;const o=w.o,kind=w.kind,c=$('card
   <table class="wpt">${row('Runway',run)}${row('Surface',esc(o.s||''))}${row('Elevation',el)}${row('Radio',o.fq?esc(o.fq)+' MHz':'')}${row('Rating',o.c?'Category '+esc(o.c)+(o.yr?' · checked '+o.yr:''):'')}${row('Notes',esc(o.nt||''))}${row('Position',la.toFixed(4)+', '+lo.toFixed(4))}</table>
   ${o.ph&&o.ph.length?`<div class="wph">${o.ph.map(p=>{const u='../sites/pics/'+SITE+'/'+encodeURIComponent(p);return `<a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="Aerial photo of ${esc(o.n)}"></a>`}).join('')}</div><p class="safw">Photo: streckenflug.at</p>`:''}
   ${(()=>{const r=reach(o);if(!r)return GW==null?'<p class="safw">Turn on My position to see if you can reach it.</p>':'';const W=r.W,ws=W?Math.hypot(W.u,W.v)*3.6:0,wd=W?(Math.atan2(-W.u,-W.v)*180/Math.PI+360)%360:0;return `<p class="rch ${r.arr>=RSAFE?'ok':r.arr>=0?'tight':'no'}"><b>${r.arr>=0?'Reachable':'Not reachable'}</b> · ${r.arr>=0?'arrive '+Math.round(r.arr).toLocaleString()+' m above the field':Math.round(-r.arr).toLocaleString()+' m short'}<small>${esc(r.pl.name)} · MC ${RMC} · ${W?'wind '+Math.round(ws)+' km/h from '+['N','NE','E','SE','S','SW','W','NW'][Math.round(wd/45)%8]:'no wind (switch on the Wind layer to include it)'} · glide 1:${Math.round(r.ld)} at ${Math.round(r.V*3.6)} km/h · ${(r.d/1000).toFixed(1)} km · terrain not checked</small></p>`})()}
-  ${kind!=='pan'?`<div class="safb"><button id="wphome">${HOMEF&&Math.abs(HOMEF.la-la)<1e-4&&Math.abs(HOMEF.lo-lo)<1e-4?'✓ Your home field':'Make this my home field'}</button></div>`:''}
+  ${kind!=='pan'?`<div class="safb"><button id="wphome">${Math.abs(homeF().la-la)<2e-3&&Math.abs(homeF().lo-lo)<2e-3?'✓ Your home field':'Make this my home field'}</button></div>`:''}
   <p class="safw">Source: ${esc(o.src||(kind==='af'?'OpenAIP':'XCSoar map (2022)'))}. Check before you rely on it. <a href="https://www.google.com/maps/@${la.toFixed(5)},${lo.toFixed(5)},900m/data=!3m1!1e3" target="_blank" rel="noopener">Satellite view</a></p>`;
  $('cx').onclick=()=>{c.hidden=true};const hb=$('wphome');if(hb)hb.onclick=()=>{homeSet({n:o.n,la:+la.toFixed(5),lo:+lo.toFixed(5)});wpCard(i);note(o.n+' is your home field now',3000,'i')}}
 // airspace card: everything at the tapped point, highest floor last
@@ -1470,7 +1470,7 @@ const TOUR=[
  {h:'Netto map',p:'Also from live OGN: where the air rose or sank along all the tracks of the last half hour, with each glider’s own sink taken out. Yellow and orange: rising air. Blue: sinking air.',p2:'Choose it in the Live thermals settings.',img:'netto'},
  {h:'Thermal heatmap',p:'Where climbs were found on hundreds of past flights, compared with the average: red more often, blue less often. Pick a time of day, or show the ground sources the thermals come from.',p2:'Map › Heatmap. Not live: it shows the usual pattern.',img:'heat'},
  {h:'Every glider has a card',p:'Tap a glider for its height, climb, free distance and speed, and its barogram. Point at the graph to see where it was at that moment.',img:'card'},
- {h:'Live weather',p:'Satellite clouds with their shadows every 10 minutes, plus rain and thunderstorms.',img:'clouds'},
+ {h:'Live weather',p:'Satellite clouds with their shadows every 10 minutes, plus rain and thunderstorms: the orange cells are storm clouds, the yellow bolts recent lightning.',img:'clouds'},
  {el:'blay',h:'Map',p:'Choose the view (relief, live satellite, photo, plain) and the layers: weather, wind, live thermals, airspace, fields, distance and range, heatmap.'},
  {el:'btl',h:'Traffic',p:'Everyone flying in the area, nearest first, with free distance and speed. Star your friends to find them quickly.'},
  {el:'brp',h:'Replay',p:'Play back today and the last 24 hours, with the clouds and weather of that moment, up to 200× faster.'},
@@ -1510,7 +1510,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213095849';let TERR=0,LIVET=0;
+const BUILD='20261213100743';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
