@@ -1027,7 +1027,7 @@ async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card
   ${srcs.size?`<p class="bleg"><span><i style="border-top:2px solid #0b7285"></i>FLARM / OGN</span>${[...srcs].map(k=>`<span><i style="border-top:2px dashed ${BSRC[k][1]}"></i>${BSRC[k][2]}</span>`).join('')}</p>`:''}
   <p>${H&&H.length>1?`Track today (track server): ${dur}, ${H.length} points`:'No track yet today'}${o&&o.dev?` · <a href="${SRV}/api/igc/${o.dev}?from=${SIM.on?SIM.mid:siteMid()}&near=${C.home[0]},${C.home[1]}" download="${o.dev}.igc">IGC file</a>`:''}${o&&!SIM.on?` · <a href="${esc(gLink(o))}" id="glink">Link to this glider</a>`:''}</p></div>`);
  {const gl=$('glink');if(gl)gl.onclick=e=>{e.preventDefault();const u=gl.href;(navigator.share&&COARSE?navigator.share({title:'Glidar',url:u}):navigator.clipboard.writeText(u).then(()=>note('Link copied',2500,'i'))).catch(()=>{})}}
- $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();fdShow(null);BHOV=null;bDot(null);glDraw()};
+ $('cx').onclick=()=>cardClose();
  if($('cshr'))$('cshr').onclick=()=>folShare(o);
  $('cfav').onclick=()=>{FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);glDraw();card(id,1)};
  {const nb=c.querySelector('.cnm');nb.onclick=()=>{if(PHONE()&&c.classList.contains('fold')){c.style.height=cardDefH()+'px';sv('sh_card',parseInt(c.style.height));return}CXP=!CXP;sv('cxp',CXP);card(id,1)};nb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nb.click()}}}
@@ -1066,7 +1066,10 @@ const ogF=(o,day)=>{const k=o.id+day;let f=(o.dev&&ORIG[o.dev+day])||ORIG[o.id+d
 // midnight at the site (its own time zone), in ms
 function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return Math.round((n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000)/60e3)*60e3}   // whole minutes: it is used as a key, and the leftover milliseconds made it differ on every call
 // closing the card: the × (also caught on the card itself, whatever was redrawn in between) and the Escape key
-function cardClose(){const c=$('card');if(c.dataset.k==='th')LTSEL=null;else if(!c.dataset.k||c.dataset.k===''){SEL=null;dayDrop();fdShow(null);BHOV=null;bDot(null)}c.hidden=true;glDraw()}
+// closing a glider's card keeps the glider selected (track and highlight stay); tapping it again brings the card back
+function cardClose(){const c=$('card');if(c.dataset.k==='th')LTSEL=null;else if(!c.dataset.k){BHOV=null;bDot(null)}c.hidden=true;glDraw()}
+function selDrop(){SEL=null;dayDrop();fdShow(null);BHOV=null;bDot(null);const c=$('card');if(!c.dataset.k)c.hidden=true;glDraw()}
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.closest('input,textarea,select'))return;const c=$('card');if(!c.hidden)cardClose();else if(SEL)selDrop()})
 // close on pointer-up (re-renders swap the button), then swallow the click that follows, or it lands on whatever was under the card (the Map button)
 $('card').addEventListener('pointerup',e=>{if(e.button===0&&e.target.closest('#cx')){e.preventDefault();cardClose();const sw=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',sw,{capture:true,once:true});setTimeout(()=>removeEventListener('click',sw,true),500)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('card').hidden&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName))cardClose()});
@@ -1559,7 +1562,7 @@ map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'
   {id:'measn',type:'symbol',source:'meas',filter:['all',['==',['get','k'],'p'],['!=',['get','n'],'']],layout:{'text-field':['get','n'],'text-font':['NotoSansBold'],'text-size':12,'text-anchor':'top','text-offset':[0,.9],'text-allow-overlap':true},paint:{'text-color':'#8e0e43','text-halo-color':'#fff','text-halo-width':2}}])map.addLayer(l);
  map.on('click','safm',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(f){const ev=safNow()[f.properties.i];if(ev)safCard(ev)}});map.on('mouseenter','safm',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','safm',()=>map.getCanvas().style.cursor='');
 // gliders, thermals and safety marks don't open their cards while measuring
-map.on('click','gl',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(f)card(f.properties.id)});
+map.on('click','gl',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(!f)return;const id=f.properties.id,c=$('card');if(id===SEL&&!c.hidden&&!c.dataset.k){selDrop();return}card(id)});
  map.on('mouseenter','gl',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','gl',()=>map.getCanvas().style.cursor='');
  viewApply();rowsRender();twofApply();{const a=document.querySelector('.maplibregl-ctrl-attrib');if(a)a.classList.remove('maplibregl-compact-show')}satInfo();rainSync();ltngSync();liveFetch();lthLoad(true);ntLoad(true);
  setInterval(()=>{if(!document.hidden&&!SIM.on){lthLoad();ntLoad()}},20e3);
@@ -1619,7 +1622,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213170105';let TERR=0,LIVET=0;
+const BUILD='20261213171928';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
