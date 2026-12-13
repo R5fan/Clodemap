@@ -177,6 +177,7 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 @media(max-width:700px){#card,#tlp{left:0!important;right:0!important;width:auto!important;top:auto!important;bottom:calc(30px + env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0;padding-top:20px;max-height:calc(100dvh - 120px);box-shadow:0 -4px 18px rgba(0,0,0,.2);border-bottom:0;touch-action:auto}
  #card::before,#tlp::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c4cbce;cursor:ns-resize}
  #tlp:not([style*="height"]){height:55dvh}body.sim #card,body.sim #tlp{max-height:calc(100dvh - 150px - var(--rpx,0px))}
+ #card{right:62px!important;border-radius:0 16px 0 0!important}#card::before{margin-left:-22px}
  #card.sized{max-height:none}.tiles b{font-size:15px}}
 #lp{width:min(372px,calc(100vw - 80px));padding:0 14px 12px;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.12);transform-origin:bottom right;animation:lpin .16s ease-out}
 @keyframes lpin{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#lp{animation:none}}
@@ -1557,7 +1558,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213110247';let TERR=0,LIVET=0;
+const BUILD='20261213110424';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
