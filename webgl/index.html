@@ -879,10 +879,16 @@ map.on('dragstart',()=>{if(FOL){FOL=false;gpsUI()}});
 function gLink(o,f){const k=o.cn&&!o.cn.startsWith('_')?o.cn:o.reg||o.dev||o.id,u=new URL(location.href);u.search='';u.searchParams.set('site',SITE);u.searchParams.set('g',k);if(f)u.searchParams.set('follow','1');return u.toString()}
 // follow a glider: the map keeps it in view; dragging the map stops it
 let GFOL=null,GFOLT=0;
+// the middle of the map part the glider card leaves free (phone: above the sheet; wide screen: right of the card), as an offset from the map centre
+function cardOff(){const c=$('card');if(!c||c.hidden)return[0,0];const r=c.getBoundingClientRect(),m=map.getCanvas().getBoundingClientRect();
+ if(PHONE()||r.width>m.width*.6)return[0,Math.min(0,(r.top-m.top)/2-m.height/2)];return r.left<m.width/2?[Math.max(0,(r.right-m.left)/2),0]:[0,0]}
+// a glider hidden under the card it just opened: move the map so it sits in the middle of the free part
+function cardReveal(o){(f=>f())(()=>{const c=$('card');if(!o||c.hidden)return;const r=c.getBoundingClientRect(),m=map.getCanvas().getBoundingClientRect(),p=map.project([o.lo,o.la]),x=p.x+m.left,y=p.y+m.top;
+ if(x>r.left-24&&x<r.right+24&&y>r.top-24&&y<r.bottom+24)map.easeTo({center:[o.lo,o.la],offset:cardOff(),duration:500})})}
 function folSet(id){GFOL=id;if(id){FOL=false;folTick(true)}folChip();if(SEL&&!$('card').hidden&&!$('card').dataset.k)card(SEL,1)}
 function folTick(now){if(!GFOL||!READY)return;const o=cur().list.find(x=>x.id===GFOL);if(!o)return;const t=performance.now();if(!now&&t-GFOLT<900)return;GFOLT=t;
  const p=map.project([o.lo,o.la]),W=map.getCanvas().clientWidth,H=map.getCanvas().clientHeight,cx=W/2,cy=H/2;
- if(now)map.easeTo({center:[o.lo,o.la],zoom:Math.max(map.getZoom(),9),duration:700});else if(Math.abs(p.x-cx)>W*.12||Math.abs(p.y-cy)>H*.12)map.easeTo({center:[o.lo,o.la],duration:900})}
+ const off=cardOff(),tx=cx+off[0],ty=cy+off[1];if(now)map.easeTo({center:[o.lo,o.la],offset:off,zoom:Math.max(map.getZoom(),9),duration:700});else if(Math.abs(p.x-tx)>W*.12||Math.abs(p.y-ty)>H*.12)map.easeTo({center:[o.lo,o.la],offset:off,duration:900})}
 function folChip(){let c=$('folc');if(!GFOL){if(c)c.remove();return}const o=cur().list.find(x=>x.id===GFOL);if(!c){c=document.body.appendChild(Object.assign(document.createElement('button'),{id:'folc'}));c.onclick=()=>folSet(null)}
  c.innerHTML=`<i></i>Following <b>${esc(o?nm(o):GFOL)}</b><span>Stop</span>`}
 map.on('dragstart',e=>{if(GFOL&&e.originalEvent){folSet(null);note('Stopped following',2000,'i')}});
@@ -989,7 +995,7 @@ $('bmeas').onclick=()=>msSet(!MS.on);
 let DAY=null,DAYID=null,CXP=st('cxp',false);const FAV=new Set(st('fav',[]));
 // where a track point came from (5th value; none = FLARM/OGN): stretches filled by something else get their own colour
 const BSRC={1:['ADS-B','#ba7517','Transponder (ADS-B), height corrected'],2:['Traccar','#7f77dd','Traccar (pilot\'s phone)'],3:['inReach','#c2255c','Garmin inReach / SPOT']};
-async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;
+async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;if(!refresh&&o)setTimeout(()=>cardReveal(o),450);
  const g=SIM.on?SIM.by[id]:null,mdl=(o&&o.m)||(g&&g.m)||(o&&o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
  if(SIM.on){if(DAYID!==id){DAYID=id;DAY=g?g.p:null;if(DAY)dayShow(DAY)}}
  else if(!refresh||DAYID!==id){DAYID=id;DAY=null;if(o&&o.dev){fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}&step=10`,{cache:'no-store'}).then(r=>r.json()).then(j=>{const r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;dayShow(DAY);card(id,1)}}).catch(()=>{})}}
@@ -1548,7 +1554,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213103435';let TERR=0,LIVET=0;
+const BUILD='20261213103928';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
