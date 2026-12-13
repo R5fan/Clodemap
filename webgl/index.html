@@ -124,7 +124,7 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 #tlp .empty{color:var(--mute);font-size:13.5px;padding:14px 4px}
 #sb{position:fixed;left:0;right:0;bottom:0;height:calc(30px + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom) 10px;background:var(--land);border-top:1px solid var(--line);display:flex;align-items:center;gap:6px;z-index:12;cursor:pointer;font:12px Overpass,sans-serif;color:var(--mute)}
 .sbl{flex:1;min-width:0;display:flex;align-items:center;gap:14px;white-space:nowrap;overflow:hidden}.sbl b{color:var(--ink);font-weight:700}.sbl .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.sbsaf{flex:none;border:1px solid var(--line);background:var(--land);color:var(--mute);border-radius:999px;font:12px Overpass,sans-serif;padding:2px 9px;cursor:pointer;order:-1}.sbsaf.on{background:#c62828;border-color:#c62828;color:#fff}.sbsaf.on b{color:#fff}
+.sbsaf{flex:none;border:1px solid var(--line);background:var(--land);color:var(--mute);border-radius:999px;font:12px Overpass,sans-serif;padding:2px 9px;cursor:pointer;order:-1}.sbupd{background:#0b7285;border-color:#0b7285;color:#fff}.sbupd b{color:#fff}.sbsaf.on{background:#c62828;border-color:#c62828;color:#fff}.sbsaf.on b{color:#fff}
 .dot.g{background:#2b8a3e}.dot.a{background:#e8a317}.dot.r{background:#c92a2a}
 .sbm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#9a6700;text-align:right}.sbm.e{color:#c92a2a}
 .sbt{border:0;background:none;color:var(--ink);min-width:32px;min-height:28px;cursor:pointer;display:grid;place-items:center}.sbt[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -201,8 +201,10 @@ let SITE=Q.get('site')||(()=>{try{return localStorage.getItem('gl_site')||localS
 const C=SITES[SITE];document.getElementById('site').textContent=C.name;
 const $=id=>document.getElementById(id);
 const st=(k,d)=>{try{const v=localStorage.getItem('gl_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('gl_'+k,JSON.stringify(v))}catch(e){}};
+// new defaults (13 Dec): thermals without the netto map, glider tracks off, glide range off; applied once to everyone
+try{if(localStorage.getItem('gl_defv')!=='2'){for(const k of['ltnm','trk','grng'])localStorage.removeItem('gl_'+k);localStorage.setItem('gl_defv','2')}}catch(e){}
 let VIEW=st('view','relief');const LY=Object.assign({lth:true,clouds:true,rain:false,ltng:true,gliders:true,tracks:true},st('ly',{}));
-let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','b');
+let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','c');
 function note(t,ms){const n=$('note');n.textContent=t;n.hidden=!t;clearTimeout(note.t);if(t&&ms)note.t=setTimeout(()=>n.hidden=true,ms)}
 
 // ---------- the map ----------
@@ -412,7 +414,7 @@ async function srvTracks(){const hex=d=>/^[0-9A-F]{6}$/.test(d),now=Date.now();l
   if(gap!=null&&n>20)msg('i',`Filled in the last ${Math.max(1,Math.round((now-gap)/60e3))} min of tracks from the Glidar server`);
   fresher(now);glDraw()}catch(e){if(gap!=null)GAPF=gap}}
 // glider tracks: off, the last 10 minutes, or the whole day (from the Glidar server, every 10 s of flight, plus the live tail)
-let LTRK=st('trk',st('ly',{}).tracks===false?'off':'10');const DAYT={};let DAYB=0;
+let LTRK=st('trk','off');const DAYT={};let DAYB=0;
 function dayTrk(o,now){if(SIM.on){const g=SIM.by[o.id];return g?g.p.slice(0,bis(g.p,now)):null}const d=DAYT[o.id];if(!d||!d.p)return null;const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity;return[...d.p.filter(q=>q[0]<t0),...h]}
 async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.now(),bb=map.getBounds(),ids=[...LD.values()].filter(o=>/^[0-9A-F]{6}$/.test(o.dev)&&o.ty===1&&bb.contains([o.lo,o.la])&&!(DAYT[o.id]&&now-DAYT[o.id].t<180e3)).map(o=>o.dev).slice(0,60);if(!ids.length)return;DAYB=1;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${siteMid()}&step=10&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)DAYT[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}DAYB=0}
@@ -584,7 +586,7 @@ function asCard(la,lo){const A=(SD&&SD.ref&&SD.ref.as)||[],h=SAFREF[SITE].h,x=(l
 // distance rings: centred on the home field, on you, or on the selected glider (Auto: the selected glider while its card is
 // open, else you when My position is on, else the home field). Spacing from a fixed list so about 4 rings cross the view at
 // any zoom, labelled along the line to the far corner of the screen so every label is on screen.
-let RSTP=0,RCTR=st('rctr','auto'),GRNG=st('grng',true),RGT=0,RGK='';
+let RSTP=0,RCTR=st('rctr','auto'),GRNG=st('grng',false),RGT=0,RGK='';
 function rCentre(){const o=SEL&&!$('card').hidden&&!$('card').dataset.k?cur().list.find(x=>x.id===SEL):null,me=GW!=null&&ME?{la:ME.la,lo:ME.lo,k:'me'}:null,hm=homeF();
  if(RCTR==='sel'||RCTR==='auto'){if(o)return{la:o.la,lo:o.lo,k:'sel',o}}if(RCTR==='me'||RCTR==='auto'){if(me)return me}return{la:hm.la,lo:hm.lo,k:'home'}}
 function ringsDraw(force){const s_=map.getSource('rings');if(!s_)return;const now=performance.now();if(!force&&now-RGT<200){clearTimeout(ringsDraw.t);ringsDraw.t=setTimeout(()=>ringsDraw(true),220);return}RGT=now;
@@ -614,6 +616,8 @@ async function grCalc(who,key){GRBUSY=1;try{const pl=who.pl,W=windAt(who.la,who.
   ring.push(ring[0]);
   GRC={k:key,who:who.n,F:mx<.5?[]:[{type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{}}],info:mx<.5?null:{km:Math.round(mx),pl:pl.name,W:!!W}};if(SEL&&$('card')&&!$('card').hidden&&!$('card').dataset.k)card(SEL,1)}
  catch(e){GRC={k:key,F:[]}}finally{GRBUSY=0}const s_=map.getSource('grng');if(s_&&GRWANT===key)s_.setData(fc(GRC.F));else if(GRWANT)ringsDraw(true)}
+// fetch the zoom-8 terrain around the map centre ahead of time, so the first glide range is quick
+function grWarm(){if(!GRNG||!READY)return;const c=map.getCenter(),K=Math.cos(c.lat*Math.PI/180),P=[];for(let dx=-200;dx<=200;dx+=50)for(let dy=-200;dy<=200;dy+=50)P.push([c.lat+dy/111.2,c.lng+dx/(111.2*K)]);sePre(P,8).catch(()=>{})}
 function grDraw(c0){const s_=map.getSource('grng');if(!s_)return;let who=null;if(GRNG){if(c0.k==='sel')who={la:c0.la,lo:c0.lo,alt:c0.o.alt,pl:polarFor(c0.o),n:nm(c0.o)};else if(c0.k==='me'&&ME&&ME.alt!=null)who={la:ME.la,lo:ME.lo,alt:ME.alt,pl:rPolar(),n:'you'}}
  if(!who||!(who.alt>0)){GRC={k:'',F:null};GRWANT='';GRWHO='';s_.setData(fc([]));return}
  // another glider selected: the old outline goes at once
@@ -1266,7 +1270,7 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
   else if(k==='map'){if(mapOn()){sv('maplast',{af:MAPL.af,ol:MAPL.ol,roads:MAPL.roads,bord:MAPL.bord});MAPL.af=MAPL.ol=MAPL.roads=MAPL.bord=false}else{Object.assign(MAPL,st('maplast',{af:true,ol:true,roads:true,bord:true}));LPOPEN='map'}sv('mapl',MAPL);mapSync()}
   else if(k==='lth'||k==='gl'){}else{if(wxOn()){sv('wxlast',{clouds:LY.clouds,rain:LY.rain,ltng:LY.ltng});LY.clouds=LY.rain=LY.ltng=false}else{const w=st('wxlast',{clouds:true,rain:false,ltng:true});Object.assign(LY,w);if(!wxOn())LY.clouds=LY.ltng=true;LPOPEN='wx'}for(const x of ['clouds','rain','ltng'])apply(x)}
   sv('ly',LY);if(wasOn&&LPOPEN===k)LPOPEN=null;lpRows()};
- for(const b of document.querySelectorAll('#rows [data-wx]'))b.onclick=()=>{const k=b.dataset.wx;if(k==='saf'){safSet(!SAF);lpRows();return}if(k==='other'){OTHER=!OTHER;sv('other',OTHER);glDraw();tlRender();lpRows();return}if(k==='rng'){MAPL.rings=!MAPL.rings;sv('mapl',MAPL);ringsDraw(true);lpRows();return}if(k==='grng'){GRNG=!GRNG;sv('grng',GRNG);ringsDraw(true);lpRows();return}if(k.startsWith('hx_')){const x=k.slice(3);HX[x]=!HX[x];sv('hx',HX);hxShow();lpRows();return}if(k.startsWith('gs_')){const id=k.slice(3);GSEC[id]=!gsecOpen(SD.ref.as.find(z=>(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'')===id));try{localStorage.setItem('gsec',JSON.stringify(GSEC))}catch(_){}asDraw();lpRows();return}if(['af','ol','roads','bord'].includes(k)){MAPL[k]=!MAPL[k];sv('mapl',MAPL);mapSync();lpRows();return}LY[k]=!LY[k];sv('ly',LY);apply(k);lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-wx]'))b.onclick=()=>{const k=b.dataset.wx;if(k==='saf'){safSet(!SAF);lpRows();return}if(k==='other'){OTHER=!OTHER;sv('other',OTHER);glDraw();tlRender();lpRows();return}if(k==='rng'){MAPL.rings=!MAPL.rings;sv('mapl',MAPL);ringsDraw(true);lpRows();return}if(k==='grng'){GRNG=!GRNG;sv('grng',GRNG);grWarm();ringsDraw(true);lpRows();return}if(k.startsWith('hx_')){const x=k.slice(3);HX[x]=!HX[x];sv('hx',HX);hxShow();lpRows();return}if(k.startsWith('gs_')){const id=k.slice(3);GSEC[id]=!gsecOpen(SD.ref.as.find(z=>(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'')===id));try{localStorage.setItem('gsec',JSON.stringify(GSEC))}catch(_){}asDraw();lpRows();return}if(['af','ol','roads','bord'].includes(k)){MAPL[k]=!MAPL[k];sv('mapl',MAPL);mapSync();lpRows();return}LY[k]=!LY[k];sv('ly',LY);apply(k);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-mc]'))b.onclick=()=>{RMC=+b.dataset.mc;sv('mc',RMC);RCH=0;reachUpd();ringsDraw(true);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-rctr]'))b.onclick=()=>{RCTR=b.dataset.rctr;sv('rctr',RCTR);ringsDraw(true);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-wlv]'))b.onclick=()=>{WLV=b.dataset.wlv;sv('wlv',WLV);windShow();lpRows()};
@@ -1373,7 +1377,7 @@ new ResizeObserver(()=>document.body.style.setProperty('--rpx',($('rp').hidden?0
 
 // ---------- start ----------
 let READY=false;
-map.on('load',()=>{READY=true;
+map.on('load',()=>{READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend',()=>{clearTimeout(gw);gw=setTimeout(grWarm,1500)})}
  const I=[['g',GLD,'#1d3fa6',1],['g_old',GLD,'#8792a0',1],['g_sel',GLD,'#d6127e',1.15],['p',PLN,'#2f3b45',.9],['p_old',PLN,'#9aa3ab',.9]];for(const [n,p,c,r] of I)map.addImage(n,icon(p,c,r),{pixelRatio:1.4});
  map.addSource('day',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'day',type:'line',source:'day',paint:{'line-color':'#d6127e','line-width':2.2,'line-opacity':.85},layout:{'line-join':'round','line-cap':'round'}});
@@ -1428,7 +1432,15 @@ map.on('click','gl',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261213093559';let TERR=0,LIVET=0;
+// ---- auto-update: look for a newer build every 5 min; load it when the tab is hidden or untouched for 10 min (never mid-replay or mid-simulation). Map view and selection come back.
+var NEWB=null,LIN=Date.now();for(const ev of['pointerdown','keydown','wheel'])addEventListener(ev,()=>{LIN=Date.now()},{capture:true,passive:true});
+async function updCheck(){if(NEWB)return;try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='(\d{14})'/);if(m&&m[1]>BUILD){NEWB=m[1];sbRender()}}catch(e){}}
+function updGo(){try{const c=map.getCenter();sessionStorage.setItem('glu',JSON.stringify({c:[c.lng,c.lat],z:map.getZoom(),b:map.getBearing(),sel:SEL&&!$('card').hidden?SEL:null,site:SITE,t:Date.now()}))}catch(e){}location.reload()}
+function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden||Date.now()-LIN>600e3))updGo()}
+setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
+(()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
+ map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
+const BUILD='20261213094025';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
@@ -1450,13 +1462,14 @@ function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
  if(LY.rain){const t=C.rain==='radar'?RAINT:(SIM.on?Math.floor(SIM.t/900e3)*900e3:null);if(t){const a=now-t;it.push(['Rain',a<30*60e3?'g':a<60*60e3?'a':'r',ageTxt(a),`${C.rain==='radar'?'radar':'satellite estimate'} ${fmt(t)} · ${ageTxt(a)} old`])}}
  if(LY.ltng&&!C.noLtng&&LTT&&+LTT){const a=now-+LTT;it.push(['Thunderstorms',a<25*60e3?'g':'a',ageTxt(a),`${fmt(+LTT)} · ${ageTxt(a)} old · ${LBOLT.length} bolts`])}
  if(LY.gliders&&!SIM.on){const c={ads:0,ph:0,ir:0};for(const g of LD.values())if(g.via)c[g.via]++;const a=XT?Date.now()-XT:null;it.push(['Other sources',a!=null&&a<60e3?'g':'a',`${c.ads+c.ph+c.ir}`,`${a==null?'…':ageTxt(a)+' ago'} · ADS-B ${c.ads} · phone ${c.ph} · inReach ${c.ir}${SHADN?` · ${SHADN} duplicate${SHADN>1?'s':''} hidden`:''}`])}
+ if(NEWB)it.push(['Update','a','new version','A newer Glidar is out · tap to load it (it also loads by itself when you are not using the page)']);
  if(SAF&&SAFD){const n=safNow().length;it.push(['Safety',n?'r':'g',n?'⚠ '+n:'0',n?`${n} event${n>1?'s':''}${SIM.on?' up to this moment':' today'} · tap to list`:'no events'+(SIM.on?' up to this moment':' today so far')])}
  if(LY.lth&&LTD&&LTNM!=='n')it.push(['Thermals','g',ageTxt(Math.abs(now-THT)),`${ageTxt(Math.abs(now-THT))} ago · ${LTD.th.length} thermals`]);
  if(LY.lth&&NTD&&LTNM!=='c')it.push(['Netto map',NTD.n?'g':'a',ageTxt(Math.abs(now-NTT)),NTD.n?`${ageTxt(Math.abs(now-NTT))} ago · ${NTD.n} gliders`:'not enough flying']);
  return it}
 let SBOPEN=st('sbopen',false);
 function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.find(l=>l.lv!=='i'&&!l.ok&&Date.now()-l.t<(l.k?600e3:120e3));
- b.querySelector('.sbl').innerHTML=it.filter(x=>['OGN','Glidar','GPS','Clouds','Live Sat','Rain','Safety'].includes(x[0])).map(x=>x[0]==='Safety'?`<button class="sbsaf${x[1]==='r'?' on':''}" title="${esc(x[3])}"><b>Safety</b> ${esc(x[2])}</button>`:`<span><i class="dot ${x[1]}"></i><b>${x[0]}</b> ${esc(x[2])}</span>`).join('')+`<span class="sbm${last&&last.lv==='e'?' e':''}">${last?'⚠ '+esc(last.x):''}</span>`;
+ b.querySelector('.sbl').innerHTML=it.filter(x=>['Update','OGN','Glidar','GPS','Clouds','Live Sat','Rain','Safety'].includes(x[0])).map(x=>x[0]==='Update'?`<button class="sbsaf sbupd" title="${esc(x[3])}"><b>New version</b> · tap to update</button>`:x[0]==='Safety'?`<button class="sbsaf${x[1]==='r'?' on':''}" title="${esc(x[3])}"><b>Safety</b> ${esc(x[2])}</button>`:`<span><i class="dot ${x[1]}"></i><b>${x[0]}</b> ${esc(x[2])}</span>`).join('')+`<span class="sbm${last&&last.lv==='e'?' e':''}">${last?'⚠ '+esc(last.x):''}</span>`;
  b.querySelector('.sbt').setAttribute('aria-expanded',SBOPEN);const p_=$('sbp');p_.hidden=!SBOPEN;if(!SBOPEN)return;
  const row=(a,c,cl)=>`<div class="sbr"><span>${a}</span><span${cl?` class="${cl}"`:''}>${c}</span></div>`;
  let tiles='';{let a=0,ld=0,er=0;for(const l of map.getStyle().layers.filter(l=>l.id.startsWith('sat_'))){try{const sc=map.style.sourceCaches[l.id];for(const k of sc.getIds()){const t_=sc.getTileByID(k);a++;if(t_.state==='loaded')ld++;else if(t_.state==='errored')er++}}catch(e){}}
@@ -1471,7 +1484,7 @@ function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.fin
 {const b=document.createElement('div');b.id='sb';b.innerHTML='<div class="sbl"></div><button class="sbt" aria-label="Status details" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>';document.body.appendChild(b);
  const p_=document.createElement('div');p_.id='sbp';p_.className='panel';p_.hidden=true;document.body.appendChild(p_);
  document.addEventListener('pointerdown',e=>{if(SBOPEN&&!e.target.closest('#sb,#sbp')){SBOPEN=false;sv('sbopen',false);sbRender()}},true);
- b.onclick=e=>{if(e.target.closest('.sbsaf')){e.stopPropagation();safToggle();return}SBOPEN=!SBOPEN;sv('sbopen',SBOPEN);sbRender()};
+ b.onclick=e=>{if(e.target.closest('.sbupd')){e.stopPropagation();updGo();return}if(e.target.closest('.sbsaf')){e.stopPropagation();safToggle();return}SBOPEN=!SBOPEN;sv('sbopen',SBOPEN);sbRender()};
  srvStatus();setInterval(()=>{if(!document.hidden)srvStatus()},60e3);setInterval(()=>{if(!document.hidden)sbRender()},2000)}
 </script>
 </body></html>
