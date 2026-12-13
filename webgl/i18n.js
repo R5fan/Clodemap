@@ -600,7 +600,7 @@ var X=[
  "Une ascendance est un vol en spirale d'au moins 60 s avec au moins 80 m de gain, comptée seulement après le largage du remorqueur ou du treuil, ou après l'arrêt du moteur (motoplaneurs, détecté par le capteur de bruit de l'enregistreur). Les ascendances à moins de 2,5 km les unes des autres sont regroupées, et un groupe compte comme point chaud s'il a servi à assez de vols, pilotes et jours différents (la règle se durcit à mesure que des vols s'ajoutent ; voir la légende). La carte de chaleur divise, pour chaque carré de 1 km, le nombre de vols qui y ont monté par le nombre qui y sont passés, lissé et comparé à la moyenne de toute la zone. Source au sol : le vent est mesuré d'après la dérive des spirales de chaque planeur, et chaque thermique est retracé avec le vario plus 0,8 m/s de taux de chute du planeur, jusqu'à l'altitude de l'aérodrome (la Campine est plate ; seulement dans un rayon de 350 km). Le décalage est en général de 1 à 2 km au vent ; précision d'environ 1 km. Les hauteurs sont des altitudes GPS (MSL). Espace aérien : fichier belge du week-end de SoaringWeb (planchers jusqu'au FL95 affichés) ; aérodromes d'OpenAIP. Heures locales belges. Avec peu de vols, c'est une première tendance, pas une preuve. Pas pour la navigation."]
 ];
 if(window.I18X)X=X.concat(I18X);
-var i=window.I18OFF?0:({nl:1,de:2,fr:3})[LANG],D={},MISS=new Set();if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
+var i=(window.I18OFF&&!localStorage.getItem("i18test"))?0:({nl:1,de:2,fr:3})[LANG],D={},MISS=new Set();if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
 [/^Took off from (.+)$/,'Gestart vanaf $1','Gestartet in $1','Parti de $1'],
