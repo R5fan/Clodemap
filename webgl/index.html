@@ -280,10 +280,19 @@ const firstOver=()=>below([]);
 
 // ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
 let RAINT=null,RAINK=0;
+// rain in shades of blue: the radar / satellite tiles come in rainbow colours (blue light … red heavy); each pixel's hue gives the intensity,
+// redrawn light blue (light rain) to deep blue (heavy)
+maplibregl.addProtocol('rainb',async(params,ac)=>{const r=await fetch(params.url.slice(8),{signal:ac.signal});if(!r.ok)throw new Error(r.status);
+ const bm=await createImageBitmap(await r.blob()),cv=new OffscreenCanvas(bm.width,bm.height),g=cv.getContext('2d');g.drawImage(bm,0,0);const im=g.getImageData(0,0,cv.width,cv.height),d=im.data;
+ for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a<8){d[i+3]=0;continue}const R_=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R_,G,B),mn=Math.min(R_,G,B);let h=0;
+  if(mx-mn>.05){h=mx===R_?((G-B)/(mx-mn))%6:mx===G?(B-R_)/(mx-mn)+2:(R_-G)/(mx-mn)+4;h*=60;if(h<0)h+=360}else h=240;
+  const k=h>300?1:Math.max(0,Math.min(1,(240-h)/240));
+  d[i]=Math.round(95-85*k);d[i+1]=Math.round(150-110*k);d[i+2]=Math.round(240-70*k);d[i+3]=Math.round(Math.min(255,a*(.8+.2*k)))}
+ g.putImageData(im,0,0);return {data:await(await cv.convertToBlob({type:'image/png'})).arrayBuffer()}});
 async function rainSync(){if(!READY)return;RAINK=SIM.on?Math.floor(SIM.t/900e3):0;drop('rain_a');if(!LY.rain)return;let tiles,attr,mz=10;
  if(C.rain==='radar'){try{const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'})).json(),ps=j.radar.past,f=SIM.on?ps.filter(x=>x.time*1000<=SIM.t&&SIM.t-x.time*1000<=15*60e3).pop():ps[ps.length-1];if(!f){if(SIM.on)note('Rain radar only goes back 2 hours',4000,'rain');return}RAINT=f.time*1000;msgOk('rain');tiles=[`${j.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`];attr='Rain radar <a href="https://www.rainviewer.com/">RainViewer</a>';mz=7}catch(e){return}}
  else{tiles=['https://view.eumetsat.int/geoserver/mtg_fd/h40b/ows?service=WMS&version=1.3.0&request=GetMap&layers=h40b&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=512&height=512&format=image/png&transparent=true'+(SIM.on?'&time='+new Date(Math.floor(SIM.t/900e3)*900e3).toISOString():'')];attr='Rain estimate © EUMETSAT H SAF';mz=9}
- if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles,tileSize:512,maxzoom:mz,attribution:attr});
+ if(!LY.rain||map.getSource('rain_a'))return;map.addSource('rain_a',{type:'raster',tiles:tiles.map(u=>'rainb://'+u),tileSize:512,maxzoom:mz,attribution:attr});
  map.addLayer({id:'rain_a',type:'raster',source:'rain_a',paint:{'raster-opacity':.8,'raster-fade-duration':0}},below(['rain_a']))}
 
 // ---------- thunderstorms: Meteosat lightning (flash area), as on the main site (fetched in web map projection, so the picture
@@ -1511,7 +1520,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213101315';let TERR=0,LIVET=0;
+const BUILD='20261213101717';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
