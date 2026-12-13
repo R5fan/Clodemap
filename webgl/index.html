@@ -68,7 +68,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .lrw .li{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:#eef1ea;color:var(--c)}.lrw .li svg{width:20px;height:20px}
 .lrw.on .li{background:var(--c);color:#fff}.lrw .lt{flex:1;min-width:0}.lrw .lt b{display:block;font-size:15px}.lrw .lt small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
 .lrw .lch{color:var(--mute);font-style:normal;font-size:18px;transition:transform .15s}.lrw.open .lch{transform:rotate(90deg)}
-.subp>.seg{margin:2px 0 2px}.subp>.seg button{flex:1}.subr .tg{width:42px;height:26px}.subr .tg::after{width:20px;height:20px}.subr .tg[aria-pressed=true]::after{left:19px}.subr span small{display:block}
+.subp>.seg{margin:2px 0 2px}.vthm{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;font:700 13px Overpass,sans-serif;color:var(--mute)}.subp>.seg button{flex:1}.subr .tg{width:42px;height:26px}.subr .tg::after{width:20px;height:20px}.subr .tg[aria-pressed=true]::after{left:19px}.subr span small{display:block}
 .beta{font:800 9.5px Overpass,sans-serif;background:#c62828;color:#fff;border-radius:5px;padding:1px 4px;vertical-align:2px;letter-spacing:.04em}
 #mm{left:10px;top:calc(64px + var(--rpx,0px) + env(safe-area-inset-top));width:min(340px,calc(100vw - 20px));max-height:calc(100dvh - 120px);overflow:auto}
 #mm .mh{display:flex;align-items:center;gap:8px;margin-bottom:2px}#mm .mh b{flex:1;font:800 18px Overpass,sans-serif}#mm .mh img{width:26px;height:26px;border-radius:6px}#mm .mh button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
@@ -187,7 +187,7 @@ a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;fl
  <button class="btn" id="bmeas" aria-label="Measure distances" aria-pressed="false" title="Measure distances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
  <button class="btn" id="blay" aria-label="Map: view and layers" aria-expanded="false" title="View and layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
 </div>
-<div class="panel" id="lp" hidden role="dialog" aria-label="Map"><div class="lph"><b>Map</b><button id="lpx" aria-label="Close">×</button></div><div class="lpt">View</div><div class="vcards" id="views"></div><p class="vdesc" id="vdesc"></p><div class="lpt">Layers</div><div id="rows"></div></div>
+<div class="panel" id="lp" hidden role="dialog" aria-label="Map"><div class="lph"><b>Map</b><button id="lpx" aria-label="Close">×</button></div><div class="lpt">View</div><div class="vcards" id="views"></div><p class="vdesc" id="vdesc"></p><div class="vthm"><span>Theme</span><div class="seg sub" id="thm"></div></div><div class="lpt">Layers</div><div id="rows"></div></div>
 <div id="gpsi" hidden></div><div id="sgp" hidden></div><div id="msr" hidden></div><div class="panel" id="mm" hidden></div><div class="panel" id="ap" hidden></div>
 <div class="panel" id="card" hidden></div>
 <div class="panel" id="tlp" hidden></div>
@@ -928,7 +928,7 @@ function hsCard(i){const HS=HVW==='alt'?SD.hs:SD.hss,h=HS[i];if(!h)return;const 
   <div class="tiles"><div><b>${h.rate} m/s</b><span>average climb</span></div><div><b>${h.flights}</b><span>flights</span></div><div><b>${h.pilots}</b><span>pilots</span></div><div><b>${h.days}</b><span>days</span></div></div>
   <table class="wpt"><tr><th>Climbs</th><td>${h.n}, from ${Math.round(h.base).toLocaleString()} m to ${Math.round(h.top).toLocaleString()} m on average</td></tr><tr><th>When</th><td>${[['morning','morning'],['midday','midday'],['afternoon','afternoon']].map(([k,t])=>per[k]!=null?per[k]+' '+t:'').filter(Boolean).join(' · ')}</td></tr></table><p class="safw">A place where many different flights climbed well, from the logged flights. Not live.</p>`;$('cx').onclick=()=>{c.hidden=true}}
 // ---------- dark theme ----------
-let THEME=(()=>{try{return localStorage.getItem('theme')||'auto'}catch(e){return'auto'}})();
+let THEME=st('theme','light');
 function themeApply(){const dk=THEME==='dark'||(THEME==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dk?'dark':'light';if(READY){map.setPaintProperty('bg','background-color',VIEW==='plain'?(dk?'#1d272b':'#e7e3d6'):dk?'#3a3530':C.bg);map.setPaintProperty('shade','hillshade-highlight-color',dk?'#8a8276':'#fffaf0');map.setPaintProperty('shade','hillshade-shadow-color',dk?'#000':'#5a4630')}}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeApply);document.documentElement.dataset.theme=THEME==='dark'||(THEME==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 
@@ -1325,6 +1325,8 @@ function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if
 const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.',
  sat:SITE==='nz'?'Live Himawari-9 picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.':'Live Meteosat picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.',plain:'A plain background, so gliders, tracks and weather stand out.'};
 function vpRender(){$('views').innerHTML=[['sat','Live Sat'],['relief','Relief'],['photo','Hi-res photo'],['plain','Plain']].map(([k,t])=>`<button data-v="${k}" aria-pressed="${VIEW===k}"><img src="img/vw_${k}.jpg" alt="" loading="lazy"><span>${t}</span></button>`).join('');$('vdesc').textContent=VWD[VIEW]||'';
+ $('thm').innerHTML=[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${THEME===k}" title="${k==='auto'?'Follows your device\'s dark mode':''}">${t}</button>`).join('');
+ for(const x of document.querySelectorAll('#thm [data-thm]'))x.onclick=()=>{THEME=x.dataset.thm;sv('theme',THEME);themeApply();vpRender()};
  for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{VIEW=b.dataset.v;sv('view_'+SITE,VIEW);viewApply();vpRender()}}
 // one menu at a time
 const MENUS={lp:'blay',mm:'bmenu',tlp:'btl'};
@@ -1355,7 +1357,6 @@ function mmRender(){const sec=t=>`<div class="sec">${t}</div>`,row=(a,b,id)=>`<d
   (COARSE?row('Move map with',`<div class="seg sub">${[['0','1 finger'],['1','2 fingers']].map(([k,t])=>`<button data-twof="${k}" aria-pressed="${TWOF===(k==='1')}">${t}</button>`).join('')}</div>`):'')+
   (FSOK?lnk('mmfs',(document.fullscreenElement||document.webkitFullscreenElement)?'Leave full screen':'Full screen',''):'')+
   (window.I18OFF?'':row('Language',`<div class="seg sub" data-notr>${Object.entries(LANGS).map(([k,t])=>`<button data-lng="${k}" aria-pressed="${LANG===k}">${k.toUpperCase()}</button>`).join('')}</div>`))+
-  row('Theme',`<div class="seg sub">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${THEME===k}">${t}</button>`).join('')}</div>`)+
   lnk('mmtour','Take the tour','A one-minute look at what Glidar can do')+
   `<div class="mver"><a href="mailto:info@glidar.org">info@glidar.org</a> · version ${ver}</div>`;
  const m=$('mm');$('mmx').onclick=()=>menu('mm',false);for(const x of m.querySelectorAll('[data-s]'))x.onclick=()=>siteGo(x.dataset.s);
@@ -1365,7 +1366,7 @@ function mmRender(){const sec=t=>`<div class="sec">${t}</div>`,row=(a,b,id)=>`<d
  $('mmhome').onclick=()=>{menu('mm',false);const h=homeF();map.flyTo({center:[h.lo,h.la],zoom:Math.max(C.z,10),bearing:0})};
  $('mmall').onclick=()=>{menu('mm',false);const L=cur().list.filter(o=>cur().now-o.t<15*60e3&&hv([0,C.home[0],C.home[1]],[0,o.la,o.lo])<400);if(!L.length){note('No gliders live in the area',3000,'i');return}const bb=new maplibregl.LngLatBounds();for(const o of L)bb.extend([o.lo,o.la]);map.fitBounds(bb,{padding:80,maxZoom:11,duration:800})};
  for(const x of m.querySelectorAll('[data-twof]'))x.onclick=()=>{TWOF=x.dataset.twof==='1';sv('twof',TWOF);twofApply();mmRender()};
- for(const x of m.querySelectorAll('[data-thm]'))x.onclick=()=>{THEME=x.dataset.thm;try{localStorage.setItem('theme',THEME)}catch(_){}themeApply();mmRender()}}
+ }
 // ---------- simulated GPS, for testing on the ground: follow a glider (live or replay) or put yourself anywhere on the map ----------
 const SIMG={mode:'off',id:null,n:'',la:0,lo:0,alt:1500,t:null};
 function sgFeed(){if(SIMG.mode==='follow'){if(!SIMG.id&&SEL){SIMG.id=SEL;const g=cur().list.find(x=>x.id===SEL);SIMG.n=g?nm(g):'';FOL=true;sbRender()}const o=SIMG.id&&cur().list.find(x=>x.id===SIMG.id);if(!o)return;onPos({coords:{latitude:o.la,longitude:o.lo,altitude:o.alt,speed:o.sp/3.6,heading:o.sp>20?o.trk:null}})}
@@ -1520,7 +1521,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213102044';let TERR=0,LIVET=0;
+const BUILD='20261213102218';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}

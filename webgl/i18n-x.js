@@ -71,6 +71,7 @@ var I18X=[
 ['Light','Licht','Hell','Clair'],
 ['Dark','Donker','Dunkel','Sombre'],
 ['Auto','Auto','Auto','Auto'],
+['Follows your device\'s dark mode','Volgt de donkere modus van je toestel','Folgt dem Dunkelmodus deines Geräts','Suit le mode sombre de votre appareil'],
 ['Language','Taal','Sprache','Langue'],
 ['Full screen','Volledig scherm','Vollbild','Plein écran'],
 ['Leave full screen','Volledig scherm verlaten','Vollbild beenden','Quitter le plein écran'],
