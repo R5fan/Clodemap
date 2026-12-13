@@ -13,7 +13,7 @@
 :root{--land:#fbfbf2;--ink:#13242e;--mute:#5d6d74;--line:#d9dccb;--acc:#0b7285}
 *{box-sizing:border-box}
 #tourd{position:fixed;inset:0;z-index:60;pointer-events:auto}#tourd.free{background:rgba(10,20,26,.5)}
-#tours{position:fixed;border-radius:14px;box-shadow:0 0 0 4px #ff9f1c,0 0 18px 6px rgba(255,159,28,.85),0 0 0 9999px rgba(10,20,26,.55);pointer-events:none;transition:all .25s;animation:tpul 1.4s ease-in-out infinite}@keyframes tpul{50%{box-shadow:0 0 0 6px #ff9f1c,0 0 26px 10px rgba(255,159,28,.6),0 0 0 9999px rgba(10,20,26,.55)}}
+#tours{position:fixed;z-index:59;border-radius:14px;box-shadow:0 0 0 4px #ff9f1c,0 0 18px 6px rgba(255,159,28,.85),0 0 0 9999px rgba(10,20,26,.55);pointer-events:none;transition:all .25s;animation:tpul 1.4s ease-in-out infinite}@keyframes tpul{50%{box-shadow:0 0 0 6px #ff9f1c,0 0 26px 10px rgba(255,159,28,.6),0 0 0 9999px rgba(10,20,26,.55)}}
 #tourb{position:fixed;z-index:61;width:min(380px,calc(100vw - 20px));background:var(--land);color:var(--ink);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px 16px 12px;font:14.5px/1.45 Overpass,sans-serif;max-height:calc(100dvh - 60px);overflow:auto}
 #tourb img{display:block;width:100%;border-radius:10px;margin:0 0 10px;border:1px solid var(--line);background:#e9e4cf;aspect-ratio:var(--ar,1.6)}
 #tourb h3{font:800 17px Overpass,sans-serif;margin:0 0 4px}#tourb p{margin:0 0 6px}#tourb .tn{display:flex;align-items:center;gap:8px;margin-top:8px}#tourb .tn span{flex:1;color:var(--mute);font-size:12.5px}
@@ -218,7 +218,7 @@ const C=SITES[SITE];document.getElementById('site').textContent=C.name;
 const $=id=>document.getElementById(id);
 const st=(k,d)=>{try{const v=localStorage.getItem('gl_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('gl_'+k,JSON.stringify(v))}catch(e){}};
 // new defaults (13 Dec): thermals without the netto map, glider tracks off, glide range off; applied once to everyone
-try{const dv=localStorage.getItem('gl_defv');if(dv!=='2'&&dv!=='3')for(const k of['ltnm','trk','grng'])localStorage.removeItem('gl_'+k);if(dv!=='3'){localStorage.removeItem('gl_saf');localStorage.setItem('gl_defv','3')}}catch(e){}
+try{const dv=localStorage.getItem('gl_defv');if(dv!=='2'&&dv!=='3')for(const k of['ltnm','trk','grng'])localStorage.removeItem('gl_'+k);if(dv!=='3'&&dv!=='4')localStorage.removeItem('gl_saf');if(dv!=='4'){localStorage.removeItem('gl_grng');try{const m=JSON.parse(localStorage.getItem('gl_mapl')||'null');if(m){delete m.rings;localStorage.setItem('gl_mapl',JSON.stringify(m))}}catch(e){}localStorage.setItem('gl_defv','4')}}catch(e){}
 // the map view is kept per area; Benelux starts on relief
 let VIEW=st('view_'+SITE,SITE==='benelux'?'relief':st('view','relief'));const LY=Object.assign({lth:true,clouds:true,rain:false,ltng:true,gliders:true,tracks:true},st('ly',{}));
 let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','c');
@@ -561,7 +561,7 @@ setInterval(()=>{if(!SAF||document.hidden)return;if(SIM.on){if(SAFK!=='r'+SIM.mi
 let SD=null,SDP=null;
 function siteD(){if(SDP)return SDP;const f=SAFREF[SITE];SDP=f?fetch(f.f).then(r=>r.json()).then(j=>{SD=j;return j}).catch(()=>{SDP=null;return null}):Promise.resolve(null);return SDP}
 const unP=(x,y)=>{const h=(SAFREF[SITE]||{h:C.home}).h;return[h[0]-y/111.2,h[1]+x/(Math.cos(h[0]*Math.PI/180)*111.2)]},LL=(x,y)=>{const q=unP(x,y);return[+q[1].toFixed(5),+q[0].toFixed(5)]};
-let ASLIM=st('aslim','0');let MAPL=Object.assign({as:true,af:true,ol:true,roads:true,bord:true,rings:!!C.rings},st('mapl',{})),ASM=st('asm','glider');
+let ASLIM=st('aslim','0');let MAPL=Object.assign({as:true,af:true,ol:true,roads:true,bord:true,rings:false},st('mapl',{})),ASM=st('asm','glider');
 const fc=f=>({type:'FeatureCollection',features:f}),ring=p=>{const r=[];for(let i=0;i<p.length;i+=2)r.push(LL(p[i],p[i+1]));if(r.length&&(r[0][0]!==r[r.length-1][0]||r[0][1]!==r[r.length-1][1]))r.push(r[0]);return r};
 function asDraw(){const s_=map.getSource('as');if(!s_)return;const A=(SD&&SD.ref&&SD.ref.as)||[];if(!MAPL.as||!A.length){s_.setData(fc([]));map.getSource('asl').setData(fc([]));return}
  const F=[],Lb=[],ctr=p=>{let x=0,y=0;for(let i=0;i<p.length;i+=2){x+=p[i];y+=p[i+1]}return[x/(p.length/2),y/(p.length/2)]};
@@ -1492,7 +1492,7 @@ const TIMG={gliders:1.7,thermals:1.7,netto:1.7,heat:1.7,clouds:1.7,range:1.6,car
 let TOURN=-1;
 function tour(n){const d0=$('tourd'),b0=$('tourb');if(n<0||n>=TOUR.length){tourEnd();return}
  if(TOURN<0){menu('lp',false);menu('mm',false);menu('tlp',false);if(!$('card').hidden)cardClose();$('touro')&&$('touro').remove();for(const k in TIMG){const im=new Image();im.src='img/tour_'+k+'.jpg'}}
- TOURN=n;const t=TOUR[n];let el=t.el&&$(t.el);if(el&&(el.hidden||!el.offsetParent))el=null;
+ TOURN=n;const t=TOUR[n];let el=t.el&&$(t.el);if(el&&(el.hidden||!el.getClientRects().length))el=null;
  const d=d0||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourd'})),b=b0||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourb'}));
  d.onclick=()=>tour(TOURN+1);let sp=$('tours');if(el){if(!sp)sp=document.body.appendChild(Object.assign(document.createElement('div'),{id:'tours'}));const r=el.getBoundingClientRect(),pd=5;Object.assign(sp.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+2*pd+'px',height:r.height+2*pd+'px'});d.className=''}else{if(sp)sp.remove();d.className='free'}
  b.setAttribute('role','dialog');b.setAttribute('aria-label',t.h);
@@ -1520,7 +1520,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213101717';let TERR=0,LIVET=0;
+const BUILD='20261213102044';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
