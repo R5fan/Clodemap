@@ -1056,7 +1056,7 @@ const ogF=(o,day)=>{const k=o.id+day;let f=(o.dev&&ORIG[o.dev+day])||ORIG[o.id+d
  fetch(`${SRV}/api/origins?fields=${C.fields.map(f=>f.la+','+f.lo).join(';')}&from=${day}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{let n=0;for(const [dev,ix] of Object.entries(j.o||{})){const f=C.fields[ix];if(f&&!ORIG[dev+day]){ORIG[dev+day]=f;n++}}if(n&&SEL&&!$('card').hidden)card(SEL,1);if(n)tlRender()}).catch(()=>{})}
 
 // midnight at the site (its own time zone), in ms
-function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000}
+function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return Math.round((n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000)/60e3)*60e3}   // whole minutes: it is used as a key, and the leftover milliseconds made it differ on every call
 // closing the card: the × (also caught on the card itself, whatever was redrawn in between) and the Escape key
 function cardClose(){const c=$('card');if(c.dataset.k==='th')LTSEL=null;else if(!c.dataset.k||c.dataset.k===''){SEL=null;dayDrop();fdShow(null);BHOV=null;bDot(null)}c.hidden=true;glDraw()}
 // close on pointer-up (re-renders swap the button), then swallow the click that follows, or it lands on whatever was under the card (the Map button)
@@ -1568,7 +1568,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213120603';let TERR=0,LIVET=0;
+const BUILD='20261213122851';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
