@@ -169,7 +169,6 @@ a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;fl
  <button class="btn" id="bgps" aria-label="My position" aria-pressed="false" title="Show my position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
  <button class="btn" id="btl" aria-label="Traffic list" aria-expanded="false" title="Traffic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg><i id="tln"></i></button>
  <button class="btn" id="bmeas" aria-label="Measure distances" aria-pressed="false" title="Measure distances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
- <button class="btn" id="bhome" aria-label="Back to the site" title="Back to the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
  <button class="btn" id="blay" aria-label="Map: view and layers" aria-expanded="false" title="View and layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
 </div>
 <div class="panel" id="lp" hidden role="dialog" aria-label="Map"><div class="lph"><b>Map</b><button id="lpx" aria-label="Close">×</button></div><div class="lpt">View</div><div class="vcards" id="views"></div><p class="vdesc" id="vdesc"></p><div class="lpt">Layers</div><div id="rows"></div></div>
@@ -1345,7 +1344,6 @@ const siteDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:C.tz}).format(new Da
 $('rpsp').onclick=()=>{const L=[1,10,60,200];SIM.sp=L[(L.indexOf(SIM.sp)+1)%L.length];sv('sp',SIM.sp);rpUI()};
 $('rps').oninput=e=>{SIM.t=+e.target.value;SIMSCRUB=Date.now();simTick(true)};
 $('btl').onclick=()=>tlOpen($('tlp').hidden);
-$('bhome').onclick=()=>{const h=homeF();map.flyTo({center:[h.lo,h.la],zoom:HOMEF?Math.max(C.z,9.5):C.z,bearing:0})};
 
 // ---------- large screens: cards and panels can be dragged by their title and resized from the corner (remembered) ----------
 const BIG=()=>matchMedia('(min-width:900px) and (pointer:fine)').matches;
@@ -1428,7 +1426,7 @@ map.on('click','gl',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261213092711';let TERR=0,LIVET=0;
+const BUILD='20261213092927';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
