@@ -115,6 +115,7 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 .subn{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin:6px 0 2px}
 .subp{background:#f1f4ee;border-radius:10px;padding:6px 8px 8px;margin:0 0 8px}.subr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}.subr small{color:var(--mute);font-size:12px}
 .seg.sub button{min-height:30px;font-size:12px;padding:0 8px}
+.ntlh i{background:linear-gradient(90deg,#b9c0c5 0 18%,#ffe7a3 25%,#ffc65c 40%,#ff9a2e 60%,#f0562e 80%,#c2185b)!important}
 .ntl{margin-top:6px}.ntl i{display:block;height:10px;border-radius:3px;background:linear-gradient(90deg,#3b4cc0 0%,#4f8ff0 25%,#3ad6e6 40%,#4cd17a 50%,#b8e04a 62%,#ffe23d 75%,#ff9a1f 90%,#e8461e 100%)}.ntl span{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}.ntl b{font-weight:600}
 #card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}#card #cx{font:400 28px/1 Overpass,sans-serif;min-width:40px;min-height:40px;border-radius:10px}#card #cx:hover{background:#eef1ea}#cfav[aria-pressed=true]{color:#d6336c}
 #card .mdl{font:600 12px Overpass,sans-serif;color:var(--mute);margin-left:4px}
@@ -238,7 +239,7 @@ const st=(k,d)=>{try{const v=localStorage.getItem('gl_'+k);return v===null?d:JSO
 try{const dv=localStorage.getItem('gl_defv');if(dv!=='2'&&dv!=='3')for(const k of['ltnm','trk','grng'])localStorage.removeItem('gl_'+k);if(dv!=='3'&&dv!=='4')localStorage.removeItem('gl_saf');if(dv!=='4'&&dv!=='5'){localStorage.removeItem('gl_grng');try{const m=JSON.parse(localStorage.getItem('gl_mapl')||'null');if(m){delete m.rings;localStorage.setItem('gl_mapl',JSON.stringify(m))}}catch(e){}}if(dv!=='5'){localStorage.removeItem('gl_sh_card');localStorage.setItem('gl_defv','5')}}catch(e){}
 // the map view is kept per area; Benelux starts on relief
 let VIEW=st('view_'+SITE,SITE==='benelux'?'relief':st('view','relief'));const LY=Object.assign({lth:true,clouds:true,rain:false,ltng:true,gliders:true,tracks:true},st('ly',{}));
-let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','b');
+let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','b'),NTSTY=st('ntsty','hex');
 function note(t,ms){const n=$('note');n.textContent=t;n.hidden=!t;clearTimeout(note.t);if(t&&ms)note.t=setTimeout(()=>n.hidden=true,ms)}
 
 // ---------- the map ----------
@@ -1211,8 +1212,11 @@ function rpUI(){const r=$('rps');r.min=SIM.lo;r.max=SIM.hi;r.step=60000;rpTime()
 function lthOpts(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=>`<button data-${k}="${x}" aria-pressed="${v==x}">${t}</button>`).join('')}</div>`;
  return `<div class="subp"><div class="subr"><small>Show</small>${sg('ntm',LTNM,[['c','Thermals'],['n','Netto map'],['b','Both']])}</div>`+
   (LTNM!=='n'?`<div class="subr"><small>Thermals of the last</small>${sg('ltm',LTMAX,[[15,'15 min'],[30,'30 min'],[60,'60 min']])}</div><div class="subr"><small>Older ones paler</small><button class="tg" data-ltf aria-pressed="${LTFADE}" aria-label="Fade with age"></button></div>`:'')+
-  (LTNM!=='c'?`<div class="ntl"><i></i><span><b>−2</b><b>0</b><b>+2</b><b>+4 m/s</b></span></div><small class="subn">Netto map: how much the air went up (yellow, red) or down (blue) along the gliders’ paths in the last hour, with their own sink taken out. Empty where nobody flew.${NTD&&NTD.n?' '+NTD.n+' gliders'+(NTD.wind&&NTD.wind[0]?' · wind '+NTD.wind[0]+' km/h':''):''}</small>`:'')+`</div>`}
-function lthWire(){for(const b of document.querySelectorAll('[data-ntm]'))b.onclick=()=>{LTNM=b.dataset.ntm;sv('ltnm',LTNM);rowsRender();lthLoad(true);ntLoad(true);lthDraw();ntShow()};
+  (LTNM!=='c'?`<div class="subr"><small>Netto look</small>${sg('nts',NTSTY,[['hex','Hexagons'],['field','Field']])}</div>`:'')+
+  (LTNM!=='c'&&NTSTY==='hex'?`<div class="ntl ntlh"><i></i><span><b>sink</b><b>+0.5</b><b>+2</b><b>+4 m/s</b></span></div><small class="subn">Netto, measured: each hexagon is about 3 km of air the gliders flew through in the last hour, coloured by how much it went up after their own sink is taken out. Paler means fewer gliders measured it; grey hatching is sinking air. Empty where nobody flew.${NTD&&NTD.n?' '+NTD.n+' gliders':''}</small>`:'')+
+  (LTNM!=='c'&&NTSTY!=='hex'?`<div class="ntl"><i></i><span><b>−2</b><b>0</b><b>+2</b><b>+4 m/s</b></span></div><small class="subn">Netto map: how much the air went up (yellow, red) or down (blue) along the gliders’ paths in the last hour, with their own sink taken out. Empty where nobody flew.${NTD&&NTD.n?' '+NTD.n+' gliders'+(NTD.wind&&NTD.wind[0]?' · wind '+NTD.wind[0]+' km/h':''):''}</small>`:'')+`</div>`}
+function lthWire(){for(const b of document.querySelectorAll('[data-nts]'))b.onclick=()=>{NTSTY=b.dataset.nts;sv('ntsty',NTSTY);rowsRender();ntShow()};
+ for(const b of document.querySelectorAll('[data-ntm]'))b.onclick=()=>{LTNM=b.dataset.ntm;sv('ltnm',LTNM);rowsRender();lthLoad(true);ntLoad(true);lthDraw();ntShow()};
  for(const b of document.querySelectorAll('[data-ltm]'))b.onclick=()=>{LTMAX=+b.dataset.ltm;sv('ltmax',LTMAX);rowsRender();lthDraw()};
  const f=document.querySelector('[data-ltf]');if(f)f.onclick=()=>{LTFADE=!LTFADE;sv('ltfade',LTFADE);rowsRender();lthDraw()}}
 const ltCol=r=>r>=3?'#c81d25':r>=2?'#ee5a24':r>=1.2?'#f6a019':'#f3d046';
@@ -1241,7 +1245,33 @@ function thCard(i){const t=LTD&&LTD.th[i],c=$('card');if(!t){c.hidden=true;retur
 let NTD=null,NTT=0,NTB=0;
 async function ntLoad(force){if(!LY.lth||LTNM==='c')return;if(NTB){ntLoad.again=1;return}const now=cur().now;if(!force&&NTD&&Math.abs(now-NTT)<(SIM.on?120e3:115e3))return;NTB=1;
  try{const r=await fetch(`${SRV}/api/netto?near=${C.home[0]},${C.home[1]}${SIM.on?'&t='+Math.round(now):''}`,{cache:'no-store'});if(r.ok){NTD=await r.json();NTT=now;ntShow();if(!$('lp').hidden)rowsRender()}}catch(e){}NTB=0;if(ntLoad.again){ntLoad.again=0;ntLoad()}}
-function ntShow(){if(!READY)return;const on=LY.lth&&LTNM!=='c'&&NTD&&NTD.img&&NTD.b;if(!on){drop('netto');return}const b=NTD.b,co=[[b[1],b[2]],[b[3],b[2]],[b[3],b[0]],[b[1],b[0]]],s_=map.getSource('netto');
+// hexagon look: the server's netto picture read back per hexagon of about 3 km (colour back to m/s, transparency to how
+// well it was measured). Only lift gets colour (amber to magenta); sink is grey hatching; the best few get their number.
+const NTSTOP=[[-2,[59,76,192]],[-.5,[79,143,240]],[.4,[58,214,230]],[1,[76,209,122]],[1.7,[184,224,74]],[2.5,[255,226,61]],[3.4,[255,154,31]],[4,[232,70,30]]];
+const NTINV=(()=>{const T=[];for(let v=-2;v<=4.001;v+=.05){let k=0;while(k<NTSTOP.length-2&&v>NTSTOP[k+1][0])k++;const [a,ca]=NTSTOP[k],[b,cb]=NTSTOP[k+1],f=Math.max(0,Math.min(1,(v-a)/(b-a)));T.push([v,ca.map((c,i)=>c+(cb[i]-c)*f)])}return T})();
+function ntVal(r,g,b){let bv=0,bd=1e9;for(const [v,c] of NTINV){const d=(c[0]-r)**2+(c[1]-g)**2+(c[2]-b)**2;if(d<bd){bd=d;bv=v}}return bv}
+let NTHK='',NTHF=null;
+async function ntHex(){const b=NTD.b,k=NTD.t+'|'+b.join();if(NTHK===k)return NTHF;NTHK=k;
+ const im=new Image();im.src=NTD.img;await im.decode();const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const D=g.getImageData(0,0,cv.width,cv.height).data,W=cv.width,H=cv.height;
+ const [s_,w,n,e]=b,la0=(s_+n)/2,K=Math.cos(la0*Math.PI/180),R_=1.7,dy=R_*1.5/111.2,dx=R_*Math.sqrt(3)/(111.2*K),F=[];
+ const px=(la,lo)=>{const x=Math.floor((lo-w)/(e-w)*W),y=Math.floor((n-la)/(n-s_)*H);if(x<0||y<0||x>=W||y>=H)return null;const i=(y*W+x)*4;return[D[i],D[i+1],D[i+2],D[i+3]]};
+ for(let r=0,la=s_;la<=n;r++,la+=dy)for(let lo=w+(r%2?dx/2:0);lo<=e;lo+=dx){let sw=0,sv=0,cnt=0;
+  for(let a=-1;a<6;a++){const q=a<0?[la,lo]:[la+Math.sin(a*Math.PI/3)*R_*.55/111.2,lo+Math.cos(a*Math.PI/3)*R_*.55/(111.2*K)],P=px(q[0],q[1]);cnt++;if(!P||P[3]<10)continue;const wt=P[3]/255;sw+=wt;sv+=wt*ntVal(P[0],P[1],P[2])}
+  const cov=sw/cnt;if(cov<.18)continue;const v=sv/sw,ring=[];for(let a=0;a<=6;a++){const t=(a*60+30)*Math.PI/180;ring.push([lo+Math.cos(t)*R_*.96/(111.2*K),la+Math.sin(t)*R_*.96/111.2])}
+  F.push({type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{v:Math.round(v*10)/10,c:Math.round(Math.min(1,cov*1.15)*100)/100,la,lo}})}
+ const best=F.filter(f=>f.properties.v>=1.5&&f.properties.c>.5).sort((a,b)=>b.properties.v-a.properties.v).slice(0,6);
+ NTHF={hex:{type:'FeatureCollection',features:F},lab:{type:'FeatureCollection',features:best.map(f=>({type:'Feature',geometry:{type:'Point',coordinates:[f.properties.lo,f.properties.la]},properties:{t:'+'+f.properties.v.toFixed(1)}}))}};return NTHF}
+function ntHatch(){if(map.hasImage('nthatch'))return;const c=document.createElement('canvas');c.width=c.height=12;const g=c.getContext('2d');g.strokeStyle='rgba(70,80,90,.55)';g.lineWidth=1.4;g.beginPath();for(let k=-12;k<=12;k+=6){g.moveTo(k,12);g.lineTo(k+12,0)}g.stroke();map.addImage('nthatch',g.getImageData(0,0,12,12))}
+async function ntShowHex(){const H_=await ntHex();if(!H_||NTSTY!=='hex')return;ntHatch();
+ const sh=map.getSource('ntx');if(sh){sh.setData(H_.hex);map.getSource('ntxl').setData(H_.lab);return}
+ map.addSource('ntx',{type:'geojson',data:H_.hex});map.addSource('ntxl',{type:'geojson',data:H_.lab});const bl=below(WXO);
+ map.addLayer({id:'ntx_sink',type:'fill',source:'ntx',filter:['<',['get','v'],-.3],paint:{'fill-pattern':'nthatch','fill-opacity':['*',.9,['get','c']]}},bl);
+ map.addLayer({id:'ntx',type:'fill',source:'ntx',filter:['>=',['get','v'],.4],paint:{'fill-color':['interpolate',['linear'],['get','v'],.4,'#ffe7a3',1,'#ffc65c',2,'#ff9a2e',3,'#f0562e',4,'#c2185b'],'fill-opacity':['*',.82,['get','c']]}},bl);
+ map.addLayer({id:'ntx_ln',type:'line',source:'ntx',filter:['>=',['get','v'],.4],paint:{'line-color':'rgba(255,255,255,.75)','line-width':['interpolate',['linear'],['zoom'],7,.4,10,1.2],'line-opacity':['get','c']}},bl);
+ map.addLayer({id:'ntx_lab',type:'symbol',source:'ntxl',layout:{'text-field':['get','t'],'text-font':['NotoSansBold'],'text-size':12,'text-allow-overlap':false},paint:{'text-color':'#7a1f00','text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.6}},bl)}
+function ntDropHex(){for(const id of['ntx_lab','ntx_ln','ntx','ntx_sink'])if(map.getLayer(id))map.removeLayer(id);for(const id of['ntx','ntxl'])if(map.getSource(id))map.removeSource(id)}
+function ntShow(){if(!READY)return;const on=LY.lth&&LTNM!=='c'&&NTD&&NTD.img&&NTD.b;if(!on){drop('netto');ntDropHex();return}
+ if(NTSTY==='hex'){drop('netto');ntShowHex();return}ntDropHex();const b=NTD.b,co=[[b[1],b[2]],[b[3],b[2]],[b[3],b[0]],[b[1],b[0]]],s_=map.getSource('netto');
  if(s_)s_.updateImage({url:NTD.img,coordinates:co});else{map.addSource('netto',{type:'image',url:NTD.img,coordinates:co});map.addLayer({id:'netto',type:'raster',source:'netto',paint:{'raster-opacity':.78,'raster-fade-duration':0,'raster-resampling':'linear'}},below(WXO))}}
 
 // ---------- traffic list: what is in view, flying / on the ground / lost signal ----------
@@ -1573,7 +1603,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213152917';let TERR=0,LIVET=0;
+const BUILD='20261213155414';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
