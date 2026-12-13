@@ -1516,7 +1516,7 @@ map.on('click','gl',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-// ---- auto-update: look for a newer build every 5 min; load it when the tab is hidden or untouched for 10 min (never mid-replay or mid-simulation). Map view and selection come back.
+// ---- auto-update: look for a newer build every minute (build.json, a few bytes); load it when the tab is hidden or untouched for 10 min (never mid-replay or mid-simulation). Map view and selection come back.
 // installable app: the site's own service worker (pages and data network-first, offline copy as fallback)
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));
 // ---- guided tour: pictures for what may not be on the map right now, a spotlight on the buttons
@@ -1562,13 +1562,13 @@ function fsToggle(){const d=document,on=d.fullscreenElement||d.webkitFullscreenE
 if(FSOK&&COARSE){const b=$('bfs');b.hidden=false;document.body.classList.add('hasfs');b.onclick=fsToggle;const ic=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);b.setAttribute('aria-label',on?'Leave full screen':'Full screen');b.title=b.getAttribute('aria-label');b.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')};document.addEventListener('fullscreenchange',ic);document.addEventListener('webkitfullscreenchange',ic)}
 addEventListener('offline',()=>msg('e','No internet','net'));addEventListener('online',()=>{msgOk('net');msg('i','Back online')});
 var NEWB=null,LIN=Date.now();for(const ev of['pointerdown','keydown','wheel'])addEventListener(ev,()=>{LIN=Date.now()},{capture:true,passive:true});
-async function updCheck(){if(NEWB)return;try{const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='(\d{14})'/);if(m&&m[1]>BUILD){NEWB=m[1];sbRender()}}catch(e){}}
+async function updCheck(){if(NEWB)return;try{const j=await(await fetch(location.pathname.replace(/[^/]*$/,'')+'build.json?t='+Date.now(),{cache:'no-store'})).json();if(j&&j.b&&j.b>BUILD){NEWB=j.b;sbRender()}}catch(e){}}
 function updGo(){try{const c=map.getCenter();sessionStorage.setItem('glu',JSON.stringify({c:[c.lng,c.lat],z:map.getZoom(),b:map.getBearing(),sel:SEL&&!$('card').hidden?SEL:null,site:SITE,t:Date.now()}))}catch(e){}location.reload()}
 function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden||Date.now()-LIN>600e3))updGo()}
-setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
+setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213122851';let TERR=0,LIVET=0;
+const BUILD='20261213123144';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
