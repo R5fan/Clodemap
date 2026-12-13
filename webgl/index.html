@@ -439,7 +439,7 @@ const SAFREF={veronica:{f:'../sites/veronica.json',h:[-23.4334,18.2714]},benelux
 let SAF=st('saf',false),SREF=null,SAFD=null,SAFEV=[],SAFT=0,SAFB=0,SAFK='';
 const SF={agl:400,ld:30,arr:50,asv:150,ash:.3,asdur:30e3,lodur:20e3,afr:5},GND0=C.home[0]<0?1345:40;
 const safCol=k=>k==='no'?'#c62828':k==='call'?'#2a5fc8':'#e8892a';
-function sP(la,lo){const h=SAFREF[SITE].h;return[(lo-h[1])*Math.cos(h[0]*Math.PI/180)*111.2,-(la-h[0])*111.2]}
+function sP(la,lo){const h=(SAFREF[SITE]||{h:C.home}).h;return[(lo-h[1])*Math.cos(h[0]*Math.PI/180)*111.2,-(la-h[0])*111.2]}
 function asAlt(t){t=(t||'').trim();if(/^(GND|SFC)\b/i.test(t)||t==='')return{m:0,s:'ground'};if(/UNL/i.test(t))return{m:99999,s:'unlimited'};
  let m=t.match(/FL\s*0*(\d+)/i);if(m)return{m:+m[1]*30.48,s:'FL'+(+m[1])};m=t.match(/([\d.,]+)\s*(ft|m(?![a-z]))?\s*(AMSL|MSL|AGL|SFC|GND)?/i);if(!m)return{m:0,s:t};
  const raw=parseFloat(m[1].replace(',','')),ft=!m[2]||/ft/i.test(m[2]),agl=/AGL|SFC|GND/i.test(m[3]||'');let v=raw*(ft?.3048:1);if(agl)v+=GND0;return{m:v,s:(Math.round(v/50)*50).toLocaleString()+' m'}}
@@ -537,7 +537,7 @@ setInterval(()=>{if(!SAF||document.hidden)return;if(SIM.on){if(SAFK!=='r'+SIM.mi
 // from OpenFreeMap (OpenStreetMap), so they exist everywhere
 let SD=null,SDP=null;
 function siteD(){if(SDP)return SDP;const f=SAFREF[SITE];SDP=f?fetch(f.f).then(r=>r.json()).then(j=>{SD=j;return j}).catch(()=>{SDP=null;return null}):Promise.resolve(null);return SDP}
-const unP=(x,y)=>{const h=SAFREF[SITE].h;return[h[0]-y/111.2,h[1]+x/(Math.cos(h[0]*Math.PI/180)*111.2)]},LL=(x,y)=>{const q=unP(x,y);return[+q[1].toFixed(5),+q[0].toFixed(5)]};
+const unP=(x,y)=>{const h=(SAFREF[SITE]||{h:C.home}).h;return[h[0]-y/111.2,h[1]+x/(Math.cos(h[0]*Math.PI/180)*111.2)]},LL=(x,y)=>{const q=unP(x,y);return[+q[1].toFixed(5),+q[0].toFixed(5)]};
 let ASLIM=st('aslim','0');let MAPL=Object.assign({as:true,af:true,ol:true,roads:true,bord:true,rings:!!C.rings},st('mapl',{})),ASM=st('asm','glider');
 const fc=f=>({type:'FeatureCollection',features:f}),ring=p=>{const r=[];for(let i=0;i<p.length;i+=2)r.push(LL(p[i],p[i+1]));if(r.length&&(r[0][0]!==r[r.length-1][0]||r[0][1]!==r[r.length-1][1]))r.push(r[0]);return r};
 function asDraw(){const s_=map.getSource('as');if(!s_)return;const A=(SD&&SD.ref&&SD.ref.as)||[];if(!MAPL.as||!A.length){s_.setData(fc([]));map.getSource('asl').setData(fc([]));return}
@@ -580,7 +580,7 @@ function wpCard(i){const w=WPL[i];if(!w)return;const o=w.o,kind=w.kind,c=$('card
   <p class="safw">Source: ${esc(o.src||(kind==='af'?'OpenAIP':'XCSoar map (2022)'))}. Check before you rely on it. <a href="https://www.google.com/maps/@${la.toFixed(5)},${lo.toFixed(5)},900m/data=!3m1!1e3" target="_blank" rel="noopener">Satellite view</a></p>`;
  $('cx').onclick=()=>{c.hidden=true};const hb=$('wphome');if(hb)hb.onclick=()=>{homeSet({n:o.n,la:+la.toFixed(5),lo:+lo.toFixed(5)});wpCard(i);note(o.n+' is your home field now',3000,'i')}}
 // airspace card: everything at the tapped point, highest floor last
-function asCard(la,lo){const A=(SD&&SD.ref&&SD.ref.as)||[],h=SAFREF[SITE].h,x=(lo-h[1])*Math.cos(h[0]*Math.PI/180)*111.2,y=-(la-h[0])*111.2;
+function asCard(la,lo){const A=(SD&&SD.ref&&SD.ref.as)||[],h=(SAFREF[SITE]||{h:C.home}).h,x=(lo-h[1])*Math.cos(h[0]*Math.PI/180)*111.2,y=-(la-h[0])*111.2;
  const Z=A.filter(z=>(ASM!=='glider'||asCat(z)||z.gld)&&inPoly(z.p,x,y)).sort((a,b)=>asLim(a).lo.m-asLim(b).lo.m);if(!Z.length)return false;const c=$('card');
  const gl=Z.filter(z=>!z.gld),head=gl.some(z=>asCat(z)==='no'&&asLim(z).lo.m<150)?'No entry here':gl.some(z=>asCat(z)==='call'&&asLim(z).lo.m<150)?'Call ATC before entering':gl.some(z=>asCat(z)==='rmz'&&asLim(z).lo.m<150)?'Allowed with radio on':gl.some(z=>asCat(z)==='tmz'&&asLim(z).lo.m<150)?'Allowed with transponder on':(()=>{const lo_=gl.filter(z=>asCat(z)==='no'||asCat(z)==='call').map(z=>asLim(z).lo).sort((a,b)=>a.m-b.m)[0];return lo_?'Free up to '+lo_.s:'Free here'})();if(head==='Free here')return false;
  const col=z=>z.gld?(gsecOpen(z)?'#2e8b3a':'#c62828'):{no:'#c62828',call:'#e8892a',rmz:'#1f78b4',tmz:'#7a4fc4'}[asCat(z)]||'#3d5a80';
@@ -1453,7 +1453,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213094559';let TERR=0,LIVET=0;
+const BUILD='20261213094815';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
