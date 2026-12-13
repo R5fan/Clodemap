@@ -81,6 +81,7 @@ var I18X=[
 ['Leave full screen','Volledig scherm verlaten','Vollbild beenden','Quitter le plein écran'],
 ['Namibia','Namibië','Namibia','Namibie'],
 ['New Zealand','Nieuw-Zeeland','Neuseeland','Nouvelle-Zélande'],
+['Alps','Alpen','Alpen','Alpes'],
 // ---- buttons, bars
 ['Map: view and layers','Kaart: weergave en lagen','Karte: Ansicht und Ebenen','Carte : vue et calques'],
 ['View and layers','Weergave en lagen','Ansicht und Ebenen','Vue et calques'],
