@@ -363,7 +363,7 @@ function hMerge(id,pts){const h=LH[id]||[],m=[...h,...pts].sort((a,b)=>a[0]-b[0]
  if(m.length>=30&&bad>=8&&bad>.04*m.length)JUNK.add(id);const cut=Date.now()-11*60e3;let i=0;while(i<v.length-1&&v[i][0]<cut)i++;LH[id]=v.slice(i);return v.length-h.length}
 // ---- extra positions from the Glidar server: transponders (ADS-B), pilots' phones (Traccar), Garmin inReach / SPOT ----
 let XD={},XT=0;
-async function xFetch(){const now=Date.now();if(now-XT<15e3)return;XT=now;try{const r=await fetch(SRV+'/api/recent?age=1800',{cache:'no-store'});if(!r.ok)return;const ac=(await r.json()).ac||{};
+async function xFetch(){const now=Date.now();if(now-XT<15e3)return;XT=now;try{const r=await fetch(SRV+'/api/recent?age=10800',{cache:'no-store'});if(!r.ok)return;const ac=(await r.json()).ac||{};
  // the same ID can be heard on another continent: only points around this site
  for(const k in ac){const v=ac[k];v.p=(v.p||[]).filter(q=>Math.abs(q[1]-C.home[0])<22&&Math.abs(q[2]-C.home[1])<28);if(!v.p.length)delete ac[k]}XD=ac}catch(e){}}
 // a position left out when an OGN glider was within 2 km of it at that time (same flight, OGN is better)
@@ -378,8 +378,8 @@ function xMerge(out,now){for(const dev in XD){const v=XD[dev],q=v.p[v.p.length-1
   // ADS-B: only while recent and only where OGN has nothing recent for this glider
   if(v.src==='adsb'){if(now-q[0]>90e3||(i>=0&&out[i].age<=60))continue;via='ads'}
   // pilot's phone (Traccar Client): where OGN has nothing newer; phones send late when they regain reception
-  else if(v.src==='phone'){if(now-q[0]>1800e3||(i>=0&&out[i].age*1000<=now-q[0]+30e3))continue;via='ph'}
-  else if(v.src==='inreach'||v.src==='spot'||!v.src){if(now-q[0]>1800e3||i>=0)continue;via='ir'}else continue;
+  else if(v.src==='phone'){if(now-q[0]>10800e3||(i>=0&&out[i].age*1000<=now-q[0]+30e3))continue;via='ph'}
+  else if(v.src==='inreach'||v.src==='spot'||!v.src){if(now-q[0]>10800e3||i>=0)continue;via='ir'}else continue;
   if(xCovered(q,out))continue;if(i>=0)out.splice(i,1);const o=xObj(dev,v,now,via);out.push(o);hMerge(o.id,v.p.filter(p=>p[0]>now-11*60e3).map(p=>[p[0],p[1],p[2],p[3],XSRC[via]]))}return out}
 // ---- second trackers and transponder shadows ----
 // an anonymous OGN device (no ID, a new random name every day) flying right on top of a known glider is that glider's second
@@ -1573,7 +1573,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213125943';let TERR=0,LIVET=0;
+const BUILD='20261213152801';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
