@@ -1,4 +1,3 @@
-// Glidar translations (WebGL copy of /i18n.js; the WebGL-only text is in i18n-x.js, loaded first).
 // Glidar translations. English is the source; the page's English text is swapped in place
 // for Dutch, German or French. Exact strings first, then patterns for text with numbers.
 var LANGS={en:'English',nl:'Nederlands',de:'Deutsch',fr:'Français'};
@@ -599,8 +598,7 @@ var X=[
  "Ein Bart ist Kreisflug von mindestens 60 s mit mindestens 80 m Höhengewinn, gezählt erst nach dem Ausklinken aus Schlepp oder Winde oder nach Abstellen des Motors (Motorsegler, erkannt mit dem Lärmsensor des Loggers). Bärte innerhalb von 2,5 km werden gruppiert, und eine Gruppe zählt als Hotspot, wenn genug verschiedene Flüge, Piloten und Tage sie nutzten (die Regel wächst mit der Zahl der Flüge; siehe Legende). Die Heatmap teilt für jedes 1-km-Quadrat die Zahl der Flüge, die in der Nähe gestiegen sind, durch die Zahl, die in der Nähe geflogen sind, geglättet und mit dem Durchschnitt des ganzen Gebiets verglichen. Bodenquelle: Der Wind wird aus dem Versatz der Kreise jedes Segelflugzeugs bestimmt, und jeder Bart wird mit der Steigrate plus 0,8 m/s Eigensinken bis auf Platzhöhe zurückverfolgt (die Kempen sind flach; nur innerhalb von 350 km). Der Versatz beträgt meist 1–2 km gegen den Wind; Genauigkeit etwa 1 km. Höhen sind GPS-Höhen über NN. Luftraum: belgische Wochenenddatei von SoaringWeb (Untergrenzen bis FL95 gezeigt); Flugplätze von OpenAIP. Zeiten sind belgische Ortszeit. Mit wenigen Flügen ist das ein frühes Muster, kein Beweis. Nicht zur Navigation.",
  "Une ascendance est un vol en spirale d'au moins 60 s avec au moins 80 m de gain, comptée seulement après le largage du remorqueur ou du treuil, ou après l'arrêt du moteur (motoplaneurs, détecté par le capteur de bruit de l'enregistreur). Les ascendances à moins de 2,5 km les unes des autres sont regroupées, et un groupe compte comme point chaud s'il a servi à assez de vols, pilotes et jours différents (la règle se durcit à mesure que des vols s'ajoutent ; voir la légende). La carte de chaleur divise, pour chaque carré de 1 km, le nombre de vols qui y ont monté par le nombre qui y sont passés, lissé et comparé à la moyenne de toute la zone. Source au sol : le vent est mesuré d'après la dérive des spirales de chaque planeur, et chaque thermique est retracé avec le vario plus 0,8 m/s de taux de chute du planeur, jusqu'à l'altitude de l'aérodrome (la Campine est plate ; seulement dans un rayon de 350 km). Le décalage est en général de 1 à 2 km au vent ; précision d'environ 1 km. Les hauteurs sont des altitudes GPS (MSL). Espace aérien : fichier belge du week-end de SoaringWeb (planchers jusqu'au FL95 affichés) ; aérodromes d'OpenAIP. Heures locales belges. Avec peu de vols, c'est une première tendance, pas une preuve. Pas pour la navigation."]
 ];
-if(window.I18X)X=X.concat(I18X);
-var i=(window.I18OFF&&!localStorage.getItem("i18test"))?0:({nl:1,de:2,fr:3})[LANG],D={},MISS=new Set();if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
+var i=({nl:1,de:2,fr:3})[LANG],D={};if(i)for(var k=0;k<X.length;k++)D[X[k][0]]=X[k][i];
 // patterns: [regex, nl, de, fr]; templates use $1.. and {t1} (= translated group 1)
 var P=[
 [/^Took off from (.+)$/,'Gestart vanaf $1','Gestartet in $1','Parti de $1'],
@@ -695,11 +693,10 @@ var P=[
 [/^Convek test data from (.+), not today's forecast\.$/,'Convek-testdata van $1, niet de verwachting van vandaag.','Convek-Testdaten vom $1, nicht die heutige Vorhersage.','Données de test Convek du $1, pas la prévision du jour.'],
 [/^Could not read that file as an IGC flight: (.+)$/,'Kon dat bestand niet als IGC-vlucht lezen: $1','Datei konnte nicht als IGC-Flug gelesen werden: $1','Impossible de lire ce fichier comme vol IGC : $1']
 ];
-if(window.I18P)P=I18P.concat(P);
 var PURP={nl:'Paars: zweefvliegtuigen van $1, ',de:'Lila: Segelflugzeuge von $1, ',fr:'Violet : planeurs de $1, '};
 function tr(s){if(!i||!s)return s;var t=s.trim();if(!t)return s;var r=D[t];
  if(r==null)for(var k=0;k<P.length;k++){var m=t.match(P[k][0]);if(m){r=P[k][i].replace(/\{t1\}/g,function(){return D[m[1]]||m[1]}).replace(/\{r2\}/g,function(){return tr(m[2])}).replace(/\{h1\}/g,function(){return ({nl:{'Debug height':'Testhoogte','GPS height':'Gps-hoogte'},de:{'Debug height':'Test-Höhe','GPS height':'GPS-Höhe'},fr:{'Debug height':'Hauteur de test','GPS height':'Hauteur GPS'}})[LANG][m[1]]}).replace(/\{w1\}/g,function(){var W={nl:['wind $2 km/u uit $3','geen wind','glijgetal 1:$4 bij $5 km/u','terrein niet gecontroleerd'],de:['Wind $2 km/h aus $3','kein Wind','Gleitzahl 1:$4 bei $5 km/h','Gelände nicht geprüft'],fr:['vent $2 km/h du $3','pas de vent','finesse 1:$4 à $5 km/h','relief non vérifié']}[LANG];return m[1]+' · MC 1,5 · '+(m[2]?W[0]:W[1])+' · '+W[2]+' · '+m[6]+' km · '+W[3]}).replace(/\{p1\}/g,function(){return m[1]?PURP[LANG].replace('$1',m[1]):''}).replace(/\$(\d)/g,function(_,n){return m[n]==null?'':m[n]});break}}
- if(r==null){if(/[a-z]{3}/.test(t)&&t.length<400)MISS.add(t);return s}var a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0];return a+r+b}
+ if(r==null)return s;var a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0];return a+r+b}
 // keep the page translated as it changes
 var DONE=new WeakMap(),ATTR=['aria-label','placeholder','title'];
 function skip(el){return !el||el.closest&&el.closest('#map,[data-notr],script,style')}
@@ -714,7 +711,7 @@ function start(){if(!i)return;walk(document.body);new MutationObserver(function(
  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR})}
 // first visit: ask for the language
 function setLang(l){try{localStorage.setItem('lang',l)}catch(e){}if(l!==LANG)location.reload();else{var d=document.getElementById('langdlg');if(d)d.remove();if(window.tourOffer)tourOffer()}}
-function ask(){var seen=null;try{seen=localStorage.getItem('lang')}catch(e){}if(seen||window.I18OFF)return;
+function ask(){var seen=null;try{seen=localStorage.getItem('lang')}catch(e){}if(seen)return;
  var nav=(navigator.language||'en').slice(0,2).toLowerCase(),pl=LANGS[nav]?nav:'en',S=window.GL_SITES||null,ps=window.GL_SITE||null,d=document.createElement('div');d.id='langdlg';d.setAttribute('data-notr','');d.setAttribute('role','dialog');d.setAttribute('aria-label','Language');
  d.innerHTML='<div class="lgbox"><b style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" width="36" height="36" alt="" style="border-radius:9px">glidar</b><p>Choose your language · Kies je taal · Sprache wählen · Choisissez la langue</p><div class="lgrow">'+Object.keys(LANGS).map(function(k){return '<button data-lang="'+k+'"'+(k===pl?' class="pre"':'')+'>'+LANGS[k]+'</button>'}).join('')+'</div>'+
   (S?'<p>Where do you fly? · Waar vlieg je? · Wo fliegst du? · Où volez-vous ?</p><div class="lgrow">'+Object.keys(S).map(function(k){return '<button data-site="'+k+'"'+(k===ps?' class="pre"':'')+'>'+S[k].name+'</button>'}).join('')+'</div>':'')+
@@ -725,5 +722,5 @@ function ask(){var seen=null;try{seen=localStorage.getItem('lang')}catch(e){}if(
  d.querySelector('.lggo').onclick=function(){try{localStorage.setItem('lang',pl);if(ps)localStorage.setItem('site',ps)}catch(e){}
   if(S&&ps&&ps!==window.GL_SITE){var u=new URL(location.href);u.searchParams.set('site',ps);location.replace(u)}else setLang(pl)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){start();ask()});else{start();ask()}
-return {tr:tr,set:setLang,miss:MISS};
+return {tr:tr,set:setLang};
 })();
