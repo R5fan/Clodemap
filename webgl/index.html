@@ -1061,6 +1061,9 @@ function fdShow(w){const s=map.getSource('fd');if(!s)return;if(!w||!w.r){s.setDa
 // take-off field (the Glidar server knows where each glider's day began)
 const ORIG={},ORIGT={},ORIGS={};
 // take-off field of a glider today: by its OGN device, and kept per glider once known (a merged position from another source may lack the device id)
+// the field a glider on the ground is standing on: one of the area's own fields within 3 km, else any airfield within 2 km
+const atF=o=>{let b=null,bd=3;for(const f of C.fields||[]){const d=hv([0,o.la,o.lo],[0,f.la,f.lo]);if(d<bd){bd=d;b=f}}if(b)return b;
+ for(const w of WPL){if(w.kind!=='af')continue;const q=unP(w.o.x,w.o.y),d=hv([0,o.la,o.lo],[0,q[0],q[1]]);if(d<2)return{n:w.o.n}}return null};
 const ogF=(o,day)=>{const k=o.id+day;let f=(o.dev&&ORIG[o.dev+day])||ORIG[o.id+day]||ORIGS[k];if(f)ORIGS[k]=f;return f||null};function origin(){const day=SIM.on?SIM.mid:siteMid();if(!C.fields||Date.now()-(ORIGT[day]||0)<60e3)return;ORIGT[day]=Date.now();
  fetch(`${SRV}/api/origins?fields=${C.fields.map(f=>f.la+','+f.lo).join(';')}&from=${day}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{let n=0;for(const [dev,ix] of Object.entries(j.o||{})){const f=C.fields[ix];if(f&&!ORIG[dev+day]){ORIG[dev+day]=f;n++}}if(n&&SEL&&!$('card').hidden)card(SEL,1);if(n)tlRender()}).catch(()=>{})}
 
@@ -1256,16 +1259,16 @@ function rpFree(id){const g=SIM.by&&SIM.by[id];if(!g)return null;const k=SIM.mid
 function tlRender(){const b=$('tlp');if(b.hidden)return;flownLoad();origin();const {now,list}=cur(),bb=map.getBounds(),c=map.getCenter(),day=SIM.on?SIM.mid:siteMid(),q=TLQ.trim().toLowerCase(),fld=/^f\d+$/.test(TLF);
  const gone=o=>now-o.t>120e3,inV=o=>bb.contains([o.lo,o.la]),mdl=o=>o.m||(o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
  TLB=4;let L=list.filter(o=>fld||(PONLY&&PICK.size)?true:inV(o)).map(o=>{const r={o,d:hv([0,c.lat,c.lng],[0,o.la,o.lo]),f:FAV.has(o.id),km:FLOWN[o.dev||o.id]||null,du:FLOWND[o.dev||o.id]||0};if(SIM.on){const v=rpFree(o.id);r.km=v?v.km:null;r.sa=v?v.av:null}return r});
- if(TLF==='fav')L=L.filter(r=>r.f);if(fld){const f=C.fields[+TLF.slice(1)];L=L.filter(r=>ogF(r.o,day)===f)}
+ if(TLF==='fav')L=L.filter(r=>r.f);if(fld){const f=C.fields[+TLF.slice(1)];L=L.filter(r=>(onGround(r.o)?atF(r.o)||ogF(r.o,day):ogF(r.o,day))===f)}
  if(PONLY&&PICK.size)L=L.filter(r=>PICK.has(r.o.id));
  if(TLHL)L=L.filter(r=>!gone(r.o)||PICK.has(r.o.id));if(q)L=L.filter(r=>(nm(r.o)+' '+(r.o.reg||'')+' '+mdl(r.o)).toLowerCase().includes(q));
  const av=r=>SIM.on?r.sa:r.km>=5&&r.du>=900?Math.round(r.km/(r.du/3600)):null,key=r=>TLS==='km'?(r.km||0):TLS==='spd'?(av(r)||0):0;
  L.sort((a,b)=>TLS==='near'?(b.f-a.f)||a.d-b.d:(key(b)-key(a))||a.d-b.d);
  const fly=L.filter(r=>!gone(r.o)&&!onGround(r.o)),gnd=L.filter(r=>!gone(r.o)&&onGround(r.o)),lost=L.filter(r=>gone(r.o));
  const ic=o=>`<svg viewBox="-14 -14 28 28" aria-hidden="true"><g transform="rotate(${Math.round(o.trk||0)})"><path d="${GLD_}" fill="${o.id===SEL?'#d6127e':isGl(o)?'#1d3fa6':'#2f3b45'}" stroke="#16191d" stroke-width=".9" stroke-linejoin="round"/></g></svg>`;
- const row=r=>{const o=r.o,og=ogF(o,day),ty=mdl(o),a=av(r),ag=Math.round((now-o.t)/60e3),pk=PICK.has(o.id);
+ const row=r=>{const o=r.o,og=onGround(o)?atF(o)||ogF(o,day):ogF(o,day),ty=mdl(o),a=av(r),ag=Math.round((now-o.t)/60e3),pk=PICK.has(o.id);
   const l2=gone(o)?`<span class="tlost">lost ${ag<60?ag+' min':Math.floor(ag/60)+' h'} ago</span> · last ${Math.round(o.alt).toLocaleString()} m`:onGround(o)?'On the ground'+(og?' · '+esc(og.n):''):`${Math.round(o.alt).toLocaleString()} m · <span class="${o.vz>=.5?'tup':o.vz<=-.5?'tdn':''}">${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</span>`;
-  return `<li class="${o.id===SEL?'sel':''}${gone(o)?' gone':''}${pk?' pk':''}" data-id="${esc(o.id)}"><button class="tcb" aria-pressed="${pk}" aria-label="${pk?'Unselect':'Select'} ${esc(nm(o))}">${pk?'✓':''}</button><span class="tic">${ic(o)}</span><span class="tnm"><span class="t1"><b>${esc(nm(o))}</b><small>${esc([o.reg&&o.reg!==o.cn?o.reg:'',ty].filter(Boolean).join(' · '))}</small><button class="tst" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button></span><span class="t2">${og&&!onGround(o)?`<i class="ogd" style="background:${og.c}"></i>`:''}${l2}</span></span><span class="tk">${r.km>=1?`<b>${Math.round(r.km)}</b><small>km</small>`:''}</span><span class="tk tv">${a?`<b>${a}</b><small>km/h</small>`:''}</span></li>`};
+  return `<li class="${o.id===SEL?'sel':''}${gone(o)?' gone':''}${pk?' pk':''}" data-id="${esc(o.id)}"><button class="tcb" aria-pressed="${pk}" aria-label="${pk?'Unselect':'Select'} ${esc(nm(o))}">${pk?'✓':''}</button><span class="tic">${ic(o)}</span><span class="tnm"><span class="t1"><b>${esc(nm(o))}</b><small>${esc([o.reg&&o.reg!==o.cn?o.reg:'',ty].filter(Boolean).join(' · '))}</small><button class="tst" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button></span><span class="t2">${og&&og.c?`<i class="ogd" style="background:${og.c}"></i>`:''}${l2}</span></span><span class="tk">${r.km>=1?`<b>${Math.round(r.km)}</b><small>km</small>`:''}</span><span class="tk tv">${a?`<b>${a}</b><small>km/h</small>`:''}</span></li>`};
  const sec=(t,a,x)=>a.length?`<div class="tsec"><span>${t} · ${a.length}</span>${x||''}</div><ul>${a.map(row).join('')}</ul>`:'';
  const fl=fld?C.fields[+TLF.slice(1)]:null,nf=list.filter(o=>inV(o)&&!gone(o)&&!onGround(o)).length,ng=list.filter(o=>inV(o)&&!gone(o)&&onGround(o)).length;
  $('tln').textContent=nf||'';
@@ -1565,7 +1568,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213105527';let TERR=0,LIVET=0;
+const BUILD='20261213105642';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
