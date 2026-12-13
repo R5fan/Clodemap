@@ -1003,7 +1003,8 @@ async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card
  fdShow(hasW&&CXP!==null?w:null);
  const age=o?Math.max(0,Math.round((now-o.t)/1000)):null,gone=!o||age>120,fav=FAV.has(id),og=o&&ogF(o,SIM.on?SIM.mid:siteMid());
  const tile=(v,l,cl)=>`<div${cl?` class="${cl}"`:''}><b>${v}</b><span>${l}</span></div>`,T=[];
- if(o&&!gone){T.push(tile(Math.round(o.alt).toLocaleString()+' m','height'),tile((o.vz>0?'+':'')+o.vz.toFixed(1),'m/s',o.vz>=1?'up':o.vz<=-1?'down':''))}
+ if(o&&!gone){const gz=seAt(o.la,o.lo,10)??seAt(o.la,o.lo,8);if(gz==null&&card.gp!==o.id+Math.round(o.la*50)+Math.round(o.lo*50)){card.gp=o.id+Math.round(o.la*50)+Math.round(o.lo*50);sePre([[o.la,o.lo]],8).then(()=>{if(SEL===id)card(id,1)}).catch(()=>{})}
+  T.push(tile(Math.round(o.alt).toLocaleString()+' m',gz!=null?Math.max(0,Math.round(o.alt-gz)).toLocaleString()+' m AGL':'height'),tile((o.vz>0?'+':'')+o.vz.toFixed(1),'m/s',o.vz>=1?'up':o.vz<=-1?'down':''))}
  else if(o)T.push(tile('Lost','signal '+(age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h')+' ago','lost'),tile(Math.round(o.alt).toLocaleString()+' m','last height'));
  if(hasW)T.push(tile(Math.round(w.d)+' km','free distance'));if(av)T.push(tile(av,'km/h avg'));
  const sub=[og?`<i class="ogd" style="background:${og.c}"></i>${esc(og.n)}`:'',o&&!gone?Math.round(o.sp)+' km/h':'',o&&o.via?{ads:'via transponder',ph:"via pilot's phone",ir:'via '+esc(o.irm||'inReach')}[o.via]:'',o?(age<90?age+' s':Math.round(age/60)+' min')+' ago':''].filter(Boolean).join(' · ');
@@ -1076,6 +1077,8 @@ async function elev(la,lo){const n=1024,fx=(lo+180)/360*n,r=la*Math.PI/180,fy=(1
  const px=Math.min(t.w-1,Math.floor((fx-x)*t.w)),py=Math.min(t.w-1,Math.floor((fy-y)*t.w)),i=(py*t.w+px)*4;return t.d[i]*256+t.d[i+1]+t.d[i+2]/256-32768}
 const GRD={};function grdGet(id,h){const g=GRD[id],last=h[h.length-1][0];if(g&&(g.busy||g.fail>Date.now()-6e5||(g.t1>=last-6e5&&g.t0<=h[0][0]+6e4)))return;GRD[id]=Object.assign(g||{},{busy:true});
  const n=Math.min(150,h.length),pts=[];for(let k=0;k<n;k++)pts.push(h[Math.round(k*(h.length-1)/(n-1||1))]);
+ // quick first profile from the coarse terrain (a few tiles, usually already loaded), then the detailed one
+ sePre(pts.map(p=>[p[1],p[2]]),8).then(()=>{const G8=pts.map(p=>[p[0],seAt(p[1],p[2],8)]).filter(x=>x[1]!=null);if(G8.length&&!(GRD[id].g&&!GRD[id].coarse)){Object.assign(GRD[id],{t0:pts[0][0],t1:pts[pts.length-1][0],g:G8,coarse:true});if(SEL===id)card(id,1)}}).catch(()=>{});
  Promise.all(pts.map(p=>elev(p[1],p[2]))).then(e=>{const G=pts.map((p,k)=>[p[0],e[k]]).filter(x=>x[1]!=null);if(!G.length)throw 0;GRD[id]={t0:pts[0][0],t1:pts[pts.length-1][0],g:G};if(SEL===id)card(id,1)}).catch(()=>{GRD[id]={fail:Date.now(),g:g&&g.g}})}
 // pointing at the barogram (mouse over it, or a finger dragged along it) shows that moment: time, height, height above
 // the ground, and a dot on the map where the glider was. Live and in replay.
@@ -1570,7 +1573,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213125841';let TERR=0,LIVET=0;
+const BUILD='20261213125943';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
