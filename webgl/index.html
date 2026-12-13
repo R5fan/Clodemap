@@ -94,7 +94,7 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 #card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
 #card .hd .hic{min-width:32px;padding:0;display:grid;place-items:center;color:var(--mute);border-radius:9px}#card .hd .hic[aria-pressed=true]{background:var(--acc);color:#fff}
 #card .cnm{cursor:pointer}#card .ccar{font-style:normal;font-size:13px;color:var(--mute);margin-left:5px}.hmini{display:none;font:700 13px Overpass,sans-serif;color:var(--mute);white-space:nowrap}
-#card.short .tiles,#card.short .sub,#card.short .brd,#card.short .bzc,#card.short #cshr,#card.short #cfav,#card.short .mdl,#card.short .cmore{display:none!important}#card.short .hmini{display:inline}#card.short.sized .bw{min-height:60px}
+#card.tiny .tiles,#card.short .sub,#card.short .brd,#card.short .bzc,#card.tight #cshr,#card.tight #cfav,#card.short .mdl,#card.short .cmore{display:none!important}#card.tiny .hmini{display:inline}#card.tight .tiles span{display:none}#card.short .tiles div{padding:3px 7px}#card.short.sized .bw{min-height:60px}
 #card.tiny .bax{display:none}#card.fold .bw,#card.fold .bax{display:none!important}#card.fold{overflow:hidden}
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tiles div{background:#eef2ec;border-radius:7px;padding:2px 7px 3px;min-width:0}
@@ -236,7 +236,7 @@ const C=SITES[SITE];document.getElementById('site').textContent=C.name;
 const $=id=>document.getElementById(id);
 const st=(k,d)=>{try{const v=localStorage.getItem('gl_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('gl_'+k,JSON.stringify(v))}catch(e){}};
 // new defaults (13 Dec): thermals without the netto map, glider tracks off, glide range off; applied once to everyone
-try{const dv=localStorage.getItem('gl_defv');if(dv!=='2'&&dv!=='3')for(const k of['ltnm','trk','grng'])localStorage.removeItem('gl_'+k);if(dv!=='3'&&dv!=='4')localStorage.removeItem('gl_saf');if(dv!=='4'){localStorage.removeItem('gl_grng');try{const m=JSON.parse(localStorage.getItem('gl_mapl')||'null');if(m){delete m.rings;localStorage.setItem('gl_mapl',JSON.stringify(m))}}catch(e){}localStorage.setItem('gl_defv','4')}}catch(e){}
+try{const dv=localStorage.getItem('gl_defv');if(dv!=='2'&&dv!=='3')for(const k of['ltnm','trk','grng'])localStorage.removeItem('gl_'+k);if(dv!=='3'&&dv!=='4')localStorage.removeItem('gl_saf');if(dv!=='4'&&dv!=='5'){localStorage.removeItem('gl_grng');try{const m=JSON.parse(localStorage.getItem('gl_mapl')||'null');if(m){delete m.rings;localStorage.setItem('gl_mapl',JSON.stringify(m))}}catch(e){}}if(dv!=='5'){localStorage.removeItem('gl_sh_card');localStorage.setItem('gl_defv','5')}}catch(e){}
 // the map view is kept per area; Benelux starts on relief
 let VIEW=st('view_'+SITE,SITE==='benelux'?'relief':st('view','relief'));const LY=Object.assign({lth:true,clouds:true,rain:false,ltng:true,gliders:true,tracks:true},st('ly',{}));
 let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','c');
@@ -1102,7 +1102,7 @@ function bWire(){const z=$('bzc');if(z&&!z.dataset.w){z.dataset.w=1;z.onclick=e=
  w.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')bWire.t=setTimeout(()=>{BHOV=null;bShow(null)},1500)});
  w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){BHOV=null;bShow(null)}})}
 // a card resized on a big screen: the barogram takes the new width, and any extra height
-new ResizeObserver(()=>{const c=$('card');if(c.hidden)return;{const u=!!c.style.height,h=c.clientHeight;c.classList.toggle('short',u&&h<380);c.classList.toggle('tiny',u&&h<230);c.classList.toggle('fold',u&&h<130)}if(!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);c.classList.toggle('big',c.clientWidth>=460&&c.clientHeight>=430);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
+new ResizeObserver(()=>{const c=$('card');if(c.hidden)return;{const u=!!c.style.height,h=c.clientHeight;c.classList.toggle('short',u&&h<380);c.classList.toggle('tight',u&&h<205);c.classList.toggle('tiny',u&&h<170);c.classList.toggle('fold',u&&h<120)}if(!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);c.classList.toggle('big',c.clientWidth>=460&&c.clientHeight>=430);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
 function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO&&BARO.k,p,id,t0:0,t1:1};bWire();const r=devicePixelRatio||1,W=cv.clientWidth,H=Math.max(120,cv.clientHeight||120);cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle=document.documentElement.dataset.theme==='dark'?'#1f2c33':'#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(I18.tr(p?'No track today':'Loading today’s track…'),8,20);return}
  const full=DAY||p;grdGet(id,full);const G=GRD[id]&&GRD[id].g;
@@ -1428,12 +1428,13 @@ $('btl').onclick=()=>tlOpen($('tlp').hidden);
 const BIG=()=>matchMedia('(min-width:900px) and (pointer:fine)').matches;
 // phone-sized screen: the glider card and the traffic list are sheets across the bottom; drag the bar on top to set the height
 const PHONE=()=>matchMedia('(max-width:700px)').matches;
+const cardDefH=()=>{const t=$('tr').getBoundingClientRect().top,b=$('sb')?$('sb').getBoundingClientRect().top:innerHeight-30;return Math.max(190,Math.round(b-t+6))};
 function sheetDrag(el,key){let drag=false;el.addEventListener('touchstart',e=>{if(!PHONE())return;const r=el.getBoundingClientRect(),t=e.touches[0];if(t&&t.clientY-r.top<=28&&!e.target.closest('button,a,input,select')){drag=true;e.preventDefault()}},{passive:false});el.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});el.addEventListener('touchend',()=>{drag=false});
- el.addEventListener('pointerdown',e=>{if(!PHONE()||e.button>0)return;const r=el.getBoundingClientRect();if(e.clientY-r.top>28||e.target.closest('button,a,input,select'))return;e.preventDefault();el.setPointerCapture(e.pointerId); const y0=e.clientY,h0=r.height,mv=ev=>{el.style.height=Math.round(Math.max(key==='card'?64:150,Math.min(innerHeight-120,h0+(y0-ev.clientY))))+'px'},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);sv('sh_'+key,parseInt(el.style.height)||0);};
+ el.addEventListener('pointerdown',e=>{if(!PHONE()||e.button>0)return;const r=el.getBoundingClientRect();if(e.clientY-r.top>28||e.target.closest('button,a,input,select'))return;e.preventDefault();el.setPointerCapture(e.pointerId); const y0=e.clientY,h0=r.height;let my=0;const mv=ev=>{my=Math.max(my,Math.abs(ev.clientY-y0));el.style.height=Math.round(Math.max(key==='card'?64:150,Math.min(innerHeight-120,h0+(y0-ev.clientY))))+'px'},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);if(key==='card'&&my<6){const d=cardDefH();el.style.height=(h0>130?64:d)+'px'}sv('sh_'+key,parseInt(el.style.height)||0);};
  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
 function floaty(el,handle,key){const put=()=>{const v=st('fp_'+key,null);if(!BIG()||!v){el.classList.toggle('fp',BIG());
   // left the big-screen layout (window made narrow): drop the floating position, or the panel sits half off screen
-  if(!BIG()){for(const k of ['left','top','right','bottom','width','height'])el.style[k]='';const h=PHONE()&&st('sh_'+key,0);if(h)el.style.height=Math.min(h,innerHeight-120)+'px'}return}el.classList.add('fp');
+  if(!BIG()){for(const k of ['left','top','right','bottom','width','height'])el.style[k]='';const h=PHONE()&&(st('sh_'+key,0)||(key==='card'?cardDefH():0));if(h)el.style.height=Math.min(h,innerHeight-120)+'px'}return}el.classList.add('fp');
   const w=Math.min(v.w,innerWidth-20),h=Math.min(v.h,innerHeight-20);Object.assign(el.style,{left:Math.max(0,Math.min(v.l,innerWidth-w))+'px',top:Math.max(0,Math.min(v.t,innerHeight-60))+'px',right:'auto',bottom:'auto',width:w+'px',height:h?h+'px':''})};
  const save=()=>{if(!BIG())return;const r=el.getBoundingClientRect();if(!r.width)return;sv('fp_'+key,{l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:el.style.height?Math.round(r.height):0})};
  put();addEventListener('resize',put);
@@ -1558,7 +1559,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213110424';let TERR=0,LIVET=0;
+const BUILD='20261213110932';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
