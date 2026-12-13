@@ -310,6 +310,13 @@ var I18X=[
 ['with the forecast wind','met de voorspelde wind','mit dem vorhergesagten Wind','avec le vent prévu'],
 ];
 var I18P=[
+[/^(\d+) flying$/,'$1 in de lucht','$1 in der Luft','$1 en vol'],
+[/^(\d+) in view$/,'$1 in beeld','$1 im Bild','$1 visibles'],
+[/^from (.+)$/,'van $1','von $1','de $1'],
+[/^(\d+) today$/,'$1 vandaag','$1 heute','$1 aujourd’hui'],
+[/^(\d+) that day$/,'$1 die dag','$1 an dem Tag','$1 ce jour-là'],
+[/^(\d+) selected$/,'$1 geselecteerd','$1 ausgewählt','$1 sélectionnés'],
+[/^All fields ▾$/,'Alle velden ▾','Alle Felder ▾','Tous les terrains ▾'],
 [/^(\d+) gliders? flew (today|that day)$/,'$1 zweefvliegtuig(en) vlogen {r2}','$1 Segelflugzeug(e) flogen {r2}','$1 planeur(s) ont volé {r2}'],
 [/^(that day)$/,'die dag','an dem Tag','ce jour-là'],
 [/^Follow (.+) live on Glidar$/,'Volg $1 live op Glidar','Verfolge $1 live auf Glidar','Suivez $1 en direct sur Glidar'],

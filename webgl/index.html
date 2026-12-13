@@ -133,6 +133,9 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 #folc{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top) + var(--rpx,0px));display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:600 13.5px Overpass,sans-serif;padding:7px 8px 7px 12px;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100vw - 140px);white-space:nowrap}
 #folc i{width:8px;height:8px;border-radius:50%;background:#fff;animation:fpul 1.4s infinite}@keyframes fpul{50%{opacity:.3}}@media(max-width:700px){#folc{top:calc(66px + env(safe-area-inset-top) + var(--rpx,0px))}}#folc span{background:rgba(255,255,255,.22);border-radius:999px;padding:2px 9px;font-weight:800}
 body.sim #folc{top:calc(108px + env(safe-area-inset-top) + var(--rpx,0px))}
+.tcnt{flex:1;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:8px}#tlp .hd b{flex:none!important}
+.tfw{position:relative}.tfm{position:absolute;z-index:5;top:calc(100% + 4px);left:0;background:var(--land);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:4px;display:flex;flex-direction:column;min-width:170px}.tfm[hidden]{display:none}
+.tfm button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:600 14px Overpass,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}.tfm button:hover{background:rgba(0,0,0,.05)}.tfm i,.tfd{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block;margin-right:5px;vertical-align:-1px}.tfm i{margin:0}
 .tday{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--mute);margin:-2px 0 6px}.tday:empty{display:none}.tday b{color:var(--ink)}.tdg{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--acc);cursor:pointer}
 .tbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.tch{border:1px solid var(--line);background:none;border-radius:999px;padding:0 10px;min-height:32px;font:700 12.5px Overpass,sans-serif;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:5px}.tch[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
 .tq input{width:100%;font:15px Overpass,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;margin-bottom:6px}
@@ -1006,7 +1009,7 @@ async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card
  // what the day looked like up to now (replay: up to the replay moment)
  const H=DAY?(SIM.on?DAY.slice(0,bis(DAY,now)):DAY):null,w=H&&H.length>2?fdGet(id,H):null,hasW=w&&w.d>=5,av=hasW?avgKm(H,w.d):null;
  fdShow(hasW&&CXP!==null?w:null);
- const age=o?Math.max(0,Math.round((now-o.t)/1000)):null,gone=!o||age>120,fav=FAV.has(id),og=o&&ORIG[o.dev+(SIM.on?SIM.mid:siteMid())];
+ const age=o?Math.max(0,Math.round((now-o.t)/1000)):null,gone=!o||age>120,fav=FAV.has(id),og=o&&ogF(o,SIM.on?SIM.mid:siteMid());
  const tile=(v,l,cl)=>`<div${cl?` class="${cl}"`:''}><b>${v}</b><span>${l}</span></div>`,T=[];
  if(o&&!gone){T.push(tile(Math.round(o.alt).toLocaleString()+' m','height'),tile((o.vz>0?'+':'')+o.vz.toFixed(1),'m/s',o.vz>=1?'up':o.vz<=-1?'down':''))}
  else if(o)T.push(tile('Lost','signal '+(age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h')+' ago','lost'),tile(Math.round(o.alt).toLocaleString()+' m','last height'));
@@ -1052,7 +1055,9 @@ function avgKm(h,d){let ms=0;for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],d
 function fdShow(w){const s=map.getSource('fd');if(!s)return;if(!w||!w.r){s.setData({type:'FeatureCollection',features:[]});return}
  const r=w.r,F=[{type:'Feature',geometry:{type:'LineString',coordinates:r.map(q=>[q[2],q[1]])},properties:{k:'l'}}];r.forEach((q,i)=>F.push({type:'Feature',geometry:{type:'Point',coordinates:[q[2],q[1]]},properties:{k:i===0?'s':i===r.length-1?'f':'t'}}));s.setData({type:'FeatureCollection',features:F})}
 // take-off field (the Glidar server knows where each glider's day began)
-const ORIG={},ORIGT={};function origin(){const day=SIM.on?SIM.mid:siteMid();if(!C.fields||Date.now()-(ORIGT[day]||0)<60e3)return;ORIGT[day]=Date.now();
+const ORIG={},ORIGT={},ORIGS={};
+// take-off field of a glider today: by its OGN device, and kept per glider once known (a merged position from another source may lack the device id)
+const ogF=(o,day)=>{const k=o.id+day;let f=(o.dev&&ORIG[o.dev+day])||ORIG[o.id+day]||ORIGS[k];if(f)ORIGS[k]=f;return f||null};function origin(){const day=SIM.on?SIM.mid:siteMid();if(!C.fields||Date.now()-(ORIGT[day]||0)<60e3)return;ORIGT[day]=Date.now();
  fetch(`${SRV}/api/origins?fields=${C.fields.map(f=>f.la+','+f.lo).join(';')}&from=${day}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{let n=0;for(const [dev,ix] of Object.entries(j.o||{})){const f=C.fields[ix];if(f&&!ORIG[dev+day]){ORIG[dev+day]=f;n++}}if(n&&SEL&&!$('card').hidden)card(SEL,1);if(n)tlRender()}).catch(()=>{})}
 
 // midnight at the site (its own time zone), in ms
@@ -1100,7 +1105,7 @@ function bWire(){const z=$('bzc');if(z&&!z.dataset.w){z.dataset.w=1;z.onclick=e=
  w.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')bWire.t=setTimeout(()=>{BHOV=null;bShow(null)},1500)});
  w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){BHOV=null;bShow(null)}})}
 // a card resized on a big screen: the barogram takes the new width, and any extra height
-new ResizeObserver(()=>{const c=$('card');if(c.hidden)return;c.classList.toggle('short',c.clientHeight<330);c.classList.toggle('tiny',c.clientHeight<250);if(!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);c.classList.toggle('big',c.clientWidth>=460&&c.clientHeight>=430);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
+new ResizeObserver(()=>{const c=$('card');if(c.hidden)return;{const u=!!c.style.height;c.classList.toggle('short',u&&c.clientHeight<330);c.classList.toggle('tiny',u&&c.clientHeight<250)}if(!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);c.classList.toggle('big',c.clientWidth>=460&&c.clientHeight>=430);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
 function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO&&BARO.k,p,id,t0:0,t1:1};bWire();const r=devicePixelRatio||1,W=cv.clientWidth,H=Math.max(120,cv.clientHeight||120);cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle=document.documentElement.dataset.theme==='dark'?'#1f2c33':'#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(I18.tr(p?'No track today':'Loading today’s track…'),8,20);return}
  const full=DAY||p;grdGet(id,full);const G=GRD[id]&&GRD[id].g;
@@ -1231,7 +1236,7 @@ function ntShow(){if(!READY)return;const on=LY.lth&&LTNM!=='c'&&NTD&&NTD.img&&NT
  if(s_)s_.updateImage({url:NTD.img,coordinates:co});else{map.addSource('netto',{type:'image',url:NTD.img,coordinates:co});map.addLayer({id:'netto',type:'raster',source:'netto',paint:{'raster-opacity':.78,'raster-fade-duration':0,'raster-resampling':'linear'}},below(WXO))}}
 
 // ---------- traffic list: what is in view, flying / on the ground / lost signal ----------
-let TLS=st('tls','near'),TLF=st('tlf','all'),TLHL=st('tlhl',false),TLQ='',TLSQ=false;const FLOWN={},FLOWND={};let FLOWNT=0;
+let TLS=st('tls','near'),TLF=st('tlf','all'),TLHL=false,TLQ='',TLSQ=false;const FLOWN={},FLOWND={};let FLOWNT=0;
 // km per glider today from the Glidar server (the same free distance as on the card), every 2 minutes
 const FLOWNN={};function flownLoad(){if(SIM.on||Date.now()-FLOWNT<110e3)return;FLOWNT=Date.now();fetch(`${SRV}/api/flown?since=${siteMid()}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{for(const [k,v] of Object.entries(j.km||j.f||{}))FLOWN[k]=v;for(const [k,v] of Object.entries(j.dur||j.d||{}))FLOWND[k]=v;Object.assign(FLOWNN,j.n||{});tlRender()}).catch(()=>{})}
 const onGround=o=>o.sp<35&&Math.abs(o.vz)<.6;
@@ -1247,22 +1252,22 @@ function rpFree(id){const g=SIM.by&&SIM.by[id];if(!g)return null;const k=SIM.mid
 function tlRender(){const b=$('tlp');if(b.hidden)return;flownLoad();origin();const {now,list}=cur(),bb=map.getBounds(),c=map.getCenter(),day=SIM.on?SIM.mid:siteMid(),q=TLQ.trim().toLowerCase(),fld=/^f\d+$/.test(TLF);
  const gone=o=>now-o.t>120e3,inV=o=>bb.contains([o.lo,o.la]),mdl=o=>o.m||(o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
  TLB=4;let L=list.filter(o=>fld||(PONLY&&PICK.size)?true:inV(o)).map(o=>{const r={o,d:hv([0,c.lat,c.lng],[0,o.la,o.lo]),f:FAV.has(o.id),km:FLOWN[o.dev||o.id]||null,du:FLOWND[o.dev||o.id]||0};if(SIM.on){const v=rpFree(o.id);r.km=v?v.km:null;r.sa=v?v.av:null}return r});
- if(TLF==='fav')L=L.filter(r=>r.f);if(fld){const f=C.fields[+TLF.slice(1)];L=L.filter(r=>ORIG[(r.o.dev||r.o.id)+day]===f)}
+ if(TLF==='fav')L=L.filter(r=>r.f);if(fld){const f=C.fields[+TLF.slice(1)];L=L.filter(r=>ogF(r.o,day)===f)}
  if(PONLY&&PICK.size)L=L.filter(r=>PICK.has(r.o.id));
  if(TLHL)L=L.filter(r=>!gone(r.o)||PICK.has(r.o.id));if(q)L=L.filter(r=>(nm(r.o)+' '+(r.o.reg||'')+' '+mdl(r.o)).toLowerCase().includes(q));
  const av=r=>SIM.on?r.sa:r.km>=5&&r.du>=900?Math.round(r.km/(r.du/3600)):null,key=r=>TLS==='km'?(r.km||0):TLS==='spd'?(av(r)||0):0;
  L.sort((a,b)=>TLS==='near'?(b.f-a.f)||a.d-b.d:(key(b)-key(a))||a.d-b.d);
  const fly=L.filter(r=>!gone(r.o)&&!onGround(r.o)),gnd=L.filter(r=>!gone(r.o)&&onGround(r.o)),lost=L.filter(r=>gone(r.o));
  const ic=o=>`<svg viewBox="-14 -14 28 28" aria-hidden="true"><g transform="rotate(${Math.round(o.trk||0)})"><path d="${GLD_}" fill="${o.id===SEL?'#d6127e':isGl(o)?'#1d3fa6':'#2f3b45'}" stroke="#16191d" stroke-width=".9" stroke-linejoin="round"/></g></svg>`;
- const row=r=>{const o=r.o,og=ORIG[(o.dev||o.id)+day],ty=mdl(o),a=av(r),ag=Math.round((now-o.t)/60e3),pk=PICK.has(o.id);
+ const row=r=>{const o=r.o,og=ogF(o,day),ty=mdl(o),a=av(r),ag=Math.round((now-o.t)/60e3),pk=PICK.has(o.id);
   const l2=gone(o)?`<span class="tlost">lost ${ag<60?ag+' min':Math.floor(ag/60)+' h'} ago</span> · last ${Math.round(o.alt).toLocaleString()} m`:onGround(o)?'On the ground'+(og?' · '+esc(og.n):''):`${Math.round(o.alt).toLocaleString()} m · <span class="${o.vz>=.5?'tup':o.vz<=-.5?'tdn':''}">${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</span>`;
   return `<li class="${o.id===SEL?'sel':''}${gone(o)?' gone':''}${pk?' pk':''}" data-id="${esc(o.id)}"><button class="tcb" aria-pressed="${pk}" aria-label="${pk?'Unselect':'Select'} ${esc(nm(o))}">${pk?'✓':''}</button><span class="tic">${ic(o)}</span><span class="tnm"><span class="t1"><b>${esc(nm(o))}</b><small>${esc([o.reg&&o.reg!==o.cn?o.reg:'',ty].filter(Boolean).join(' · '))}</small><button class="tst" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button></span><span class="t2">${og&&!onGround(o)?`<i class="ogd" style="background:${og.c}"></i>`:''}${l2}</span></span><span class="tk">${r.km>=1?`<b>${Math.round(r.km)}</b><small>km</small>`:''}</span><span class="tk tv">${a?`<b>${a}</b><small>km/h</small>`:''}</span></li>`};
  const sec=(t,a,x)=>a.length?`<div class="tsec"><span>${t} · ${a.length}</span>${x||''}</div><ul>${a.map(row).join('')}</ul>`:'';
  const fl=fld?C.fields[+TLF.slice(1)]:null,nf=list.filter(o=>inV(o)&&!gone(o)&&!onGround(o)).length,ng=list.filter(o=>inV(o)&&!gone(o)&&onGround(o)).length;
  $('tln').textContent=nf||'';
  const body=L.length?sec('Flying',fly,'<span class="tcols"><i title="Free distance today">Free</i><i title="Average cross-country speed">Avg</i></span>')+sec('On the ground',gnd)+sec('Lost signal',lost):`<div class="empty">${TLF==='fav'?'None of your favourites are in view. Tap ☆ next to a name to add it.':fld?'No gliders from this field today.':q?'No match.':PONLY&&PICK.size?'None of the selected gliders.':'No traffic in view.'}</div>`;
- if(!b.querySelector('.tll')){b.innerHTML=`<div class="hd"><b>Traffic</b><button id="tlx" aria-label="Close">×</button></div><div class="tday"></div><div class="tsub"></div>
-  <div class="tbar"><button class="tch" data-k="sort"></button>${C.fields?`<select class="tsel" aria-label="Take-off field"><option value="all">All fields</option>${C.fields.map((f,i)=>`<option value="f${i}">${esc(f.n)}</option>`).join('')}</select>`:''}<button class="tch" data-k="fav">★ Favourites</button><button class="tch" data-k="hl">Hide lost</button></div>
+ if(!b.querySelector('.tll')){b.innerHTML=`<div class="hd"><b>Traffic</b><span class="tcnt"></span><button id="tlx" aria-label="Close">×</button></div>
+  <div class="tbar"><button class="tch" data-k="sort"></button>${C.fields?`<span class="tfw"><button class="tch tfb_" aria-haspopup="true" aria-label="Take-off field"></button><span class="tfm" hidden>${[['all','All fields',''],...C.fields.map((f,i)=>['f'+i,f.n,f.c])].map(([v,n,c])=>`<button data-f="${v}"><i style="background:${c||'transparent'};${c?'':'border:1.5px solid var(--mute)'}"></i>${esc(n)}</button>`).join('')}</span></span>`:''}<button class="tch" data-k="fav">★ Favourites</button></div>
   <div class="tq"><input type="search" placeholder="Search name, reg, type" aria-label="Search traffic"></div><div class="tll"></div>
   <div class="tfoot"><button class="tfb" data-k="only"></button><button class="tfb tfb2" data-k="clr">Clear</button></div>`;
   $('tlx').onclick=()=>tlOpen(false);
@@ -1270,22 +1275,17 @@ function tlRender(){const b=$('tlp');if(b.hidden)return;flownLoad();origin();con
    if(k==='sort'){TLS={near:'km',km:'spd',spd:'near'}[TLS];sv('tls',TLS)}
    else if(k==='fav'){TLF=TLF==='fav'?'all':'fav';sv('tlf',TLF)}else if(k==='hl'){TLHL=!TLHL;sv('tlhl',TLHL)}
    else if(k==='only'){if(!PICK.size)return;PONLY=!PONLY;glDraw()}else if(k==='clr'){PICK.clear();PONLY=false;glDraw()}tlRender()};
-  const sel=b.querySelector('.tsel');if(sel)sel.onchange=()=>{TLF=sel.value;sv('tlf',TLF);tlRender()};
+  const fb=b.querySelector('.tfb_');if(fb){const fm=b.querySelector('.tfm');fb.onclick=e=>{e.stopPropagation();fm.hidden=!fm.hidden};for(const x of fm.querySelectorAll('[data-f]'))x.onclick=()=>{TLF=x.dataset.f;sv('tlf',TLF);fm.hidden=true;tlRender()};document.addEventListener('pointerdown',e=>{if(!fm.hidden&&!e.target.closest('.tfw'))fm.hidden=true})}
   b.querySelector('.tq input').oninput=e=>{TLQ=e.target.value;tlRender()};
   b.querySelector('.tll').onclick=e=>{const li=e.target.closest('li');if(!li)return;const id=li.dataset.id;
    if(e.target.closest('.tst')){e.stopPropagation();FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);tlRender();if(SEL===id)card(id,1);return}
    if(e.target.closest('.tcb')){PICK.has(id)?PICK.delete(id):(PICK.add(id),pickTrack(id));if(!PICK.size)PONLY=false;glDraw();tlRender();return}
    const o=cur().list.find(x=>x.id===id);if(o&&!map.getBounds().contains([o.lo,o.la]))map.easeTo({center:[o.lo,o.la],duration:600});card(id)}}
- {const D=[];if(SIM.on){for(const g of SIM.list){if(g.ty!==1)continue;const v=TLFC[g.id];D.push({k:g.id,o:g,km:v&&v.k?v.km:0,av:v&&v.k?v.av:null})}}
-  else for(const k in FLOWN){const km=FLOWN[k]||0,du=FLOWND[k]||0;D.push({k,o:list.find(x=>(x.dev||x.id)===k),km,av:km>=50&&du>=3600?Math.round(km/(du/3600)):null})}
-  const fl_=D.filter(r=>r.km>=5),lg=fl_.slice().sort((a,b)=>b.km-a.km)[0],fs=fl_.filter(r=>r.av).sort((a,b)=>b.av-a.av)[0],nmk=r=>r.o?nm(r.o):FLOWNN[r.k]||'';
-  const lk=r=>r.o?` · <button class="tdg" data-id="${esc(r.o.id)}">${esc(nmk(r))}</button>`:nmk(r)?' · '+esc(nmk(r)):'';
-  const td=b.querySelector('.tday');td.innerHTML=fl_.length?`<span><b>${fl_.length}</b> ${fl_.length===1?'glider':'gliders'} flew ${SIM.on?'that day':'today'}</span>${lg?`<span>Longest <b>${Math.round(lg.km)} km</b>${lk(lg)}</span>`:''}${fs?`<span>Fastest <b>${fs.av} km/h</b>${lk(fs)}</span>`:''}`:'';
-  for(const x of td.querySelectorAll('.tdg'))x.onclick=()=>{const o=cur().list.find(y=>y.id===x.dataset.id);if(o){map.easeTo({center:[o.lo,o.la]});card(o.id)}}}
- b.querySelector('.tsub').textContent=PONLY&&PICK.size?`Only the ${PICK.size} selected`:`${fld?'All gliders from '+fl.n:'In view'}: ${nf} flying${ng?' · '+ng+' on the ground':''}`;
+ {let n=0;if(SIM.on){for(const g of SIM.list)if(g.ty===1&&(TLFC[g.id]&&TLFC[g.id].km>=5))n++}else for(const k_ in FLOWN)if((FLOWN[k_]||0)>=5)n++;
+  b.querySelector('.tcnt').innerHTML=PONLY&&PICK.size?`<span>${PICK.size} selected</span>`:[`${nf} flying`,`${nf+ng} in view`,fld?'from '+esc(fl.n):'',n?`${n} ${SIM.on?'that day':'today'}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ')}
  const ch=k=>b.querySelector(`[data-k="${k}"]`);ch('sort').textContent='Sort: '+{near:'Nearest',km:'Distance',spd:'Speed'}[TLS];
- const sl=b.querySelector('.tsel');if(sl&&sl.value!==(fld?TLF:'all'))sl.value=fld?TLF:'all';
- ch('fav').setAttribute('aria-pressed',TLF==='fav');ch('hl').setAttribute('aria-pressed',TLHL);
+ const fb2=b.querySelector('.tfb_');if(fb2){const f=fld?C.fields[+TLF.slice(1)]:null;fb2.innerHTML=f?`<i class="tfd" style="background:${f.c}"></i>${esc(f.n)} ▾`:'All fields ▾';fb2.setAttribute('aria-pressed',!!f)}
+ ch('fav').setAttribute('aria-pressed',TLF==='fav');
  const on=ch('only');on.textContent=PONLY&&PICK.size?`Show all gliders`:`Show only selected${PICK.size?' · '+PICK.size:''}`;on.disabled=!PICK.size;on.setAttribute('aria-pressed',PONLY&&PICK.size>0);ch('clr').disabled=!PICK.size;
  const ll=b.querySelector('.tll'),sc=ll.scrollTop;ll.innerHTML=body;ll.scrollTop=sc}
 function tlOpen(v){$('tlp').hidden=!v;$('btl').setAttribute('aria-expanded',v);if(v)tlRender()}
@@ -1447,7 +1447,7 @@ function floaty(el,handle,key){const put=()=>{const v=st('fp_'+key,null);if(!BIG
  // resizing from the corner (CSS): remember it, and redraw what depends on the width
  let rt=0,w0=0;new ResizeObserver(()=>{if(!BIG()||el.hidden)return;const w=el.offsetWidth;if(Math.abs(w-w0)<2)return;w0=w;clearTimeout(rt);rt=setTimeout(()=>{if(el.matches(':active')||el.style.height||el.style.width)save();},150)}).observe(el);
  el.addEventListener('pointerup',()=>{if(BIG()&&el.style.height!==''){save()}})}
-new ResizeObserver(()=>{const t=$('tlp');if(t.hidden)return;t.classList.toggle('short',t.clientHeight<340);t.classList.toggle('tiny',t.clientHeight<250)}).observe($('tlp'));
+new ResizeObserver(()=>{const t=$('tlp');if(t.hidden)return;const u=!!t.style.height;t.classList.toggle('short',u&&t.clientHeight<340);t.classList.toggle('tiny',u&&t.clientHeight<250)}).observe($('tlp'));
 floaty($('card'),'.hd','card');floaty($('tlp'),'.hd','tl');sheetDrag($('card'),'card');sheetDrag($('tlp'),'tl');
 // the replay bar sits at the top: what else lives up there moves down by however much taller than the top row it is
 new ResizeObserver(()=>document.body.style.setProperty('--rpx',($('rp').hidden?0:Math.max(0,$('rp').offsetHeight-46))+'px')).observe($('rp'));
@@ -1561,7 +1561,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213104259';let TERR=0,LIVET=0;
+const BUILD='20261213105031';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
