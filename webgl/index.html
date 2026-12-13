@@ -5,12 +5,14 @@
 <meta name="theme-color" content="#13242e">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glidar">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="i18n-x.js"></script><script src="i18n.js"></script>
 <link rel="stylesheet" href="lib/maplibre-gl.css">
 <script src="lib/maplibre-gl.js"></script>
 <style>
 /* Glidar on a WebGL map engine (MapLibre): a test of smooth zooming. Milestone 1: map views, live gliders, clouds, rain, thunderstorms. */
 :root{--land:#fbfbf2;--ink:#13242e;--mute:#5d6d74;--line:#d9dccb;--acc:#0b7285}
 *{box-sizing:border-box}
+#langdlg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:grid;place-items:center}#langdlg .lgbox{background:var(--land);color:var(--ink);border-radius:16px;padding:18px;width:min(320px,90vw);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px rgba(0,0,0,.35)}#langdlg b{font:800 20px Overpass,sans-serif}#langdlg p{margin:0 0 4px;font-size:13px;color:var(--mute)}#langdlg button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:700 16px Overpass,sans-serif;cursor:pointer}#langdlg button.pre{background:var(--ink);color:var(--land)}#langdlg .lgrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}#langdlg .lggo{background:#0b6f80;color:#fff;border:0;margin-top:4px}
 html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--ink);font:15px/1.45 Overpass,system-ui,sans-serif}
 #map{position:fixed;inset:0 0 calc(30px + env(safe-area-inset-bottom)) 0}
 .btn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--land);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;padding:0}
@@ -193,12 +195,12 @@ let SRVB=(()=>{try{return localStorage.getItem('trkbak:'+SRV)||''}catch(e){retur
   if(alt&&n<SRVDN)return toBk();const fail=()=>{const t=Date.now();if(t-SRVF1<60e3)SRVDN=t+120e3;SRVF1=t};
   return f0(u,o).then(r=>{if(alt&&[502,503,504,520,521,522,523,524,530].includes(r.status)){if(r.status!==503)fail();return toBk()}return ok(r,false)},e=>{if(alt&&!(o&&o.signal&&o.signal.aborted)){fail();return toBk()}throw e})}}
 
-const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,rings:true,cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'North-east',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Webcam 1',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'Webcam 2',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'}]},{f:'Bitterwasser',la:-23.8647,lo:17.9967,src:'bitterwasser.com',url:'https://webcam.bitterwasser.com/',c:[{n:'Hangar, looking north',i:'https://webcam.bitterwasser.com/snapshot/Hangar_North.jpeg'},{n:'Hangar, looking west',i:'https://webcam.bitterwasser.com/snapshot/Hangar_West.jpeg'},{n:'Hangar, looking east',i:'https://webcam.bitterwasser.com/snapshot/Hangar_East.jpeg'},{n:'Palm Alley',i:'https://webcam.bitterwasser.com/snapshot/Palmalley.jpeg'}]},{f:'Kiripotib',la:-23.3284,lo:17.9464,src:'kiripotib-soaring.com',url:'https://kiripotib-soaring.com/service/webcams/',c:[{n:'Airfield, looking east',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera1.jpg'},{n:'Airfield, looking west',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera2.jpg'}]}],bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek',fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#2f9e44'},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#a78bfa'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2b3fbf'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#e8590c'}]},
+const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,rings:true,cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'North-east',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Webcam 1',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'Webcam 2',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'}]},{f:'Bitterwasser',la:-23.8647,lo:17.9967,src:'bitterwasser.com',url:'https://webcam.bitterwasser.com/',c:[{n:'Hangar, looking north',i:'https://webcam.bitterwasser.com/snapshot/Hangar_North.jpeg'},{n:'Hangar, looking west',i:'https://webcam.bitterwasser.com/snapshot/Hangar_West.jpeg'},{n:'Hangar, looking east',i:'https://webcam.bitterwasser.com/snapshot/Hangar_East.jpeg'},{n:'Palm Alley',i:'https://webcam.bitterwasser.com/snapshot/Palmalley.jpeg'}]},{f:'Kiripotib',la:-23.3284,lo:17.9464,src:'kiripotib-soaring.com',url:'https://kiripotib-soaring.com/service/webcams/',c:[{n:'Airfield, looking east',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera1.jpg'},{n:'Airfield, looking west',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera2.jpg'}]}],bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek',fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#2f9e44',el:1345},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#a78bfa'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2b3fbf'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#e8590c'}]},
  benelux:{name:'Benelux',home:[51.4,4.9],convek:true,z:7.4,bg:'#dfe6cf',rain:'radar',tz:'Europe/Brussels'},
  // clouds from Himawari-9 (via the Glidar server and NASA GIBS); Meteosat's lightning does not reach this far
  nz:{name:'New Zealand',home:[-44.4867,169.97],rings:true,z:7.6,bg:'#dde5cf',rain:'radar',tz:'Pacific/Auckland',noLtng:true,fields:[{n:'Omarama',la:-44.4867,lo:169.9717,c:'#2f9e44'}]}};
 const Q=new URLSearchParams(location.search);
-let SITE=Q.get('site')||(()=>{try{return localStorage.getItem('gl_site')||localStorage.getItem('site')}catch(e){return null}})()||'veronica';if(!SITES[SITE])SITE='veronica';
+let SITE=Q.get('site')||(()=>{try{return localStorage.getItem('gl_site')||localStorage.getItem('site')}catch(e){return null}})()||'veronica';if(!SITES[SITE])SITE='veronica';window.GL_SITES=SITES;window.GL_SITE=SITE;
 const C=SITES[SITE];document.getElementById('site').textContent=C.name;
 const $=id=>document.getElementById(id);
 const st=(k,d)=>{try{const v=localStorage.getItem('gl_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('gl_'+k,JSON.stringify(v))}catch(e){}};
@@ -557,7 +559,9 @@ function asDraw(){const s_=map.getSource('as');if(!s_)return;const A=(SD&&SD.ref
 function wpData(){const R=(SD&&SD.ref)||{},F=[],W=[];WPL.length=0;
  const add=(o,kind,col)=>{const i=WPL.push({o,kind})-1;F.push({type:'Feature',geometry:{type:'Point',coordinates:LL(o.x,o.y)},properties:{i,kind,c:col,n:o.n,r:''}});
   if(o.rd!=null&&o.rl){const a=o.rd*Math.PI/180,h=o.rl/2000,dx=Math.sin(a)*h,dy=-Math.cos(a)*h;W.push({type:'Feature',geometry:{type:'LineString',coordinates:[LL(o.x-dx,o.y-dy),LL(o.x+dx,o.y+dy)]},properties:{c:col,kind}})}};
- if(MAPL.af){if(R.afi)for(const a of R.afi)add(a,'af','#0b57d0');else for(const f of R.af||[])add({n:f[0]+(f[4]?' '+f[4]:''),x:f[1],y:f[2],fq:f[4]},'af','#0b57d0')}
+ if(MAPL.af){if(R.afi)for(const a of R.afi)add(a,'af','#0b57d0');else for(const f of R.af||[])add({n:f[0]+(f[4]?' '+f[4]:''),x:f[1],y:f[2],fq:f[4]},'af','#0b57d0');
+  // the site's own fields (Veronica is a private strip, not in the airfield list) unless the list already has them
+  for(const f of C.fields||[]){const q=sP(f.la,f.lo);if(!WPL.some(w=>w.kind==='af'&&Math.hypot(w.o.x-q[0],w.o.y-q[1])<1.5))add({n:f.n,x:q[0],y:q[1],el:f.el},'af','#0b57d0')}}
  if(MAPL.ol){for(const o of R.ol||[])add(o,'ol',o.k==='road'?'#9a6b2f':o.k==='pan'?'#7d8fa3':o.c==='A'?'#1e7b34':o.c==='B'?'#5aa043':'#8a9a5b');for(const o of R.pan||[])add(o,'pan','#7a4fc4')}
  map.getSource('wp').setData(fc(F));map.getSource('wpr').setData(fc(W));RCH=0;if(ME)reachUpd()}
 const WPL=[];
@@ -1320,10 +1324,11 @@ function mmRender(){const sec=t=>`<div class="sec">${t}</div>`,row=(a,b,id)=>`<d
   sec('Map')+lnk('mmhome',`Zoom to ${esc(homeF().n)}`,HOMEF?'Your home field · change it on any airfield card':'')+lnk('mmall','Zoom to all gliders','Everything live from OGN in the area')+
   (COARSE?row('Move map with',`<div class="seg sub">${[['0','1 finger'],['1','2 fingers']].map(([k,t])=>`<button data-twof="${k}" aria-pressed="${TWOF===(k==='1')}">${t}</button>`).join('')}</div>`):'')+
   (FSOK?lnk('mmfs',(document.fullscreenElement||document.webkitFullscreenElement)?'Leave full screen':'Full screen',''):'')+
+  (window.I18OFF?'':row('Language',`<div class="seg sub" data-notr>${Object.entries(LANGS).map(([k,t])=>`<button data-lng="${k}" aria-pressed="${LANG===k}">${k.toUpperCase()}</button>`).join('')}</div>`))+
   row('Theme',`<div class="seg sub">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${THEME===k}">${t}</button>`).join('')}</div>`)+
   `<div class="mver"><a href="mailto:info@glidar.org">info@glidar.org</a> · version ${ver}</div>`;
  const m=$('mm');$('mmx').onclick=()=>menu('mm',false);for(const x of m.querySelectorAll('[data-s]'))x.onclick=()=>siteGo(x.dataset.s);
- if($('mmcam'))$('mmcam').onclick=()=>{menu('mm',false);camOpen(0)};$('mmrp').onclick=()=>{menu('mm',false);simOn(!SIM.on)};$('mmigc').onclick=igcLoad;if($('mmfs'))$('mmfs').onclick=()=>{menu('mm',false);fsToggle()};
+ if($('mmcam'))$('mmcam').onclick=()=>{menu('mm',false);camOpen(0)};$('mmrp').onclick=()=>{menu('mm',false);simOn(!SIM.on)};$('mmigc').onclick=igcLoad;for(const x of m.querySelectorAll('[data-lng]'))x.onclick=()=>I18.set(x.dataset.lng);if($('mmfs'))$('mmfs').onclick=()=>{menu('mm',false);fsToggle()};
  $('mmrgl').onchange=e=>{RGL=e.target.value;try{localStorage.setItem('rglider',RGL)}catch(_){}RCH=0;reachUpd();ringsDraw(true)};if($('mmown'))$('mmown').onclick=()=>{ownSet(null);mmRender()};$('mmms').onclick=msToggle;
  for(const x of m.querySelectorAll('[data-sg]'))x.onclick=()=>{sgSet(x.dataset.sg);mmRender()};
  $('mmhome').onclick=()=>{menu('mm',false);const h=homeF();map.flyTo({center:[h.lo,h.la],zoom:Math.max(C.z,10),bearing:0})};
@@ -1448,7 +1453,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213094203';let TERR=0,LIVET=0;
+const BUILD='20261213094559';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
