@@ -1309,8 +1309,9 @@ function tlRender(){const b=$('tlp');if(b.hidden)return;flownLoad();origin();con
   const l2=gone(o)?`<span class="tlost">lost ${ag<60?ag+' min':Math.floor(ag/60)+' h'} ago</span> · last ${Math.round(o.alt).toLocaleString()} m`:onGround(o)?'On the ground'+(og?' · '+esc(og.n):''):`${Math.round(o.alt).toLocaleString()} m · <span class="${o.vz>=.5?'tup':o.vz<=-.5?'tdn':''}">${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</span>`;
   return `<li class="${o.id===SEL?'sel':''}${gone(o)?' gone':''}${pk?' pk':''}" data-id="${esc(o.id)}"><button class="tcb" aria-pressed="${pk}" aria-label="${pk?'Unselect':'Select'} ${esc(nm(o))}">${pk?'✓':''}</button><span class="tic">${ic(o)}</span><span class="tnm"><span class="t1"><b>${esc(nm(o))}</b><small>${esc([o.reg&&o.reg!==o.cn?o.reg:'',ty].filter(Boolean).join(' · '))}</small><button class="tst" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'★':'☆'}</button></span><span class="t2">${og&&og.c?`<i class="ogd" style="background:${og.c}"></i>`:''}${l2}</span></span><span class="tk">${r.km>=1?`<b>${Math.round(r.km)}</b><small>km</small>`:''}</span><span class="tk tv">${a?`<b>${a}</b><small>km/h</small>`:''}</span></li>`};
  const sec=(t,a,x)=>a.length?`<div class="tsec"><span>${t} · ${a.length}</span>${x||''}</div><ul>${a.map(row).join('')}</ul>`:'';
- const fl=fld?C.fields[+TLF.slice(1)]:null,nf=list.filter(o=>inV(o)&&!gone(o)&&!onGround(o)).length,ng=list.filter(o=>inV(o)&&!gone(o)&&onGround(o)).length;
- $('tln').textContent=nf||'';
+ // with a field, favourites or a search chosen, the counts are of what the list shows
+ const fl=fld?C.fields[+TLF.slice(1)]:null,filt=!!(fld||TLF==='fav'||q),LO=filt?L.map(r=>r.o):list.filter(inV),nf=LO.filter(o=>!gone(o)&&!onGround(o)).length,ng=LO.filter(o=>!gone(o)&&onGround(o)).length,nl=filt?LO.filter(gone).length:0;
+ $('tln').textContent=list.filter(o=>inV(o)&&!gone(o)&&!onGround(o)).length||'';
  const body=L.length?sec('Flying',fly,'<span class="tcols"><i title="Free distance today">Free</i><i title="Average cross-country speed">Avg</i></span>')+sec('On the ground',gnd)+sec('Lost signal',lost):`<div class="empty">${TLF==='fav'?'None of your favourites are in view. Tap ☆ next to a name to add it.':fld?'No gliders from this field today.':q?'No match.':PONLY&&PICK.size?'None of the selected gliders.':'No traffic in view.'}</div>`;
  if(!b.querySelector('.tll')){b.innerHTML=`<div class="hd"><b>Traffic</b><span class="tcnt"></span><button id="tlx" aria-label="Close">×</button></div>
   <div class="tbar"><button class="tch" data-k="sort"></button>${C.fields?`<span class="tfw"><button class="tch tfb_" aria-haspopup="true" aria-label="Take-off field"></button><span class="tfm" hidden>${[['all','All fields',''],...C.fields.map((f,i)=>['f'+i,f.n,f.c])].map(([v,n,c])=>`<button data-f="${v}"><i style="background:${c||'transparent'};${c?'':'border:1.5px solid var(--mute)'}"></i>${esc(n)}</button>`).join('')}</span></span>`:''}<button class="tch" data-k="fav">★ Favourites</button></div>
@@ -1328,7 +1329,7 @@ function tlRender(){const b=$('tlp');if(b.hidden)return;flownLoad();origin();con
    if(e.target.closest('.tcb')){PICK.has(id)?PICK.delete(id):(PICK.add(id),pickTrack(id));if(!PICK.size)PONLY=false;glDraw();tlRender();return}
    const o=cur().list.find(x=>x.id===id);if(o&&!map.getBounds().contains([o.lo,o.la]))map.easeTo({center:[o.lo,o.la],duration:600});card(id)}}
  {let n=0;if(SIM.on){for(const g of SIM.list)if(g.ty===1&&(TLFC[g.id]&&TLFC[g.id].km>=5))n++}else for(const k_ in FLOWN)if((FLOWN[k_]||0)>=5)n++;
-  b.querySelector('.tcnt').innerHTML=PONLY&&PICK.size?`<span>${PICK.size} selected</span>`:[`${nf} flying`,`${nf+ng} in view`,fld?'from '+esc(fl.n):'',n?`${n} ${SIM.on?'that day':'today'}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ')}
+  b.querySelector('.tcnt').innerHTML=PONLY&&PICK.size?`<span>${PICK.size} selected</span>`:[`${nf} flying`,filt?(ng?`${ng} on the ground`:''):`${nf+ng} in view`,nl?`${nl} lost`:'',fld?'from '+esc(fl.n):'',n?`${n} ${SIM.on?'that day':'today'}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ')}
  const ch=k=>b.querySelector(`[data-k="${k}"]`);ch('sort').textContent='Sort: '+{near:'Nearest',km:'Distance',spd:'Speed'}[TLS];
  const fb2=b.querySelector('.tfb_');if(fb2){const f=fld?C.fields[+TLF.slice(1)]:null;fb2.innerHTML=f?`<i class="tfd" style="background:${f.c}"></i>${esc(f.n)} ▾`:'All fields ▾';fb2.setAttribute('aria-pressed',!!f)}
  ch('fav').setAttribute('aria-pressed',TLF==='fav');
@@ -1610,7 +1611,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213155709';let TERR=0,LIVET=0;
+const BUILD='20261213155948';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});

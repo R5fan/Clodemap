@@ -316,6 +316,8 @@ var I18X=[
 ['with the forecast wind','met de voorspelde wind','mit dem vorhergesagten Wind','avec le vent prévu'],
 ];
 var I18P=[
+[/^(\d+) on the ground$/,'$1 op de grond','$1 am Boden','$1 au sol'],
+[/^(\d+) lost$/,'$1 verloren','$1 verloren','$1 perdus'],
 [/^Netto, measured: each hexagon is about 3 km of air the gliders flew through in the last hour, coloured by how much it went up after their own sink is taken out\. Paler means fewer gliders measured it; grey hatching is sinking air\. Empty where nobody flew\.(?: \d+ gliders)?$/,'Netto, gemeten: elke zeshoek is ongeveer 3 km lucht waar de toestellen het laatste uur door vlogen, gekleurd naar hoeveel ze steeg zonder hun eigen dalen. Bleker betekent dat minder toestellen het maten; grijze arcering is dalende lucht. Leeg waar niemand vloog.','Netto, gemessen: Jedes Sechseck ist etwa 3 km Luft, durch die die Flugzeuge in der letzten Stunde flogen, gefärbt danach, wie stark sie ohne ihr Eigensinken stieg. Blasser heißt, weniger Flugzeuge haben gemessen; graue Schraffur ist sinkende Luft. Leer, wo niemand flog.','Netto, mesuré : chaque hexagone représente environ 3 km d’air traversé par les planeurs dans la dernière heure, coloré selon sa montée une fois leur propre chute retirée. Plus pâle : moins de planeurs l’ont mesuré ; hachures grises : air descendant. Vide là où personne n’a volé.'],
 [/^(\d+) flying$/,'$1 in de lucht','$1 in der Luft','$1 en vol'],
 [/^(\d+) in view$/,'$1 in beeld','$1 im Bild','$1 visibles'],
