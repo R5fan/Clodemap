@@ -1562,8 +1562,11 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213111856';let TERR=0,LIVET=0;
-map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
+const BUILD='20261213114223';let TERR=0,LIVET=0;
+// map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
+const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
+ const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
+function srcStat(id){let a=0,ld=0;try{const sc=map.style.sourceCaches[id]||map.style.sourceCaches['other:'+id];if(sc)for(const k of sc.getIds()){a++;if(['loaded','reloading'].includes(sc.getTileByID(k).state))ld++}}catch(e){}const er=SERR[id];return `${ld}/${a} loaded${er?` · ${er.n} failed (${esc(er.m)})`:''}`}
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
 function msgOk(key){let ch=0;for(const l of LOG)if(l.k===key&&!l.ok){l.ok=1;ch=1}if(ch)sbRender()}
@@ -1600,7 +1603,7 @@ function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.fin
  p_.innerHTML=`<div><h3>Connections</h3>${row('OGN live',SIM.on?'paused (replay)':LIVET?`${ageTxt(Date.now()-LIVET)} ago · ${LD.size} aircraft`:'…')}${row('Glidar server',SRVST.ok===false?'not answering':`${SRVST.ver||'…'} ${SRVST.role||''}${SRVST.ms!=null?' · '+SRVST.ms+' ms':''}`,SRVST.ok===false?'e':'')}${SRVST.bk?row('Backup server',SRVST.bkok===false?'not answering':`${SRVST.bkver||'…'} · standing by`,SRVST.bkok===false?'w':''):''}
   <h3>Data</h3>${it.filter(x=>!['OGN','Glidar'].includes(x[0])).map(x=>row(x[0],esc(x[3]),x[1]==='r'?'e':x[1]==='a'?'w':'')).join('')||row('Nothing switched on','')}</div>
   <div><h3>Messages</h3><div class="sblog">${LOG.length?LOG.map(l=>`<div class="${l.lv}"><span>${new Date(l.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})}</span>${esc(l.x)}${l.n>1?' ×'+l.n:''}${l.ok?' <i>· resolved</i>':''}</div>`).join(''):'<div class="n">No messages</div>'}</div>
-  <h3>This device</h3>${row('Frame rate',FPS+' fps')}${row('Map','zoom '+map.getZoom().toFixed(1)+' · '+VIEW)}${row('Cloud tiles',tiles)}${row('Version','WebGL '+BUILD)}
+  <h3>This device</h3>${row('Frame rate',FPS+' fps')}${row('Map','zoom '+map.getZoom().toFixed(1)+' · '+VIEW)}${row('Cloud tiles',tiles)}${row('Base map tiles',srcStat('omt'))}${row('Terrain tiles',srcStat('dem'))}${VIEW==='photo'?row('Photo tiles',srcStat('photo')):''}${row('Version','WebGL '+BUILD)}
   <button class="sbc">Copy details</button></div>`;
  p_.querySelector('.sbc').onclick=()=>{const t=[...p_.querySelectorAll('h3,.sbr,.sblog>div')].map(e=>e.tagName==='H3'?'\n'+e.textContent:e.textContent.replace(/\s+/g,' ').trim()).join('\n');try{navigator.clipboard.writeText(`Glidar WebGL ${BUILD} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${SITE}\n`+t);msg('i','Details copied')}catch(e){}}}
 {const b=document.createElement('div');b.id='sb';b.innerHTML='<div class="sbl"></div><button class="sbt" aria-label="Status details" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>';document.body.appendChild(b);
