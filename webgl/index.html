@@ -92,7 +92,9 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 #card .hd{display:flex;align-items:center;gap:8px}#card .hd b{font:800 18px Overpass,sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
 #card .hd .hic{min-width:32px;padding:0;display:grid;place-items:center;color:var(--mute);border-radius:9px}#card .hd .hic[aria-pressed=true]{background:var(--acc);color:#fff}
-#card.short .tiles span,#card.short .chint,#card.tiny .mdl,#card.tiny .csub,#card.tiny .bax{display:none}#card.short .tiles div{padding:3px 7px}
+#card .cnm{cursor:pointer}#card .ccar{font-style:normal;font-size:13px;color:var(--mute);margin-left:5px}.hmini{display:none;font:700 13px Overpass,sans-serif;color:var(--mute);white-space:nowrap}
+#card.short .tiles,#card.short .sub,#card.short .brd,#card.short .bzc,#card.short #cshr,#card.short #cfav,#card.short .mdl,#card.short .cmore{display:none!important}#card.short .hmini{display:inline}#card.short.sized .bw{min-height:60px}
+#card.tiny .bax{display:none}#card.fold .bw,#card.fold .bax{display:none!important}#card.fold{overflow:hidden}
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tiles div{background:#eef2ec;border-radius:7px;padding:2px 7px 3px;min-width:0}
 .tiles b{display:block;font:800 15px/1.2 Overpass,sans-serif;white-space:nowrap}.tiles span{display:block;font-size:10.5px;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -885,7 +887,9 @@ map.on('dragstart',()=>{if(FOL){FOL=false;gpsUI()}});
   clearInterval(tm);if(SIM.on)return;map.jumpTo({center:[o.lo,o.la],zoom:Math.max(map.getZoom(),10)});card(o.id);if(Q.get('follow'))folSet(o.id)},500)})();
 function gLink(o,f){const k=o.cn&&!o.cn.startsWith('_')?o.cn:o.reg||o.dev||o.id,u=new URL(location.href);u.search='';u.searchParams.set('site',SITE);u.searchParams.set('g',k);if(f)u.searchParams.set('follow','1');return u.toString()}
 // follow a glider: the map keeps it in view; dragging the map stops it
-let GFOL=null,GFOLT=0;
+let GFOL=null,GFOLT=0,FOLC=false;
+// the glider card folded down to its name line: the map follows that glider (and stops again when the card is opened up)
+function cardFold(){const c=$('card');if(c.hidden||c.dataset.k||!SEL)return;const h=c.getBoundingClientRect().height;if(h<130){if(GFOL!==SEL){folSet(SEL);FOLC=true}}else if(FOLC){FOLC=false;folSet(null)}}
 // the middle of the map part the glider card leaves free (phone: above the sheet; wide screen: right of the card), as an offset from the map centre
 function cardOff(){const c=$('card');if(!c||c.hidden)return[0,0];const r=c.getBoundingClientRect(),m=map.getCanvas().getBoundingClientRect();
  if(PHONE()||r.width>m.width*.6)return[0,Math.min(0,(r.top-m.top)/2-m.height/2)];return r.left<m.width/2?[Math.max(0,(r.right-m.left)/2),0]:[0,0]}
@@ -1017,10 +1021,10 @@ async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card
  const sub=[og?`<i class="ogd" style="background:${og.c}"></i>${esc(og.n)}`:'',o&&!gone?Math.round(o.sp)+' km/h':'',o&&o.via?{ads:'via transponder',ph:"via pilot's phone",ir:'via '+esc(o.irm||'inReach')}[o.via]:'',o?(age<90?age+' s':Math.round(age/60)+' min')+' ago':''].filter(Boolean).join(' · ');
  const mins=H&&H.length>1?Math.round((H[H.length-1][0]-H[0][0])/60e3):0,dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  const srcs=new Set();for(const q of H||[])if(q[4]&&BSRC[q[4]])srcs.add(q[4]);
- patch(c,`<div class="hd"><b>${esc(o?(o.cn||o.reg||o.id):(g.cn||g.reg||id))}${mdl?` <small class="mdl">${esc(mdl)}</small>`:''}</b>${o?`<button id="cfol" class="hic" aria-pressed="${GFOL===o.id}" aria-label="${GFOL===o.id?'Stop following':'Follow this glider'}" title="${GFOL===o.id?'Stop following':'Follow: keep it in view'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>${SIM.on?'':`<button id="cshr" class="hic" aria-label="Share a follow link" title="Share a follow link"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>`}`:''}<button id="cfav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button id="cx" aria-label="Close">×</button></div>
+ patch(c,`<div class="hd"><b class="cnm" role="button" tabindex="0" aria-expanded="${CXP}" title="${CXP?'Hide details':'Show details'}">${esc(o?(o.cn||o.reg||o.id):(g.cn||g.reg||id))}${mdl?` <small class="mdl">${esc(mdl)}</small>`:''}<i class="ccar">${CXP?'▴':'▾'}</i></b>${o?`<span class="hmini">${Math.round(o.alt).toLocaleString()} m · ${o.vz>=0?'+':''}${(o.vz||0).toFixed(1)}</span>`:''}${o?`<button id="cfol" class="hic" aria-pressed="${GFOL===o.id}" aria-label="${GFOL===o.id?'Stop following':'Follow this glider'}" title="${GFOL===o.id?'Stop following':'Follow: keep it in view'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>${SIM.on?'':`<button id="cshr" class="hic" aria-label="Share a follow link" title="Share a follow link"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>`}`:''}<button id="cfav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'★':'☆'}</button><button id="cx" aria-label="Close">×</button></div>
   ${o&&o.reg&&o.reg!==o.cn?`<div class="sub csub">${esc(o.reg)}</div>`:''}<div class="tiles">${T.slice(0,4).join('')}</div>${sub?`<div class="sub">${sub}</div>`:''}
   <div class="brd" id="brd"></div><div class="bw"><i id="bcur" hidden></i><canvas id="baro"></canvas><div id="blab"></div></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div><div class="bzc" id="bzc"><button data-z="l" aria-label="Earlier">◀</button><button data-z="out" aria-label="Zoom out">−</button><span class="bzs"></span><button data-z="in" aria-label="Zoom in">+</button><button data-z="r" aria-label="Later">▶</button><button data-z="all" class="bza">Whole flight</button></div>
-  <button class="cdt" aria-expanded="${CXP}">${CXP?'Less ▴':'Details ▾'}</button><div class="cmore"${CXP?'':' hidden'}>
+  <div class="cmore"${CXP?'':' hidden'}>
   ${o&&o.via?`<p>${{ads:'Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.',ph:'Position from the pilot\'s phone (Traccar Client): OGN has nothing newer.',ir:`Position from ${esc(o.irm||'inReach')}, which sends about every 10 minutes.`}[o.via]}</p>`:''}
   ${o&&GRNG&&GRC.info&&GRC.who===nm(o)?`<p>Glide range: up to <b>${GRC.info.km} km</b> with ${esc(GRC.info.pl)}, MC ${RMC}, staying ${GRES} m above the terrain${GRC.info.W?', with the forecast wind':' (no wind: switch on the Wind layer to include it)'}. Teal outline on the map.</p>`:''}
   ${hasW?`<p>Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), turnpoints, finish (red). Based on today's track from your track server.</p>`:''}
@@ -1030,7 +1034,7 @@ async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card
  $('cx').onclick=()=>{SEL=null;c.hidden=true;dayDrop();fdShow(null);BHOV=null;bDot(null);glDraw()};
  if($('cfol'))$('cfol').onclick=()=>folSet(GFOL===o.id?null:o.id);if($('cshr'))$('cshr').onclick=()=>folShare(o);
  $('cfav').onclick=()=>{FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);card(id,1)};
- c.querySelector('.cdt').onclick=()=>{CXP=!CXP;sv('cxp',CXP);card(id,1)};
+ {const nb=c.querySelector('.cnm');nb.onclick=()=>{CXP=!CXP;sv('cxp',CXP);card(id,1)};nb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nb.click()}}}
  if(o&&o.dev)origin();
  baro(H,now,id)}
 // ---- free distance (WeGlide rules), as on the main site ----
@@ -1105,7 +1109,7 @@ function bWire(){const z=$('bzc');if(z&&!z.dataset.w){z.dataset.w=1;z.onclick=e=
  w.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')bWire.t=setTimeout(()=>{BHOV=null;bShow(null)},1500)});
  w.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){BHOV=null;bShow(null)}})}
 // a card resized on a big screen: the barogram takes the new width, and any extra height
-new ResizeObserver(()=>{const c=$('card');if(c.hidden)return;{const u=!!c.style.height;c.classList.toggle('short',u&&c.clientHeight<330);c.classList.toggle('tiny',u&&c.clientHeight<250)}if(!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);c.classList.toggle('big',c.clientWidth>=460&&c.clientHeight>=430);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
+new ResizeObserver(()=>{const c=$('card');if(c.hidden)return;{const u=!!c.style.height,h=c.clientHeight;c.classList.toggle('short',u&&h<380);c.classList.toggle('tiny',u&&h<230);c.classList.toggle('fold',u&&h<130)}if(!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);c.classList.toggle('big',c.clientWidth>=460&&c.clientHeight>=430);const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
 function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO&&BARO.k,p,id,t0:0,t1:1};bWire();const r=devicePixelRatio||1,W=cv.clientWidth,H=Math.max(120,cv.clientHeight||120);cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle=document.documentElement.dataset.theme==='dark'?'#1f2c33':'#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(I18.tr(p?'No track today':'Loading today’s track…'),8,20);return}
  const full=DAY||p;grdGet(id,full);const G=GRD[id]&&GRD[id].g;
@@ -1432,7 +1436,7 @@ const BIG=()=>matchMedia('(min-width:900px) and (pointer:fine)').matches;
 // phone-sized screen: the glider card and the traffic list are sheets across the bottom; drag the bar on top to set the height
 const PHONE=()=>matchMedia('(max-width:700px)').matches;
 function sheetDrag(el,key){let drag=false;el.addEventListener('touchstart',e=>{if(!PHONE())return;const r=el.getBoundingClientRect(),t=e.touches[0];if(t&&t.clientY-r.top<=28&&!e.target.closest('button,a,input,select')){drag=true;e.preventDefault()}},{passive:false});el.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});el.addEventListener('touchend',()=>{drag=false});
- el.addEventListener('pointerdown',e=>{if(!PHONE()||e.button>0)return;const r=el.getBoundingClientRect();if(e.clientY-r.top>28||e.target.closest('button,a,input,select'))return;e.preventDefault();el.setPointerCapture(e.pointerId); const y0=e.clientY,h0=r.height,mv=ev=>{el.style.height=Math.round(Math.max(150,Math.min(innerHeight-120,h0+(y0-ev.clientY))))+'px'},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);sv('sh_'+key,parseInt(el.style.height)||0)};
+ el.addEventListener('pointerdown',e=>{if(!PHONE()||e.button>0)return;const r=el.getBoundingClientRect();if(e.clientY-r.top>28||e.target.closest('button,a,input,select'))return;e.preventDefault();el.setPointerCapture(e.pointerId); const y0=e.clientY,h0=r.height,mv=ev=>{el.style.height=Math.round(Math.max(key==='card'?64:150,Math.min(innerHeight-120,h0+(y0-ev.clientY))))+'px'},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);sv('sh_'+key,parseInt(el.style.height)||0);if(key==='card')cardFold()};
  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
 function floaty(el,handle,key){const put=()=>{const v=st('fp_'+key,null);if(!BIG()||!v){el.classList.toggle('fp',BIG());
   // left the big-screen layout (window made narrow): drop the floating position, or the panel sits half off screen
@@ -1561,7 +1565,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(updCheck,300e3);setTimeout(updCheck,60e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213105031';let TERR=0,LIVET=0;
+const BUILD='20261213105527';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}

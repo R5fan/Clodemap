@@ -292,6 +292,8 @@ var I18X=[
 ['Stop following','Stop met volgen','Folgen beenden','Arrêter de suivre'],
 ['Follow: keep it in view','Volgen: houd het in beeld','Folgen: im Bild behalten','Suivre : le garder en vue'],
 ['Share a follow link','Deel een volglink','Folge-Link teilen','Partager un lien de suivi'],
+['Show details','Details tonen','Details zeigen','Afficher les détails'],
+['Hide details','Details verbergen','Details ausblenden','Masquer les détails'],
 ['Following','Volgt','Folgt','Suit'],
 ['✓ Following','✓ Volgt','✓ Folgt','✓ Suivi'],
 ['Share','Delen','Teilen','Partager'],
