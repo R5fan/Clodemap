@@ -575,7 +575,7 @@ function wpCard(i){const w=WPL[i];if(!w)return;const o=w.o,kind=w.kind,c=$('card
 // airspace card: everything at the tapped point, highest floor last
 function asCard(la,lo){const A=(SD&&SD.ref&&SD.ref.as)||[],h=SAFREF[SITE].h,x=(lo-h[1])*Math.cos(h[0]*Math.PI/180)*111.2,y=-(la-h[0])*111.2;
  const Z=A.filter(z=>(ASM!=='glider'||asCat(z)||z.gld)&&inPoly(z.p,x,y)).sort((a,b)=>asLim(a).lo.m-asLim(b).lo.m);if(!Z.length)return false;const c=$('card');
- const gl=Z.filter(z=>!z.gld),head=gl.some(z=>asCat(z)==='no'&&asLim(z).lo.m<150)?'No entry here':gl.some(z=>asCat(z)==='call'&&asLim(z).lo.m<150)?'Call ATC before entering':gl.some(z=>asCat(z)==='rmz'&&asLim(z).lo.m<150)?'Allowed with radio on':gl.some(z=>asCat(z)==='tmz'&&asLim(z).lo.m<150)?'Allowed with transponder on':(()=>{const lo_=gl.filter(z=>asCat(z)==='no'||asCat(z)==='call').map(z=>asLim(z).lo).sort((a,b)=>a.m-b.m)[0];return lo_?'Free up to '+lo_.s:'Free here'})();
+ const gl=Z.filter(z=>!z.gld),head=gl.some(z=>asCat(z)==='no'&&asLim(z).lo.m<150)?'No entry here':gl.some(z=>asCat(z)==='call'&&asLim(z).lo.m<150)?'Call ATC before entering':gl.some(z=>asCat(z)==='rmz'&&asLim(z).lo.m<150)?'Allowed with radio on':gl.some(z=>asCat(z)==='tmz'&&asLim(z).lo.m<150)?'Allowed with transponder on':(()=>{const lo_=gl.filter(z=>asCat(z)==='no'||asCat(z)==='call').map(z=>asLim(z).lo).sort((a,b)=>a.m-b.m)[0];return lo_?'Free up to '+lo_.s:'Free here'})();if(head==='Free here')return false;
  const col=z=>z.gld?(gsecOpen(z)?'#2e8b3a':'#c62828'):{no:'#c62828',call:'#e8892a',rmz:'#1f78b4',tmz:'#7a4fc4'}[asCat(z)]||'#3d5a80';
  SEL=null;dayDrop();fdShow(null);glDraw();c.dataset.k='as';c.hidden=false;
  c.innerHTML=`<div class="hd"><i class="thdot" style="background:${col(gl[0]||Z[0])}"></i><b>${head}</b><button id="cx" aria-label="Close">×</button></div><div class="asl">${Z.map(z=>{const l=asLim(z);return `<div class="asr"><span class="ash">${esc(l.lo.s)} – ${esc(l.hi.s)}</span><span class="asn"><i style="background:${col(z)}"></i><b>${esc(z.gld?'Glider sector '+((z.n.match(/Sector\s+(\w+)/)||[])[1]||'')+(gsecOpen(z)?' · open':' · closed'):l.nm||z.n)}</b><small>Class ${esc(z.c)}${l.fq?' · <b>'+esc(l.fq)+'</b>':''}</small></span></div>`}).join('')}</div>
@@ -1059,13 +1059,15 @@ function dayDrop(){DAY=null;DAYID=null;const s=map.getSource('day');if(s)s.setDa
 // ---------- replay: the whole day's tracks from the Glidar server, clouds / rain / lightning of that moment ----------
 const SIM={on:false,day:0,t:0,play:false,sp:Math.max(1,+st('sp',60)),list:[],by:{},lo:0,hi:0,mid:0,k:''};
 function bis(p,t){let a=0,b=p.length;while(a<b){const m=(a+b)>>1;if(p[m][0]<=t)a=m+1;else b=m}return a}   // first index with time > t
-async function simLoad(){const mid=siteMid()+SIM.day*864e5,d=4,c=C.home;SIM.mid=mid;note('Loading the day’s tracks…');
- try{const j=await(await fetch(`${SRV}/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${mid}&to=${mid+864e5}&step=4&near=${c[0]},${c[1]}`,{cache:'no-store'})).json();
-  SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push(p[4]?[p[0],p[1],p[2],p[3],p[4]]:[p[0],p[1],p[2],p[3]])}
+// OGN rule: no positions older than 24 h. ?debug in the address lifts it (for testing)
+const DBG=(()=>{const q=new URLSearchParams(location.search);return q.has('debug')&&q.get('debug')!=='0'})(),RCUT=()=>DBG?0:Date.now()-864e5;
+async function simLoad(){if(!DBG&&SIM.day<-1)SIM.day=-1;const mid=siteMid()+SIM.day*864e5,d=4,c=C.home,cut=RCUT(),from=Math.max(mid,cut);SIM.mid=mid;note('Loading the day’s tracks…');
+ try{const j=await(await fetch(`${SRV}/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${from}&to=${mid+864e5}&step=4&near=${c[0]},${c[1]}`,{cache:'no-store'})).json();
+  SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){if(p[0]<cut)continue;const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push(p[4]?[p[0],p[1],p[2],p[3],p[4]]:[p[0],p[1],p[2],p[3]])}
    if(v.length<3)continue;const g={id:dev,dev,cn:r.c||'',reg:r.r||'',m:r.m||'',ty:r.y||1,p:v};SIM.list.push(g);SIM.by[dev]=g}
-  const ts=SIM.list.filter(g=>g.ty===1).flatMap(g=>[g.p[0][0],g.p[g.p.length-1][0]]);SIM.lo=ts.length?Math.max(mid,Math.min(...ts)-15*60e3):mid+6*3600e3;SIM.hi=ts.length?Math.min(mid+864e5,Math.max(...ts)+5*60e3):mid+20*3600e3;
-  if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=SIM.lo+(SIM.hi-SIM.lo)*.4;const first=SIM.first;SIM.first=0;if(!SIM.list.length&&SIM.day===0&&first){SIM.day=-1;SIM.t=0;SIM.yest=1;return simLoad()}
-  if(SIM.list.length){msgOk('sim');if(SIM.yest)note('Nothing flown yet today, showing yesterday',4000,'i');else note('')}else note('No tracks that day',4000,'sim');SIM.yest=0;rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000,'sim')}}
+  const ts=SIM.list.filter(g=>g.ty===1).flatMap(g=>[g.p[0][0],g.p[g.p.length-1][0]]);SIM.lo=ts.length?Math.max(from,Math.min(...ts)-15*60e3):Math.max(from,mid+6*3600e3);SIM.hi=ts.length?Math.min(mid+864e5,Math.max(...ts)+5*60e3):mid+20*3600e3;
+  if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(SIM.hi<SIM.lo)SIM.hi=SIM.lo;if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=SIM.lo+(SIM.hi-SIM.lo)*.4;const first=SIM.first;SIM.first=0;if(!SIM.list.length&&SIM.day===0&&first){SIM.day=-1;SIM.t=0;SIM.yest=1;return simLoad()}
+  if(SIM.list.length){msgOk('sim');if(SIM.yest)note('Nothing flown yet today, showing yesterday',4000,'i');else note('')}else note(SIM.day<0&&!DBG?'No tracks yesterday in the last 24 hours (OGN only allows the last 24 hours)':'No tracks that day',5000,'sim');SIM.yest=0;rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000,'sim')}}
 function simState(){const t=SIM.t,list=[],tr={};
  for(const g of SIM.list){const p=g.p,i=bis(p,t);if(i===0)continue;const a=p[i-1];if(t-a[0]>300e3)continue;const b=p[i];let la=a[1],lo=a[2],al=a[3],tt=a[0];
   if(b&&b[0]-a[0]<120e3){const f=(t-a[0])/(b[0]-a[0]);la+=(b[1]-a[1])*f;lo+=(b[2]-a[2])*f;al+=(b[3]-a[3])*f;tt=t}
@@ -1118,7 +1120,7 @@ const fmt=t=>new Date(t).toLocaleTimeString([], {timeZone:C.tz,hour:'2-digit',mi
 function rpTime(){$('rpt').textContent=fmt(SIM.t);const r=$('rps');if(document.activeElement!==r)r.value=SIM.t}
 function rpUI(){const r=$('rps');r.min=SIM.lo;r.max=SIM.hi;r.step=60000;rpTime();$('rpp').innerHTML=SIM.play?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
  $('rpl').textContent=fmt(SIM.lo);$('rph').textContent=fmt(SIM.hi);
- {const r=$('rpday'),t=Date.parse(siteDay()+'T12:00Z');if(r.dataset.d!==siteDay()){r.dataset.d=siteDay();r.innerHTML=Array.from({length:31},(_,i)=>`<option value="${-i}">${i===0?'Today':i===1?'Yesterday':new Date(t-i*864e5).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</option>`).join('')}r.value=String(SIM.day)}
+ {const r=$('rpday'),t=Date.parse(siteDay()+'T12:00Z');if(r.dataset.d!==siteDay()){r.dataset.d=siteDay();r.innerHTML=Array.from({length:DBG?31:2},(_,i)=>`<option value="${-i}">${i===0?'Today':i===1?(DBG?'Yesterday':'Yesterday from '+fmt(RCUT())):new Date(t-i*864e5).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</option>`).join('')}r.value=String(SIM.day)}
  $('rpsp').textContent=SIM.sp+'×'}
 
 // ---------- live thermals and the netto map (Glidar server: /api/thermals, /api/netto), live and in replay ----------
@@ -1426,7 +1428,7 @@ map.on('click','gl',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261213092927';let TERR=0,LIVET=0;
+const BUILD='20261213093559';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
