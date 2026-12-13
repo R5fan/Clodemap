@@ -63,8 +63,6 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 .mrow .ar{color:var(--mute);font-size:18px}.mbtn{border:1px solid var(--line);background:none;border-radius:9px;min-height:32px;padding:0 10px;font:700 13px Overpass,sans-serif;color:var(--ink);cursor:pointer}#mmrgl{max-width:46%}.msites{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.msites button{border:1px solid var(--line);background:none;border-radius:10px;min-height:40px;font:700 13px Overpass,sans-serif;color:var(--ink);cursor:pointer}.msites button[aria-pressed=true]{background:var(--ink);color:var(--land)}
 .mver{text-align:center;color:var(--mute);font:600 12px Overpass,sans-serif;padding:10px 0 2px}.mver a{color:var(--acc)}
 #ap{left:66px;top:calc(64px + env(safe-area-inset-top));padding:6px;min-width:190px}#ap button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;min-height:42px;padding:0 10px;border-radius:9px;font:700 14.5px Overpass,sans-serif;color:var(--ink);cursor:pointer;text-align:left}#ap button[aria-pressed=true]{background:#eef1ea}#ap button small{color:var(--mute);font-weight:600;margin-left:auto}
-#safp{position:fixed;left:10px;bottom:calc(44px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:999px;background:#c62828;color:#fff;font:800 13px Overpass,sans-serif;padding:8px 13px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:flex;gap:6px;align-items:center}#safp[hidden]{display:none}#safp i{font-style:normal}#safp.none{background:var(--land);color:var(--mute);border:1px solid var(--line)}
-body:has(#card:not([hidden])) #safp{display:none}
 .safl{display:flex;flex-direction:column;max-height:46vh;overflow:auto}.safl button{display:flex;gap:10px;align-items:center;border:0;border-top:1px solid var(--line);background:none;min-height:48px;text-align:left;cursor:pointer;color:var(--ink);padding:4px 2px}.safl i{width:12px;height:12px;border-radius:50%;flex:none}.safl b{display:block;font-size:14.5px}.safl small{color:var(--mute);font-size:12.5px}
 .safp{margin:4px 0;font-size:13.5px}.covl{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:3px 0}.covl i{width:14px;height:14px;border-radius:3px;flex:none;opacity:.8}
 .rch{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:14px}.rch small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.rch.ok{background:rgba(31,157,58,.13)}.rch.ok b{color:#1f9d3a}.rch.tight{background:rgba(232,162,0,.15)}.rch.tight b{color:#a66f00}.rch.no{background:rgba(201,42,42,.12)}.rch.no b{color:#c92a2a}
@@ -126,6 +124,7 @@ body.sim #tlp{max-height:calc(100dvh - 170px)}
 #tlp .empty{color:var(--mute);font-size:13.5px;padding:14px 4px}
 #sb{position:fixed;left:0;right:0;bottom:0;height:calc(30px + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom) 10px;background:var(--land);border-top:1px solid var(--line);display:flex;align-items:center;gap:6px;z-index:12;cursor:pointer;font:12px Overpass,sans-serif;color:var(--mute)}
 .sbl{flex:1;min-width:0;display:flex;align-items:center;gap:14px;white-space:nowrap;overflow:hidden}.sbl b{color:var(--ink);font-weight:700}.sbl .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.sbsaf{flex:none;border:1px solid var(--line);background:var(--land);color:var(--mute);border-radius:999px;font:12px Overpass,sans-serif;padding:2px 9px;cursor:pointer;order:-1}.sbsaf.on{background:#c62828;border-color:#c62828;color:#fff}.sbsaf.on b{color:#fff}
 .dot.g{background:#2b8a3e}.dot.a{background:#e8a317}.dot.r{background:#c92a2a}
 .sbm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#9a6700;text-align:right}.sbm.e{color:#c92a2a}
 .sbt{border:0;background:none;color:var(--ink);min-width:32px;min-height:28px;cursor:pointer;display:grid;place-items:center}.sbt[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -174,7 +173,7 @@ a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;fl
  <button class="btn" id="blay" aria-label="Map: view and layers" aria-expanded="false" title="View and layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
 </div>
 <div class="panel" id="lp" hidden role="dialog" aria-label="Map"><div class="lph"><b>Map</b><button id="lpx" aria-label="Close">×</button></div><div class="lpt">View</div><div class="vcards" id="views"></div><p class="vdesc" id="vdesc"></p><div class="lpt">Layers</div><div id="rows"></div></div>
-<div id="gpsi" hidden></div><div id="sgp" hidden></div><div id="msr" hidden></div><div class="panel" id="mm" hidden></div><div class="panel" id="ap" hidden></div><button id="safp" hidden></button>
+<div id="gpsi" hidden></div><div id="sgp" hidden></div><div id="msr" hidden></div><div class="panel" id="mm" hidden></div><div class="panel" id="ap" hidden></div>
 <div class="panel" id="card" hidden></div>
 <div class="panel" id="tlp" hidden></div>
 <div class="panel" id="rp" hidden>
@@ -500,13 +499,13 @@ async function safRun(){if(!SAF||SAFB||!SAFREF[SITE])return;SAFB=1;try{
  if(key!==(SIM.on?'r'+SIM.mid:'l'))return;SAFD=data;SAFEV=out;SAFT=Date.now();SAFK=key;safDraw()}finally{SAFB=0}}
 const safNow=()=>{const t=cur().now;return SAFEV.filter(e=>e.t0<=t).sort((a,b)=>b.t0-a.t0)};
 const safName=id=>{const v=(SAFD&&SAFD[id])||{};return[v.c&&!String(v.c).startsWith('_')?v.c:'',v.r||''].filter(Boolean).join(' · ')||id};
-function safDraw(){const s=map.getSource('saf'),pl=$('safp');if(!s)return;if(!SAF||!SAFD){s.setData({type:'FeatureCollection',features:[]});pl.hidden=true;return}
+function safDraw(){const s=map.getSource('saf');if(!s)return;if(!SAF||!SAFD){s.setData({type:'FeatureCollection',features:[]});sbRender();return}
  const now=cur().now,evs=safNow(),F=[],by={};for(const e of evs)(by[e.id]=by[e.id]||[]).push(e);
  for(const id in by){const a=(SAFD[id].p||[]).filter(q=>q[3]>0&&q[0]<=now);if(a.length<2)continue;const k=Math.max(1,Math.ceil(a.length/700));
   F.push({type:'Feature',geometry:{type:'LineString',coordinates:a.filter((q,i)=>i%k===0||i===a.length-1).map(q=>[q[2],q[1]])},properties:{k:'t'}});
   for(const e of by[id]){const seg=a.filter(q=>q[0]>=e.t0&&q[0]<=Math.min(e.t1,now));if(seg.length>1)F.push({type:'Feature',geometry:{type:'LineString',coordinates:seg.map(q=>[q[2],q[1]])},properties:{k:e.k==='low'||e.sure?'e':'d',c:safCol(e.k)}})}}
  evs.forEach((e,i)=>F.push({type:'Feature',geometry:{type:'Point',coordinates:[e.q[2],e.q[1]]},properties:{k:'m',ic:'saf_'+e.k,i,o:e.k==='low'||e.sure?1:.75}}));
- s.setData({type:'FeatureCollection',features:F});pl.hidden=false;pl.innerHTML=`<i>⚠</i>Safety · ${evs.length}`;pl.classList.toggle('none',!evs.length);
+ s.setData({type:'FeatureCollection',features:F});sbRender();
  if($('card').dataset.k==='safl'&&!$('card').hidden)safList()}
 function safSet(v){SAF=v;sv('saf',v);if(v){if(SAFK!==(SIM.on?'r'+SIM.mid:'l'))SAFD=null;safRun()}else if($('card').dataset.k&&$('card').dataset.k.startsWith('saf'))$('card').hidden=true;safDraw()}
 const safTm=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:C.tz,hour:'2-digit',minute:'2-digit'});
@@ -1289,8 +1288,10 @@ function vpRender(){$('views').innerHTML=[['sat','Live Sat'],['relief','Relief']
  for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{VIEW=b.dataset.v;sv('view',VIEW);viewApply();vpRender()}}
 // one menu at a time
 const MENUS={lp:'blay',mm:'bmenu',tlp:'btl'};
+let MCARD=false;
 function menu(id,v){for(const k in MENUS)if(k!==id||!v){if(k==='tlp'&&id!=='tlp')continue;if(k!==id||!v){$(k).hidden=true;$(MENUS[k]).setAttribute('aria-expanded',false)}}
- if(v&&PHONE()&&id!=='tlp'&&!$('card').hidden)cardClose();
+ if(v&&PHONE()&&id!=='tlp'&&!$('card').hidden){$('card').hidden=true;MCARD=true}
+ if(!v&&MCARD&&!['lp','mm'].some(k=>!$(k).hidden)){MCARD=false;if(SEL&&$('card').hidden&&!$('card').dataset.k)card(SEL)}
  if(v){$(id).hidden=false;$(MENUS[id]).setAttribute('aria-expanded',true);if(id==='lp'){lpRows();vpRender()}else if(id==='mm')mmRender();else if(id==='ap')apRender()}}
 $('blay').onclick=()=>menu('lp',$('lp').hidden);$('lpx').onclick=()=>menu('lp',false);
 $('bmenu').onclick=()=>menu('mm',$('mm').hidden);
@@ -1324,9 +1325,9 @@ function mmRender(){const sec=t=>`<div class="sec">${t}</div>`,row=(a,b,id)=>`<d
  for(const x of m.querySelectorAll('[data-thm]'))x.onclick=()=>{THEME=x.dataset.thm;try{localStorage.setItem('theme',THEME)}catch(_){}themeApply();mmRender()}}
 // ---------- simulated GPS, for testing on the ground: follow a glider (live or replay) or put yourself anywhere on the map ----------
 const SIMG={mode:'off',id:null,n:'',la:0,lo:0,alt:1500,t:null};
-function sgFeed(){if(SIMG.mode==='follow'){const o=cur().list.find(x=>x.id===SIMG.id);if(!o)return;onPos({coords:{latitude:o.la,longitude:o.lo,altitude:o.alt,speed:o.sp/3.6,heading:o.sp>20?o.trk:null}})}
+function sgFeed(){if(SIMG.mode==='follow'){if(!SIMG.id&&SEL){SIMG.id=SEL;const g=cur().list.find(x=>x.id===SEL);SIMG.n=g?nm(g):'';FOL=true;sbRender()}const o=SIMG.id&&cur().list.find(x=>x.id===SIMG.id);if(!o)return;onPos({coords:{latitude:o.la,longitude:o.lo,altitude:o.alt,speed:o.sp/3.6,heading:o.sp>20?o.trk:null}})}
  else if(SIMG.mode==='place'&&SIMG.la)onPos({coords:{latitude:SIMG.la,longitude:SIMG.lo,altitude:SIMG.alt,speed:0,heading:null}})}
-function sgSet(m){if(m==='follow'){const o=SEL&&cur().list.find(x=>x.id===SEL);if(!o){note('Select a glider first (tap it), then choose Follow',4500,'i');return}SIMG.id=o.id;SIMG.n=nm(o)}
+function sgSet(m){if(m==='follow'){const o=SEL&&cur().list.find(x=>x.id===SEL);if(o){SIMG.id=o.id;SIMG.n=nm(o)}else{SIMG.id=null;SIMG.n='';note('Tap the glider you want to follow',4500,'i')}}
  clearInterval(SIMG.t);SIMG.mode=m;if(GW!=null&&GW!=='sim')navigator.geolocation.clearWatch(GW);
  if(m==='off'){GW=null;ME=null;FOL=false;meDraw();meInfo();reachUpd();ringsDraw(true);gpsUI()}
  else{GW='sim';if(m==='place'){const c=map.getCenter();SIMG.la=c.lat;SIMG.lo=c.lng;FOL=false;menu('mm',false)}else{FOL=true;menu('mm',false)}sgFeed();SIMG.t=setInterval(sgFeed,1000);gpsUI()}sgBar()}
@@ -1335,7 +1336,7 @@ function sgBar(){const b=$('sgp');if(!b)return;b.hidden=SIMG.mode!=='place';if(b
  $('sgh').oninput=e=>{SIMG.alt=+e.target.value;$('sgo').textContent=SIMG.alt.toLocaleString()+' m';sgFeed()};$('sgx').onclick=()=>sgSet('off')}
 map.on('click',e=>{if(SIMG.mode!=='place'||MS.on)return;SIMG.la=e.lngLat.lat;SIMG.lo=e.lngLat.lng;sgFeed()});
 setInterval(()=>{if(!$('mm').hidden&&!document.hidden&&!(document.activeElement&&$('mm').contains(document.activeElement)&&document.activeElement.tagName==='SELECT'))mmRender()},5000);
-$('safp').onclick=()=>{if(!$('card').hidden&&$('card').dataset.k==='safl')$('card').hidden=true;else safList()};
+function safToggle(){if(!$('card').hidden&&$('card').dataset.k==='safl')$('card').hidden=true;else safList()}
 $('brp').onclick=()=>simOn(!SIM.on);$('rpx').onclick=()=>simOn(false);$('rpp').onclick=()=>simPlay(!SIM.play);
 $('rpday').onchange=e=>{SIM.day=+e.target.value;SIM.t=0;simPlay(false);simLoad()};
 // any day the track server still has (30 days)
@@ -1427,7 +1428,7 @@ map.on('click','gl',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&
  setInterval(()=>{if(SEL&&!$('card').hidden&&!SIM.on)card(SEL,1)},10e3);
  let mv=0;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(()=>{liveFetch();satInfo();ltngSync()},400)})});
 // ---------- status bar: connections and data ages at a glance; opened, the details, a message history and device info ----------
-const BUILD='20261213091303';let TERR=0,LIVET=0;
+const BUILD='20261213092205';let TERR=0,LIVET=0;
 map.on('error',e=>{if(e&&e.sourceId&&e.sourceId.startsWith('sat_'))TERR++});
 // a warning with a cause (key) stays in the bar until that cause is gone (msgOk); one without a key for 2 minutes
 const LOG=[];function msg(lv,t,key){const l=LOG[0];if(l&&l.x===t&&!l.ok&&Date.now()-l.t<600e3){l.t=Date.now();l.n=(l.n||1)+1}else{LOG.unshift({t:Date.now(),lv,x:t,k:key||null});if(LOG.length>100)LOG.pop()}sbRender()}
@@ -1449,12 +1450,13 @@ function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
  if(LY.rain){const t=C.rain==='radar'?RAINT:(SIM.on?Math.floor(SIM.t/900e3)*900e3:null);if(t){const a=now-t;it.push(['Rain',a<30*60e3?'g':a<60*60e3?'a':'r',ageTxt(a),`${C.rain==='radar'?'radar':'satellite estimate'} ${fmt(t)} · ${ageTxt(a)} old`])}}
  if(LY.ltng&&!C.noLtng&&LTT&&+LTT){const a=now-+LTT;it.push(['Thunderstorms',a<25*60e3?'g':'a',ageTxt(a),`${fmt(+LTT)} · ${ageTxt(a)} old · ${LBOLT.length} bolts`])}
  if(LY.gliders&&!SIM.on){const c={ads:0,ph:0,ir:0};for(const g of LD.values())if(g.via)c[g.via]++;const a=XT?Date.now()-XT:null;it.push(['Other sources',a!=null&&a<60e3?'g':'a',`${c.ads+c.ph+c.ir}`,`${a==null?'…':ageTxt(a)+' ago'} · ADS-B ${c.ads} · phone ${c.ph} · inReach ${c.ir}${SHADN?` · ${SHADN} duplicate${SHADN>1?'s':''} hidden`:''}`])}
+ if(SAF&&SAFD){const n=safNow().length;it.push(['Safety',n?'r':'g',n?'⚠ '+n:'0',n?`${n} event${n>1?'s':''}${SIM.on?' up to this moment':' today'} · tap to list`:'no events'+(SIM.on?' up to this moment':' today so far')])}
  if(LY.lth&&LTD&&LTNM!=='n')it.push(['Thermals','g',ageTxt(Math.abs(now-THT)),`${ageTxt(Math.abs(now-THT))} ago · ${LTD.th.length} thermals`]);
  if(LY.lth&&NTD&&LTNM!=='c')it.push(['Netto map',NTD.n?'g':'a',ageTxt(Math.abs(now-NTT)),NTD.n?`${ageTxt(Math.abs(now-NTT))} ago · ${NTD.n} gliders`:'not enough flying']);
  return it}
 let SBOPEN=st('sbopen',false);
 function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.find(l=>l.lv!=='i'&&!l.ok&&Date.now()-l.t<(l.k?600e3:120e3));
- b.querySelector('.sbl').innerHTML=it.filter(x=>['OGN','Glidar','GPS','Clouds','Live Sat','Rain'].includes(x[0])).map(x=>`<span><i class="dot ${x[1]}"></i><b>${x[0]}</b> ${esc(x[2])}</span>`).join('')+`<span class="sbm${last&&last.lv==='e'?' e':''}">${last?'⚠ '+esc(last.x):''}</span>`;
+ b.querySelector('.sbl').innerHTML=it.filter(x=>['OGN','Glidar','GPS','Clouds','Live Sat','Rain','Safety'].includes(x[0])).map(x=>x[0]==='Safety'?`<button class="sbsaf${x[1]==='r'?' on':''}" title="${esc(x[3])}"><b>Safety</b> ${esc(x[2])}</button>`:`<span><i class="dot ${x[1]}"></i><b>${x[0]}</b> ${esc(x[2])}</span>`).join('')+`<span class="sbm${last&&last.lv==='e'?' e':''}">${last?'⚠ '+esc(last.x):''}</span>`;
  b.querySelector('.sbt').setAttribute('aria-expanded',SBOPEN);const p_=$('sbp');p_.hidden=!SBOPEN;if(!SBOPEN)return;
  const row=(a,c,cl)=>`<div class="sbr"><span>${a}</span><span${cl?` class="${cl}"`:''}>${c}</span></div>`;
  let tiles='';{let a=0,ld=0,er=0;for(const l of map.getStyle().layers.filter(l=>l.id.startsWith('sat_'))){try{const sc=map.style.sourceCaches[l.id];for(const k of sc.getIds()){const t_=sc.getTileByID(k);a++;if(t_.state==='loaded')ld++;else if(t_.state==='errored')er++}}catch(e){}}
@@ -1468,7 +1470,7 @@ function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.fin
  p_.querySelector('.sbc').onclick=()=>{const t=[...p_.querySelectorAll('h3,.sbr,.sblog>div')].map(e=>e.tagName==='H3'?'\n'+e.textContent:e.textContent.replace(/\s+/g,' ').trim()).join('\n');try{navigator.clipboard.writeText(`Glidar WebGL ${BUILD} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${SITE}\n`+t);msg('i','Details copied')}catch(e){}}}
 {const b=document.createElement('div');b.id='sb';b.innerHTML='<div class="sbl"></div><button class="sbt" aria-label="Status details" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>';document.body.appendChild(b);
  const p_=document.createElement('div');p_.id='sbp';p_.className='panel';p_.hidden=true;document.body.appendChild(p_);
- b.onclick=()=>{SBOPEN=!SBOPEN;sv('sbopen',SBOPEN);sbRender()};
+ b.onclick=e=>{if(e.target.closest('.sbsaf')){e.stopPropagation();safToggle();return}SBOPEN=!SBOPEN;sv('sbopen',SBOPEN);sbRender()};
  srvStatus();setInterval(()=>{if(!document.hidden)srvStatus()},60e3);setInterval(()=>{if(!document.hidden)sbRender()},2000)}
 </script>
 </body></html>
