@@ -471,7 +471,7 @@ let OTHER=st('other',false);const NGT=new Map();fetch('types.json').then(r=>r.js
 const isGl=o=>o.ty===1&&!(o.dev&&NGT.has(o.dev));const acOk=o=>(OTHER||isGl(o)||o.id===SEL)&&!(GW!=null&&o.id===OWN&&o.id!==SEL);
 function cur(){if(SIM.on){const s_=simState();s_.list=s_.list.filter(acOk);return s_}return {now:Date.now(),list:[...LD.values()].filter(acOk),trk:id=>LH[id]}}
 function glDraw(){if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
- for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?PTRK[o.id]:null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:o.id,ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?'  '+Math.round(o.alt)+' m':''),s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0}});
+ for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?PTRK[o.id]:null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?'  '+Math.round(o.alt)+' m':''),s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0}});
   const h=LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:0}})}
  src.setData({type:'FeatureCollection',features:F});map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
 
@@ -1001,6 +1001,8 @@ async function card(id,refresh){SEL=id;if(!refresh){BHOV=null;bDot(null);$('card
  const g=SIM.on?SIM.by[id]:null,mdl=(o&&o.m)||(g&&g.m)||(o&&o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
  if(SIM.on){if(DAYID!==id){DAYID=id;DAY=g?g.p:null;if(DAY)dayShow(DAY)}}
  else if(!refresh||DAYID!==id){DAYID=id;DAY=null;if(o&&o.dev){fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{const r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;dayShow(DAY);card(id,1)}}).catch(()=>{})}}
+ // live: grow the day track with fixes that arrived since it was fetched, so it stays joined to the glider
+ if(!SIM.on&&refresh&&o)dayGrow(o)
  // what the day looked like up to now (replay: up to the replay moment)
  const H=DAY?(SIM.on?DAY.slice(0,bis(DAY,now)):DAY):null,w=H&&H.length>2?fdGet(id,H):null,hasW=w&&w.d>=5,av=hasW?avgKm(H,w.d):null;
  fdShow(hasW&&CXP!==null?w:null);
@@ -1134,7 +1136,9 @@ function smoTrack(p,tail){const q=p.map(x=>[x[2],x[1],x[0]]);if(tail)q.push([tai
  const out=[[q[0][0],q[0][1]]],S=4;for(let i=0;i<n-1;i++){const p1=q[i],p2=q[i+1];if(p2[2]-p1[2]>120e3){out.push([p2[0],p2[1]]);continue}
   const p0=i>0&&p1[2]-q[i-1][2]<=120e3?q[i-1]:p1,p3=i+2<n&&q[i+2][2]-p2[2]<=120e3?q[i+2]:p2;
   for(let k=1;k<=S;k++){const t=k/S,t2=t*t,t3=t2*t;out.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}return out}
-function dayShow(p){const s=map.getSource('day');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(p)},properties:{}})}
+function dayShow(p,tail){const s=map.getSource('day');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(p,tail)},properties:{}})}
+// live: the selected glider's day track grows with every fix that arrives, so it stays joined to the glider
+function dayGrow(o){if(SIM.on||!DAY||!DAY.length||DAYID!==o.id)return;const L=DAY[DAY.length-1][0],h=LH[o.id]||[];let n=0;for(const q of h)if(q[0]>L+500&&q[0]<=o.t+500){DAY.push(q);n++}const k=o.lo+','+o.la;if(n||dayGrow.k!==k){dayGrow.k=k;dayShow(DAY,[o.lo,o.la])}}
 function dayDrop(){DAY=null;DAYID=null;const s=map.getSource('day');if(s)s.setData({type:'FeatureCollection',features:[]})}
 
 // ---------- replay: the whole day's tracks from the Glidar server, clouds / rain / lightning of that moment ----------
@@ -1613,7 +1617,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213163156';let TERR=0,LIVET=0;
+const BUILD='20261213164958';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
