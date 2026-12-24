@@ -350,7 +350,7 @@ let STORM=new Map(),STORMT=0;function stormKeep(L){const t=SIM.on?SIM.t:Date.now
  for(const b of L){const k=Math.round(b.lo*10)+'|'+Math.round(b.la*10),o=STORM.get(k);if(!o||b.k>=o.k*(1-Math.min(1,(t-o.t)/18e5)))STORM.set(k,{lo:b.lo,la:b.la,k:b.k,t})}
  for(const [k,o] of STORM)if(t-o.t>18e5)STORM.delete(k)}
 function stormNow(){const t=SIM.on?SIM.t:Date.now(),O=[];if(t<STORMT-60e3)return typeof LBOLT!=='undefined'?LBOLT:[];for(const o of STORM.values()){const f=1-Math.max(0,t-o.t)/18e5;if(f>0)O.push({lo:o.lo,la:o.la,k:o.k*(.4+.6*f)})}return O}
-function wxVis(){const v=(id,on)=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',on?'visible':'none')};v('ltng',LY.ltng&&!D3ON());v('bolts',LY.ltng);v('rain_a',LY.rain&&!D3ON())}
+function wxVis(){const v=(id,on)=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',on?'visible':'none')};v('ltng',LY.ltng&&!D3ON());v('bolts',LY.ltng);v('rain_a',LY.rain&&!D3ON());if(!D3ON())setTimeout(()=>{try{d2Draw()}catch(e){}},50)}
 function ltngSync(force){if(!READY)return;if(!LWANT()){drop('ltng');LTT='';LBOLT=[];STORM=new Map();bolts([]);return}
  const st=SIM.on&&SIM.play&&SIM.sp>=10?900e3:300e3,t=SIM.on?Math.floor((SIM.t-300e3)/st)*st:Math.floor((Date.now()-12*60e3)/300e3)*300e3;
  const b=D3ON()?(()=>{const c=map.getCenter();return{getSouth:()=>c.lat-2,getNorth:()=>c.lat+2,getWest:()=>c.lng-2,getEast:()=>c.lng+2}})():map.getBounds(),inB=LBOX&&b.getSouth()>=LBOX.s&&b.getNorth()<=LBOX.n&&b.getWest()>=LBOX.w&&b.getEast()<=LBOX.e&&(b.getEast()-b.getWest())>(LBOX.e-LBOX.w)*.2;
@@ -693,7 +693,9 @@ function shot(){
 map.setMaxPitch(0);
 let CU2D=st('cu2d',true);let D2=null,D2Q=0;
 async function d2Draw(){if(!CU2D||(window.D3&&D3.on)||!READY)return;if(!(LY.clouds&&SATOK&&CT)){if(D2)D2.setProps({layers:[]});return}try{await d3Load()}catch(e){return}
- if(!D2){D2=new deck.MapboxOverlay({interleaved:true,layers:[]});map.addControl(D2)}D2.setProps({layers:map.getZoom()<6.5?[]:cLayers(true)})}
+ if(!D2){D2=new deck.MapboxOverlay({interleaved:true,layers:[]});map.addControl(D2)}// the puffs go under the rain, lightning, tracks and gliders, not over them
+ const BELOW=new Set(['rain_a','ltng','bolts','day','trk','lthx','lth','gl']),bid=(map.getStyle().layers.find(l=>BELOW.has(l.id))||{}).id;
+ D2.setProps({layers:map.getZoom()<6.5?[]:cLayers(true).map(l=>bid?l.clone({beforeId:bid}):l)})}
 map.on('moveend',()=>{clearTimeout(D2Q);D2Q=setTimeout(d2Draw,200)});setTimeout(d2Draw,4000);setInterval(d2Draw,60e3);
 // tilt buttons (for phones, where the two-finger tilt is fiddly): hold to keep tilting
 for(const [id,dp] of [['b3u',1],['b3w',-1]]){const b=$(id);let tm=null;const go=()=>{map.setPitch(Math.max(0,Math.min(map.getMaxPitch(),map.getPitch()+dp*2.5)));if(window.D3)D3.fol=null},stop=()=>{clearInterval(tm);tm=null};
@@ -2174,8 +2176,13 @@ map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'
   g.fillStyle='#e03140';g.strokeStyle='#ffffff';g.lineWidth=1.4;g.beginPath();g.moveTo(22,21.3);g.bezierCurveTo(9,16,1.2,11.5,1.2,6.4);g.bezierCurveTo(1.2,3,3.8,.8,7.2,.8);g.bezierCurveTo(10,.8,12.6,2.2,14,4.2);g.lineTo(30,4.2);
   g.bezierCurveTo(31.4,2.2,34,.8,36.8,.8);g.bezierCurveTo(40.2,.8,42.8,3,42.8,6.4);g.bezierCurveTo(42.8,11.5,35,16,22,21.3);g.closePath();g.fill();g.stroke();
   map.addImage('favtag',{width:cv.width,height:cv.height,data:g.getImageData(0,0,cv.width,cv.height).data},{pixelRatio:k,stretchX:[[18*k,26*k]],content:[9*k,3*k,35*k,14*k]})}
+ // longer names (a selected favourite shows its height too) don't fit a heart: a red tag with a small white heart in front
+ if(!map.hasImage('favpill')){const k=2,cv=document.createElement('canvas');cv.width=44*k;cv.height=22*k;const g=cv.getContext('2d');g.scale(k,k);
+  g.fillStyle='#e03140';g.strokeStyle='#ffffff';g.lineWidth=1.2;g.beginPath();g.roundRect(.6,.6,42.8,20.8,7);g.fill();g.stroke();
+  g.fillStyle='#ffffff';g.beginPath();g.moveTo(9.5,16);g.bezierCurveTo(4,12.4,3.4,9.6,3.4,8);g.bezierCurveTo(3.4,6,5,4.8,6.6,4.8);g.bezierCurveTo(8,4.8,9,5.6,9.5,6.6);g.bezierCurveTo(10,5.6,11,4.8,12.4,4.8);g.bezierCurveTo(14,4.8,15.6,6,15.6,8);g.bezierCurveTo(15.6,9.6,15,12.4,9.5,16);g.closePath();g.fill();
+  map.addImage('favpill',{width:cv.width,height:cv.height,data:g.getImageData(0,0,cv.width,cv.height).data},{pixelRatio:k,stretchX:[[24*k,36*k]],stretchY:[[9*k,13*k]],content:[19*k,4*k,39*k,18*k]})}
  map.addLayer({id:'glfavl',type:'symbol',source:'gll',filter:['==',['get','t'],2],layout:{'text-field':['get','l'],'text-font':['NotoSansBold'],'text-size':12,'text-offset':['case',['==',['get','an'],'left'],['literal',[1.6,0]],['literal',[-.5,0]]],'text-anchor':['get','an'],'text-allow-overlap':true,'text-ignore-placement':true,
-   'icon-image':'favtag','icon-text-fit':'both','icon-text-fit-padding':[1,4,5,4],'icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'text-color':'#ffffff'}});
+   'icon-image':['case',['>',['length',['get','l']],5],'favpill','favtag'],'icon-text-fit':'both','icon-text-fit-padding':[1,4,3,4],'icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'text-color':'#ffffff'}});
  // the selected glider's label always shows (its own layer, never hidden by others)
  map.addLayer({id:'glsel',type:'symbol',source:'gll',filter:['==',['get','t'],1],layout:{'text-field':['get','l'],'text-font':['NotoSansBold'],'text-size':11,'text-anchor':['get','an'],'text-offset':['case',['==',['get','an'],'left'],['literal',[.4,0]],['literal',[-.4,0]]],'text-allow-overlap':true,'text-ignore-placement':true,
    'icon-image':['get','pb'],'icon-text-fit':'both','icon-text-fit-padding':[1,4,1,4],'icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'text-color':'#ffffff'}});
@@ -2249,7 +2256,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224235821';let TERR=0,LIVET=0;
+const BUILD='20261225000355';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
