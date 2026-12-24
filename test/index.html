@@ -578,6 +578,11 @@ async function v3d(on){const b=$('b3d');
 let D3T=0;
 // test site: screenshot of the map (3D included) with a strip saying build, time and view, saved as a PNG to attach in chat
 if(/\/test\//.test(location.pathname)){$('bshot').hidden=false;$('bshot').onclick=()=>shot();addEventListener('keydown',e=>{if(e.shiftKey&&(e.key==='S'||e.key==='s')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))shot()})}
+// the exact view as a code (also in the screenshot strip): centre, zoom, pitch, bearing, 3D, replay time. Opening ...#v=<code> restores it
+function viewCode(){const c=map.getCenter();return [c.lat.toFixed(4),c.lng.toFixed(4),map.getZoom().toFixed(2),map.getPitch().toFixed(1),map.getBearing().toFixed(1),window.D3&&D3.on?1:0,SIM.on?Math.round(SIM.t/1000):0].join(',')}
+async function viewApplyHash(){const m=/[#&]v=([-\d.,]+)/.exec(location.hash);if(!m)return;const v=m[1].split(',').map(Number);if(v.length<5)return;
+ if(v[6]){SIM.day=Math.min(0,Math.floor((v[6]*1000-siteMid())/864e5));await simOn(true);for(let i=0;i<60&&!SIM.mid;i++)await new Promise(r=>setTimeout(r,250));SIM.t=v[6]*1000;simTick(true)}
+ if(v[5])await v3d(true);const go=()=>map.jumpTo({center:[v[1],v[0]],zoom:v[2],pitch:v[3],bearing:v[4]});go();if(v[5])setTimeout(()=>{go();d3Draw(true)},1200)}
 function shot(){
  // the picture goes to the clipboard (ready to paste into the chat); the clipboard has to be asked for right away, during the click
  // or key press, with the picture following when it is ready. Phones share it, and if copying is not allowed it is downloaded
@@ -587,12 +592,13 @@ function shot(){
   if(clip){try{await clip;note('Screenshot copied to the clipboard — paste it in the chat',3500);return}catch(e){}}
   if(touch&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){}}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);note('Screenshot saved: '+n,3000)});
- map.once('render',()=>{try{const c=map.getCanvas(),dp=c.width/c.clientWidth,H=Math.round(44*dp),o=document.createElement('canvas');o.width=c.width;o.height=c.height+H;const g=o.getContext('2d');
+ map.once('render',()=>{try{const c=map.getCanvas(),dp=c.width/c.clientWidth,H=Math.round(62*dp),o=document.createElement('canvas');o.width=c.width;o.height=c.height+H;const g=o.getContext('2d');
   g.drawImage(c,0,0);g.fillStyle='#14202e';g.fillRect(0,c.height,o.width,H);g.fillStyle='#fff';g.font=`${Math.round(12*dp)}px Overpass,sans-serif`;
   const ce=map.getCenter(),t=SIM.on?SIM.t:Date.now(),tz=new Date(t).toLocaleString('en-GB',{timeZone:C.tz||undefined,hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}),
    on=['clouds','rain','ltng','lth','gliders'].filter(k=>LY[k]).join(' ')+(CU2D?' cu2d':'');
   g.fillText(`Glidar ${BUILD} · ${SITE} · ${SIM.on?'replay':'live'} ${tz} · ${window.D3&&D3.on?'3D':'2D'} · ${VIEW} · ${FPS} fps`,10*dp,c.height+18*dp);
   g.fillText(`centre ${ce.lat.toFixed(3)}, ${ce.lng.toFixed(3)} · zoom ${map.getZoom().toFixed(2)} · pitch ${map.getPitch().toFixed(0)}° · bearing ${map.getBearing().toFixed(0)}° · ${on}${SEL?' · sel '+SEL:''}${d3Err.m?' · ERR '+d3Err.m:''}`,10*dp,c.height+36*dp);
+  {const cp_=camPos();g.fillText(`camera ${cp_[1].toFixed(3)}, ${cp_[0].toFixed(3)}, ${Math.round(cp_[2]/(window.D3&&D3.on?EXG:1))} m · view link: ${location.origin}${location.pathname}?site=${SITE}#v=${viewCode()}`,10*dp,c.height+54*dp)}
   o.toBlob(b=>give({b,n:`glidar-${BUILD}-${new Date().toISOString().slice(11,19).replace(/:/g,'')}.png`}),'image/png')}catch(e){note('Screenshot failed: '+e.message,5000)}});map.triggerRepaint()}
 // 2D stays flat: no tilting with right-drag, two fingers or the middle mouse button (3D allows it)
 map.setMaxPitch(0);
@@ -694,7 +700,7 @@ const FLAGMAP={f:{x:0,y:0,width:64,height:64,anchorX:4,anchorY:6,mask:true}};let
 // a flag waving from the top of the pole (tinted per airfield)
 function flagAtlas(){if(FLAGA)return FLAGA;const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#fff';g.beginPath();g.moveTo(4,6);g.bezierCurveTo(22,0,38,14,60,6);g.lineTo(60,34);g.bezierCurveTo(38,42,22,28,4,34);g.closePath();g.fill();return FLAGA=cv}
 const PUFFMAP={};let PUFFA=null;
-function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement('canvas');cv.width=S*11;cv.height=S;const g=cv.getContext('2d');let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement('canvas');cv.width=S*11;cv.height=S*3;const g=cv.getContext('2d');let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  for(let k=0;k<4;k++){const ox=k*S;for(let b=0;b<26;b++){const a=rnd()*Math.PI*2,rr=rnd()*S*.26,x=ox+S/2+Math.cos(a)*rr,y=S/2+Math.sin(a)*rr*.8-S*.04,R_=S*(.1+rnd()*.16),gr=g.createRadialGradient(x,y,0,x,y,R_);
    gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.6,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
   PUFFMAP['p'+k]={x:ox,y:0,width:S,height:S,mask:true}}
@@ -702,11 +708,15 @@ function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement
  {const ox=10*S,gr=g.createRadialGradient(ox+S/2,S/2,0,ox+S/2,S/2,S/2);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.5,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(ox,0,S,S);PUFFMAP.v={x:ox,y:0,width:S,height:S,mask:true}}
  // base puffs: lumpy on top, cut flat at 62 % of the height, shaded from the top colour down to a dark grey base (anchored on the flat edge)
  for(let k=0;k<6;k++){const ox=(4+k)*S,dk=[.82,.62,.44][k>>1],cut=S*.62;g.save();g.beginPath();g.rect(ox,0,S,cut);g.clip();
-  for(let b=0;b<22;b++){const a=rnd()*Math.PI,rr=rnd()*S*.3,x=ox+S/2+Math.cos(a)*rr*1.2,y=cut-Math.sin(a)*rr*.7-S*.06,R_=S*(.12+rnd()*.17),gr=g.createRadialGradient(x,y,0,x,y,R_);
+  for(let b=0;b<22;b++){const a=rnd()*Math.PI,rr=rnd()*S*.22,x=ox+S/2+Math.cos(a)*rr*1.1,y=cut-Math.sin(a)*rr*.8-S*.06,R_=S*(.1+rnd()*.13),gr=g.createRadialGradient(x,y,0,x,y,R_);
    gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.6,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
   g.globalCompositeOperation='source-atop';const lg=g.createLinearGradient(0,cut-S*.5,0,cut);const c0=Math.round(250*(.55+.45*dk)),c1=Math.round(255*dk*.78);
-  lg.addColorStop(0,`rgb(${c0},${c0},${c0+3})`);lg.addColorStop(.7,`rgb(${Math.round((c0+c1)/2)},${Math.round((c0+c1)/2)},${Math.round((c0+c1)/2)+5})`);lg.addColorStop(1,`rgb(${c1},${c1+2},${c1+8})`);g.fillStyle=lg;g.fillRect(ox,0,S,cut);g.restore();
-  PUFFMAP['b'+k]={x:ox,y:0,width:S,height:S,anchorY:cut,mask:false}}return PUFFA=cv}
+  lg.addColorStop(0,`rgb(${c0},${c0},${c0+3})`);lg.addColorStop(.7,`rgb(${Math.round((c0+c1)/2)},${Math.round((c0+c1)/2)},${Math.round((c0+c1)/2)+5})`);lg.addColorStop(1,`rgb(${c1},${c1+2},${c1+8})`);g.fillStyle=lg;g.fillRect(ox,0,S,cut);
+  // soft sides and a slightly soft flat base, so no straight edges show
+  g.globalCompositeOperation='destination-in';const hx=g.createLinearGradient(ox,0,ox+S,0);hx.addColorStop(0,'rgba(0,0,0,0)');hx.addColorStop(.18,'rgba(0,0,0,1)');hx.addColorStop(.82,'rgba(0,0,0,1)');hx.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=hx;g.fillRect(ox,0,S,cut);
+  const vy=g.createLinearGradient(0,cut-S*.06,0,cut);vy.addColorStop(0,'rgba(0,0,0,1)');vy.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vy;g.fillRect(ox,cut-S*.06,S,S*.06);g.restore();
+  PUFFMAP['b'+k]={x:ox,y:0,width:S,height:S,anchorY:cut,mask:false}}
+ g.drawImage(anvilAtlas(),0,S);PUFFMAP.a0={x:0,y:S,width:512,height:128,anchorY:118,mask:true};PUFFMAP.a1={x:0,y:S*2,width:512,height:128,anchorY:118,mask:true};return PUFFA=cv}
 const CTL=new Map();cLayers.n=0;
 async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=${z}&x=${x}&y=${y}&t=${encodeURIComponent(CT)}`;try{const r=await fetch(u);if(!r.ok){CTL.set(k,{img:null});return}
  const bm=await createImageBitmap(await r.blob()),cv=new OffscreenCanvas(bm.width,bm.height),g=cv.getContext('2d');g.drawImage(bm,0,0);const im=g.getImageData(0,0,bm.width,bm.height),d=im.data;
@@ -753,25 +763,30 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
   for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=sz*(st_>.3?(.62-.12*f):(1-.4*f*(.5+cl))),jx=(hh(q.rn*91,m)-.5)*sz*.7/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.7/111320,zc=zb+(rr*1.05+f*Math.max(0,hz-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
    const col=[0,1,2].map(i=>Math.round((i===2?255:249)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.2*EXG,c:col,a:Math.round(140+90*q.a),ic:'p'+(Math.floor(q.rn*97+m)%4)})}}
  // thunderstorms: one wide flat anvil per storm cell at the top of its tower (layered flat sheets spreading downwind-ish), not a ball
- if(!d2)for(const b of SBOLT){if(b.k<.3)continue;const dk=Math.hypot((b.lo-cp[0])*k_,b.la-cp[1])*111;if(dk>500)continue;const h1=hh(b.lo*3,b.la*5),aw=(9000+10000*b.k)*(.8+.4*h1)*(dk>200?1.3:1),zt=zb+(5800+3200*b.k)*EXG,dx=aw*.15/(111320*k_);
-  // wide, flat-bottomed sprites facing the camera, so the anvil reads from the side as well as from above
-  AN.push({p:[b.lo+dx,b.la,zt],s:aw*.25*EXG,c:[236,238,244],a:235,ic:'a'+(Math.floor(h1*7)%2)});
-  AN.push({p:[b.lo+dx*1.6,b.la+(h1-.5)*.03,zt+250*EXG],s:aw*.18*EXG,c:[250,251,254],a:200,ic:'a'+(Math.floor(h1*11+1)%2)})}
+ if(!d2){const CL=new Map();for(const b of SBOLT){if(b.k<.3)continue;const kk=Math.round(b.lo*2.5)+'|'+Math.round(b.la*2.5),o=CL.get(kk);if(!o)CL.set(kk,{lo:b.lo*b.k,la:b.la*b.k,w:b.k,k:b.k,n:1});else{o.lo+=b.lo*b.k;o.la+=b.la*b.k;o.w+=b.k;o.k=Math.max(o.k,b.k);o.n++}}
+  for(const o of CL.values()){const lo=o.lo/o.w,la=o.la/o.w,dk=Math.hypot((lo-cp[0])*k_,la-cp[1])*111;if(dk>500)continue;const h1=hh(lo*3,la*5),k=o.k*Math.min(1,.6+.1*o.n),
+    zt=zb+(6000+3500*k)*EXG,aw=(14000+12000*k)*(.85+.3*h1)*(dk>220?1.3:1),cw=3500+2500*k,dx=aw*.12/(111320*k_);
+   // the column, slightly darker low down
+   for(let m=0;m<7;m++){const f=m/6,z=zb+(cw*.5+f*((zt-zb)/EXG-cw*.9))*EXG,j1=(hh(h1,m)-.5)*cw*.5/(111320*k_),j2=(hh(m,h1)-.5)*cw*.5/111320,sh=.62+.36*f;
+    PF.push({p:[lo+j1+dx*f*f,la+j2,z],s:cw*(1.25-.25*f)*2*EXG,c:[0,1,2].map(i=>Math.round((i===2?250:242)*sh)),a:235,ic:'p'+(Math.floor(h1*41+m)%4)})}
+   SB.push({p:[lo,la,zb],s:cw*3*EXG,ic:'b5',a:240});
+   // the anvil: wide, flat-bottomed, spreading downwind of the column, on top of it
+   PF.push({p:[lo+dx,la,zt-500*EXG],s:aw*.25*EXG,c:[226,229,236],a:240,ic:'a'+(Math.floor(h1*7)%2)});
+   PF.push({p:[lo+dx*1.5,la+(h1-.5)*.03,zt-150*EXG],s:aw*.18*EXG,c:[250,251,254],a:210,ic:'a'+(Math.floor(h1*11+1)%2)})}}
  // where it rains there is always cloud: a thin grey cumulus deck over rain cells the picture did not give puffs for
  if(!d2)for(const r of SRAIN){if(r.v<.15)continue;const kk=Math.floor(r.lo*20)+'|'+Math.floor(r.la*20);if(OCC.has(kk))continue;OCC.add(kk);
   const dk=Math.hypot((r.lo-cp[0])*k_,r.la-cp[1])*111;if(dk>450)continue;const sz=(2600+1400*r.v)*(dk>200?1.6:1),h1=hh(r.lo*7,r.la*3),g=Math.round(165-55*r.v);
   BF.push({p:[r.lo,r.la,zb],s:sz*1.5*EXG,c:g,a:200,ic:'p'+(Math.floor(h1*97)%4)});SB.push({p:[r.lo,r.la,zb],s:sz*1.5*EXG,ic:'b'+(r.v>.5?4:2),a:220});
   for(let m=0;m<2;m++){const sh=m?.95:.7;PF.push({p:[r.lo+(hh(m,h1)-.5)*.02,r.la+(hh(h1,m)-.5)*.02,zb+(sz*.45+m*(250+500*r.v))*EXG],s:sz*1.2*EXG,c:[0,1,2].map(i=>Math.round((i===2?236:226)*sh)),a:190,ic:'p'+(Math.floor(h1*31+m)%4)})}}
  if(d2){if(PF.length)L.push(new deck.IconLayer({id:'cpf2',data:PF.map(d=>({...d,p:[d.p[0],d.p[1],0]})),iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:1,billboard:false,getColor:d=>[...d.c.map(v=>Math.round(v*.86)),Math.round(d.a*.55)],alphaCutoff:.02,parameters:{depthTest:false,depthCompare:'always'}}));return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
- if(AN.length)L.push(new deck.IconLayer({id:'can3',data:AN,iconAtlas:anvilAtlas(),iconMapping:{a0:{x:0,y:0,width:512,height:128,anchorY:118},a1:{x:0,y:128,width:512,height:128,anchorY:118}},getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:true,getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  if(VL.length)L.push(new deck.IconLayer({id:'cvl3',data:VL,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[238,241,246,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  if(BF.length)L.push(new deck.IconLayer({id:'cbf3',data:BF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[d.c,d.c+3,d.c+10,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  {const sp=sunAzEl(Date.parse(CT)||Date.now(),c.lat,c.lng);if(sp[1]>3){const tl=1/Math.tan(sp[1]*Math.PI/180),ax=-Math.sin(sp[0]*Math.PI/180),ay=-Math.cos(sp[0]*Math.PI/180),SH=[];
   for(const b of BF){const q=b.p,gh=(()=>{try{return map.queryTerrainElevation([q[0],q[1]])}catch(e){return null}})();const g0=gh!=null?gh:GND0*EXG,L_=Math.min(30000,Math.max(0,zb-g0)/EXG*tl);
    SH.push({p:[q[0]+ax*L_/(111320*k_),q[1]+ay*L_/111320,g0+60],s:b.s*.9,a:Math.round(b.a*.55*(1.3-b.c/255)),ic:b.ic})}
   L.unshift(new deck.IconLayer({id:'csh3',data:SH,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
- if(SB.length)L.push(new deck.IconLayer({id:'csb3',data:SB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,getColor:d=>[255,255,255,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
- if(PF.length)L.push(new deck.IconLayer({id:'cpf3',data:PF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
+ for(const b of SB){b.c=[255,255,255];b.lift=1}const BB=SB.concat(PF);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd)}
+ if(BB.length)L.push(new deck.IconLayer({id:'cpf3',data:BB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
 $('b3d').onclick=()=>v3d(!(D3&&D3.on));
@@ -1927,7 +1942,7 @@ new ResizeObserver(()=>document.body.style.setProperty('--rpx',($('rp').hidden?0
 
 // ---------- start ----------
 let READY=false;
-map.on('load',()=>{READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend',()=>{clearTimeout(gw);gw=setTimeout(grWarm,1500)})}
+map.on('load',()=>{setTimeout(()=>viewApplyHash(),2500);READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend',()=>{clearTimeout(gw);gw=setTimeout(grWarm,1500)})}
  const I=[['g',GLD,'#1d3fa6',1],['g_old',GLD,'#8792a0',1],['g_sel',GLD,'#d6127e',1.15],['p',PLN,'#2f3b45',.9],['p_old',PLN,'#9aa3ab',.9]];for(const [n,p,c,r] of I)map.addImage(n,icon(p,c,r),{pixelRatio:1.4});
  map.addSource('day',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'day',type:'line',source:'day',paint:{'line-color':'#d6127e','line-width':2.2,'line-opacity':.85},layout:{'line-join':'round','line-cap':'round'}});
@@ -2060,7 +2075,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224202623';let TERR=0,LIVET=0;
+const BUILD='20261224203115';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
