@@ -783,19 +783,21 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
  // in 2D only what is on screen, thinned evenly when zoomed far out
  const cp=d2?null:camPos(),bb=d2?map.getBounds():null,bw=bb?(bb.getEast()-bb.getWest())*.1:0,bh=bb?(bb.getNorth()-bb.getSouth())*.1:0;let n2=0;
  if(d2)for(const t of T)for(const q of t.pf||[])if(q.lo>bb.getWest()-bw&&q.lo<bb.getEast()+bw&&q.la>bb.getSouth()-bh&&q.la<bb.getNorth()+bh)n2++;const keep2=d2?Math.min(1,9000/Math.max(1,n2)):1;
- const VL=[],zv=Math.max(zb+2500*EXG,(C.home[0]<0?7500:6500)*EXG);for(const t of T)for(const q of t.pf||[]){let far=1;
+ const VL=[],zv=Math.max(zb+2500*EXG,(C.home[0]<0?7500:6500)*EXG);for(const t of T)for(const q of t.pf||[]){let far=1,near=false;
   if(d2){if(!(q.lo>bb.getWest()-bw&&q.lo<bb.getEast()+bw&&q.la>bb.getSouth()-bh&&q.la<bb.getNorth()+bh)||q.rn>keep2)continue;far=Math.min(3,Math.sqrt(1/keep2))}
-  else{const dk=Math.hypot((q.lo-cp[0])*k_,q.la-cp[1])*111;if(dk>700||(dk>45&&q.rn<.45)||(dk>100&&q.rn<.75)||(dk>200&&q.rn<.88)||(dk>350&&q.rn<.95))continue;far=dk>350?4.5:dk>200?3:dk>100?2:dk>45?1.4:1}
+  else{const dk=Math.hypot((q.lo-cp[0])*k_,q.la-cp[1])*111;// thinning out with distance keeps the cover the same (kept share = 1/far²) but with gentler steps, so clouds no longer
+   // visibly shrink as you zoom in; nearby clouds get a few more, smaller puffs instead
+   if(dk>700||(dk>45&&q.rn<.36)||(dk>100&&q.rn<.61)||(dk>200&&q.rn<.77)||(dk>350&&q.rn<.87))continue;far=dk>350?2.8:dk>200?2.1:dk>100?1.6:dk>45?1.25:1;near=dk<40}
   let st_=0;const gx=Math.floor(q.lo*5),gy=Math.floor(q.la*5);for(let a=-1;a<=1;a++)for(let b_=-1;b_<=1;b_++){const cell=SG.get((gx+a)+'|'+(gy+b_));if(cell)for(const b of cell){const dd=Math.hypot((b.lo-q.lo)*k_,b.la-q.la)*111;
    if(b.k!=null){if(dd<18)st_=Math.max(st_,(1-dd/18)*(.5+.5*b.k))}else if(dd<9)st_=Math.max(st_,(1-dd/9)*.7*b.v)}}
   if(d2&&!(q.cu>=.5||st_>.2))continue;
   if(q.cu!=null&&q.cu<.28&&st_<.15){VL.push({p:[q.lo,q.la,zv+(q.rn-.5)*300*EXG],s:4200*far*(.85+.4*q.rn)*EXG,a:Math.round(22+30*q.a),ic:'v'});continue}
   // each ~8 km cell of cloud gets its own character: some flat, some towering; brighter on the picture = thicker
-  const cl=hh(q.cx,q.cy),cl2=hh(q.cy+7,q.cx+3),cu=q.cu==null?.5:q.cu,th=Math.max(0,Math.min(1,(q.v-.68)/.3))*(.3+.7*cu),tower=(.35+1.5*cl*cl)*(.25+.75*cu),hz=(120+600*th*tower)*(.75+.5*q.rn)+st_*(5500+3500*q.rn)*Math.max(.4,q.v),sz=(380+620*q.a)*(.6+.8*((q.rn*13)%1))*(.75+.5*cl2)*far*(1+.9*st_);
+  const cl=hh(q.cx,q.cy),cl2=hh(q.cy+7,q.cx+3),cu=q.cu==null?.5:q.cu,th=Math.max(0,Math.min(1,(q.v-.68)/.3))*(.3+.7*cu),tower=(.35+1.5*cl*cl)*(.25+.75*cu),hz=(120+600*th*tower)*(.75+.5*q.rn)+st_*(5500+3500*q.rn)*Math.max(.4,q.v),sz=(380+620*q.a)*(.6+.8*((q.rn*13)%1))*(.75+.5*cl2)*far*(1+.9*st_)*1.2;
   OCC.add(Math.floor(q.lo*20)+'|'+Math.floor(q.la*20));BF.push({p:[q.lo,q.la,zb],s:sz*2.4*EXG,c:Math.round(205-130*th*Math.min(1,tower)),a:Math.round(130+100*q.a),ic:'p'+(Math.floor(q.rn*97)%4)});
   const dl=st_>.3||th*Math.min(1,tower)>.55?2:th*Math.min(1,tower)>.22?1:0;SB.push({p:[q.lo,q.la,zb],s:sz*2.5*EXG,ic:'b'+(dl*2+(Math.floor(q.rn*31)%2)),a:Math.round(190+60*q.a)});
-  const n=st_>.3?6:hz>5000?9:hz>3000?7:hz>1500?5:hz>1000?4:hz>600?3:hz>300?2:1;
-  for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=sz*(st_>.3?(.62-.12*f):(1-.4*f*(.5+cl))),jx=(hh(q.rn*91,m)-.5)*sz*.7/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.7/111320,zc=zb+(rr*1.05+f*Math.max(0,hz-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
+  const n=(near?1:0)+(st_>.3?6:hz>5000?9:hz>3000?7:hz>1500?5:hz>1000?4:hz>600?3:hz>300?2:1);
+  for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=sz*(near?.85:1)*(st_>.3?(.62-.12*f):(1-.4*f*(.5+cl))),jx=(hh(q.rn*91,m)-.5)*sz*.7/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.7/111320,zc=zb+(rr*1.05+f*Math.max(0,hz-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
    const col=[0,1,2].map(i=>Math.round((i===2?255:249)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.2*EXG,c:col,a:Math.round(140+90*q.a),ic:'p'+(Math.floor(q.rn*97+m)%4)})}}
  // thunderstorms: one big towering cumulonimbus per storm cluster
  if(!d2){const CL=new Map();for(const b of SBOLT){if(b.k<.3)continue;const kk=Math.round(b.lo*2.5)+'|'+Math.round(b.la*2.5),o=CL.get(kk);if(!o)CL.set(kk,{lo:b.lo*b.k,la:b.la*b.k,w:b.k,k:b.k,n:1});else{o.lo+=b.lo*b.k;o.la+=b.la*b.k;o.w+=b.k;o.k=Math.max(o.k,b.k);o.n++}}
@@ -819,7 +821,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
    SH.push({p:[q[0]+ax*L_/(111320*k_),q[1]+ay*L_/111320,g0+60],s:b.s*.9,a:Math.round(b.a*.55*(1.3-b.c/255)),ic:b.ic})}
   L.unshift(new deck.IconLayer({id:'csh3',data:SH,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
  // the flat-bottomed base sprites showed as loose grey bars under the clouds from most angles: the base is now a darker, wider puff low in each cloud
- for(const b of SB){const lv=+b.ic[1]>>1;b.s*=.8;b.c=[255,255,255];b.ic='f'+(lv*2+(Math.floor(Math.abs(b.p[0]*977+b.p[1]*331))%2));b.lift=0}const BB=SB.concat(PF);for(const d of PF)if(d.ic&&d.ic[0]==='p'){d.sk=+d.ic[1];d.tn=(d.c[0]+d.c[1]+d.c[2])/3<222?1:0}cSunIcons(BB);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd)}
+ for(const b of SB){const lv=+b.ic[1]>>1;b.s*=.8;b.c=[255,255,255];b.ic='f'+(lv*2+(Math.floor(Math.abs(b.p[0]*977+b.p[1]*331))%2));b.lift=0}const BB=SB.concat(PF);for(const d of PF)if(d.ic&&d.ic[0]==='p'){d.sk=+d.ic[1];d.tn=(d.c[0]+d.c[1]+d.c[2])/3<222?1:0}cSunIcons(BB);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd);if(BB.length>42000)BB.splice(0,BB.length-42000)}
  cLayers.bb=BB;if(BB.length)L.push(new deck.IconLayer({id:'cpf3',data:BB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
@@ -2113,7 +2115,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224212937';let TERR=0,LIVET=0;
+const BUILD='20261224213650';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
