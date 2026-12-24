@@ -618,13 +618,14 @@ function ribCols(q,base,now,cam,sel){const n=q.length,out=new Array(n);for(let i
 $('b3c')&&($('b3c').onclick=()=>{D3C=D3C==='climb'?'height':D3C==='height'?'solid':'climb';sv('d3c',D3C);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain';d3Draw(true)});
 // ---- rain in 3D: blue balloons falling from cloud base where the rain radar shows rain ----
 const RNT=new Map();let RNC=[];
-async function rainCells(){if(!LY.rain||!map.getSource('rain_a'))return RNC=[];const src=map.getSource('rain_a'),u0=(src.tiles&&src.tiles[0]||'').replace(/^rainb:\/\//,'');if(!u0)return RNC=[];
+function rainCells(){if(!LY.rain||!map.getSource('rain_a'))return RNC=[];const src=map.getSource('rain_a'),u0=(src.tiles&&src.tiles[0]||'').replace(/^rainb:\/\//,'');if(!u0)return RNC=[];
  const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),out=[];
+ for(const k of [...RNT.keys()])if(!k.startsWith(u0+'|'))RNT.delete(k);
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=cx+dx,y=cy+dy,k=u0+'|'+x+'|'+y;let cells=RNT.get(k);
   if(cells===undefined){RNT.set(k,null);(async()=>{try{const b=2**z,lon=t=>t/b*360-180,lat=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/b)))*180/Math.PI,W=lon(x),E=lon(x+1),N=lat(y),S=lat(y+1);
    const m=(lo,la_)=>[lo*20037508.34/180,Math.log(Math.tan((90+la_)*Math.PI/360))*20037508.34/Math.PI],bb=[...m(W,S),...m(E,N)].map(v=>v.toFixed(1)).join(','),url=u0.replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{bbox-epsg-3857}',bb);
    const im=await createImageBitmap(await(await fetch(url)).blob()),cv=new OffscreenCanvas(64,64),g=cv.getContext('2d');g.drawImage(im,0,0,64,64);const d=g.getImageData(0,0,64,64).data,L=[];
-   for(let j=0;j<64;j++)for(let i=0;i<64;i++){const a=d[(j*64+i)*4+3];if(a>60)L.push({lo:W+(i+.5)/64*(E-W),la:N+(j+.5)/64*(S-N),v:a/255})}RNT.set(k,L);d3Draw(true)}catch(e){RNT.set(k,[])}})()}
+   for(let j=0;j<64;j++)for(let i=0;i<64;i++){const a=d[(j*64+i)*4+3];if(a>60)L.push({lo:W+(i+.5)/64*(E-W),la:N+(j+.5)/64*(S-N),v:a/255})}RNT.set(k,L);if(!rainCells.t)rainCells.t=setTimeout(()=>{rainCells.t=0;d3Draw(true)},1500)}catch(e){RNT.set(k,[])}})()}
   if(cells)out.push(...cells)}
  return RNC=out.slice(0,500)}
 let RNA=0;function rainAnim(){if(!D3||!D3.on||!((D3.thb&&D3.thb.length)||(D3.rn&&D3.rn.length))||RMO.matches){RNA=0;return}RNA=1;d3Anim();setTimeout(()=>requestAnimationFrame(rainAnim),70)}
@@ -654,7 +655,7 @@ function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement
   g.globalCompositeOperation='source-atop';const lg=g.createLinearGradient(0,cut-S*.5,0,cut);const c0=Math.round(250*(.55+.45*dk)),c1=Math.round(255*dk*.78);
   lg.addColorStop(0,`rgb(${c0},${c0},${c0+3})`);lg.addColorStop(.7,`rgb(${Math.round((c0+c1)/2)},${Math.round((c0+c1)/2)},${Math.round((c0+c1)/2)+5})`);lg.addColorStop(1,`rgb(${c1},${c1+2},${c1+8})`);g.fillStyle=lg;g.fillRect(ox,0,S,cut);g.restore();
   PUFFMAP['b'+k]={x:ox,y:0,width:S,height:S,anchorY:cut,mask:false}}return PUFFA=cv}
-const CTL=new Map();
+const CTL=new Map();cLayers.n=0;
 async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=${z}&x=${x}&y=${y}&t=${encodeURIComponent(CT)}`;try{const r=await fetch(u);if(!r.ok){CTL.set(k,{img:null});return}
  const bm=await createImageBitmap(await r.blob()),cv=new OffscreenCanvas(bm.width,bm.height),g=cv.getContext('2d');g.drawImage(bm,0,0);const im=g.getImageData(0,0,bm.width,bm.height),d=im.data;
  const o0=new Uint8ClampedArray(d);for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;if(v<140){d[i+3]=0;continue}const th=Math.max(0,Math.min(1,(v/255-.72)/.26)),b=Math.round(232-120*th);d[i]=b;d[i+1]=b+2;d[i+2]=b+8}g.putImageData(im,0,0);
@@ -673,16 +674,23 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
  let all=true;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=cx+dx,y=cy+dy,tail='|'+z+'|'+x+'|'+y,k=CT+tail;if(!CTL.has(k)){CTL.set(k,{img:null,busy:1});cTile(z,x,y,k)}let t=CTL.get(k);
   if(!(t&&t.img)){all=false;const old=[...CTL.entries()].filter(([kk,v])=>kk!==k&&kk.endsWith(tail)&&v.img).pop();t=old&&old[1]}if(t&&t.img)T.push(t)}
  if(all)for(const k of [...CTL.keys()])if(!k.startsWith(CT+'|'))CTL.delete(k);
- const SBOLT=(typeof LBOLT!=='undefined'&&LY.ltng?LBOLT:[]),SRAIN=(LY.rain&&typeof RNC!=='undefined'?RNC:[]),zb=d2?0:cBase()*EXG,L=[],PF=[],BF=[],SB=[],hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)},k_=Math.cos(c.lat*Math.PI/180);
+ // rebuilding tens of thousands of puffs every frame made 3D crawl (7 fps): reuse the last result until the camera moves
+ // noticeably, a tile or the storm data changes, or 2 s pass in replay
+ {const cp0=d2?null:camPos(),Z=map.getZoom(),key=[d2?1:0,T.map(t=>t.id||(t.id=++cLayers.n)).join(','),Math.round(c.lng*40),Math.round(c.lat*40),Math.round(Z*4),
+   d2?'':Math.round(cp0[2]/300)+'/'+Math.round(map.getBearing()/10)+'/'+Math.round(map.getPitch()/8),(typeof LBOLT!=='undefined'&&LY.ltng?LBOLT.length:0),(LY.rain&&typeof RNC!=='undefined'?RNC.length:0),Math.round(cBase()/100),Math.floor(Date.now()/(SIM.on?2000:20000))].join('|'),m=cLayers.m||(cLayers.m={});
+  if(m[d2?1:0]&&m[d2?1:0].k===key)return m[d2?1:0].L;cLayers.key=key}
+ const SBOLT=(typeof LBOLT!=='undefined'&&LY.ltng?LBOLT:[]),SRAIN=(LY.rain&&typeof RNC!=='undefined'?RNC:[]),SG=new Map(),zb=d2?0:cBase()*EXG,L=[],PF=[],BF=[],SB=[],hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)},k_=Math.cos(c.lat*Math.PI/180);
+ // lightning and rain in 0.2° cells, so each puff only looks at what is near it (checking all of them per puff froze replay)
+ for(const b of [...SBOLT.map(b=>({lo:b.lo,la:b.la,k:b.k||0})),...SRAIN]){const kk=Math.floor(b.lo*5)+'|'+Math.floor(b.la*5);(SG.get(kk)||SG.set(kk,[]).get(kk)).push(b)}
  // how many to draw: in 3D by distance from the camera (all of a country like Namibia in view, thinning out far away);
  // in 2D only what is on screen, thinned evenly when zoomed far out
  const cp=d2?null:camPos(),bb=d2?map.getBounds():null,bw=bb?(bb.getEast()-bb.getWest())*.1:0,bh=bb?(bb.getNorth()-bb.getSouth())*.1:0;let n2=0;
  if(d2)for(const t of T)for(const q of t.pf||[])if(q.lo>bb.getWest()-bw&&q.lo<bb.getEast()+bw&&q.la>bb.getSouth()-bh&&q.la<bb.getNorth()+bh)n2++;const keep2=d2?Math.min(1,9000/Math.max(1,n2)):1;
  const VL=[],zv=Math.max(zb+2500*EXG,(C.home[0]<0?7500:6500)*EXG);for(const t of T)for(const q of t.pf||[]){let far=1;
   if(d2){if(!(q.lo>bb.getWest()-bw&&q.lo<bb.getEast()+bw&&q.la>bb.getSouth()-bh&&q.la<bb.getNorth()+bh)||q.rn>keep2)continue;far=Math.min(3,Math.sqrt(1/keep2))}
-  else{const dk=Math.hypot((q.lo-cp[0])*k_,q.la-cp[1])*111;if(dk>700||(dk>70&&q.rn<.45)||(dk>140&&q.rn<.72)||(dk>260&&q.rn<.86)||(dk>420&&q.rn<.93))continue;far=dk>420?4.2:dk>260?3:dk>140?2:dk>70?1.4:1}
-  let st_=0;for(const b of SBOLT){const dd=Math.hypot((b.lo-q.lo)*k_,b.la-q.la)*111;if(dd<18)st_=Math.max(st_,(1-dd/18)*(.5+.5*b.k))}
-  for(const r of SRAIN){const dd=Math.hypot((r.lo-q.lo)*k_,r.la-q.la)*111;if(dd<9)st_=Math.max(st_,(1-dd/9)*.7*r.v)}
+  else{const dk=Math.hypot((q.lo-cp[0])*k_,q.la-cp[1])*111;if(dk>700||(dk>45&&q.rn<.45)||(dk>100&&q.rn<.75)||(dk>200&&q.rn<.88)||(dk>350&&q.rn<.95))continue;far=dk>350?4.5:dk>200?3:dk>100?2:dk>45?1.4:1}
+  let st_=0;const gx=Math.floor(q.lo*5),gy=Math.floor(q.la*5);for(let a=-1;a<=1;a++)for(let b_=-1;b_<=1;b_++){const cell=SG.get((gx+a)+'|'+(gy+b_));if(cell)for(const b of cell){const dd=Math.hypot((b.lo-q.lo)*k_,b.la-q.la)*111;
+   if(b.k!=null){if(dd<18)st_=Math.max(st_,(1-dd/18)*(.5+.5*b.k))}else if(dd<9)st_=Math.max(st_,(1-dd/9)*.7*b.v)}}
   if(d2&&!(q.cu>=.5||st_>.2))continue;
   if(q.cu!=null&&q.cu<.28&&st_<.15){VL.push({p:[q.lo,q.la,zv+(q.rn-.5)*300*EXG],s:4200*far*(.85+.4*q.rn)*EXG,a:Math.round(22+30*q.a),ic:'v'});continue}
   // each ~8 km cell of cloud gets its own character: some flat, some towering; brighter on the picture = thicker
@@ -692,7 +700,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
   const n=hz>5000?9:hz>3000?7:hz>1500?5:hz>1000?4:hz>600?3:hz>300?2:1;
   for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=sz*(st_>.3?(f>.8?1.5+st_:1-.25*f):(1-.4*f*(.5+cl))),jx=(hh(q.rn*91,m)-.5)*sz*.7/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.7/111320,zc=zb+(rr*1.05+f*Math.max(0,hz-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
    const col=[0,1,2].map(i=>Math.round((i===2?255:249)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.2*EXG,c:col,a:Math.round(140+90*q.a),ic:'p'+(Math.floor(q.rn*97+m)%4)})}}
- if(d2){if(PF.length)L.push(new deck.IconLayer({id:'cpf2',data:PF.map(d=>({...d,p:[d.p[0],d.p[1],0]})),iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:1,billboard:false,getColor:d=>[...d.c.map(v=>Math.round(v*.86)),Math.round(d.a*.55)],alphaCutoff:.02,parameters:{depthTest:false,depthCompare:'always'}}));return L}
+ if(d2){if(PF.length)L.push(new deck.IconLayer({id:'cpf2',data:PF.map(d=>({...d,p:[d.p[0],d.p[1],0]})),iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:1,billboard:false,getColor:d=>[...d.c.map(v=>Math.round(v*.86)),Math.round(d.a*.55)],alphaCutoff:.02,parameters:{depthTest:false,depthCompare:'always'}}));return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
  if(VL.length)L.push(new deck.IconLayer({id:'cvl3',data:VL,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[238,241,246,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  if(BF.length)L.push(new deck.IconLayer({id:'cbf3',data:BF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[d.c,d.c+3,d.c+10,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  {const sp=sunAzEl(Date.parse(CT)||Date.now(),c.lat,c.lng);if(sp[1]>3){const tl=1/Math.tan(sp[1]*Math.PI/180),ax=-Math.sin(sp[0]*Math.PI/180),ay=-Math.cos(sp[0]*Math.PI/180),SH=[];
@@ -702,7 +710,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
  if(SB.length)L.push(new deck.IconLayer({id:'csb3',data:SB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,getColor:d=>[255,255,255,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  if(PF.length)L.push(new deck.IconLayer({id:'cpf3',data:PF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
- return L}
+ return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
 $('b3d').onclick=()=>v3d(!(D3&&D3.on));
 // camera like Google Earth: hold the middle mouse button and drag up/down to tilt towards the horizon, left/right to turn
 {const cv=map.getCanvasContainer();let mm=null;cv.addEventListener('pointerdown',e=>{if(e.button!==1||!(window.D3&&D3.on))return;e.preventDefault();mm={x:e.clientX,y:e.clientY,p:map.getPitch(),b:map.getBearing()};cv.setPointerCapture(e.pointerId);if(D3)D3.fol=null});
@@ -1986,7 +1994,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224191756';let TERR=0,LIVET=0;
+const BUILD='20261224192839';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
