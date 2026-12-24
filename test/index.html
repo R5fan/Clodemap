@@ -1190,6 +1190,15 @@ function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO
  for(const r_ of runs){const xa=X(p[r_.i][0]),xb=X(p[r_.j][0]);g.fillStyle=BSRC[r_.s][1]+'1a';g.fillRect(xa,0,Math.max(1,xb-xa),H);if(xb-xa>=W*.07){const ta=p[r_.i][0],tb=p[r_.j][0],gm=G?Math.max(lo,...G.filter(x=>x[0]>=ta&&x[0]<=tb).map(x=>x[1])):lo;lab.innerHTML+=`<b style="left:${((xa+xb)/2/W*100).toFixed(1)}%;top:${(Y(gm)/H*100).toFixed(1)}%;color:${BSRC[r_.s][1]};border-color:${BSRC[r_.s][1]}">${BSRC[r_.s][0]}</b>`}}
  if(cx&&cx>=t0&&cx<=t1){g.strokeStyle='#d6127e';g.lineWidth=1.5;g.beginPath();g.moveTo(X(cx),0);g.lineTo(X(cx),H);g.stroke()}
  g.fillStyle='#13242e';g.beginPath();g.arc(X(p[mi][0]),Y(mx),2.6,0,7);g.fill();
+ // floating barogram: label the highest point, and the lowest height above ground between take-off and landing
+ if(cv.closest('#bcard')){const tag=(x,y,t,c,up)=>{g.font='700 11px Overpass,sans-serif';const w=g.measureText(t).width+8,xx=Math.max(2,Math.min(W-w-2,x-w/2)),yy=up?Math.max(2,y-20):Math.min(H-17,y+6);g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.roundRect(xx,yy,w,15,4);g.fill();g.stroke();g.fillStyle=c;g.fillText(t,xx+4,yy+11)};
+  if(X(p[mi][0])>=0&&X(p[mi][0])<=W)tag(X(p[mi][0]),Y(mx),'▲ '+Math.round(mx).toLocaleString()+' m','#13242e',true);
+  if(G&&G.length>1){const gAt=t=>{let k=bis(G,t);if(k<=0)return G[0][1];if(k>=G.length)return G[G.length-1][1];const a=G[k-1],b=G[k],f=(t-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*f};
+   const ag=p.map(q=>q[3]-gAt(q[0]));let i0=ag.findIndex(v=>v>400),i1=ag.length-1;while(i1>0&&ag[i1]<=400)i1--;   // from the top of the tow (first real descent once well clear of the ground) to the last time well clear (before landing)
+   if(i0>=0){let pk=i0;for(let i=i0;i<=i1;i++){if(ag[i]>ag[pk])pk=i;else if(ag[i]<ag[pk]-50)break}i0=pk}
+   if(i0>=0&&i1>i0){let li=-1;const ok=i=>ag[i]>-30&&!(i>0&&i<p.length-1&&p[i-1][3]-p[i][3]>150&&p[i+1][3]-p[i][3]>150);for(let i=i0;i<=i1;i++)if(ok(i)&&(li<0||ag[i]<ag[li]))li=i;const q=p[li],x=X(q[0]);if(li>=0&&x>=0&&x<=W){const yg=Y(gAt(q[0])),y=Y(q[3]);
+    g.strokeStyle='#c2410c';g.lineWidth=1.2;g.setLineDash([2,2]);g.beginPath();g.moveTo(x,y);g.lineTo(x,yg);g.stroke();g.setLineDash([]);g.fillStyle='#c2410c';g.beginPath();g.arc(x,y,2.6,0,7);g.fill();
+    tag(x,y,'▼ '+Math.round(ag[li]).toLocaleString()+' m AGL','#c2410c',true)}}}}
  $('b0').textContent=fmt(t0);$('b1').textContent=fmt(t1);bzUI();$('bm').textContent=`Max ${Math.round(mx).toLocaleString()} m at ${fmt(p[mi][0])}${G?'':' · loading ground…'}`}
 // smooth track lines, as on the classic site: a Catmull-Rom curve through the fixes (positions come every few seconds, so a circle was a triangle);
 // not across reception gaps of more than 2 minutes. Input [[t,la,lo],…] (plus an optional last [lo,la]), output [lo,la] points.
@@ -1720,7 +1729,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224133341';let TERR=0,LIVET=0;
+const BUILD='20261224133841';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
