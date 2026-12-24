@@ -1325,7 +1325,9 @@ function wgFree(h){if(!h||h.length<3)return null;const p=wgDown(h,180),n=p.lengt
 const FDC={};function fdGet(id,h){const c=FDC[id];if(c&&c.f===h[0][0]&&(c.n===h.length||performance.now()-c.t<(SIM.on?2000:30000)))return c.v;const v=wgFree(h);FDC[id]={n:h.length,f:h[0][0],t:performance.now(),v};return v}
 // only the time actually flying counts (moving at 40 km/h or more, gaps up to 10 minutes): an early hop and the hours on
 // the ground before the real flight would otherwise halve the average
-function avgKm(h,d){let ms=0;for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],dt=q[0]-p[0];if(dt<=0||dt>600e3)continue;if(hv(p,q)/(dt/3.6e6)>=40)ms+=dt}const hrs=ms/3.6e6;return hrs>=.25?Math.round(d/hrs):null}
+// average speed: free distance over the time from take-off to landing (or now). Gaps in reception count as flying time: the distance covered
+// during a gap is in the free distance, so leaving the gap out made the average far too high (a 1.5 h gap gave 181 km/h for a 75 km/h flight)
+function avgKm(h,d){let t0=null,t1=null;for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],dt=q[0]-p[0];if(dt<=0)continue;if(dt<=600e3&&hv(p,q)/(dt/3.6e6)>=40){if(t0==null)t0=p[0];t1=q[0]}}const hrs=t0==null?0:(t1-t0)/3.6e6;return hrs>=.25?Math.round(d/hrs):null}
 function fdShow(w){const s=map.getSource('fd');if(!s)return;if(!w||!w.r){s.setData({type:'FeatureCollection',features:[]});return}
  const r=w.r,F=[{type:'Feature',geometry:{type:'LineString',coordinates:r.map(q=>[q[2],q[1]])},properties:{k:'l'}}];r.forEach((q,i)=>F.push({type:'Feature',geometry:{type:'Point',coordinates:[q[2],q[1]]},properties:{k:i===0?'s':i===r.length-1?'f':'t'}}));s.setData({type:'FeatureCollection',features:F})}
 // take-off field (the Glidar server knows where each glider's day began)
@@ -1967,7 +1969,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224170038';let TERR=0,LIVET=0;
+const BUILD='20261224174401';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
