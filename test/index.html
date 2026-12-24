@@ -768,17 +768,15 @@ function rainCells(){if(!map.getSource('rain_a'))return RNC=[];const src=map.get
 let RNA=0;function rainAnim(){if(!D3||!D3.on||!((D3.thb&&D3.thb.length)||(D3.rn&&D3.rn.length))||RMO.matches){RNA=0;return}RNA=1;d3Anim();setTimeout(()=>requestAnimationFrame(rainAnim),70)}
 function d3Anim(){try{d3Anim0()}catch(e){d3Err('anim',e)}}
 function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,B=[],RB=[];
- // thermals: two thin strands spiralling up from the ground to the top of the climb, leaning with the drift, turning slowly,
- // each ending in an arrowhead (cheaper and clearer than the bubbles)
- const cp=D3.camp||camPos();for(const t of D3.thb||[]){const k=111320*Math.cos(t.la1*Math.PI/180),dk=Math.hypot((t.lo1-cp[0])*k,(t.la1-cp[1])*111320);if(dk>150000)continue;
-  const H=(t.z1-t.z0),turns=Math.max(2,Math.min(6,H/700)),R0=(240+70*(t.r-110)/55)*(dk>40000?1.6:1),N=Math.round(turns*14),light=t.c.map(v=>Math.round(v+(255-v)*.55));
-  for(let sI=0;sI<2;sI++){const P=[],sg=t.seed>.5?1:-1;for(let i=0;i<=N;i++){const f=i/N,g=f*f*(3-2*f),ang=sg*(f*turns*6.2832+tt*1.6*t.sp*6)+sI*Math.PI,rr=R0*(.55+.45*f);
-    P.push([t.lo0+(t.lo1-t.lo0)*g+Math.cos(ang)*rr/k,t.la0+(t.la1-t.la0)*g+Math.sin(ang)*rr/111320,(t.z0+H*f)*EXG])}
-   B.push({p:P,c:sI?light:t.c,a:t.a});
-   const e=P[N],q=P[N-2],dx=(e[0]-q[0])*k,dy=(e[1]-q[1])*111320,dz=e[2]-q[2],L=Math.hypot(dx,dy,dz)||1,ux=dx/L,uy=dy/L,uz=dz/L,hl=R0*.9,nx=-uy,ny=ux;
-   const back=s_=>[e[0]+(-ux*hl+nx*s_*hl*.55)/k,e[1]+(-uy*hl+ny*s_*hl*.55)/111320,e[2]-uz*hl];B.push({p:[back(1),e,back(-1)],c:sI?light:t.c,a:t.a,head:1})}}
+ // thermals: dust drawn up from the ground, spiralling upwards. Light specks, a wide swirl at the ground narrowing as they rise,
+ // leaning with the drift and fading out towards the top of the climb; tinted by the climb rate
+ const cp=D3.camp||camPos(),PT=[];for(const t of D3.thb||[]){const k=111320*Math.cos(t.la1*Math.PI/180),dk=Math.hypot((t.lo1-cp[0])*k,(t.la1-cp[1])*111320);if(dk>150000)continue;
+  const H=(t.z1-t.z0),turns=Math.max(2,Math.min(6,H/700)),R0=(260+80*(t.r-110)/55)*(dk>40000?1.5:1),sg=t.seed>.5?1:-1,n=dk>60000?18:36,dust=[222,196,150];
+  for(let i=0;i<n;i++){const f=((i/n)+t.seed+tt*t.sp*.9)%1,g=f*f*(3-2*f),ang=sg*(f*turns*6.2832+tt*1.2)+i*2.39996,rr=R0*(1.7-1.1*Math.sqrt(f))*(.7+.6*((i*.618)%1)),
+    col=dust.map((v,c)=>Math.round(v+(t.c[c]-v)*Math.min(1,f*1.6)));
+   PT.push({p:[t.lo0+(t.lo1-t.lo0)*g+Math.cos(ang)*rr/k,t.la0+(t.la1-t.la0)*g+Math.sin(ang)*rr/111320,(t.z0+H*f)*EXG],c:col,a:t.a*Math.min(1,f*8)*Math.min(1,(1-f)*3),s:(dk>40000?1.6:2.4)*(1.5-.7*f)})}}
  const cb=D3.cb||3000;(D3.rn||[]).forEach((r,i)=>{const span=Math.max(300,cb-GND0),ph=((i*0.6180339887)%1+tt*.22)%1;RB.push({p:[r.lo,r.la,(cb-ph*span)*EXG],v:r.v,a:Math.sin(ph*Math.PI)})});
- const A=[new deck.PathLayer({id:'thsp3',data:B,getPath:d=>d.p,getColor:d=>[...d.c,Math.round(235*d.a)],getWidth:d=>d.head?3:2,widthUnits:'pixels',jointRounded:true,capRounded:true,billboard:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPath:tt}}),
+ const A=[new deck.ScatterplotLayer({id:'thdust3',data:PT,getPosition:d=>d.p,getRadius:d=>d.s,radiusUnits:'pixels',billboard:true,getFillColor:d=>[...d.c,Math.round(200*d.a)],parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getFillColor:tt}}),
   new deck.SimpleMeshLayer({id:'rn3',data:RB,mesh:SMESH,getPosition:d=>d.p,getScale:d=>[170,170,420],getColor:d=>[70,130,230,Math.round(150*d.a*(.4+.6*d.v))],material:false,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getColor:tt}})];
  D3.ov.setProps({layers:[...(D3.SKY||[]),...D3.S.slice(0,3),...A,...D3.S.slice(3),...(D3.FR||[])]})}
 // clouds in 3D: today's satellite cloud picture floating at cloud base. Cloud base comes from the gliders: the tops of the last hour's climbs
@@ -2201,7 +2199,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224223420';let TERR=0,LIVET=0;
+const BUILD='20261224223852';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
