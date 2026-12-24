@@ -476,7 +476,7 @@ function cur(){if(SIM.on){const s_=simState();s_.list=s_.list.filter(acOk);retur
 function glDraw(){if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
  for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?PTRK[o.id]:null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?'  '+Math.round(o.alt)+' m':''),s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0}});
   const h=LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:0}})}
- src.setData({type:'FeatureCollection',features:F});map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
+thcUpd(); src.setData({type:'FeatureCollection',features:F});map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
 
 // ---------- Safety (beta): gliders that entered airspace, or were low with no field in reach ----------
 // The same checks as on the main site, on today's tracks (or the replay day): airspace and the outlanding list come from the
@@ -1069,7 +1069,7 @@ const ogF=(o,day)=>{const k=o.id+day;let f=(o.dev&&ORIG[o.dev+day])||ORIG[o.id+d
 function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return Math.round((n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000)/60e3)*60e3}   // whole minutes: it is used as a key, and the leftover milliseconds made it differ on every call
 // closing the card: the × (also caught on the card itself, whatever was redrawn in between) and the Escape key
 // closing a glider's card keeps the glider selected (track and highlight stay); tapping it again brings the card back
-function cardClose(){const c=$('card');if(c.dataset.k==='th')LTSEL=null;else if(!c.dataset.k){BHOV=null;bDot(null)}c.hidden=true;glDraw()}
+function cardClose(){const c=$('card');if(c.dataset.k==='th')LTSEL=null;else if(!c.dataset.k){BHOV=null;bDot(null);fdShow(null)}c.hidden=true;glDraw()}
 function selDrop(){SEL=null;dayDrop();fdShow(null);BHOV=null;bDot(null);const c=$('card');if(!c.dataset.k)c.hidden=true;glDraw()}
 addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.closest('input,textarea,select'))return;const c=$('card');if(!c.hidden)cardClose();else if(SEL)selDrop()})
 // close on pointer-up (re-renders swap the button), then swallow the click that follows, or it lands on whatever was under the card (the Map button)
@@ -1236,16 +1236,35 @@ const ltCol=r=>r>=3?'#c81d25':r>=2?'#ee5a24':r>=1.2?'#f6a019':'#f3d046';
 let LTD=null,THT=0,LTB=0,LTSEL=null;
 async function lthLoad(force){if(!LY.lth||LTNM==='n')return;if(LTB){lthLoad.again=1;return}const now=cur().now;if(!force&&LTD&&Math.abs(now-THT)<(SIM.on?60e3:30e3))return;LTB=1;
  try{const r=await fetch(`${SRV}/api/thermals${SIM.on?'?t='+Math.round(now):''}`,{cache:'no-store'});if(r.ok){const j=await r.json();LTD=j&&Array.isArray(j.th)?j:{th:[]};THT=now;lthDraw();if(LTSEL!=null&&!$('card').hidden&&$('card').dataset.k==='th')thCard(LTSEL)}}catch(e){}LTB=0;if(lthLoad.again){lthLoad.again=0;lthLoad()}}
+// is this glider circling? turned at least 330° in the last 75 s: 1 = right, -1 = left, 0 = no
+function circDir(h,now){if(!h||h.length<6)return 0;let i=h.length-1;while(i>0&&h[i-1][0]>=now-75e3)i--;const p=h.slice(i).filter(q=>q[0]<=now+1e3);if(p.length<6)return 0;
+ let sum=0,pb=null,last=p[0];for(let j=1;j<p.length;j++){const q=p[j],k=Math.cos(q[1]*Math.PI/180),dx=(q[2]-last[2])*k*111200,dy=(q[1]-last[1])*111200;if(dx*dx+dy*dy<15*15)continue;const b=Math.atan2(dx,dy)*180/Math.PI;
+  if(pb!=null){let d=b-pb;d=((d+540)%360)-180;sum+=d}pb=b;last=q}return sum>=330?1:sum<=-330?-1:0}
+const CST={};let LTSH=[],THC=[],THCT=0,THCA=0;
+function thcUpd(force){const n=performance.now();if(!force&&n-THCT<2000)return;THCT=n;const src=map.getSource('lthc');if(!src)return;const F=[];
+ if(LY.lth&&LTNM!=='n'&&LTD){const {now,list,trk}=cur(),TH=LTSH,best={};
+  for(const o of list){if(now-o.t>60e3||!isGl(o)){delete CST[o.id];continue}const d=circDir(trk(o.id),now);if(!d){delete CST[o.id];continue}CST[o.id]=CST[o.id]||now;
+   let bi=-1,bd=.6;for(const [i,t] of TH.entries()){const k=Math.cos(t.la*Math.PI/180),x=(t.lo-o.lo)*k*111.2,y=(t.la-o.la)*111.2,dd=Math.hypot(x,y);if(dd<bd){bd=dd;bi=i}}
+   if(bi>=0&&(!best[bi]||CST[o.id]<best[bi].s))best[bi]={s:CST[o.id],d}}
+  for(const [i,b] of Object.entries(best)){const t=TH[i];F.push({type:'Feature',geometry:{type:'Point',coordinates:[t.lo,t.la]},properties:{d:b.d}})}}
+ THC=F;src.setData({type:'FeatureCollection',features:F});if(F.length&&!THCA)thcSpin()}
+const RMO=matchMedia('(prefers-reduced-motion: reduce)');
+function thcSpin(){if(!THC.length||RMO.matches){THCA=0;if(map.getLayer('lthc'))map.setLayoutProperty('lthc','icon-rotate',0);return}THCA=1;
+ const a=(performance.now()/4000*360)%360;if(map.getLayer('lthc'))map.setLayoutProperty('lthc','icon-rotate',['*',['get','d'],Math.round(a)]);setTimeout(()=>requestAnimationFrame(thcSpin),60)}
 function lthDraw(){const src=map.getSource('lth');if(!src)return;const F=[];
- if(LY.lth&&LTNM!=='n'&&LTD){const now=cur().now;for(const [i,t] of LTD.th.entries()){if(t.t1>now+5e3)continue;const age=Math.max(0,(now-t.t1)/60e3);if(age>LTMAX)continue;
+ LTSH=[];if(LY.lth&&LTNM!=='n'&&LTD){const now=cur().now;
+  // one marker per thermal: a newer climb within 700 m (and 20 min) of an older one is the same thermal, so the newest (a live one first) stands for both
+  const ord=[...LTD.th.entries()].filter(([i,t])=>t.t1<=now+5e3&&(now-t.t1)/60e3<=LTMAX).sort((a,b)=>((b[1].live?1:0)-(a[1].live?1:0))||(b[1].t1-a[1].t1)),keep=[];
+  for(const e of ord){const t=e[1],k=Math.cos(t.la*Math.PI/180);if(keep.some(([j,u])=>Math.abs(u.t1-t.t1)<20*60e3&&Math.hypot((u.lo-t.lo)*k*111.2,(u.la-t.la)*111.2)<.7))continue;keep.push(e)}
+  LTSH=keep.map(e=>e[1]);for(const [i,t] of keep){const age=Math.max(0,(now-t.t1)/60e3);
   const live=t.live&&age<1.5,f0=LTMAX*.15,op=!LTFADE||age<f0?1:Math.max(.22,1-.78*(age-f0)/(LTMAX-f0)),c=ltCol(t.r);
   F.push({type:'Feature',geometry:{type:'Point',coordinates:[t.lo,t.la]},properties:{i,ic:'th'+(t.r>=3?3:t.r>=2?2:t.r>=1.2?1:0),v:t.r.toFixed(1),dk:t.r<1.2?1:0,op,
    sub:live?'':`${Math.round(t.a1/10)*10} m\n${Math.round(age)}′${t.n>1?' · '+t.n+'×':''}`,
    k:-((live?4:1)*Math.max(.3,t.r)*(1-age/(LTMAX*1.34))*(1+.3*(t.n-1)))}})}}
- src.setData({type:'FeatureCollection',features:F})}
+ src.setData({type:'FeatureCollection',features:F});thcUpd(true)}
 const ago=ms=>{const m=Math.round(ms/60e3);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' h '+(m%60)+' min ago'};
 const C16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-function thCard(i){const t=LTD&&LTD.th[i],c=$('card');if(!t){c.hidden=true;return}LTSEL=i;SEL=null;glDraw();dayDrop();c.dataset.k='th';c.hidden=false;const now=cur().now,live=t.live&&(now-t.t1)<90e3;
+function thCard(i){const t=LTD&&LTD.th[i],c=$('card');if(!t){c.hidden=true;return}LTSEL=i;SEL=null;glDraw();dayDrop();fdShow(null);BHOV=null;bDot(null);c.dataset.k='th';c.hidden=false;const now=cur().now,live=t.live&&(now-t.t1)<90e3;
  const nmOf=dev=>{const o=cur().list.find(x=>x.dev===dev||x.id===dev);return o?nm(o):dev};
  c.innerHTML=`<div class="hd"><i class="thdot" style="background:${ltCol(t.r)}"></i><b>Thermal ${t.r.toFixed(1)} m/s</b><button id="cx" aria-label="Close">×</button></div>
   <div class="sub">${live?'<b style="color:#2b8a3e">circling now</b>':'last climb '+ago(now-t.t1)} · best ${t.rmax.toFixed(1)} m/s</div>
@@ -1541,8 +1560,17 @@ map.on('load',()=>{READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend'
  // the height/age labels go under the circles: the map places the top layer first, so circles win any overlap
  map.addLayer({id:'lthx',type:'symbol',source:'lth',layout:{'text-field':['get','sub'],'text-font':['NotoSansBold'],'text-size':10,'text-anchor':'left','text-offset':[1.9,0],'text-justify':'left','symbol-sort-key':['get','k'],'text-optional':true},
   paint:{'text-opacity':['get','op'],'text-color':'#13242e','text-halo-color':'#fff','text-halo-width':1.5}});
- map.addLayer({id:'lth',type:'symbol',source:'lth',layout:{'icon-image':['get','ic'],'icon-size':['interpolate',['linear'],['zoom'],6,.8,11,1.1],'text-field':['get','v'],'text-font':['NotoSansBold'],'text-size':['interpolate',['linear'],['zoom'],6,10,11,12.5],'symbol-sort-key':['get','k'],'icon-padding':1},
+ map.addLayer({id:'lth',type:'symbol',source:'lth',layout:{'icon-image':['get','ic'],'icon-size':['interpolate',['linear'],['zoom'],6,.8,11,1.1],'text-field':['get','v'],'text-font':['NotoSansBold'],'text-size':['interpolate',['linear'],['zoom'],6,10,11,12.5],'symbol-sort-key':['get','k'],'icon-padding':1,'icon-allow-overlap':true,'text-allow-overlap':true},
   paint:{'icon-opacity':['get','op'],'text-opacity':['get','op'],'text-color':['case',['==',['get','dk'],1],'#3a2a00','#ffffff']}});
+ // thermals a glider is circling in right now: three small arrows turning around the marker's edge, the way the glider turns
+ for(const [nm,dr] of [['thcr',1],['thcl',-1]]){if(map.hasImage(nm))continue;const k=2,S=44,cv=document.createElement('canvas');cv.width=cv.height=S*k;const g=cv.getContext('2d');g.scale(k,k);g.translate(S/2,S/2);if(dr<0)g.scale(-1,1);
+  const R=16.2;g.strokeStyle='#9a3412';g.fillStyle='#9a3412';g.lineWidth=2.4;g.lineCap='round';
+  for(let j=0;j<3;j++){const a0=-Math.PI/2+j*2*Math.PI/3,a1=a0+1.15;g.beginPath();g.arc(0,0,R,a0,a1);g.stroke();
+   const x=R*Math.cos(a1),y=R*Math.sin(a1),tx=-Math.sin(a1),ty=Math.cos(a1),nx=Math.cos(a1),ny=Math.sin(a1);
+   g.beginPath();g.moveTo(x+tx*4.2,y+ty*4.2);g.lineTo(x+nx*3.2-tx*.6,y+ny*3.2-ty*.6);g.lineTo(x-nx*3.2-tx*.6,y-ny*3.2-ty*.6);g.closePath();g.fill()}
+  map.addImage(nm,g.getImageData(0,0,S*k,S*k),{pixelRatio:k})}
+ map.addSource('lthc',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'lthc',type:'symbol',source:'lthc',layout:{'icon-image':['case',['>',['get','d'],0],'thcr','thcl'],'icon-size':['interpolate',['linear'],['zoom'],6,.8,11,1.1],'icon-rotation-alignment':'viewport','icon-rotate':0,'icon-allow-overlap':true,'icon-ignore-placement':true}});
  map.on('click','lth',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(f)thCard(f.properties.i)});map.on('mouseenter','lth',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','lth',()=>map.getCanvas().style.cursor='');
  map.addSource('bdot',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'bdot',type:'circle',source:'bdot',paint:{'circle-radius':7,'circle-color':'#d6336c','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
  map.addSource('me',{type:'geojson',data:{type:'FeatureCollection',features:[]}});{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.translate(32,32);g.beginPath();g.moveTo(0,-20);g.lineTo(11,12);g.lineTo(0,6);g.lineTo(-11,12);g.closePath();g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#fff';g.stroke();g.fillStyle='#1a73e8';g.fill();map.addImage('mearrow',g.getImageData(0,0,64,64),{pixelRatio:2})}
@@ -1630,7 +1658,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224121935';let TERR=0,LIVET=0;
+const BUILD='20261224123527';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
