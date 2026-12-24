@@ -94,7 +94,8 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 #card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
 #card .hd .hic{min-width:32px;padding:0;display:grid;place-items:center;color:var(--mute);border-radius:9px}#card .hd .hic[aria-pressed=true]{background:var(--acc);color:#fff}
 #card .cnm{cursor:default}#card .ccar{font-style:normal;font-size:13px;color:var(--mute);margin-left:5px}.hmini{display:none;font:700 13px Overpass,sans-serif;color:var(--mute);white-space:nowrap}
-#card.tiny .tiles,#card.short .sub,#card.short .brd,#card.short .bzc,#card.tight #cshr,#card.tight #cfav,#card.short .cmore{display:none!important}#card.tiny .hmini{display:inline}#card.tight .tiles span{display:none}#card.short .tiles div{padding:3px 7px}#card.short.sized .bw{min-height:60px}
+#card.tiny .tiles,#card.short .sub,#card.short .brd,#card.short .bzc,#card.tight #cshr,#card.tight #cfav,#card.short .cmore{display:none!important}#card.tiny .hmini{display:inline}
+#fved .fve{position:fixed;z-index:20;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border-radius:12px;border:1px solid #16205a;background:#f2b705;color:#16205a;font:700 11.5px/1.2 Overpass,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}#fved .fve i{font-style:normal;display:inline-block;font-size:13px}#fved .fve small{font-weight:600;opacity:.8}#card.tight .tiles span{display:none}#card.short .tiles div{padding:3px 7px}#card.short.sized .bw{min-height:60px}
 #card.tiny .bax{display:none}#card.fold .bw,#card.fold .bax{display:none!important}#card.fold{overflow:hidden}
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tiles div{background:#eef2ec;border-radius:7px;padding:2px 7px 3px;min-width:0}
@@ -465,6 +466,12 @@ async function srvTracks(){const hex=d=>/^[0-9A-F]{6}$/.test(d),now=Date.now();l
 // glider tracks: off, the last 10 minutes, or the whole day (from the Glidar server, every 10 s of flight, plus the live tail)
 let LTRK=st('trk','off');const DAYT={};let DAYB=0;
 function dayTrk(o,now){if(SIM.on){const g=SIM.by[o.id];return g?g.p.slice(0,bis(g.p,now)):null}const d=DAYT[o.id];if(!d||!d.p)return null;const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity;return[...d.p.filter(q=>q[0]<t0),...h]}
+// favourites: their last 10 minutes always show as a gold trail (fetched from the track server, then grown from live fixes)
+const FTL={};let FTB=0;
+async function favFetch(){if(SIM.on||FTB||!FAV.size)return;const now=Date.now(),ids=[...LD.values()].filter(o=>FAV.has(o.id)&&/^[0-9A-F]{6}$/.test(o.dev)&&!(FTL[o.id]&&now-FTL[o.id].t<120e3)).map(o=>o.dev).slice(0,30);if(!ids.length)return;FTB=1;
+ try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-11*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)FTL[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}FTB=0}
+function favTail(o,now){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else{const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity,d=(FTL[o.id]&&FTL[o.id].p)||[];p=[...d.filter(q=>q[0]<t0),...h]}
+ const a=bis(p,now-10*60e3);return p.slice(a)}
 async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.now(),bb=map.getBounds(),ids=[...LD.values()].filter(o=>/^[0-9A-F]{6}$/.test(o.dev)&&o.ty===1&&bb.contains([o.lo,o.la])&&!(DAYT[o.id]&&now-DAYT[o.id].t<180e3)).map(o=>o.dev).slice(0,60);if(!ids.length)return;DAYB=1;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${siteMid()}&step=10&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)DAYT[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}DAYB=0}
 // what to draw: live (OGN now) or the replay moment
@@ -492,11 +499,20 @@ function labLay(F){if(F)LABF=F;const ls=map.getSource('gll'),ds=map.getSource('g
   if(!got){if(o.t===0)continue;got={x:o.p.x+12,y:o.p.y-11,an:'left',mv:0,b:[0,0,0,0]}}B.push(got.b);
   const g=map.unproject([got.x,got.y]);L.push({type:'Feature',geometry:{type:'Point',coordinates:[g.lng,g.lat]},properties:{l:o.l,t:o.t,an:got.an,id:o.f.properties.id,pb:o.t===0?pill(o.f.properties.oc):'',tc:'#13242e'}});
   if(got.mv){const e=map.unproject([got.x+(got.an==='left'?-2:2),got.y]),s0=Math.hypot(got.x-o.p.x,got.y-o.p.y),q=map.unproject([o.p.x+(got.x-o.p.x)*9/s0,o.p.y+(got.y-o.p.y)*9/s0]);D.push({type:'Feature',geometry:{type:'LineString',coordinates:[[q.lng,q.lat],[e.lng,e.lat]]},properties:{}})}}
- ls.setData({type:'FeatureCollection',features:L});ds.setData({type:'FeatureCollection',features:D})}
+ ls.setData({type:'FeatureCollection',features:L});ds.setData({type:'FeatureCollection',features:D});favEdge()}
+// favourites out of view: a gold arrow at the screen edge pointing to each, with its distance; tap to go there
+function favEdge(){let box=$('fved');if(!box){box=document.createElement('div');box.id='fved';document.body.appendChild(box)}
+ const cv=map.getCanvas(),R0=cv.getBoundingClientRect(),W=R0.width,H=R0.height,c=map.getCenter(),out=[];if(!FAV.size){box.innerHTML='';return}
+ const {now,list}=cur(),cx=W/2,cy=H/2,ml=60,mr=W>700?70:60,mt=70,mb=$('sb')?$('sb').offsetHeight+60:70;
+ for(const o of list){if(!FAV.has(o.id)||o.id===SEL&&!$('card').hidden)continue;if(!SIM.on&&now-o.t>lostMin()*60e3)continue;const q=map.project([o.lo,o.la]);if(q.x>=0&&q.y>=0&&q.x<=W&&q.y<=H)continue;
+  const dx=q.x-cx,dy=q.y-cy,sx=dx>0?(W-mr-cx)/dx:(ml-cx)/dx,sy=dy>0?(H-mb-cy)/dy:(mt-cy)/dy,k=Math.min(Math.abs(sx),Math.abs(sy)),x=cx+dx*k,y=cy+dy*k,a=Math.atan2(dy,dx)*180/Math.PI,
+   km=hv([0,c.lat,c.lng],[0,o.la,o.lo]);out.push(`<button class="fve" data-id="${esc(o.id)}" style="left:${Math.round(R0.left+x)}px;top:${Math.round(R0.top+y)}px" aria-label="${esc(nm(o))}, ${Math.round(km)} km: show"><i style="transform:rotate(${Math.round(a)}deg)">➜</i><b>${esc(nm(o))}</b><small>${km<10?km.toFixed(1):Math.round(km)} km</small></button>`)}
+ const html=out.join('');if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html;for(const b of box.querySelectorAll('.fve'))b.onclick=()=>{const o=cur().list.find(x=>x.id===b.dataset.id);if(o)map.easeTo({center:[o.lo,o.la],duration:700})}}}
 let LDAY=0;
-function glDraw(){LDAY=0;try{origin()}catch(e){}if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
+function glDraw(){LDAY=0;try{origin()}catch(e){}if(FAV.size)favFetch();if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
  for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?PTRK[o.id]:null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?'  '+Math.round(o.alt)+' m':''),s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
-  const h=LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:0}})}
+  if(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'&&isGl(o)){const ft=favTail(o,now);if(ft.length>1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(ft,[o.lo,o.la])},properties:{s:3}})}
+  const h=FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:0}})}
 thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
 
 // ---------- Safety (beta): gliders that entered airspace, or were low with no field in reach ----------
@@ -1575,7 +1591,7 @@ map.on('load',()=>{READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend'
  for(const l of ['saft','safe','safd','safm'])map.moveLayer(l,'day');
  mapLayers();
  map.addSource('trk',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
- map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['match',['get','s'],1,'#d6127e',2,'#0b7285','#1d3fa6'],'line-width':['match',['get','s'],1,2.6,2,2,1.6],'line-opacity':.8},layout:{'line-join':'round','line-cap':'round'}});
+ map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['match',['get','s'],1,'#d6127e',2,'#0b7285',3,'#d99a00','#1d3fa6'],'line-width':['match',['get','s'],1,2.6,2,2,3,2.4,1.6],'line-opacity':.8},layout:{'line-join':'round','line-cap':'round'}});
  map.addSource('pick',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'pick',type:'circle',source:'pick',paint:{'circle-radius':17,'circle-color':'rgba(11,114,133,.12)','circle-stroke-color':'#0b7285','circle-stroke-width':2}});
  for(const [k,c] of [[0,'#f3d046'],[1,'#f6a019'],[2,'#ee5a24'],[3,'#c81d25']]){const s=56,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');g.beginPath();g.arc(s/2,s/2,s/2-3,0,7);g.fillStyle=c;g.globalAlpha=.9;g.fill();g.globalAlpha=1;g.lineWidth=3;g.strokeStyle='#fff';g.stroke();map.addImage('th'+k,g.getImageData(0,0,s,s),{pixelRatio:2})}
  map.addSource('lth',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -1601,7 +1617,7 @@ map.on('load',()=>{READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend'
  map.addSource('meas',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addSource('gl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.on('move',()=>{if(!LABQ){LABQ=1;requestAnimationFrame(()=>{LABQ=0;labLay()})}});
  // favourites: a gold ring under the glider
-map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],6,.58,11,.82],
+map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],6,['case',['==',['get','fv'],1],.78,.58],11,['case',['==',['get','fv'],1],1.08,.82]],
    'symbol-sort-key':['get','s']}});
  // labels are placed by labLay(): moved clear of each other when gliders bunch up, with a thin line back to the glider
  map.addSource('gll',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addSource('glld',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -1688,7 +1704,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224131619';let TERR=0,LIVET=0;
+const BUILD='20261224132038';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
