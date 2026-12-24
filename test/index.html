@@ -126,7 +126,7 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 .seg.sub button{min-height:30px;font-size:12px;padding:0 8px}
 .ntlh i{background:linear-gradient(90deg,#b9c0c5 0 18%,#ffe7a3 25%,#ffc65c 40%,#ff9a2e 60%,#f0562e 80%,#c2185b)!important}
 .ntl{margin-top:6px}.ntl i{display:block;height:10px;border-radius:3px;background:linear-gradient(90deg,#3b4cc0 0%,#4f8ff0 25%,#3ad6e6 40%,#4cd17a 50%,#b8e04a 62%,#ffe23d 75%,#ff9a1f 90%,#e8461e 100%)}.ntl span{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute)}.ntl b{font-weight:600}
-#card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}#card #cx{font:400 28px/1 Overpass,sans-serif;min-width:40px;min-height:40px;border-radius:10px}#card #cx:hover{background:#eef1ea}#cfav[aria-pressed=true]{color:#e03140}
+#card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}#card #cx{font:400 28px/1 Overpass,sans-serif;min-width:40px;min-height:40px;border-radius:10px}#card #cx:hover{background:#eef1ea}#cfav[aria-pressed=true],#card #cfav[aria-pressed=true]{color:#e03140!important}
 #card .mdl{font:600 12px Overpass,sans-serif;color:var(--mute);margin-left:4px}
 .tiles div.up b{color:#2b8a3e}.tiles div.down b{color:#c92a2a}.tiles div.lost b{color:#c92a2a}
 .ogd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
@@ -601,6 +601,19 @@ function frameLayers(){const D3o=window.D3;if(!D3o||!D3o.on)return[];const cp=ca
 function chaikin(P,C){if(P.length<3)return[P,C];const p=[P[0]],c=[C[0]],mx=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);for(let i=0;i<P.length-1;i++){p.push(mx(P[i],P[i+1],.25),mx(P[i],P[i+1],.75));c.push(mx(C[i],C[i+1],.25).map(Math.round),mx(C[i],C[i+1],.75).map(Math.round))}p.push(P[P.length-1]);c.push(C[C.length-1]);return[p,c]}
 let GLOWA=null;function glowAtlas(){if(GLOWA)return GLOWA;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,6,64,64,64);
  gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.28,'rgba(255,255,255,.55)');gr.addColorStop(.5,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return GLOWA=c}
+// 3D labels kept apart like on the 2D map: each label tries spots around its glider (selected first, then favourites) and
+// takes the first one that is free; when it had to move away, a thin line on an overlay links it to its glider
+let LEADC=null;function lab3Layout(){const D3o=window.D3;if(!D3o||!D3o.on||!D3o.S)return false;const l=D3o.S.find(x=>x&&x.id==='lb3');let vp=null;try{vp=D3o.ov._deck.getViewports()[0]}catch(e){}
+ if(!LEADC){LEADC=document.createElement('canvas');LEADC.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:1';map.getCanvasContainer().appendChild(LEADC)}
+ const W=map.getCanvas().clientWidth,H=map.getCanvas().clientHeight,dpr=devicePixelRatio||1;if(LEADC.width!==Math.round(W*dpr)||LEADC.height!==Math.round(H*dpr)){LEADC.width=Math.round(W*dpr);LEADC.height=Math.round(H*dpr);LEADC.style.width=W+'px';LEADC.style.height=H+'px'}
+ const g=LEADC.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!l||!vp)return false;
+ const it=l.props.data.map(d=>{const q=vp.project(d.p);return{d,x:q[0],y:q[1],w:d.t.length*6.6+10,h:17,pr:d.o.id===SEL?0:FAV.has(d.o.id)?1:2}}).filter(o=>o.x>-60&&o.y>-30&&o.x<W+60&&o.y<H+30).sort((a,b)=>a.pr-b.pr);
+ const B=[],free=(x0,y0,x1,y1)=>{for(const b of B)if(x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1])return false;for(const o of it)if(o.x>x0-4&&o.x<x1+4&&o.y>y0-4&&o.y<y1+4)return false;return true};
+ for(const o of it){const cands=[[12,-12],[12,10],[-12-o.w,-12],[-12-o.w,10],[-o.w/2,-30],[-o.w/2,28]];for(const k of [1.9,2.9,4])for(const a of [-60,-30,0,30,60,120,150,180,210,240])cands.push([Math.cos(a*Math.PI/180)*26*k-(Math.cos(a*Math.PI/180)<0?o.w:0),Math.sin(a*Math.PI/180)*20*k]);
+  let got=null;for(const c of cands){const x0=o.x+c[0],y0=o.y+c[1]-o.h/2;if(free(x0,y0,x0+o.w,y0+o.h)){got=c;break}}if(!got)got=[12,-12];
+  B.push([o.x+got[0],o.y+got[1]-o.h/2,o.x+got[0]+o.w,o.y+got[1]+o.h/2]);const moved=Math.hypot(got[0]-12,got[1]+12)>8;o.d.off=got;
+  if(moved){const tx=Math.max(o.x+got[0],Math.min(o.x,o.x+got[0]+o.w)),ty=Math.max(o.y+got[1]-o.h/2,Math.min(o.y,o.y+got[1]+o.h/2));g.strokeStyle='rgba(19,36,46,.55)';g.lineWidth=1;g.beginPath();g.moveTo(o.x,o.y);g.lineTo(tx,ty);g.stroke()}}
+ D3o.S=D3o.S.map(x=>x&&x.id==='lb3'?x.clone({updateTriggers:{...(x.props.updateTriggers||{}),getPixelOffset:performance.now()}}):x);return true}
 let SKYA=null;function skyAtlas(){if(SKYA)return SKYA;const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
  let gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,250,1)');gr.addColorStop(.12,'rgba(255,253,235,1)');gr.addColorStop(.2,'rgba(255,240,200,.55)');gr.addColorStop(.5,'rgba(255,225,170,.16)');gr.addColorStop(1,'rgba(255,220,160,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
  gr=g.createRadialGradient(192,64,20,192,64,64);gr.addColorStop(0,'rgba(200,215,255,.25)');gr.addColorStop(1,'rgba(200,215,255,0)');g.fillStyle=gr;g.fillRect(128,0,128,128);return SKYA=c}
@@ -645,7 +658,7 @@ async function v3d0(on){const b=$('b3d');
   // how to move around in 3D: shown the first three times
   {const n=+(localStorage.getItem('gl_3dhint')||0);if(n<3){localStorage.setItem('gl_3dhint',n+1);const touch=matchMedia('(pointer:coarse)').matches;
    note(touch?I18.tr('3D view: two fingers turn the view; hold the ▲ ▼ buttons to tilt (or slide two fingers up or down). Tap a glider to follow it.'):I18.tr('3D view: right-drag or Ctrl+drag to turn, middle mouse button to tilt, or hold the ▲ ▼ buttons. Click a glider to follow it.'),9000)}}}
- else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();map.easeTo({pitch:0,duration:700});rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
+ else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();if(LEADC)LEADC.getContext("2d").clearRect(0,0,LEADC.width,LEADC.height);d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();map.easeTo({pitch:0,duration:700});rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
  b.setAttribute('aria-pressed',!!(D3&&D3.on));if(!(D3&&D3.on))setTimeout(d2Draw,300);$('b3c').hidden=!(D3&&D3.on);$('b3t').hidden=!(D3&&D3.on);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain'}
 let D3T=0;
 // test site: screenshot of the map (3D included) with a strip saying build, time and view, saved as a PNG to attach in chat
@@ -693,7 +706,7 @@ map.on('move',()=>{if(window.D3&&D3.on&&D3.S){const n=performance.now();if(n-(cR
 map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.mq)return;D3.mq=1;requestAnimationFrame(()=>{D3.mq=0;if(!D3.S||!D3.cd)return;const f=Math.pow(mDist([map.getCenter().lng,map.getCenter().lat,0],camPos())/D3.cd,.72);
  D3.S=D3.S.map(l=>l&&(l.id==='gm3'||l.id==='gm3g'||l.id==='gm3c'||l.id==='gm3r')?l.clone({sizeScale:f}):l);d3Anim()})});
 // the sun, moon and stars follow the camera every frame (they jumped when only updated a few times a second)
-map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.skq)return;D3.skq=1;requestAnimationFrame(()=>{D3.skq=0;try{D3.SKY=skyLayers();D3.FR=frameLayers();d3Anim()}catch(e){d3Err('frame',e)}})});
+map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.skq)return;D3.skq=1;requestAnimationFrame(()=>{D3.skq=0;try{D3.SKY=skyLayers();D3.FR=frameLayers();lab3Layout();d3Anim()}catch(e){d3Err('frame',e)}})});
 // ---- meshes (metres): a glider (fuselage, wings, tail) and a sphere for the thermal and rain balloons ----
 function meshBox(P,N,I,x0,x1,y0,y1,z0,z1){const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],F=[[0,1,2,3,[0,0,-1]],[4,7,6,5,[0,0,1]],[0,4,5,1,[0,-1,0]],[1,5,6,2,[1,0,0]],[2,6,7,3,[0,1,0]],[3,7,4,0,[-1,0,0]]];
  for(const f of F){const b=P.length/3;for(let k=0;k<4;k++){P.push(...v[f[k]]);N.push(...f[4])}I.push(b,b+1,b+2,b,b+2,b+3)}}
@@ -796,6 +809,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,
   D3.S=D3.S.map(l=>{if(!l)return l;if(/^(gm3|gm3c|gm3r|gm3g|gp3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
    if(l.id==='lb3'){for(const d of l.props.data){const o=m.get(d.o.id);if(o)d.p=[o.lo,o.la,(o.alt||0)*EXG]}return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt}})}
    if(l.id==='dr3'){for(const d of l.props.data){const o=d.o&&m.get(d.o.id);if(o){d.s=[o.lo,o.la,d.s[2]];d.t=[o.lo,o.la,(o.alt||0)*EXG]}}return l.clone({updateTriggers:{getSourcePosition:tt,getTargetPosition:tt}})}return l})}
+ if(SIM.on&&SIM.play)try{lab3Layout()}catch(e){}
  const SG=(D3.GM||[]).filter(d=>d.o.id===SEL);
  const A=[...(SG.length?[new deck.IconLayer({id:'gsel3',data:SG,iconAtlas:glowAtlas(),iconMapping:{g:{x:0,y:0,width:128,height:128,mask:true}},getIcon:()=>'g',getPosition:d=>d.p,getSize:72+16*Math.sin(tt*2.6),sizeUnits:'pixels',billboard:true,getColor:[255,214,40,225],parameters:{depthTest:false,depthCompare:'always'}})]:[]),
   new deck.ScatterplotLayer({id:'thdust3',data:PT,getPosition:d=>d.p,getRadius:d=>d.s,radiusUnits:'pixels',billboard:true,getFillColor:d=>[...d.c,Math.round(200*d.a)],parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getFillColor:tt}}),
@@ -947,7 +961,7 @@ $('b3d').onclick=()=>v3d(!(D3&&D3.on));
 function d3NewOv(){try{if(D3.ov&&D3.ovOn)map.removeControl(D3.ov)}catch(e){}try{D3.ov&&D3.ov.finalize&&D3.ov.finalize()}catch(e){}
  D3.ov=new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null,onError:e=>d3Err('render',e)});map.addControl(D3.ov);D3.ovOn=1;cLayers.m={};cLayers.bb=null;D3.S=null}
 function d3Err(w,e){if(w==='render'&&D3&&D3.on&&!d3Err.fix&&/assertion/.test(String(e&&e.message))){d3Err.fix=setTimeout(()=>{d3Err.fix=0;try{d3NewOv();d3Draw(true)}catch(x){}},500)}console.error('3D',w,e);const m=String(e&&e.message||e).slice(0,140);if(d3Err.m!==m){d3Err.m=m;note('3D error ('+w+'): '+m+' · build '+BUILD,15000)}}
-function d3Draw(force){try{if(window.D3&&D3.on)D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}try{d3Draw0(force)}catch(e){d3Err('draw',e)}try{if(window.D3&&D3.on){D3.FR=frameLayers();d3Anim()}}catch(e){d3Err('frame',e)}}
+function d3Draw(force){try{if(window.D3&&D3.on)D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}try{d3Draw0(force)}catch(e){d3Err('draw',e)}try{if(window.D3&&D3.on){D3.FR=frameLayers();lab3Layout();d3Anim()}}catch(e){d3Err('frame',e)}}
 function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!force&&n-D3T<800)return;D3T=n;const {now,list,trk}=cur(),Z=a=>(a||0)*EXG,gz=(lo,la)=>{try{return map.queryTerrainElevation([lo,la])||0}catch(e){return 0}};
  if(!SIM.on)d3Fetch();const cam=camPos(),G=list.filter(o=>isGl(o)&&(SIM.on||now-o.t<lostMin()*60e3)),rib=[],drops=[];
  for(const o of G){// ribbon length follows the layer menu's track setting (off / 10 min / whole day); favourites keep 30 minutes and the selected
@@ -989,8 +1003,8 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
    D3.AF=AF;D3.THG=LTSH.filter(()=>LY.lth&&LTNM!=='n').map(t=>{const b=THB.find(x=>x.lo1===t.lo&&x.la1===t.la),lo=b?b.lo0:t.lo,la=b?b.la0:t.la;return{...t,lo,la,g:gz(lo,la),age:(now-t.t1)/60e3}});return[]})(),
   // a generous, invisible target around each glider, so they are easy to tap
   new deck.ScatterplotLayer({id:'gp3',data:GM,getPosition:d=>d.p,billboard:true,radiusUnits:'pixels',getRadius:22,getFillColor:[0,0,0,1],pickable:true,parameters:{depthTest:false,depthCompare:'always'}}),
-  new deck.TextLayer({id:'lb3',data:G.map(o=>({o,p:[o.lo,o.la,Z(o.alt)],t:(FAV.has(o.id)&&o.id!==SEL?'♥ ':'')+nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':'')})),getPosition:d=>d.p,getText:d=>d.t,getSize:11,sizeUnits:'pixels',sizeMinPixels:9,sizeMaxPixels:13,getPixelOffset:[12,-12],getTextAnchor:'start',getAlignmentBaseline:'center',
-   fontFamily:'Overpass, sans-serif',fontWeight:700,characterSet:'auto',getColor:d=>d.o.id===SEL||FAV.has(d.o.id)?[255,255,255]:[19,36,46],background:true,backgroundPadding:[4,2],getBackgroundColor:d=>d.o.id===SEL?[61,139,240]:FAV.has(d.o.id)?[224,49,64]:[251,250,243,235],
+  new deck.TextLayer({id:'lb3',data:G.map(o=>({o,p:[o.lo,o.la,Z(o.alt)],t:(FAV.has(o.id)?'♥ ':'')+nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':'')})),getPosition:d=>d.p,getText:d=>d.t,getSize:11,sizeUnits:'pixels',sizeMinPixels:9,sizeMaxPixels:13,getPixelOffset:d=>d.off||[12,-12],getTextAnchor:'start',getAlignmentBaseline:'center',
+   fontFamily:'Overpass, sans-serif',fontWeight:700,characterSet:'auto',getColor:d=>d.o.id===SEL||FAV.has(d.o.id)?[255,255,255]:[19,36,46],background:true,backgroundPadding:[4,2],getBackgroundColor:d=>FAV.has(d.o.id)?[224,49,64]:d.o.id===SEL?[61,139,240]:[251,250,243,235],
    getBorderColor:d=>{const c=d.o.id===SEL||FAV.has(d.o.id)?'':((ogF(d.o,SIM.on?SIM.mid:siteMid())||{}).c||'');return c?[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]:[19,36,46,90]},getBorderWidth:1.5,pickable:true,onClick:pick,parameters:{depthTest:false,depthCompare:'always'}})
  ];d3Anim();if((THB.length||RN.length||SEL||(SIM.on&&SIM.play))&&!RNA)setTimeout(rainAnim,60);
  // chase cam: while a glider is selected in 3D, the view follows it (drag the map to stop)
@@ -1667,9 +1681,9 @@ function mBaro(H,o,hx){const cv=$('mbaro');if(!cv)return;MBA=[H,o];const r=devic
  g.beginPath();g.moveTo(X(t0),Hh);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(t1),Hh);g.closePath();g.fillStyle='rgba(26,109,128,.16)';g.fill();
  g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[3])):g.moveTo(X(q[0]),Y(q[3])));g.strokeStyle='#1a6d80';g.lineWidth=1.5;g.stroke();
  g.fillStyle='#13242e';g.beginPath();g.arc(X(la[0]),Y(la[3]),2.6,0,7);g.fill();
- if(hq){g.strokeStyle='#d6127e';g.lineWidth=1.2;g.beginPath();g.moveTo(X(hq[0]),0);g.lineTo(X(hq[0]),Hh);g.stroke();g.fillStyle='#d6127e';g.beginPath();g.arc(X(hq[0]),Y(hq[3]),2.8,0,7);g.fill();bDot(hq)}
- g.textAlign='right';g.fillStyle=hq?'#d6127e':'#13242e';g.font='700 12.5px Overpass,sans-serif';g.fillText(hq?fmt(hq[0]):l1,W-6,Hh/2-2);
- g.font='600 11px Overpass,sans-serif';g.fillStyle=hq?'#d6127e':'#5e5e5e';g.fillText(hq?Math.round(hq[3]).toLocaleString()+' m':l2,W-6,Hh/2+13)}
+ if(hq){g.strokeStyle='#3d8bf0';g.lineWidth=1.2;g.beginPath();g.moveTo(X(hq[0]),0);g.lineTo(X(hq[0]),Hh);g.stroke();g.fillStyle='#3d8bf0';g.beginPath();g.arc(X(hq[0]),Y(hq[3]),2.8,0,7);g.fill();bDot(hq)}
+ g.textAlign='right';g.fillStyle=hq?'#3d8bf0':'#13242e';g.font='700 12.5px Overpass,sans-serif';g.fillText(hq?fmt(hq[0]):l1,W-6,Hh/2-2);
+ g.font='600 11px Overpass,sans-serif';g.fillStyle=hq?'#3d8bf0':'#5e5e5e';g.fillText(hq?Math.round(hq[3]).toLocaleString()+' m':l2,W-6,Hh/2+13)}
 let MBA=null;
 function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO&&BARO.k,p,id,t0:0,t1:1};bWire();const r=devicePixelRatio||1,W=cv.clientWidth,H=Math.max(120,cv.clientHeight||120);cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle=document.documentElement.dataset.theme==='dark'?'#1f2c33':'#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(I18.tr(p?'No track today':'Loading today’s track…'),8,20);return}
@@ -1684,7 +1698,7 @@ function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO
  // a label per filled stretch, just above the ground
  let run=null;const runs=[];for(let i=1;i<p.length;i++){const s=p[i][4]||p[i-1][4]||0;if(s&&BSRC[s]){if(run&&run.s===s&&run.j===i-1)run.j=i;else runs.push(run={s,i:i-1,j:i})}}
  for(const r_ of runs){const xa=X(p[r_.i][0]),xb=X(p[r_.j][0]);g.fillStyle=BSRC[r_.s][1]+'1a';g.fillRect(xa,0,Math.max(1,xb-xa),H);if(xb-xa>=W*.07){const ta=p[r_.i][0],tb=p[r_.j][0],gm=G?Math.max(lo,...G.filter(x=>x[0]>=ta&&x[0]<=tb).map(x=>x[1])):lo;lab.innerHTML+=`<b style="left:${((xa+xb)/2/W*100).toFixed(1)}%;top:${(Y(gm)/H*100).toFixed(1)}%;color:${BSRC[r_.s][1]};border-color:${BSRC[r_.s][1]}">${BSRC[r_.s][0]}</b>`}}
- if(cx&&cx>=t0&&cx<=t1){g.strokeStyle='#d6127e';g.lineWidth=1.5;g.beginPath();g.moveTo(X(cx),0);g.lineTo(X(cx),H);g.stroke()}
+ if(cx&&cx>=t0&&cx<=t1){g.strokeStyle='#3d8bf0';g.lineWidth=1.5;g.beginPath();g.moveTo(X(cx),0);g.lineTo(X(cx),H);g.stroke()}
  g.fillStyle='#13242e';g.beginPath();g.arc(X(p[mi][0]),Y(mx),2.6,0,7);g.fill();
  // floating barogram: label the highest point, and the lowest height above ground between take-off and landing
  if(cv.closest('#bcard')){const tag=(x,y,t,c,up)=>{g.font='700 11px Overpass,sans-serif';const w=g.measureText(t).width+8,xx=Math.max(2,Math.min(W-w-2,x-w/2)),yy=up?Math.max(2,y-20):Math.min(H-17,y+6);g.fillStyle='rgba(255,255,255,.85)';g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.roundRect(xx,yy,w,15,4);g.fill();g.stroke();g.fillStyle=c;g.fillText(t,xx+4,yy+11)};
@@ -2227,7 +2241,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224233657';let TERR=0,LIVET=0;
+const BUILD='20261224234440';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
