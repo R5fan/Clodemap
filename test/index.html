@@ -630,11 +630,16 @@ function d3Anim(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,B
 // clouds in 3D: today's satellite cloud picture floating at cloud base. Cloud base comes from the gliders: the tops of the last hour's climbs
 // (with cumulus they top out just under the clouds), else a guess. The picture's ground shadows are taken out, and three faint copies stacked 250 m apart give the clouds some body.
 function cBase(){const now=cur().now,a=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*60e3&&t.t1<=now+60e3&&t.r>=.8&&Number.isFinite(t.a1)&&t.a1>GND0+300).map(t=>t.a1).sort((x,y)=>x-y);return a.length>=3?a[Math.floor(a.length*.6)]+120:(C.home[0]<0?4200:1700)}
+const FLAGMAP={f:{x:0,y:0,width:64,height:64,anchorX:4,anchorY:6,mask:true}};let FLAGA=null;
+// a flag waving from the top of the pole (tinted per airfield)
+function flagAtlas(){if(FLAGA)return FLAGA;const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#fff';g.beginPath();g.moveTo(4,6);g.bezierCurveTo(22,0,38,14,60,6);g.lineTo(60,34);g.bezierCurveTo(38,42,22,28,4,34);g.closePath();g.fill();return FLAGA=cv}
 const PUFFMAP={};let PUFFA=null;
-function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement('canvas');cv.width=S*10;cv.height=S;const g=cv.getContext('2d');let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement('canvas');cv.width=S*11;cv.height=S;const g=cv.getContext('2d');let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  for(let k=0;k<4;k++){const ox=k*S;for(let b=0;b<26;b++){const a=rnd()*Math.PI*2,rr=rnd()*S*.26,x=ox+S/2+Math.cos(a)*rr,y=S/2+Math.sin(a)*rr*.8-S*.04,R_=S*(.1+rnd()*.16),gr=g.createRadialGradient(x,y,0,x,y,R_);
    gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.6,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
   PUFFMAP['p'+k]={x:ox,y:0,width:S,height:S,mask:true}}
+ // a plain soft blob for the even high veil: many overlap into one smooth sheet
+ {const ox=10*S,gr=g.createRadialGradient(ox+S/2,S/2,0,ox+S/2,S/2,S/2);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.5,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(ox,0,S,S);PUFFMAP.v={x:ox,y:0,width:S,height:S,mask:true}}
  // base puffs: lumpy on top, cut flat at 62 % of the height, shaded from the top colour down to a dark grey base (anchored on the flat edge)
  for(let k=0;k<6;k++){const ox=(4+k)*S,dk=[.82,.62,.44][k>>1],cut=S*.62;g.save();g.beginPath();g.rect(ox,0,S,cut);g.clip();
   for(let b=0;b<22;b++){const a=rnd()*Math.PI,rr=rnd()*S*.3,x=ox+S/2+Math.cos(a)*rr*1.2,y=cut-Math.sin(a)*rr*.7-S*.06,R_=S*(.12+rnd()*.17),gr=g.createRadialGradient(x,y,0,x,y,R_);
@@ -661,7 +666,7 @@ function cLayers(){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.ge
  if(all)for(const k of [...CTL.keys()])if(!k.startsWith(CT+'|'))CTL.delete(k);
  const zb=cBase()*EXG,L=[],PF=[],BF=[],SB=[],hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)},k_=Math.cos(c.lat*Math.PI/180);
  const VL=[],zv=Math.max(zb+2500*EXG,(C.home[0]<0?7500:6500)*EXG);for(const t of T)for(const q of t.pf||[]){const dk=Math.hypot((q.lo-c.lng)*k_,q.la-c.lat)*111;if(dk>130||(dk>60&&q.rn<.5)||(dk>95&&q.rn<.75))continue;const far=dk>95?2:dk>60?1.4:1;
-  if(q.cu!=null&&q.cu<.4){if(q.rn<.6)VL.push({p:[q.lo,q.la,zv+(q.rn-.3)*400*EXG],s:2600*far*(.8+.6*q.rn)*EXG,a:Math.round(40+60*q.a),ic:'p'+(Math.floor(q.rn*97)%4)});continue}
+  if(q.cu!=null&&q.cu<.4){VL.push({p:[q.lo,q.la,zv+(q.rn-.5)*300*EXG],s:4200*far*(.85+.4*q.rn)*EXG,a:Math.round(22+30*q.a),ic:'v'});continue}
   // each ~8 km cell of cloud gets its own character: some flat, some towering; brighter on the picture = thicker
   const cl=hh(q.cx,q.cy),cl2=hh(q.cy+7,q.cx+3),cu=q.cu==null?.5:q.cu,th=Math.max(0,Math.min(1,(q.v-.68)/.3))*(.3+.7*cu),tower=(.35+1.5*cl*cl)*(.25+.75*cu),hz=(180+1300*th*tower)*(.75+.5*q.rn),sz=(500+900*q.a)*(.55+1.1*((q.rn*13)%1))*(.7+.6*cl2)*far;
   BF.push({p:[q.lo,q.la,zb],s:sz*2.4*EXG,c:Math.round(205-130*th*Math.min(1,tower)),a:Math.round(130+100*q.a),ic:'p'+(Math.floor(q.rn*97)%4)});
@@ -716,6 +721,13 @@ function d3Draw(force){if(!D3||!D3.on)return;const n=performance.now();if(!force
   ...CLD,
   new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c,getWidth:d=>d.w,widthUnits:'meters',widthMinPixels:3,billboard:false,jointRounded:true,capRounded:true,opacity:.25,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.SimpleMeshLayer({id:'gm3g',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[0,-d.hd,d.roll],getScale:d=>[d.sc,d.sc,d.sc],opacity:.3,getColor:d=>d.o.id===SEL?[214,18,126]:FAV.has(d.o.id)?[242,183,5]:[29,63,166],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[SEL,FAV.size]}}),
+  // airfields: a flagpole with a flag in the field's colour and the name, always visible (the site's own fields bigger)
+  ...(()=>{const AF=WPL.filter(w=>w.kind==='af').map(w=>{const ll=LL(w.o.x,w.o.y),own=(C.fields||[]).find(f=>Math.hypot(f.lo-ll[0],f.la-ll[1])<.02),g0=gz(ll[0],ll[1]),col=own&&own.c?own.c:'#0b57d0';
+    return{p:ll,g:g0,top:g0+(own?900:500)*EXG,n:own?own.n:w.o.n,own:!!own,c:[parseInt(col.slice(1,3),16),parseInt(col.slice(3,5),16),parseInt(col.slice(5,7),16)]}}).filter(a=>Math.hypot((a.p[0]-cam[0])*Math.cos(cam[1]*Math.PI/180),a.p[1]-cam[1])*111<(a.own?400:160));
+   return[new deck.LineLayer({id:'afp3',data:AF,getSourcePosition:a=>[a.p[0],a.p[1],a.g],getTargetPosition:a=>[a.p[0],a.p[1],a.top],getColor:[30,30,30,235],getWidth:a=>a.own?3:2,widthUnits:'pixels',parameters:{depthTest:false,depthCompare:'always'}}),
+    new deck.IconLayer({id:'aff3',data:AF,iconAtlas:flagAtlas(),iconMapping:FLAGMAP,getIcon:()=>'f',getPosition:a=>[a.p[0],a.p[1],a.top],getSize:a=>a.own?30:20,sizeUnits:'pixels',billboard:true,getColor:a=>[...a.c,255],parameters:{depthTest:false,depthCompare:'always'}}),
+    new deck.TextLayer({id:'afn3',data:AF,getPosition:a=>[a.p[0],a.p[1],a.top],getText:a=>a.n,getSize:a=>a.own?12.5:10.5,sizeUnits:'pixels',getPixelOffset:a=>[a.own?26:18,a.own?10:7],getTextAnchor:'start',getAlignmentBaseline:'center',fontFamily:'Overpass, sans-serif',fontWeight:800,characterSet:'auto',
+     getColor:a=>a.c,outlineWidth:3,outlineColor:[255,255,255,230],fontSettings:{sdf:true},parameters:{depthTest:false,depthCompare:'always'}})]})(),
   // a generous, invisible target around each glider, so they are easy to tap
   new deck.ScatterplotLayer({id:'gp3',data:GM,getPosition:d=>d.p,billboard:true,radiusUnits:'pixels',getRadius:22,getFillColor:[0,0,0,1],pickable:true,parameters:{depthTest:false,depthCompare:'always'}}),
   new deck.TextLayer({id:'lb3',data:G.map(o=>({o,p:[o.lo,o.la,Z(o.alt)],t:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':'')})),getPosition:d=>d.p,getText:d=>d.t,getSize:11,sizeUnits:'pixels',sizeMinPixels:9,sizeMaxPixels:13,getPixelOffset:[12,-12],getTextAnchor:'start',getAlignmentBaseline:'center',
@@ -1953,7 +1965,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224164819';let TERR=0,LIVET=0;
+const BUILD='20261224165219';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
