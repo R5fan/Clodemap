@@ -565,7 +565,7 @@ function d3Terrain(){d3Flat(true);if(!map.getSource('dem3'))map.addSource('dem3'
  for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_')&&!(VIEW==='sat'))map.setLayoutProperty(l.id,'visibility','none')}
 async function v3d(on){const b=$('b3d');
  if(on){try{await d3Load()}catch(e){msg('e','Could not load the 3D view');return}
-  D3=D3||{ov:new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null,onError:e=>d3Err('render',e)}),fol:null};if(!D3.on){map.addControl(D3.ov);D3.on=1}
+  D3=D3||{fol:null};if(!D3.on){d3NewOv();D3.on=1}
   if(D2)D2.setProps({layers:[]});
   try{map.setMaxPitch(89)}catch(e){map.setMaxPitch(85)}
   // at low camera angles, zooming towards the point under the mouse bends the view (a near point drags the far-away map centre along); in 3D zoom towards the screen centre
@@ -573,7 +573,7 @@ async function v3d(on){const b=$('b3d');
   // how to move around in 3D: shown the first three times
   {const n=+(localStorage.getItem('gl_3dhint')||0);if(n<3){localStorage.setItem('gl_3dhint',n+1);const touch=matchMedia('(pointer:coarse)').matches;
    note(touch?I18.tr('3D view: two fingers turn the view; hold the ▲ ▼ buttons to tilt (or slide two fingers up or down). Tap a glider to follow it.'):I18.tr('3D view: right-drag or Ctrl+drag to turn, middle mouse button to tilt, or hold the ▲ ▼ buttons. Click a glider to follow it.'),9000)}}}
- else if(D3&&D3.on){map.removeControl(D3.ov);D3.on=0;d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();map.easeTo({pitch:0,duration:700});rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
+ else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();map.easeTo({pitch:0,duration:700});rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
  b.setAttribute('aria-pressed',!!(D3&&D3.on));if(!(D3&&D3.on))setTimeout(d2Draw,300);$('b3c').hidden=!(D3&&D3.on);$('b3t').hidden=!(D3&&D3.on);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain'}
 let D3T=0;
 // test site: screenshot of the map (3D included) with a strip saying build, time and view, saved as a PNG to attach in chat
@@ -800,9 +800,13 @@ $('b3d').onclick=()=>v3d(!(D3&&D3.on));
 // camera like Google Earth: hold the middle mouse button and drag up/down to tilt towards the horizon, left/right to turn
 {const cv=map.getCanvasContainer();let mm=null;cv.addEventListener('pointerdown',e=>{if(e.button!==1||!(window.D3&&D3.on))return;e.preventDefault();mm={x:e.clientX,y:e.clientY,p:map.getPitch(),b:map.getBearing()};cv.setPointerCapture(e.pointerId);if(D3)D3.fol=null});
  cv.addEventListener('pointermove',e=>{if(!mm)return;map.jumpTo({pitch:Math.max(0,Math.min(map.getMaxPitch(),mm.p-(e.clientY-mm.y)*.35)),bearing:mm.b+(e.clientX-mm.x)*.35})});
- const up=()=>{mm=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()})}map.on('dragstart',()=>{if(D3)D3.fol=null});map.on('style.load',()=>{if(D3&&D3.on)setTimeout(()=>{d3Terrain();d3Draw(true)},300)});
+ const up=()=>{mm=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()})}map.on('dragstart',()=>{if(D3)D3.fol=null});map.on('style.load',()=>{if(D3&&D3.on)setTimeout(()=>{d3Terrain();d3NewOv();d3Draw(true)},300)});
 // any error while building the 3D scene is shown, so it can be reported (it used to leave the view silently empty)
-function d3Err(w,e){console.error('3D',w,e);const m=String(e&&e.message||e).slice(0,140);if(d3Err.m!==m){d3Err.m=m;note('3D error ('+w+'): '+m+' · build '+BUILD,15000)}}
+// a fresh deck.gl overlay each time 3D starts or the map style is swapped: a removed overlay, or layers made for an
+// earlier one, fail with 'assertion failed' and leave the 3D view empty
+function d3NewOv(){try{if(D3.ov&&D3.ovOn)map.removeControl(D3.ov)}catch(e){}try{D3.ov&&D3.ov.finalize&&D3.ov.finalize()}catch(e){}
+ D3.ov=new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null,onError:e=>d3Err('render',e)});map.addControl(D3.ov);D3.ovOn=1;cLayers.m={};cLayers.bb=null;D3.S=null}
+function d3Err(w,e){if(w==='render'&&D3&&D3.on&&!d3Err.fix&&/assertion/.test(String(e&&e.message))){d3Err.fix=setTimeout(()=>{d3Err.fix=0;try{d3NewOv();d3Draw(true)}catch(x){}},500)}console.error('3D',w,e);const m=String(e&&e.message||e).slice(0,140);if(d3Err.m!==m){d3Err.m=m;note('3D error ('+w+'): '+m+' · build '+BUILD,15000)}}
 function d3Draw(force){try{d3Draw0(force)}catch(e){d3Err('draw',e)}}
 function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!force&&n-D3T<800)return;D3T=n;const {now,list,trk}=cur(),Z=a=>(a||0)*EXG,gz=(lo,la)=>{try{return map.queryTerrainElevation([lo,la])||0}catch(e){return 0}};
  if(!SIM.on)d3Fetch();const cam=camPos(),G=list.filter(o=>isGl(o)&&(SIM.on||now-o.t<lostMin()*60e3)),rib=[],drops=[];
@@ -2082,7 +2086,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224204509';let TERR=0,LIVET=0;
+const BUILD='20261224204952';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
