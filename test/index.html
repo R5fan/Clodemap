@@ -570,7 +570,12 @@ const SOCKM=[];function sockMesh(wh){if(SOCKM[wh])return SOCKM[wh];const P=[],N=
   for(let i=0;i<seg;i++){const q=vi+i*2;I.push(q,q+1,q+2,q+1,q+3,q+2)}vi+=(seg+1)*2}
  return SOCKM[wh]={attributes:{positions:{size:3,value:new Float32Array(P)},normals:{size:3,value:new Float32Array(N)}},indices:{size:1,value:new Uint32Array(I)}}}
 // wind for a windsock: the wind map near the ground if it is on, else the drift of the nearest recent thermal (within 80 km)
-function sockWind(lo,la){const w=typeof windAt==='function'?windAt(la,lo,0):null;if(w)return[w.u,w.v];let best=null,bd=80;
+// surface wind for the site, hour by hour (Open-Meteo, includes yesterday for replay), fetched once an hour
+let SFW={k:'',d:null};function sfwLoad(){const k=SITE+'|'+Math.floor(Date.now()/36e5);if(SFW.k===k)return;SFW.k=k;
+ fetch(`https://api.open-meteo.com/v1/forecast?latitude=${C.home[0]}&longitude=${C.home[1]}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&past_days=2&forecast_days=1&timezone=GMT`).then(r=>r.ok?r.json():null)
+  .then(j=>{if(!j||!j.hourly)return;const h=j.hourly;SFW.d=h.time.map((t,i)=>[Date.parse(t+'Z'),h.wind_speed_10m[i],h.wind_direction_10m[i]]).filter(x=>x[1]!=null);if(window.D3&&D3.on)d3Draw(true)}).catch(()=>{})}
+function sfwAt(t){sfwLoad();const d=SFW.d;if(!d||!d.length)return null;let b=null,bd=2.1*36e5;for(const x of d){const dd=Math.abs(x[0]-t);if(dd<bd){bd=dd;b=x}}if(!b)return null;const a=(b[2]+180)*Math.PI/180;return[Math.sin(a)*b[1],Math.cos(a)*b[1]]}
+function sockWind(lo,la){const w=typeof windAt==='function'?windAt(la,lo,0):null;if(w)return[w.u,w.v];{const s_=sfwAt(SIM.on?SIM.t:Date.now());if(s_)return s_}let best=null,bd=80;
  for(const t of (typeof LTSH!=='undefined'?LTSH:[])){if(!t.w)continue;const d=Math.hypot((t.lo-lo)*Math.cos(la*Math.PI/180),t.la-la)*111;if(d<bd){bd=d;best=t.w}}return best?[best[0]*.7,best[1]*.7]:null}
 let SKYA=null;function skyAtlas(){if(SKYA)return SKYA;const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
  let gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,250,1)');gr.addColorStop(.12,'rgba(255,253,235,1)');gr.addColorStop(.2,'rgba(255,240,200,.55)');gr.addColorStop(.5,'rgba(255,225,170,.16)');gr.addColorStop(1,'rgba(255,220,160,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
@@ -591,12 +596,12 @@ let STARS=null;function skyLayers(){const D3o=window.D3;if(!D3o||!D3o.on)return[
   L.push(new deck.IconLayer({id:'moon3',data:ic.filter(x=>x.i==='moon'),getIcon:()=>({url:mimg.toDataURL(),id:'m'+MOONC.k,width:64,height:64}),getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'pixels',billboard:true,getColor:d=>[255,255,255,d.a],parameters:{depthTest:false,depthWriteEnabled:false,depthMask:false}}))}
  dayLight(sel,mo,night);return L}
 // sky colours and the brightness of the whole 3D view follow the sun; at night the moon (by its phase) lights things a little
-function dayLight(sel,mo,night){const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f)),hex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join(''),day={s:[110,165,225],h:[205,225,245]},dusk={s:[95,125,185],h:[245,165,105]},nt={s:[6,10,28],h:[24,34,62]};
+function dayLight(sel,mo,night){const dk=Math.round(sel*5)+'|'+Math.round(mo.el)+'|'+Math.round(mo.f*20);if(dayLight.k===dk)return;dayLight.k=dk;const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f)),hex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join(''),day={s:[110,165,225],h:[205,225,245]},dusk={s:[95,125,185],h:[245,165,105]},nt={s:[6,10,28],h:[24,34,62]};
  let sky,hor;if(sel>12){sky=day.s;hor=day.h}else if(sel>-2){const f=(12-sel)/14;sky=mix(day.s,dusk.s,f);hor=mix(day.h,dusk.h,f)}else{const f=Math.min(1,(-2-sel)/10);sky=mix(dusk.s,nt.s,f);hor=mix(dusk.h,nt.h,f)}
  try{map.setSky({'sky-color':hex(sky),'horizon-color':hex(hor),'fog-color':hex(mix(hor,[255,255,255],.25)),'sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.75,'atmosphere-blend':0})}catch(e){}
  const moonL=mo.el>0?.06+.16*mo.f*Math.min(1,mo.el/15):0,bright=sel>8?1:sel>-6?.24+moonL*.6+(1-.24-moonL*.6)*(sel+6)/14:.24+moonL,warm=sel>-3&&sel<10?Math.max(0,1-Math.abs(sel-2)/8)*.35:0;
  map.getCanvas().style.filter=bright>.99&&warm<.01?'':`brightness(${bright.toFixed(2)}) sepia(${warm.toFixed(2)}) saturate(${(1+warm*.6-night*.35).toFixed(2)})`}
-function dayOff(){try{map.getCanvas().style.filter='';map.setSky({'sky-color':'#88C6FC','horizon-color':'#ffffff','fog-color':'#ffffff','atmosphere-blend':0})}catch(e){}}
+function dayOff(){dayLight.k=null;try{map.getCanvas().style.filter='';map.setSky({'sky-color':'#88C6FC','horizon-color':'#ffffff','fog-color':'#ffffff','atmosphere-blend':0})}catch(e){}}
 function d3Shadow(){return;const k=LY.clouds&&SATOK&&CT&&VIEW!=='sat'?CT:null;if(map.getLayer('sh3')&&map.getLayer('sh3').metadata!==k){map.removeLayer('sh3');map.removeSource('sh3')}if(!k||map.getLayer('sh3')||!(D3&&D3.on))return;
  map.addSource('sh3',{type:'raster',minzoom:4,tiles:[`shadb://${SRV}/api/sat/tile?s=merc&mode=clouds&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:10});map.addLayer({id:'sh3',type:'raster',source:'sh3',metadata:k,paint:{'raster-opacity':.9,'raster-fade-duration':0}},firstOver())}
 // in 3D the map's round markers (airfields, outlanding fields, ...) lie flat on the ground, in perspective
@@ -662,7 +667,9 @@ function cResort(){try{D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}const BB=cLaye
  D3.S[i]=D3.S[i].clone({data:BB.slice()});const m0=cLayers.m&&cLayers.m[0];if(m0){const j=m0.L.findIndex(l=>l.id==='cpf3');if(j>=0)m0.L[j]=D3.S[i]}d3Anim()}
 map.on('move',()=>{if(window.D3&&D3.on&&D3.S){const n=performance.now();if(n-(cResort.t||0)>140){cResort.t=n;cResort()}else if(!cResort.q){cResort.q=setTimeout(()=>{cResort.q=0;cResort.t=performance.now();cResort()},150)}}});
 map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.mq)return;D3.mq=1;requestAnimationFrame(()=>{D3.mq=0;if(!D3.S||!D3.cd)return;const f=Math.pow(mDist([map.getCenter().lng,map.getCenter().lat,0],camPos())/D3.cd,.72);
- D3.S=D3.S.map(l=>l&&(l.id==='gm3'||l.id==='gm3g')?l.clone({sizeScale:f}):l);d3Anim()})});
+ D3.S=D3.S.map(l=>l&&(l.id==='gm3'||l.id==='gm3g'||l.id==='aff3'||l.id==='aff3w')?l.clone({sizeScale:f}):l);d3Anim()})});
+// the sun, moon and stars follow the camera every frame (they jumped when only updated a few times a second)
+map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.skq)return;D3.skq=1;requestAnimationFrame(()=>{D3.skq=0;try{D3.SKY=skyLayers();d3Anim()}catch(e){}})});
 // ---- meshes (metres): a glider (fuselage, wings, tail) and a sphere for the thermal and rain balloons ----
 function meshBox(P,N,I,x0,x1,y0,y1,z0,z1){const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],F=[[0,1,2,3,[0,0,-1]],[4,7,6,5,[0,0,1]],[0,4,5,1,[0,-1,0]],[1,5,6,2,[1,0,0]],[2,6,7,3,[0,1,0]],[3,7,4,0,[-1,0,0]]];
  for(const f of F){const b=P.length/3;for(let k=0;k<4;k++){P.push(...v[f[k]]);N.push(...f[4])}I.push(b,b+1,b+2,b,b+2,b+3)}}
@@ -690,7 +697,7 @@ const GMESH=(()=>{const P=[],N=[],I=[],tri=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1
 const SMESH=(()=>{const P=[],N=[],I=[],A=10,B=16;for(let i=0;i<=A;i++){const t=i/A*Math.PI;for(let j=0;j<=B;j++){const f=j/B*2*Math.PI,x=Math.sin(t)*Math.cos(f),y=Math.sin(t)*Math.sin(f),z=Math.cos(t);P.push(x,y,z);N.push(x,y,z)}}
  for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*(B+1)+j,b=a+B+1;I.push(a,b,a+1,b,b+1,a+1)}return{attributes:{POSITION:{value:new Float32Array(P),size:3},NORMAL:{value:new Float32Array(N),size:3}},indices:new Uint32Array(I)}})();
 // where the camera is, for sizes and fading that depend on distance
-function camPos(){const c=map.getCenter(),z=map.getZoom(),pi=map.getPitch()*Math.PI/180,br=map.getBearing()*Math.PI/180,H=map.getCanvas().clientHeight,ppm=512*2**z/(40075016.7*Math.cos(c.lat*Math.PI/180)),dm=1.5*H/ppm,
+function camPos(){try{const t=map.transform;if(t&&t.getCameraLngLat){const ll=t.getCameraLngLat(),al=t.getCameraAltitude();if(ll&&Number.isFinite(al))return[ll.lng,ll.lat,al]}}catch(e){}const c=map.getCenter(),z=map.getZoom(),pi=map.getPitch()*Math.PI/180,br=map.getBearing()*Math.PI/180,H=map.getCanvas().clientHeight,ppm=512*2**z/(40075016.7*Math.cos(c.lat*Math.PI/180)),dm=1.5*H/ppm,
  ce=(()=>{try{return map.queryTerrainElevation(c)||0}catch(e){return 0}})(),back=dm*Math.sin(pi),k=Math.cos(c.lat*Math.PI/180);return[c.lng-Math.sin(br)*back/(111320*k),c.lat-Math.cos(br)*back/111320,ce+dm*Math.cos(pi)]}
 const mDist=(a,b)=>{const k=Math.cos(a[1]*Math.PI/180),dx=(a[0]-b[0])*k*111320,dy=(a[1]-b[1])*111320;return Math.hypot(dx,dy,(a[2]||0)-(b[2]||0))};
 // ---- 30-minute tracks for everyone in 3D (from the track server, then grown from live fixes) ----
@@ -744,15 +751,26 @@ function rainCells(){if(!map.getSource('rain_a'))return RNC=[];const src=map.get
 let RNA=0;function rainAnim(){if(!D3||!D3.on||!((D3.thb&&D3.thb.length)||(D3.rn&&D3.rn.length))||RMO.matches){RNA=0;return}RNA=1;d3Anim();setTimeout(()=>requestAnimationFrame(rainAnim),70)}
 function d3Anim(){try{d3Anim0()}catch(e){d3Err('anim',e)}}
 function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,B=[],RB=[];
- for(const t of D3.thb||[])for(let i=0;i<t.n;i++){const f=((i/t.n)+t.seed+tt*t.sp)%1,z=t.z0+(t.z1-t.z0)*f,g=f*f*(3-2*f);B.push({p:[t.lo0+(t.lo1-t.lo0)*g,t.la0+(t.la1-t.la0)*g,z*EXG],r:t.r*(.7+.5*f),c:t.c,a:t.a*Math.min(1,f*6)*Math.min(1,(1-f)*5)})}
+ // thermals: two thin strands spiralling up from the ground to the top of the climb, leaning with the drift, turning slowly,
+ // each ending in an arrowhead (cheaper and clearer than the bubbles)
+ const cp=D3.camp||camPos();for(const t of D3.thb||[]){const k=111320*Math.cos(t.la1*Math.PI/180),dk=Math.hypot((t.lo1-cp[0])*k,(t.la1-cp[1])*111320);if(dk>150000)continue;
+  const H=(t.z1-t.z0),turns=Math.max(2,Math.min(6,H/700)),R0=(240+70*(t.r-110)/55)*(dk>40000?1.6:1),N=Math.round(turns*14),light=t.c.map(v=>Math.round(v+(255-v)*.55));
+  for(let sI=0;sI<2;sI++){const P=[];for(let i=0;i<=N;i++){const f=i/N,g=f*f*(3-2*f),ang=f*turns*6.2832-tt*1.6*t.sp*6+sI*Math.PI,rr=R0*(.55+.45*f);
+    P.push([t.lo0+(t.lo1-t.lo0)*g+Math.cos(ang)*rr/k,t.la0+(t.la1-t.la0)*g+Math.sin(ang)*rr/111320,(t.z0+H*f)*EXG])}
+   B.push({p:P,c:sI?light:t.c,a:t.a});
+   const e=P[N],q=P[N-2],dx=(e[0]-q[0])*k,dy=(e[1]-q[1])*111320,dz=e[2]-q[2],L=Math.hypot(dx,dy,dz)||1,ux=dx/L,uy=dy/L,uz=dz/L,hl=R0*.9,nx=-uy,ny=ux;
+   const back=s_=>[e[0]+(-ux*hl+nx*s_*hl*.55)/k,e[1]+(-uy*hl+ny*s_*hl*.55)/111320,e[2]-uz*hl];B.push({p:[back(1),e,back(-1)],c:sI?light:t.c,a:t.a,head:1})}}
  const cb=D3.cb||3000;(D3.rn||[]).forEach((r,i)=>{const span=Math.max(300,cb-GND0),ph=((i*0.6180339887)%1+tt*.22)%1;RB.push({p:[r.lo,r.la,(cb-ph*span)*EXG],v:r.v,a:Math.sin(ph*Math.PI)})});
- const A=[...[[1.7,.07],[1.3,.13],[.9,.24]].map(([sz,al],k)=>new deck.SimpleMeshLayer({id:'bub3_'+k,data:B,mesh:SMESH,getPosition:d=>d.p,getScale:d=>[d.r*sz*EXG,d.r*sz*EXG,d.r*sz*1.15*EXG],getColor:d=>[...d.c,Math.round(255*al*d.a)],material:false,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getScale:tt,getColor:tt}})),
+ const A=[new deck.PathLayer({id:'thsp3',data:B,getPath:d=>d.p,getColor:d=>[...d.c,Math.round(235*d.a)],getWidth:d=>d.head?3:2,widthUnits:'pixels',jointRounded:true,capRounded:true,billboard:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPath:tt}}),
   new deck.SimpleMeshLayer({id:'rn3',data:RB,mesh:SMESH,getPosition:d=>d.p,getScale:d=>[170,170,420],getColor:d=>[70,130,230,Math.round(150*d.a*(.4+.6*d.v))],material:false,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getColor:tt}})];
  D3.ov.setProps({layers:[...(D3.SKY||[]),...D3.S.slice(0,3),...A,...D3.S.slice(3)]})}
 // clouds in 3D: today's satellite cloud picture floating at cloud base. Cloud base comes from the gliders: the tops of the last hour's climbs
 // (with cumulus they top out just under the clouds), else a guess. The picture's ground shadows are taken out, and three faint copies stacked 250 m apart give the clouds some body.
 // cloud base through the whole day from the track server (steady in replay, corrected by later climbs); the old guess from
 // the last hour's thermals is the fallback while it loads or when the server is older
+// cloud detail adapts to the computer: fewer puffs (the far ones go first) while the frame rate stays low, more again when it is high
+const CLCAP={n:42000};setInterval(()=>{if(!window.D3||!D3.on||document.hidden||typeof FPS!=='number'||!FPS)return;const o=CLCAP.n;
+ if(FPS<24)CLCAP.n=Math.max(6000,Math.round(o*.65));else if(FPS>50)CLCAP.n=Math.min(42000,Math.round(o*1.25));if(CLCAP.n!==o){cLayers.m={};d3Draw(true)}},4000);
 let CBT={k:'',d:null,t:0};function cbLoad(){const from=SIM.on?SIM.mid:siteMid(),k=SITE+'|'+from,n=Date.now();if(CBT.k===k&&(SIM.on||n-CBT.t<300e3))return;CBT.k=k;CBT.t=n;
  fetch(`${SRV}/api/cloudbase?near=${C.home[0]},${C.home[1]}&from=${from}&to=${from+864e5}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.cb&&j.cb.length&&CBT.k===k){CBT.d=j.cb;if(window.D3&&D3.on)d3Draw(true)}}).catch(()=>{})}
 function cBaseSrv(now){const d=CBT.d;if(!d||!d.length||now<d[0][0]-36e5||now>d[d.length-1][0]+36e5)return null;let i=0;while(i<d.length-1&&d[i+1][0]<=now)i++;const a=d[i],b=d[Math.min(d.length-1,i+1)];return b[0]>a[0]?a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(now-a[0])/(b[0]-a[0]))):a[1]}
@@ -877,7 +895,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
    SH.push({p:[q[0]+ax*L_/(111320*k_),q[1]+ay*L_/111320,g0+60],s:b.s*.9,a:Math.round(b.a*.55*(1.3-b.c/255)),ic:b.ic})}
   L.unshift(new deck.IconLayer({id:'csh3',data:SH,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
  // the flat-bottomed base sprites showed as loose grey bars under the clouds from most angles: the base is now a darker, wider puff low in each cloud
- for(const b of SB){const lv=+b.ic[1]>>1;b.s*=.8;b.c=[255,255,255];b.ic='f'+(lv*2+(Math.floor(Math.abs(b.p[0]*977+b.p[1]*331))%2));b.lift=0}const BB=SB.concat(PF);for(const d of PF)if(d.ic&&d.ic[0]==='p'){d.sk=+d.ic[1];d.tn=(d.c[0]+d.c[1]+d.c[2])/3<222?1:0}cSunIcons(BB);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd);if(BB.length>42000)BB.splice(0,BB.length-42000)}
+ for(const b of SB){const lv=+b.ic[1]>>1;b.s*=.8;b.c=[255,255,255];b.ic='f'+(lv*2+(Math.floor(Math.abs(b.p[0]*977+b.p[1]*331))%2));b.lift=0}const BB=SB.concat(PF);for(const d of PF)if(d.ic&&d.ic[0]==='p'){d.sk=+d.ic[1];d.tn=(d.c[0]+d.c[1]+d.c[2])/3<222?1:0}cSunIcons(BB);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd);const cap=CLCAP.n;if(BB.length>cap)BB.splice(0,BB.length-cap)}
  cLayers.bb=BB;if(BB.length)L.push(new deck.IconLayer({id:'cpf3',data:BB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
@@ -902,7 +920,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
  const GM=G.map(o=>{const p=[o.lo,o.la,Z(o.alt)],d=mDist(p,cam),cd=circDir(trk(o.id),now);return{o,p,sc:Math.max(10,Math.min(170,Math.pow(d,.72)/30)),hd:o.trk||0,roll:cd*28}});
  // thermals: bubbles rising from the ground to the top of the climb (much faster than real), leaning with the measured drift
- const THB=[];for(const t of (LY.lth&&LTNM!=='n'?LTSH:[])){const c=ltCol(t.r),rgb=[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],g0=gz(t.lo,t.la)/EXG||GND0,a1=t.a1,H=Math.max(200,a1-g0),dur=H/Math.max(.5,t.r),w=t.w||[0,0],k=Math.cos(t.la*Math.PI/180),age=(now-t.t1)/60e3;
+ const THB=[];for(const t of (LY.lth&&LTNM!=='n'?LTSH:[])){const c=ltCol(t.r),rgb=[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],g0=gz(t.lo,t.la)/EXG||GND0,a1=t.a1,H=Math.max(200,a1-g0),w=t.w||[0,0],dur=Math.min(H/Math.max(.5,t.r),.6*H/Math.max(.1,Math.hypot(w[0],w[1]))),k=Math.cos(t.la*Math.PI/180),age=(now-t.t1)/60e3;
   THB.push({lo1:t.lo,la1:t.la,lo0:t.lo-w[0]*dur/(111320*k),la0:t.la-w[1]*dur/111320,z0:g0,z1:a1,r:110+55*t.r,c:rgb,a:Math.max(.25,1-age/LTMAX),n:Math.max(3,Math.min(9,Math.round(H/400))),sp:.05+.025*t.r,seed:Math.abs(t.la*1e4+t.lo*1e4)%1})}
  // rain
  const RN=map.getSource('rain_a')?rainCells():[],cb=cBase(),tt=performance.now()/1000;
@@ -931,7 +949,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
    return[new deck.LineLayer({id:'afp3',data:AF,getSourcePosition:a=>[a.p[0],a.p[1],a.g],getTargetPosition:a=>[a.p[0],a.p[1],a.top],getColor:[30,30,30,235],getWidth:a=>a.own?3:2,widthUnits:'pixels',parameters:{depthTest:false,depthCompare:'always'}}),
     // windsocks instead of flags: orange and white, pointing downwind and drooping in light wind (limp when the wind is unknown)
     ...(()=>{for(const a of AF){const w=sockWind(a.p[0],a.p[1]),d=Math.hypot((a.p[0]-cam[0])*111320*Math.cos(cam[1]*Math.PI/180),(a.p[1]-cam[1])*111320,a.top-cam[2]);
-      a.sc=Math.max(60,d*(a.own?.028:.02));a.yaw=w?Math.atan2(w[1],w[0])*180/Math.PI:a.p[0]*997%360;a.droop=w?72*(1-Math.min(1,Math.hypot(w[0],w[1])/7.7)):80}
+      a.sc=Math.max((a.top-a.g)*.45,d*(a.own?.028:.02));a.yaw=w?Math.atan2(w[1],w[0])*180/Math.PI:a.p[0]*997%360;a.droop=w?72*(1-Math.min(1,Math.hypot(w[0],w[1])/7.7)):65}
      const o={getPosition:a=>[a.p[0],a.p[1],a.top],getOrientation:a=>[a.droop,a.yaw,0],getScale:a=>[a.sc,a.sc,a.sc],material:{ambient:.65,diffuse:.55,shininess:8},parameters:{depthTest:false,depthCompare:'always'}};
      return[new deck.SimpleMeshLayer({id:'aff3',data:AF,mesh:sockMesh(0),getColor:[240,96,20],...o}),new deck.SimpleMeshLayer({id:'aff3w',data:AF,mesh:sockMesh(1),getColor:[250,250,250],...o})]})(),
     new deck.TextLayer({id:'afn3',data:AF,getPosition:a=>[a.p[0],a.p[1],a.top],getText:a=>a.n,getSize:a=>a.own?12.5:10.5,sizeUnits:'pixels',getPixelOffset:a=>[a.own?26:18,a.own?10:7],getTextAnchor:'start',getAlignmentBaseline:'center',fontFamily:'Overpass, sans-serif',fontWeight:800,characterSet:'auto',
@@ -2175,7 +2193,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224215923';let TERR=0,LIVET=0;
+const BUILD='20261224222116';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
