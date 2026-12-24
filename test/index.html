@@ -477,7 +477,7 @@ function cur(){if(SIM.on){const s_=simState();s_.list=s_.list.filter(acOk);retur
 let LABF=[],LABQ=0;
 // a label pill in the colour of the field the glider took off from (white when unknown)
 function pill(c){const k='lb_'+(c||'none').replace('#','');if(map.hasImage(k))return k;const r=2,cv=document.createElement('canvas');cv.width=24*r;cv.height=18*r;const g=cv.getContext('2d');g.scale(r,r);
- g.fillStyle=c||'#ffffff';g.strokeStyle=c?'rgba(0,0,0,.25)':'rgba(19,36,46,.35)';g.lineWidth=1;g.beginPath();g.roundRect(.5,.5,23,17,6);g.fill();g.stroke();
+ g.fillStyle='#fbfaf3';g.strokeStyle=c||'rgba(19,36,46,.35)';g.lineWidth=c?2:1;g.beginPath();g.roundRect(1,1,22,16,6);g.fill();g.stroke();
  map.addImage(k,{width:cv.width,height:cv.height,data:g.getImageData(0,0,cv.width,cv.height).data},{pixelRatio:r,stretchX:[[7*r,17*r]],stretchY:[[7*r,11*r]],content:[5*r,3*r,19*r,15*r]});return k}
 const lum=c=>{const n=parseInt(c.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
 function labLay(F){if(F)LABF=F;const ls=map.getSource('gll'),ds=map.getSource('glld');if(!ls||!ds)return;const W=map.getCanvas().clientWidth,H=map.getCanvas().clientHeight,cw=7.1;
@@ -490,7 +490,7 @@ function labLay(F){if(F)LABF=F;const ls=map.getSource('gll'),ds=map.getSource('g
  for(const o of it){const cand=[[12,-11,'left',0]];for(const r of[34,52,72,96])for(let k=0;k<12;k++){const a=(-30+k*30)*Math.PI/180;cand.push([r*Math.cos(a),r*Math.sin(a),Math.cos(a)>=-.01?'left':'right',1])}
   let got=null;for(const [dx,dy,an,mv] of cand){const x=o.p.x+dx,y=o.p.y+dy,x0=an==='left'?x:x-o.w,y0=y-o.h/2;if(!hit(x0-2,y0-1,x0+o.w+2,y0+o.h+1)){got={x,y,an,mv,b:[x0-2,y0-1,x0+o.w+2,y0+o.h+1]};break}}
   if(!got){if(o.t===0)continue;got={x:o.p.x+12,y:o.p.y-11,an:'left',mv:0,b:[0,0,0,0]}}B.push(got.b);
-  const g=map.unproject([got.x,got.y]);L.push({type:'Feature',geometry:{type:'Point',coordinates:[g.lng,g.lat]},properties:{l:o.l,t:o.t,an:got.an,id:o.f.properties.id,pb:o.t===0?pill(o.f.properties.oc):'',tc:o.f.properties.oc&&lum(o.f.properties.oc)<.62?'#ffffff':'#13242e'}});
+  const g=map.unproject([got.x,got.y]);L.push({type:'Feature',geometry:{type:'Point',coordinates:[g.lng,g.lat]},properties:{l:o.l,t:o.t,an:got.an,id:o.f.properties.id,pb:o.t===0?pill(o.f.properties.oc):'',tc:'#13242e'}});
   if(got.mv){const e=map.unproject([got.x+(got.an==='left'?-2:2),got.y]),s0=Math.hypot(got.x-o.p.x,got.y-o.p.y),q=map.unproject([o.p.x+(got.x-o.p.x)*9/s0,o.p.y+(got.y-o.p.y)*9/s0]);D.push({type:'Feature',geometry:{type:'LineString',coordinates:[[q.lng,q.lat],[e.lng,e.lat]]},properties:{}})}}
  ls.setData({type:'FeatureCollection',features:L});ds.setData({type:'FeatureCollection',features:D})}
 let LDAY=0;
@@ -1688,7 +1688,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224130919';let TERR=0,LIVET=0;
+const BUILD='20261224131338';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
