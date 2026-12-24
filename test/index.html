@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .btn svg{width:22px;height:22px}
 .btn[aria-expanded=true]{background:var(--ink);color:var(--land)}
 :root{--sat:env(safe-area-inset-top)}:root:fullscreen{--sat:0px}:root:-webkit-full-screen{--sat:0px}
-#b3d[aria-pressed=true]{background:#1a6d80;color:#fff}#b3c[hidden]{display:none!important}
+#b3d[aria-pressed=true]{background:#1a6d80;color:#fff}#b3c[hidden],#b3u[hidden],#b3w[hidden]{display:none!important}
 #tl{position:fixed;top:calc(10px + var(--sat));left:10px;display:grid;grid-template-columns:46px 46px;gap:8px;align-items:center;z-index:5}#tl #bfs{grid-column:1;grid-row:2}body.hasfs:not(.sim) #gpsi{left:64px;max-width:calc(100vw - 134px)}
 .pill{background:var(--land);border:1px solid var(--line);border-radius:14px;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;font:800 14px Overpass,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .pill small{font:600 12px Overpass,sans-serif;color:var(--mute)}
@@ -204,6 +204,8 @@ a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;fl
  <span hidden><span class="ld" id="ld"></span><span id="site"></span><small id="mode"></small></span>
  <button class="btn" id="brp" aria-label="Replay" aria-expanded="false" title="Replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button>
  <button class="btn" id="b3d" aria-label="3D view" aria-pressed="false" title="3D view (try-out)" style="font:800 14px Overpass,sans-serif">3D</button>
+ <button class="btn" id="b3u" hidden aria-label="Tilt towards the horizon" title="Tilt towards the horizon (hold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M8 12l4-5 4 5"/></svg></button>
+ <button class="btn" id="b3w" hidden aria-label="Tilt towards looking down" title="Look more down (hold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M8 12l4 5 4-5"/></svg></button>
  <button class="btn" id="b3c" hidden title="Track colours in 3D: by climb, by height, or plain" style="font:700 11px Overpass,sans-serif;width:auto;padding:0 8px;white-space:nowrap">↕ climb</button>
  <button class="btn" id="bfs" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div id="tr">
@@ -549,8 +551,11 @@ async function v3d(on){const b=$('b3d');
   D3=D3||{ov:new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null}),fol:null};if(!D3.on){map.addControl(D3.ov);D3.on=1}
   try{map.setMaxPitch(89)}catch(e){map.setMaxPitch(85)}try{map.touchZoomRotate.enableRotation();map.touchPitch.enable()}catch(e){}if(VIEW==='sat'){D3.vw='sat';VIEW='photo';viewApply()}d3Terrain();map.easeTo({pitch:62,duration:900});D3.fol=SEL||null;d3Draw(true)}
  else if(D3&&D3.on){map.removeControl(D3.ov);D3.on=0;d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.easeTo({pitch:0,duration:700})}
- b.setAttribute('aria-pressed',!!(D3&&D3.on));$('b3c').hidden=!(D3&&D3.on);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain'}
+ b.setAttribute('aria-pressed',!!(D3&&D3.on));$('b3c').hidden=!(D3&&D3.on);$('b3u').hidden=$('b3w').hidden=!(D3&&D3.on);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain'}
 let D3T=0;
+// tilt buttons (for phones, where the two-finger tilt is fiddly): hold to keep tilting
+for(const [id,dp] of [['b3u',1],['b3w',-1]]){const b=$(id);let tm=null;const go=()=>{map.setPitch(Math.max(0,Math.min(map.getMaxPitch(),map.getPitch()+dp*2.5)));if(window.D3)D3.fol=null},stop=()=>{clearInterval(tm);tm=null};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();go();stop();tm=setInterval(go,40)});for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);b.addEventListener('contextmenu',e=>e.preventDefault())}
 map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.mq)return;D3.mq=1;requestAnimationFrame(()=>{D3.mq=0;if(!D3.S||!D3.cd)return;const f=Math.pow(mDist([map.getCenter().lng,map.getCenter().lat,0],camPos())/D3.cd,.72);
  D3.S=D3.S.map(l=>l&&(l.id==='gm3'||l.id==='gm3g')?l.clone({sizeScale:f}):l);d3Anim()})});
 // ---- meshes (metres): a glider (fuselage, wings, tail) and a sphere for the thermal and rain balloons ----
@@ -1934,7 +1939,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224163522';let TERR=0,LIVET=0;
+const BUILD='20261224163928';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
