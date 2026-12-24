@@ -731,11 +731,13 @@ function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement
   PUFFMAP['b'+k]={x:ox,y:0,width:S,height:S,anchorY:cut,mask:false}}
  g.drawImage(anvilAtlas(),0,S);
  // flat-bottomed puffs for the bottom of each cloud: round and lumpy on top, cut off sharply underneath, shaded white to grey towards the cut
- for(let k=0;k<6;k++){const ox=512+k*S,oy=S,dk=[.86,.68,.5][k>>1],cut=oy+S*.7;g.save();g.beginPath();g.rect(ox,oy,S,cut-oy);g.clip();
-  for(let b=0;b<24;b++){const a=Math.PI+rnd()*Math.PI,rr=rnd()*S*.24,x=ox+S/2+Math.cos(a)*rr*1.15,y=cut-S*.12+Math.sin(a)*rr*.95,R_=S*(.12+rnd()*.13),gr=g.createRadialGradient(x,y,0,x,y,R_);
-   gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.6,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
-  g.globalCompositeOperation='source-atop';const c0=Math.round(252*(.7+.3*dk)),c1=Math.round(240*dk*.8),lg=g.createLinearGradient(0,cut-S*.55,0,cut);
-  lg.addColorStop(0,`rgb(${c0},${c0},${c0+2})`);lg.addColorStop(.55,`rgb(${c0-10},${c0-9},${c0-4})`);lg.addColorStop(1,`rgb(${c1},${c1+2},${c1+9})`);g.fillStyle=lg;g.fillRect(ox,oy,S,cut-oy);g.restore();
+ // (the shape is cut flat first and then blurred, so the base is flat but its edge is soft rather than razor-sharp)
+ for(let k=0;k<6;k++){const ox=512+k*S,oy=S,dk=[.86,.68,.5][k>>1],cut=S*.7,t=document.createElement('canvas');t.width=S;t.height=S;const h=t.getContext('2d');
+  for(let b=0;b<24;b++){const a=Math.PI+rnd()*Math.PI,rr=rnd()*S*.22,x=S/2+Math.cos(a)*rr*1.1,y=cut-S*.12+Math.sin(a)*rr*.95,R_=S*(.11+rnd()*.12),gr=h.createRadialGradient(x,y,0,x,y,R_);
+   gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.6,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');h.fillStyle=gr;h.beginPath();h.arc(x,y,R_,0,7);h.fill()}
+  h.clearRect(0,cut,S,S-cut);g.save();g.beginPath();g.rect(ox,oy,S,S);g.clip();g.filter='blur(2.5px)';g.drawImage(t,ox,oy);g.filter='none';
+  g.globalCompositeOperation='source-atop';const c0=Math.round(252*(.7+.3*dk)),c1=Math.round(240*dk*.8),lg=g.createLinearGradient(0,oy+cut-S*.55,0,oy+cut);
+  lg.addColorStop(0,`rgb(${c0},${c0},${c0+2})`);lg.addColorStop(.55,`rgb(${c0-10},${c0-9},${c0-4})`);lg.addColorStop(1,`rgb(${c1},${c1+2},${c1+9})`);g.fillStyle=lg;g.fillRect(ox,oy,S,S);g.restore();
   PUFFMAP['f'+k]={x:ox,y:oy,width:S,height:S,anchorY:S*.7,mask:false}}
  // sunlit puffs: the same 4 shapes lit from 8 directions on screen (bright side towards the sun, grey on the far side), in a light
  // and a darker tone; plus backlit versions (sun ahead of the camera): grey inside with a bright silver lining at the edge
@@ -2111,7 +2113,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224212258';let TERR=0,LIVET=0;
+const BUILD='20261224212923';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
