@@ -300,6 +300,8 @@ var I18X=[
 ['Show details','Details tonen','Details zeigen','Afficher les détails'],
 ['3D view: two fingers turn the view; hold the ▲ ▼ buttons to tilt (or slide two fingers up or down). Tap a glider to follow it.','3D-weergave: met twee vingers draai je het beeld; houd ▲ ▼ ingedrukt om te kantelen (of schuif twee vingers op of neer). Tik op een zweefvliegtuig om het te volgen.','3D-Ansicht: mit zwei Fingern drehen; ▲ ▼ gedrückt halten zum Kippen (oder zwei Finger hoch oder runter schieben). Ein Segelflugzeug antippen, um ihm zu folgen.','Vue 3D : deux doigts pour tourner ; maintenez ▲ ▼ pour incliner (ou glissez deux doigts vers le haut ou le bas). Touchez un planeur pour le suivre.'],
 ['3D view: right-drag or Ctrl+drag to turn, middle mouse button to tilt, or hold the ▲ ▼ buttons. Click a glider to follow it.','3D-weergave: rechts slepen of Ctrl+slepen om te draaien, middelste muisknop om te kantelen, of houd ▲ ▼ ingedrukt. Klik op een zweefvliegtuig om het te volgen.','3D-Ansicht: rechts ziehen oder Strg+ziehen zum Drehen, mittlere Maustaste zum Kippen, oder ▲ ▼ gedrückt halten. Ein Segelflugzeug anklicken, um ihm zu folgen.','Vue 3D : glisser avec le bouton droit ou Ctrl pour tourner, bouton du milieu pour incliner, ou maintenez ▲ ▼. Cliquez sur un planeur pour le suivre.'],
+['Enhanced 2D clouds','Verbeterde 2D-wolken','Verbesserte 2D-Wolken','Nuages 2D améliorés'],
+['Cumulus drawn over the picture where it shows them','Cumulus getekend over het beeld waar het ze toont','Cumulus über das Bild gezeichnet, wo es sie zeigt',"Cumulus dessinés sur l'image là où elle en montre"],
 ['East','Oost','Ost','Est'],
 ['Lodge','Lodge','Lodge','Lodge'],
 ['Hide details','Details verbergen','Details ausblenden','Masquer les détails'],
