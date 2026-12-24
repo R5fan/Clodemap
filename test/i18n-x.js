@@ -298,6 +298,8 @@ var I18X=[
 ['Follow: keep it in view','Volgen: houd het in beeld','Folgen: im Bild behalten','Suivre : le garder en vue'],
 ['Share a link to this glider','Deel een link naar dit zweefvliegtuig','Link zu diesem Segelflugzeug teilen','Partager un lien vers ce planeur'],
 ['Show details','Details tonen','Details zeigen','Afficher les détails'],
+['East','Oost','Ost','Est'],
+['Lodge','Lodge','Lodge','Lodge'],
 ['Hide details','Details verbergen','Details ausblenden','Masquer les détails'],
 ['Following','Volgt','Folgt','Suit'],
 ['✓ Following','✓ Volgt','✓ Folgt','✓ Suivi'],
