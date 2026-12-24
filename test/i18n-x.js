@@ -200,11 +200,11 @@ var I18X=[
 // ---- traffic list
 ['Sort: Nearest','Sorteren: dichtstbij','Sortieren: am nächsten','Tri : le plus proche'],
 ['All fields','Alle velden','Alle Felder','Tous les terrains'],
-['★ Favourites','★ Favorieten','★ Favoriten','★ Favoris'],
+['♥ Favourites','♥ Favorieten','♥ Favoriten','♥ Favoris'],
 ['On the ground','Op de grond','Am Boden','Au sol'],
 ['Lost','Verloren','Verloren','Perdu'],
 ['No gliders from this field today.','Vandaag geen zweefvliegtuigen van dit veld.','Heute keine Segelflugzeuge von diesem Feld.','Aucun planeur de ce terrain aujourd’hui.'],
-['None of your favourites are in view. Tap ☆ next to a name to add it.','Geen van je favorieten is in beeld. Tik op ☆ naast een naam om hem toe te voegen.','Keiner deiner Favoriten ist im Bild. Tippe auf ☆ neben einem Namen, um ihn hinzuzufügen.','Aucun de vos favoris n’est visible. Touchez ☆ à côté d’un nom pour l’ajouter.'],
+['None of your favourites are in view. Tap ♡ next to a name to add it.','Geen van je favorieten is in beeld. Tik op ♡ naast een naam om hem toe te voegen.','Keiner deiner Favoriten ist im Bild. Tippe auf ♡ neben einem Namen, um ihn hinzuzufügen.','Aucun de vos favoris n’est visible. Touchez ♡ à côté d’un nom pour l’ajouter.'],
 ['Free distance today','Vrije afstand vandaag','Freie Strecke heute','Distance libre aujourd’hui'],
 ['Average cross-country speed','Gemiddelde overlandsnelheid','Durchschnittliche Streckengeschwindigkeit','Vitesse moyenne en circuit'],
 ['Free','Vrij','Frei','Libre'],
