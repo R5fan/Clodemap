@@ -521,9 +521,10 @@ let LDAY=0,BOPEN=st('bopen',false);const SPLIT=()=>!PHONE()&&innerWidth>=900;
 const EXG=1.5,L3=['gl','gllab','glfavl','glsel','glld','trk','day','lth','lthtx','lthc','lthx','fd','fdp'];let D3=null;
 function d3Load(){return new Promise((ok,no)=>{if(window.deck)return ok();const s=document.createElement('script');s.src='lib/deck.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 maplibregl.addProtocol('shadb',async(pr,ac)=>{const r=await fetch(pr.url.replace(/^shadb:\/\//,''),{signal:ac.signal});if(!r.ok)throw new Error(r.status);const bm=await createImageBitmap(await r.blob()),cv=new OffscreenCanvas(bm.width,bm.height),g=cv.getContext('2d');g.drawImage(bm,0,0);
- const im=g.getImageData(0,0,bm.width,bm.height),d=im.data;for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;if(v>=140)d[i+3]=0}g.putImageData(im,0,0);return{data:await(await cv.convertToBlob({type:'image/png'})).arrayBuffer()}});
+ // shadow only: pure black (it can only darken the ground), a bit stronger than in the flat picture
+ const im=g.getImageData(0,0,bm.width,bm.height),d=im.data;for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;d[i+3]=v>=140?0:Math.min(255,Math.round(d[i+3]*(1-v/140)*1.6));d[i]=d[i+1]=d[i+2]=0}g.putImageData(im,0,0);return{data:await(await cv.convertToBlob({type:'image/png'})).arrayBuffer()}});
 function d3Shadow(){const k=LY.clouds&&SATOK&&CT&&VIEW!=='sat'?CT:null;if(map.getLayer('sh3')&&map.getLayer('sh3').metadata!==k){map.removeLayer('sh3');map.removeSource('sh3')}if(!k||map.getLayer('sh3')||!(D3&&D3.on))return;
- map.addSource('sh3',{type:'raster',tiles:[`shadb://${SRV}/api/sat/tile?s=merc&mode=clouds&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:10});map.addLayer({id:'sh3',type:'raster',source:'sh3',metadata:k,paint:{'raster-opacity':.85,'raster-fade-duration':0}},firstOver())}
+ map.addSource('sh3',{type:'raster',tiles:[`shadb://${SRV}/api/sat/tile?s=merc&mode=clouds&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:10});map.addLayer({id:'sh3',type:'raster',source:'sh3',metadata:k,paint:{'raster-opacity':.9,'raster-fade-duration':0}},firstOver())}
 function d3Terrain(){if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:12,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG});
  for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_')&&!(VIEW==='sat'))map.setLayoutProperty(l.id,'visibility','none')}
 async function v3d(on){const b=$('b3d');
@@ -1847,7 +1848,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224152834';let TERR=0,LIVET=0;
+const BUILD='20261224153233';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
