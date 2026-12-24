@@ -725,7 +725,14 @@ function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement
   g.globalCompositeOperation='destination-in';const hx=g.createLinearGradient(ox,0,ox+S,0);hx.addColorStop(0,'rgba(0,0,0,0)');hx.addColorStop(.18,'rgba(0,0,0,1)');hx.addColorStop(.82,'rgba(0,0,0,1)');hx.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=hx;g.fillRect(ox,0,S,cut);
   const vy=g.createLinearGradient(0,cut-S*.06,0,cut);vy.addColorStop(0,'rgba(0,0,0,1)');vy.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vy;g.fillRect(ox,cut-S*.06,S,S*.06);g.restore();
   PUFFMAP['b'+k]={x:ox,y:0,width:S,height:S,anchorY:cut,mask:false}}
- g.drawImage(anvilAtlas(),0,S);PUFFMAP.a0={x:0,y:S,width:512,height:128,anchorY:24,mask:false};PUFFMAP.a1={x:0,y:S*2,width:512,height:128,anchorY:24,mask:false};return PUFFA=cv}
+ g.drawImage(anvilAtlas(),0,S);
+ // flat-bottomed puffs for the bottom of each cloud: round and lumpy on top, cut off sharply underneath, shaded white to grey towards the cut
+ for(let k=0;k<6;k++){const ox=512+k*S,oy=S,dk=[.86,.68,.5][k>>1],cut=oy+S*.7;g.save();g.beginPath();g.rect(ox,oy,S,cut-oy);g.clip();
+  for(let b=0;b<24;b++){const a=Math.PI+rnd()*Math.PI,rr=rnd()*S*.24,x=ox+S/2+Math.cos(a)*rr*1.15,y=cut-S*.12+Math.sin(a)*rr*.95,R_=S*(.12+rnd()*.13),gr=g.createRadialGradient(x,y,0,x,y,R_);
+   gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.6,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
+  g.globalCompositeOperation='source-atop';const c0=Math.round(252*(.7+.3*dk)),c1=Math.round(240*dk*.8),lg=g.createLinearGradient(0,cut-S*.55,0,cut);
+  lg.addColorStop(0,`rgb(${c0},${c0},${c0+2})`);lg.addColorStop(.55,`rgb(${c0-10},${c0-9},${c0-4})`);lg.addColorStop(1,`rgb(${c1},${c1+2},${c1+9})`);g.fillStyle=lg;g.fillRect(ox,oy,S,cut-oy);g.restore();
+  PUFFMAP['f'+k]={x:ox,y:oy,width:S,height:S,anchorY:S*.7,mask:false}}PUFFMAP.a0={x:0,y:S,width:512,height:128,anchorY:24,mask:false};PUFFMAP.a1={x:0,y:S*2,width:512,height:128,anchorY:24,mask:false};return PUFFA=cv}
 const CTL=new Map();cLayers.n=0;
 async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=${z}&x=${x}&y=${y}&t=${encodeURIComponent(CT)}`;try{const r=await fetch(u);if(!r.ok){CTL.set(k,{img:null});return}
  const bm=await createImageBitmap(await r.blob()),cv=new OffscreenCanvas(bm.width,bm.height),g=cv.getContext('2d');g.drawImage(bm,0,0);const im=g.getImageData(0,0,bm.width,bm.height),d=im.data;
@@ -793,7 +800,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
    SH.push({p:[q[0]+ax*L_/(111320*k_),q[1]+ay*L_/111320,g0+60],s:b.s*.9,a:Math.round(b.a*.55*(1.3-b.c/255)),ic:b.ic})}
   L.unshift(new deck.IconLayer({id:'csh3',data:SH,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
  // the flat-bottomed base sprites showed as loose grey bars under the clouds from most angles: the base is now a darker, wider puff low in each cloud
- for(const b of SB){const lv=+b.ic[1]>>1,g=[214,184,152][lv],sz=b.s*.5;b.p=[b.p[0],b.p[1],b.p[2]+sz*.3];b.s=sz;b.c=[g,g+2,g+8];b.a=Math.round(b.a*.85);b.ic='p'+(Math.floor((b.p[0]*977+b.p[1]*331)%4+4)%4);b.lift=1}const BB=SB.concat(PF);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd)}
+ for(const b of SB){const lv=+b.ic[1]>>1;b.s*=.8;b.c=[255,255,255];b.ic='f'+(lv*2+(Math.floor(Math.abs(b.p[0]*977+b.p[1]*331))%2));b.lift=0}const BB=SB.concat(PF);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd)}
  cLayers.bb=BB;if(BB.length)L.push(new deck.IconLayer({id:'cpf3',data:BB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
@@ -2087,7 +2094,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224205608';let TERR=0,LIVET=0;
+const BUILD='20261224210314';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
