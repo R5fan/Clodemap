@@ -11,8 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glidar">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <script>try{if(!localStorage.getItem('gl_wipe1')){const keep={myshare:localStorage.getItem('myshare')};localStorage.clear();for(const k in keep)if(keep[k]!=null)localStorage.setItem(k,keep[k]);localStorage.setItem('gl_wipe1','1');localStorage.setItem('gl_defv','5')}}catch(e){}</script><script src="i18n-x.js"></script><script src="i18n.js"></script>
-<link rel="stylesheet" href="lib/maplibre-gl.css">
-<script src="lib/maplibre-gl.js"></script>
+<link rel="stylesheet" href="lib/maplibre-gl.css?v=5.6.1">
+<script src="lib/maplibre-gl.js?v=5.6.1"></script>
 <style>
 /* Glidar on a WebGL map engine (MapLibre): a test of smooth zooming. Milestone 1: map views, live gliders, clouds, rain, thunderstorms. */
 :root{--land:#fbfbf2;--ink:#13242e;--mute:#5d6d74;--line:#d9dccb;--acc:#0b7285}
@@ -538,14 +538,14 @@ maplibregl.addProtocol('shadb',async(pr,ac)=>{const u=pr.url.replace(/^shadb:\/\
 function sunAzEl(t,la,lo){const n=(t-Date.UTC(2000,0,1,12))/864e5,r=Math.PI/180,L=(280.46+.9856474*n)%360,g=((357.528+.9856003*n)%360)*r,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,ep=23.439*r,
  dec=Math.asin(Math.sin(ep)*Math.sin(lam)),ra=Math.atan2(Math.cos(ep)*Math.sin(lam),Math.cos(lam)),gm=(280.46061837+360.98564736629*n)%360,H=(gm+lo)*r-ra,p=la*r,
  el=Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H)),az=Math.atan2(-Math.sin(H),Math.tan(dec)*Math.cos(p)-Math.sin(p)*Math.cos(H));return[(az/r+360)%360,el/r]}
-function d3Shadow(){const k=LY.clouds&&SATOK&&CT&&VIEW!=='sat'?CT:null;if(map.getLayer('sh3')&&map.getLayer('sh3').metadata!==k){map.removeLayer('sh3');map.removeSource('sh3')}if(!k||map.getLayer('sh3')||!(D3&&D3.on))return;
+function d3Shadow(){return;const k=LY.clouds&&SATOK&&CT&&VIEW!=='sat'?CT:null;if(map.getLayer('sh3')&&map.getLayer('sh3').metadata!==k){map.removeLayer('sh3');map.removeSource('sh3')}if(!k||map.getLayer('sh3')||!(D3&&D3.on))return;
  map.addSource('sh3',{type:'raster',minzoom:4,tiles:[`shadb://${SRV}/api/sat/tile?s=merc&mode=clouds&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:10});map.addLayer({id:'sh3',type:'raster',source:'sh3',metadata:k,paint:{'raster-opacity':.9,'raster-fade-duration':0}},firstOver())}
 function d3Terrain(){if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:12,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG});
  for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_')&&!(VIEW==='sat'))map.setLayoutProperty(l.id,'visibility','none')}
 async function v3d(on){const b=$('b3d');
  if(on){try{await d3Load()}catch(e){msg('e','Could not load the 3D view');return}
   D3=D3||{ov:new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null}),fol:null};if(!D3.on){map.addControl(D3.ov);D3.on=1}
-  map.setMaxPitch(89);if(VIEW==='sat'){D3.vw='sat';VIEW='photo';viewApply()}d3Terrain();map.easeTo({pitch:62,duration:900});D3.fol=SEL||null;d3Draw(true)}
+  try{map.setMaxPitch(89)}catch(e){map.setMaxPitch(85)}if(VIEW==='sat'){D3.vw='sat';VIEW='photo';viewApply()}d3Terrain();map.easeTo({pitch:62,duration:900});D3.fol=SEL||null;d3Draw(true)}
  else if(D3&&D3.on){map.removeControl(D3.ov);D3.on=0;if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.easeTo({pitch:0,duration:700})}
  b.setAttribute('aria-pressed',!!(D3&&D3.on));$('b3c').hidden=!(D3&&D3.on);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain'}
 let D3T=0;
@@ -648,6 +648,10 @@ function cLayers(){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.ge
   for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=sz*(1-.4*f*(.5+cl)),jx=(hh(q.rn*91,m)-.5)*sz*.7/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.7/111320,zc=zb+(rr*1.05+f*Math.max(0,hz-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
    const col=[0,1,2].map(i=>Math.round((i===2?255:249)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.2*EXG,c:col,a:Math.round(140+90*q.a),ic:'p'+(Math.floor(q.rn*97+m)%4)})}}
  if(BF.length)L.push(new deck.IconLayer({id:'cbf3',data:BF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[d.c,d.c+3,d.c+10,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
+ {const sp=sunAzEl(Date.parse(CT)||Date.now(),c.lat,c.lng);if(sp[1]>3){const tl=1/Math.tan(sp[1]*Math.PI/180),ax=-Math.sin(sp[0]*Math.PI/180),ay=-Math.cos(sp[0]*Math.PI/180),SH=[];
+  for(const b of BF){const q=b.p,gh=(()=>{try{return map.queryTerrainElevation([q[0],q[1]])}catch(e){return null}})();const g0=gh!=null?gh:GND0*EXG,L_=Math.min(30000,Math.max(0,zb-g0)/EXG*tl);
+   SH.push({p:[q[0]+ax*L_/(111320*k_),q[1]+ay*L_/111320,g0+60],s:b.s*.9,a:Math.round(b.a*.32*(1.25-b.c/255)),ic:b.ic})}
+  L.unshift(new deck.IconLayer({id:'csh3',data:SH,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
  if(SB.length)L.push(new deck.IconLayer({id:'csb3',data:SB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,getColor:d=>[255,255,255,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  if(PF.length)L.push(new deck.IconLayer({id:'cpf3',data:PF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
@@ -673,7 +677,7 @@ function d3Draw(force){if(!D3||!D3.on)return;const n=performance.now();if(!force
  const TH=[];
  const AS=((SD&&SD.ref&&SD.ref.as)||[]).filter(z=>MAPL.as&&asCat(z)).map(z=>{const l=asLim(z),k=asCat(z),lo=Math.max(0,l.lo.m),hi=Math.min(l.hi.m,9000);return{p:ring(z.p).map(c=>[c[0],c[1],Z(lo)]),e:Z(hi-lo),c:k==='no'?[198,40,40]:k==='rmz'?[31,120,180]:k==='tmz'?[122,79,196]:[61,90,128]}});
  const pick=i=>{if(i&&i.object&&i.object.o){card(i.object.o.id);return true}};
- d3Shadow();const CLD=cLayers();D3.S=[
+ const CLD=cLayers();D3.S=[
   new deck.PolygonLayer({id:'as3',data:AS,extruded:true,wireframe:true,getPolygon:d=>d.p,getElevation:d=>d.e,getFillColor:d=>[...d.c,22],getLineColor:d=>[...d.c,100],material:false,pickable:false}),
   new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,getColor:d=>d.c,getWidth:d=>d.w,widthUnits:'meters',widthMinPixels:3,billboard:false,jointRounded:true,capRounded:true,updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.LineLayer({id:'dr3',data:drops,getSourcePosition:d=>d.s,getTargetPosition:d=>d.t,getColor:d=>d.sel?[214,18,126,160]:[19,36,46,60],getWidth:1}),
@@ -1918,7 +1922,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224161634';let TERR=0,LIVET=0;
+const BUILD='20261224162404';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
