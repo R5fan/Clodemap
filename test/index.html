@@ -617,12 +617,12 @@ function cBase(){const now=cur().now,a=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*6
 const PUFFMAP={};let PUFFA=null;
 function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement('canvas');cv.width=S*10;cv.height=S;const g=cv.getContext('2d');let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  for(let k=0;k<4;k++){const ox=k*S;for(let b=0;b<26;b++){const a=rnd()*Math.PI*2,rr=rnd()*S*.26,x=ox+S/2+Math.cos(a)*rr,y=S/2+Math.sin(a)*rr*.8-S*.04,R_=S*(.1+rnd()*.16),gr=g.createRadialGradient(x,y,0,x,y,R_);
-   gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.6,'rgba(255,255,255,.25)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
+   gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.6,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
   PUFFMAP['p'+k]={x:ox,y:0,width:S,height:S,mask:true}}
  // base puffs: lumpy on top, cut flat at 62 % of the height, shaded from the top colour down to a dark grey base (anchored on the flat edge)
  for(let k=0;k<6;k++){const ox=(4+k)*S,dk=[.82,.62,.44][k>>1],cut=S*.62;g.save();g.beginPath();g.rect(ox,0,S,cut);g.clip();
   for(let b=0;b<22;b++){const a=rnd()*Math.PI,rr=rnd()*S*.3,x=ox+S/2+Math.cos(a)*rr*1.2,y=cut-Math.sin(a)*rr*.7-S*.06,R_=S*(.12+rnd()*.17),gr=g.createRadialGradient(x,y,0,x,y,R_);
-   gr.addColorStop(0,'rgba(255,255,255,.6)');gr.addColorStop(.6,'rgba(255,255,255,.3)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
+   gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.6,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}
   g.globalCompositeOperation='source-atop';const lg=g.createLinearGradient(0,cut-S*.5,0,cut);const c0=Math.round(250*(.55+.45*dk)),c1=Math.round(255*dk*.78);
   lg.addColorStop(0,`rgb(${c0},${c0},${c0+3})`);lg.addColorStop(.7,`rgb(${Math.round((c0+c1)/2)},${Math.round((c0+c1)/2)},${Math.round((c0+c1)/2)+5})`);lg.addColorStop(1,`rgb(${c1},${c1+2},${c1+8})`);g.fillStyle=lg;g.fillRect(ox,0,S,cut);g.restore();
   PUFFMAP['b'+k]={x:ox,y:0,width:S,height:S,anchorY:cut,mask:false}}return PUFFA=cv}
@@ -687,8 +687,8 @@ function d3Draw(force){if(!D3||!D3.on)return;const n=performance.now();if(!force
    getColor:d=>d.o.id===SEL?[214,18,126]:FAV.has(d.o.id)?[242,183,5]:[29,63,166],material:{ambient:.6,diffuse:.6,shininess:20},pickable:true,onClick:pick,updateTriggers:{getColor:[SEL,FAV.size]}}),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
   ...CLD,
-  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c,getWidth:d=>d.w,widthUnits:'meters',widthMinPixels:3,billboard:false,jointRounded:true,capRounded:true,opacity:.45,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
-  new deck.SimpleMeshLayer({id:'gm3g',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[0,-d.hd,d.roll],getScale:d=>[d.sc,d.sc,d.sc],opacity:.5,getColor:d=>d.o.id===SEL?[214,18,126]:FAV.has(d.o.id)?[242,183,5]:[29,63,166],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[SEL,FAV.size]}}),
+  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c,getWidth:d=>d.w,widthUnits:'meters',widthMinPixels:3,billboard:false,jointRounded:true,capRounded:true,opacity:.25,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  new deck.SimpleMeshLayer({id:'gm3g',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[0,-d.hd,d.roll],getScale:d=>[d.sc,d.sc,d.sc],opacity:.3,getColor:d=>d.o.id===SEL?[214,18,126]:FAV.has(d.o.id)?[242,183,5]:[29,63,166],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[SEL,FAV.size]}}),
   new deck.TextLayer({id:'lb3',data:G.map(o=>({o,p:[o.lo,o.la,Z(o.alt)],t:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':'')})),getPosition:d=>d.p,getText:d=>d.t,getSize:11,sizeUnits:'pixels',sizeMinPixels:9,sizeMaxPixels:13,getPixelOffset:[12,-12],getTextAnchor:'start',getAlignmentBaseline:'center',
    fontFamily:'Overpass, sans-serif',fontWeight:700,characterSet:'auto',getColor:d=>d.o.id===SEL?[255,255,255]:[19,36,46],background:true,backgroundPadding:[4,2],getBackgroundColor:d=>d.o.id===SEL?[214,18,126]:FAV.has(d.o.id)?[242,183,5]:[251,250,243,235],
    getBorderColor:d=>{const c=d.o.id===SEL||FAV.has(d.o.id)?'':((ogF(d.o,SIM.on?SIM.mid:siteMid())||{}).c||'');return c?[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]:[19,36,46,90]},getBorderWidth:1.5,pickable:true,onClick:pick,parameters:{depthTest:false,depthCompare:'always'}})
@@ -1924,7 +1924,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224162722';let TERR=0,LIVET=0;
+const BUILD='20261224162829';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
