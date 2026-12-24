@@ -530,8 +530,8 @@ function d3Terrain(){if(!map.getSource('dem3'))map.addSource('dem3',{type:'raste
 async function v3d(on){const b=$('b3d');
  if(on){try{await d3Load()}catch(e){msg('e','Could not load the 3D view');return}
   D3=D3||{ov:new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null}),fol:null};if(!D3.on){map.addControl(D3.ov);D3.on=1}
-  map.setMaxPitch(85);d3Terrain();map.easeTo({pitch:62,duration:900});D3.fol=SEL||null;d3Draw(true)}
- else if(D3&&D3.on){map.removeControl(D3.ov);D3.on=0;map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.easeTo({pitch:0,duration:700})}
+  map.setMaxPitch(85);if(VIEW==='sat'){D3.vw='sat';VIEW='photo';viewApply()}d3Terrain();map.easeTo({pitch:62,duration:900});D3.fol=SEL||null;d3Draw(true)}
+ else if(D3&&D3.on){map.removeControl(D3.ov);D3.on=0;if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.easeTo({pitch:0,duration:700})}
  b.setAttribute('aria-pressed',!!(D3&&D3.on));$('b3c').hidden=!(D3&&D3.on);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain'}
 let D3T=0;
 // ---- meshes (metres): a glider (fuselage, wings, tail) and a sphere for the thermal and rain balloons ----
@@ -608,19 +608,24 @@ async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=
  const o0=new Uint8ClampedArray(d);for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;if(v<140){d[i+3]=0;continue}const th=Math.max(0,Math.min(1,(v/255-.72)/.26)),b=Math.round(232-120*th);d[i]=b;d[i+1]=b+2;d[i+2]=b+8}g.putImageData(im,0,0);
  // samples for the cloud puffs: every 5 pixels (about 3 km), how much cloud and how bright (thicker cumulus look brighter)
  const n=2**z,lon=t=>t/n*360-180,lat=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/n)))*180/Math.PI,W_=bm.width,pf=[];
- for(let j=2;j<W_;j+=5)for(let i=2;i<W_;i+=5){let a=0,v=0,c=0;for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++){const o=((j+q)*W_+(i+r))*4;if(o<0||o>=d.length)continue;a+=d[o+3];v+=o0[o];c++}a/=c*255;v=v/c/255;if(a>.6&&v>.8){const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h);pf.push({lo:lon(x+(i+(rn-.5)*4)/W_),la:lat(y+(j+((rn*7)%1-.5)*4)/W_),a,v,rn})}}
+ for(let j=1;j<W_;j+=3)for(let i=1;i<W_;i+=3){let a=0,v=0,c=0;for(let q=-1;q<=1;q++)for(let r=-1;r<=1;r++){const o=((j+q)*W_+(i+r))*4;if(o<0||o>=d.length)continue;a+=d[o+3];v+=o0[o];c++}a/=c*255;v=v/c/255;if(a>.52&&v>.72){const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h);pf.push({lo:lon(x+(i+(rn-.5)*2.6)/W_),la:lat(y+(j+((rn*7)%1-.5)*2.6)/W_),a,v,rn,cx:Math.floor((x*W_+i)/14),cy:Math.floor((y*W_+j)/14)})}}
  CTL.set(k,{img:cv.transferToImageBitmap(),b:[lon(x),lat(y+1),lon(x+1),lat(y)],pf});d3Draw(true)}catch(e){CTL.delete(k)}}
 // a 3x3 block of zoom-7 cloud tiles (about 900 km across) around the view, kept while the picture is the same
 function cLayers(){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),T=[];
  for(const k of [...CTL.keys()])if(!k.startsWith(CT+'|'))CTL.delete(k);
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=cx+dx,y=cy+dy,k=CT+'|'+z+'|'+x+'|'+y;if(!CTL.has(k)){CTL.set(k,{img:null,busy:1});cTile(z,x,y,k)}const t=CTL.get(k);if(t&&t.img)T.push(t)}
- const zb=cBase()*EXG,L=[];for(const [i,t] of T.entries()){const [w,s_,e,nn]=t.b;L.push(new deck.BitmapLayer({id:'cl3_'+i+'_'+t.b[0].toFixed(2)+t.b[1].toFixed(2),image:t.img,bounds:[[w,s_,zb],[w,nn,zb],[e,nn,zb],[e,s_,zb]],opacity:.62,parameters:{depthWriteEnabled:false,depthMask:false}}))}
- // volume: lit white puffs on top of the flat base, taller where the cloud is brighter, within about 120 km of the view
- const PF=[];for(const t of T)for(const q of t.pf||[]){const k_=Math.cos(c.lat*Math.PI/180),dk=Math.hypot((q.lo-c.lng)*k_,q.la-c.lat)*111;if(dk>90)continue;const th=Math.max(0,(q.v-.8)/.2),hz=(300+1700*th)*(.7+.6*q.rn),r=(800+800*q.a)*(.6+.7*((q.rn*13)%1)),n=hz>1200?4:hz>700?3:2;
-  for(let m=0;m<n;m++){const f=n>1?m/(n-1):0,rr=r*(1-.35*f),jx=((q.rn*(37+m*11))%1-.5)*r*.5/(111320*k_),jy=((q.rn*(53+m*7))%1-.5)*r*.5/111320,zc=zb+(rr*.42+f*Math.max(0,hz-rr*.8))*EXG,sh=f*.9+.1,dk_=1-.55*th;
-   const col=[0,1,2].map(i=>Math.round((i===2?255:250)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.3*EXG,c:col,a:Math.round((150+80*q.a)*(m?1:.9)),ic:'p'+(Math.floor(q.rn*97+m)%4)})}}
+ const zb=cBase()*EXG,L=[],PF=[],BF=[],hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)},k_=Math.cos(c.lat*Math.PI/180);
+ for(const t of T)for(const q of t.pf||[]){const dk=Math.hypot((q.lo-c.lng)*k_,q.la-c.lat)*111;if(dk>130||(dk>60&&q.rn<.5)||(dk>95&&q.rn<.75))continue;const far=dk>95?2:dk>60?1.4:1;
+  // each ~8 km cell of cloud gets its own character: some flat, some towering; brighter on the picture = thicker
+  const cl=hh(q.cx,q.cy),cl2=hh(q.cy+7,q.cx+3),th=Math.max(0,Math.min(1,(q.v-.68)/.3)),tower=.35+1.9*cl*cl,hz=(250+1900*th*tower)*(.75+.5*q.rn),sz=(500+900*q.a)*(.55+1.1*((q.rn*13)%1))*(.7+.6*cl2)*far;
+  BF.push({p:[q.lo,q.la,zb],s:sz*2.4*EXG,c:Math.round(222-125*th*Math.min(1,tower)),a:Math.round(120+90*q.a),ic:'p'+(Math.floor(q.rn*97)%4)});
+  const n=hz>1500?5:hz>1000?4:hz>600?3:hz>300?2:1;
+  for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=sz*(1-.4*f*(.5+cl)),jx=(hh(q.rn*91,m)-.5)*sz*.7/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.7/111320,zc=zb+(rr*.55+f*Math.max(0,hz-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
+   const col=[0,1,2].map(i=>Math.round((i===2?255:249)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.2*EXG,c:col,a:Math.round(140+90*q.a),ic:'p'+(Math.floor(q.rn*97+m)%4)})}}
+ if(BF.length)L.push(new deck.IconLayer({id:'cbf3',data:BF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[d.c,d.c+3,d.c+10,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  if(PF.length)L.push(new deck.IconLayer({id:'cpf3',data:PF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
-  getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));return L}
+  getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
+ return L}
 $('b3d').onclick=()=>v3d(!(D3&&D3.on));
 // camera like Google Earth: hold the middle mouse button and drag up/down to tilt towards the horizon, left/right to turn
 {const cv=map.getCanvasContainer();let mm=null;cv.addEventListener('pointerdown',e=>{if(e.button!==1)return;e.preventDefault();mm={x:e.clientX,y:e.clientY,p:map.getPitch(),b:map.getBearing()};cv.setPointerCapture(e.pointerId);if(D3)D3.fol=null});
@@ -1883,7 +1888,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224155104';let TERR=0,LIVET=0;
+const BUILD='20261224155821';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
