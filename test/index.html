@@ -667,15 +667,14 @@ function d3Terrain(){d3Flat(true);try{if(!map.getSource('dem3'))map.addSource('d
 async function v3d(on){try{await v3d0(on)}catch(e){d3Err('switch',e);if(on&&window.D3&&D3.on)setTimeout(()=>{try{d3Terrain();map.easeTo({pitch:62,duration:600});d3Draw(true)}catch(x){d3Err('switch',x)}},500)}}
 async function v3d0(on){const b=$('b3d');
  if(on){try{await d3Load()}catch(e){msg('e','Could not load the 3D view');return}
-  D3=D3||{fol:null};if(!D3.on){d3NewOv();D3.on=1}
-  if(D2)D2.setProps({layers:[]});
+  D3=D3||{fol:null};if(D2){try{map.removeControl(D2)}catch(e){}D2=null}if(!D3.on){d3NewOv();D3.on=1}
   try{map.setMaxPitch(89)}catch(e){map.setMaxPitch(85)}
   // at low camera angles, zooming towards the point under the mouse bends the view (a near point drags the far-away map centre along); in 3D zoom towards the screen centre
   map.scrollZoom.disable();map.scrollZoom.enable({around:'center'});try{map.touchZoomRotate.enableRotation();map.touchPitch.enable()}catch(e){}if(VIEW==='sat'){D3.vw='sat';VIEW='relief';viewApply()}try{vpRender()}catch(e){}d3Terrain();map.easeTo({pitch:62,duration:900});D3.fol=null;rainSync();LTT='-';ltngSync(true);wxVis();d3Draw(true);
   // how to move around in 3D: shown the first three times
   {const n=+(localStorage.getItem('gl_3dhint')||0);if(n<3){localStorage.setItem('gl_3dhint',n+1);const touch=matchMedia('(pointer:coarse)').matches;
    note(touch?I18.tr('3D view: two fingers turn the view; hold the ▲ ▼ buttons to tilt (or slide two fingers up or down). Tap a glider to follow it.'):I18.tr('3D view: right-drag or Ctrl+drag to turn, middle mouse button to tilt, or hold the ▲ ▼ buttons. Click a glider to follow it.'),9000)}}}
- else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();camElevTo.id=(camElevTo.id||0)+1;try{map.setCenterElevation(0);map.setCenterClampedToGround(true)}catch(e){}if(LEADC)LEADC.getContext("2d").clearRect(0,0,LEADC.width,LEADC.height);d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}try{vpRender()}catch(e){}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();map.easeTo({pitch:0,duration:700});rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
+ else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();camElevTo.id=(camElevTo.id||0)+1;try{map.setCenterElevation(0);map.setCenterClampedToGround(true)}catch(e){}if(LEADC)LEADC.getContext("2d").clearRect(0,0,LEADC.width,LEADC.height);d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}try{vpRender()}catch(e){}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();map.easeTo({pitch:0,duration:700});setTimeout(()=>{try{d2Draw()}catch(e){}},900);rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
  b.setAttribute('aria-pressed',!!(D3&&D3.on));if(!(D3&&D3.on))setTimeout(d2Draw,300);$('b3c').hidden=!(D3&&D3.on);$('b3t').hidden=!(D3&&D3.on);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain'}
 let D3T=0;
 // test site: screenshot of the map (3D included) with a strip saying build, time and view, saved as a PNG to attach in chat
@@ -732,7 +731,7 @@ function meshBox(P,N,I,x0,x1,y0,y1,z0,z1){const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,
 // a modern 18 m glider: slim fuselage with a cockpit pod and long tail boom, tapered wings with a little dihedral and winglets, T-tail (metres, nose along +y)
 // three parts, each its own mesh so it can have its own colour: white airframe, blue canopy, red accents (nose, winglets, rudder)
 const GPARTS=(()=>{const parts={w:{P:[],N:[],I:[]},c:{P:[],N:[],I:[]},r:{P:[],N:[],I:[]}};let cur=parts.w;const use=k=>{cur=parts[k]};
- let P,N,I;const sync=()=>{P=cur.P;N=cur.N;I=cur.I};sync();const tri=(a,b,c)=>{sync();const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,b0=P.length/3;
+ let P,N,I;const sync=()=>{P=cur.P;N=cur.N;I=cur.I};sync();let FL=false;const tri=(a,b,c)=>{sync();if(FL)[b,c]=[c,b];const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,b0=P.length/3;
   for(const q of [a,b,c]){P.push(...q);N.push(n[0]/l,n[1]/l,n[2]/l)}I.push(b0,b0+1,b0+2)},quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d)};
  // fuselage: an octagon lofted along its length (y, radius, height of the centre line)
  const ST=[[1.45,.02,0],[1.2,.24,.02],[.8,.36,.06],[.2,.40,.1],[-.5,.36,.08],[-1.3,.24,.05],[-2.6,.14,.08],[-4.2,.10,.12],[-5.6,.08,.18],[-6.0,.05,.2]],K=8;
@@ -745,13 +744,13 @@ const GPARTS=(()=>{const parts={w:{P:[],N:[],I:[]},c:{P:[],N:[],I:[]},r:{P:[],N:
  const plate=(lr,lt,tt,tr,h0,h1,vert)=>{const up=(p,h)=>vert?[p[0]+h,p[1],p[2]]:[p[0],p[1],p[2]+h],dn=(p,h)=>vert?[p[0]-h,p[1],p[2]]:[p[0],p[1],p[2]-h];
   const U=[up(lr,h0),up(lt,h1),up(tt,h1*.3),up(tr,h0*.3)],D=[dn(lr,h0),dn(lt,h1),dn(tt,h1*.3),dn(tr,h0*.3)];quad(U[0],U[1],U[2],U[3]);quad(D[3],D[2],D[1],D[0]);
   quad(D[0],D[1],U[1],U[0]);quad(U[3],U[2],D[2],D[3]);quad(D[1],D[2],U[2],U[1])};
- for(const s_ of [1,-1]){const X=x=>x*s_,w=(x,y,z)=>[X(x),y,z];
+ for(const s_ of [1,-1]){FL=s_<0;/* mirrored side: reverse the winding so its faces point outwards and are lit like the other side */const X=x=>x*s_,w=(x,y,z)=>[X(x),y,z];
   // wing: inner panel to 5.2 m, outer panel to 8.6 m, swept a little at the tips, 2.5° dihedral
   plate(w(.3,.18,.15),w(5.2,.12,.38),w(5.2,-.52,.38),w(.3,-.72,.15),.07,.05);plate(w(5.2,.12,.38),w(8.6,0,.62),w(8.6,-.34,.62),w(5.2,-.52,.38),.05,.03);
   // winglet
   use('r');plate(w(8.6,0,.62),w(8.9,-.18,1.25),w(8.9,-.36,1.25),w(8.6,-.34,.62),.025,.015,true);use('w');
   // horizontal stabiliser on top of the fin
-  plate(w(0,-5.5,1.35),w(1.45,-5.72,1.38),w(1.45,-6.02,1.38),w(0,-6.15,1.35),.03,.02)}
+  plate(w(0,-5.5,1.35),w(1.45,-5.72,1.38),w(1.45,-6.02,1.38),w(0,-6.15,1.35),.03,.02)}FL=false;
  // fin
  plate([0,-5.0,.25],[0,-5.55,1.35],[0,-6.15,1.35],[0,-6.0,.2],.05,.04,true);
  use('r');plate([0,-5.86,.22],[0,-5.97,1.33],[0,-6.17,1.33],[0,-6.02,.2],.056,.046,true);
@@ -1020,7 +1019,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.SimpleMeshLayer({id:'gm3r',data:GM,mesh:GPARTS.r,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:[210,32,40],material:{ambient:.55,diffuse:.6,shininess:30},updateTriggers:{getColor:[SEL,FAV.size]}}),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
   ...RSH,...CLD,
-  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c,getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.SimpleMeshLayer({id:'gm3g',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],opacity:.3,getColor:[236,238,242],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{depthTest:true,depthCompare:'less-equal',depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[SEL,FAV.size]}}),
   // airfields: a flagpole with a flag in the field's colour and the name, always visible (the site's own fields bigger)
   ...(()=>{const AF=WPL.filter(w=>w.kind==='af').map(w=>{const ll=LL(w.o.x,w.o.y),own=(C.fields||[]).find(f=>Math.hypot(f.lo-ll[0],f.la-ll[1])<.02),g0=gz(ll[0],ll[1]),col=own&&own.c?own.c:'#0b57d0';
@@ -1042,7 +1041,7 @@ thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);map.getSo
 // ---------- Safety (beta): gliders that entered airspace, or were low with no field in reach ----------
 // The same checks as on the main site, on today's tracks (or the replay day): airspace and the outlanding list come from the
 // site's data file (km grid around the site's home), ground height from the Mapterhorn terrain tiles
-const SAFREF={veronica:{f:'../sites/veronica.json',h:[-23.4334,18.2714]},benelux:{f:'../sites/benelux.json',h:[51.4,4.9]},alps:{f:'../sites/alps.json',h:[43.7378,5.7847]}};
+const SAFREF={veronica:{f:'../sites/veronica.json',h:[-23.4334,18.2714],dec:-12.5},benelux:{f:'../sites/benelux.json',h:[51.4,4.9]},alps:{f:'../sites/alps.json',h:[43.7378,5.7847]}};
 let SAF=st('saf',false),SREF=null,SAFD=null,SAFEV=[],SAFT=0,SAFB=0,SAFK='';
 const SF={agl:400,ld:30,arr:50,asv:150,ash:.3,asdur:30e3,lodur:20e3,afr:5},GND0=C.home[0]<0?1345:40;
 const safCol=k=>k==='no'?'#c62828':k==='call'?'#2a5fc8':'#e8892a';
@@ -1165,7 +1164,7 @@ function asDraw(){const s_=map.getSource('as');if(!s_)return;const A=(SD&&SD.ref
 // airfields (blue), outlanding fields (green by rating, brown road strips), salt pans from OpenStreetMap (purple, unverified)
 function wpData(){const R=(SD&&SD.ref)||{},F=[],W=[];WPL.length=0;
  const add=(o,kind,col)=>{const i=WPL.push({o,kind})-1;F.push({type:'Feature',geometry:{type:'Point',coordinates:LL(o.x,o.y)},properties:{i,kind,c:col,n:o.n,r:''}});
-  if(o.rd!=null&&o.rl){const a=o.rd*Math.PI/180,h=o.rl/2000,dx=Math.sin(a)*h,dy=-Math.cos(a)*h;W.push({type:'Feature',geometry:{type:'LineString',coordinates:[LL(o.x-dx,o.y-dy),LL(o.x+dx,o.y+dy)]},properties:{c:col,kind}})}};
+  if(o.rd!=null&&o.rl){const a=(o.rd+((SAFREF[SITE]||{}).dec||0))*Math.PI/180,h=o.rl/2000,dx=Math.sin(a)*h,dy=-Math.cos(a)*h;W.push({type:'Feature',geometry:{type:'LineString',coordinates:[LL(o.x-dx,o.y-dy),LL(o.x+dx,o.y+dy)]},properties:{c:col,kind}})}};
  if(MAPL.af){if(R.afi)for(const a of R.afi)add(a,'af','#0b57d0');else for(const f of R.af||[])add({n:f[0]+(f[4]?' '+f[4]:''),x:f[1],y:f[2],fq:f[4]},'af','#0b57d0');
   // the site's own fields (Veronica is a private strip, not in the airfield list) unless the list already has them
   for(const f of C.fields||[]){const q=sP(f.la,f.lo);if(!WPL.some(w=>w.kind==='af'&&Math.hypot(w.o.x-q[0],w.o.y-q[1])<1.5))add({n:f.n,x:q[0],y:q[1],el:f.el},'af','#0b57d0')}}
@@ -2136,7 +2135,7 @@ new ResizeObserver(()=>document.body.style.setProperty('--rpx',($('rp').hidden?0
 
 // ---------- start ----------
 let READY=false;
-map.on('load',()=>{setTimeout(()=>viewApplyHash(),2500);READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend',()=>{clearTimeout(gw);gw=setTimeout(grWarm,1500)})}
+map.on('load',()=>{try{map.boxZoom.disable()}catch(e){}/* Shift+click picks gliders; MapLibre's Shift-drag zoom box swallowed those clicks */setTimeout(()=>viewApplyHash(),2500);READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend',()=>{clearTimeout(gw);gw=setTimeout(grWarm,1500)})}
  const I=[['g',GLD,'#1d3fa6',1],['g_old',GLD,'#8792a0',1],['g_sel',GLD,'#3d8bf0',1.15],['p',PLN,'#2f3b45',.9],['p_old',PLN,'#9aa3ab',.9]];for(const [n,p,c,r] of I)map.addImage(n,icon(p,c,r),{pixelRatio:1.4});
  map.addSource('day',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'day',type:'line',source:'day',paint:{'line-color':'#3d8bf0','line-width':2.2,'line-opacity':.85},layout:{'line-join':'round','line-cap':'round'}});
@@ -2275,7 +2274,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225002444';let TERR=0,LIVET=0;
+const BUILD='20261225004202';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
