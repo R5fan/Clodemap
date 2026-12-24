@@ -274,7 +274,7 @@ const map=new maplibregl.Map({container:'map',fadeDuration:0,center:[C.home[1],C
    {id:'photo',type:'raster',source:'photo',layout:{visibility:'none'}},
    {id:'shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.55,'hillshade-shadow-color':'#5a4630','hillshade-highlight-color':'#fffaf0','hillshade-illumination-direction':315}},
    {id:'water',type:'fill',source:'omt','source-layer':'water',filter:['!=',['get','intermittent'],1],paint:{'fill-color':'#9cc3dd','fill-antialias':true}},
-   {id:'waterx',type:'fill',source:'omt','source-layer':'water',filter:['==',['get','intermittent'],1],paint:{'fill-color':'#9cc3dd','fill-opacity':.45}},
+   {id:'waterx',type:'fill',source:'omt','source-layer':'water',filter:['==',['get','intermittent'],1],paint:{'fill-color':'#efe2b4','fill-opacity':.9,'fill-outline-color':'#d2c08a'}},
    {id:'river',type:'line',source:'omt','source-layer':'waterway',minzoom:8,filter:['all',['in',['get','class'],['literal',['river','canal']]],['!=',['get','intermittent'],1]],paint:{'line-color':'#86b4d4','line-width':['interpolate',['linear'],['zoom'],8,.8,13,2.5]}}]}});
 map.touchZoomRotate.disableRotation();
 window.map=map;
@@ -710,7 +710,7 @@ function cResort(){try{D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}const BB=cLaye
  D3.S[i]=D3.S[i].clone({data:BB.slice()});const m0=cLayers.m&&cLayers.m[0];if(m0){const j=m0.L.findIndex(l=>l.id==='cpf3');if(j>=0)m0.L[j]=D3.S[i]}d3Anim()}
 map.on('move',()=>{if(window.D3&&D3.on&&D3.S){const n=performance.now();if(n-(cResort.t||0)>140){cResort.t=n;cResort()}else if(!cResort.q){cResort.q=setTimeout(()=>{cResort.q=0;cResort.t=performance.now();cResort()},150)}}});
 map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.mq)return;D3.mq=1;requestAnimationFrame(()=>{D3.mq=0;if(!D3.S||!D3.cd)return;const f=Math.pow(mDist([map.getCenter().lng,map.getCenter().lat,0],camPos())/D3.cd,.72);
- D3.S=D3.S.map(l=>l&&(l.id==='gm3'||l.id==='gm3g'||l.id==='gm3c'||l.id==='gm3r')?l.clone({sizeScale:f}):l);d3Anim()})});
+ D3.S=D3.S.map(l=>l&&(l.id==='gm3'||l.id==='gm3g'||l.id==='gm3c'||l.id==='gm3r'||l.id==='gsh3')?l.clone({sizeScale:f}):l);d3Anim()})});
 // the sun, moon and stars follow the camera every frame (they jumped when only updated a few times a second)
 map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.skq)return;D3.skq=1;requestAnimationFrame(()=>{D3.skq=0;try{D3.SKY=skyLayers();D3.FR=frameLayers();lab3Layout();d3Anim()}catch(e){d3Err('frame',e)}})});
 // ---- meshes (metres): a glider (fuselage, wings, tail) and a sphere for the thermal and rain balloons ----
@@ -812,7 +812,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,
  // the selected glider stays white but glows: a soft pink halo that gently pulses
  // replay: gliders glide smoothly between their fixes, updated every frame (not only when the scene is rebuilt)
  if(SIM.on&&SIM.play&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG];d.hd=o.trk||d.hd}}
-  D3.S=D3.S.map(l=>{if(!l)return l;if(/^(gm3|gm3c|gm3r|gm3g|gp3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
+  D3.S=D3.S.map(l=>{if(!l)return l;if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
    if(l.id==='lb3'){for(const d of l.props.data){const o=m.get(d.o.id);if(o)d.p=[o.lo,o.la,(o.alt||0)*EXG]}return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt}})}
    if(l.id==='dr3'){for(const d of l.props.data){const o=d.o&&m.get(d.o.id);if(o){d.s=[o.lo,o.la,d.s[2]];d.t=[o.lo,o.la,(o.alt||0)*EXG]}}return l.clone({updateTriggers:{getSourcePosition:tt,getTargetPosition:tt}})}return l})}
  if(SIM.on&&SIM.play)try{lab3Layout()}catch(e){}
@@ -966,7 +966,7 @@ $('b3d').onclick=()=>v3d(!(D3&&D3.on));
 // earlier one, fail with 'assertion failed' and leave the 3D view empty
 function d3NewOv(){try{if(D3.ov&&D3.ovOn)map.removeControl(D3.ov)}catch(e){}try{D3.ov&&D3.ov.finalize&&D3.ov.finalize()}catch(e){}
  D3.ov=new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null,onError:e=>d3Err('render',e)});map.addControl(D3.ov);D3.ovOn=1;cLayers.m={};cLayers.bb=null;D3.S=null}
-function d3Err(w,e){if(w==='render'&&D3&&D3.on&&!d3Err.fix&&/assertion/.test(String(e&&e.message))){d3Err.fix=setTimeout(()=>{d3Err.fix=0;try{d3NewOv();d3Draw(true)}catch(x){}},500)}console.error('3D',w,e);const m=String(e&&e.message||e).slice(0,140);if(d3Err.m!==m){d3Err.m=m;note('3D error ('+w+'): '+m+' · build '+BUILD,15000)}}
+function d3Err(w,e){if(w==='render'&&D3&&D3.on&&!d3Err.fix&&!d3Err.did&&(d3Err.did=1)&&/assertion/.test(String(e&&e.message))){d3Err.fix=setTimeout(()=>{d3Err.fix=0;try{d3NewOv();d3Draw(true)}catch(x){}},500)}console.error('3D',w,e);const m=String(e&&e.message||e).slice(0,140);if(d3Err.m!==m){d3Err.m=m;note('3D error ('+w+'): '+m+' · build '+BUILD,15000)}}
 function d3Draw(force){try{if(window.D3&&D3.on)D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}try{d3Draw0(force)}catch(e){d3Err('draw',e)}try{if(window.D3&&D3.on){D3.FR=frameLayers();lab3Layout();d3Anim()}}catch(e){d3Err('frame',e)}}
 function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!force&&n-D3T<800)return;D3T=n;const {now,list,trk}=cur(),Z=a=>(a||0)*EXG,gz=(lo,la)=>{try{return map.queryTerrainElevation([lo,la])||0}catch(e){return 0}};
  if(!SIM.on)d3Fetch();const cam=camPos(),G=list.filter(o=>isGl(o)&&(SIM.on||now-o.t<lostMin()*60e3)),rib=[],drops=[];
@@ -978,7 +978,10 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   drops.push({o,s:[o.lo,o.la,gz(o.lo,o.la)],t:[o.lo,o.la,Z(o.alt)],sel})}
  // gliders: a simple model, much bigger than life so it can be seen, and bigger still further away (but less than in proportion)
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
+ // glider shadows: the model squashed flat on the ground, shifted away from the sun by height/tan(sun elevation)
+ const SUN=sunAzEl(now,map.getCenter().lat,map.getCenter().lng),shOn=SUN[1]>4,tl=shOn?1/Math.tan(SUN[1]*Math.PI/180):0,sax=-Math.sin(SUN[0]*Math.PI/180),say=-Math.cos(SUN[0]*Math.PI/180);
  const GM=D3.GM=G.map(o=>{const p=[o.lo,o.la,Z(o.alt)],d=mDist(p,cam),cd=circDir(trk(o.id),now);return{o,p,sc:1.5*Math.max(10,Math.min(170,Math.pow(d,.72)/30)),hd:o.trk||0,roll:cd*28}});
+ for(const d of GM){if(!shOn){d.sh=0;continue}const g0=gz(d.p[0],d.p[1]),L=Math.min(25000,Math.max(0,d.p[2]-g0)*tl),k=111320*Math.cos(d.p[1]*Math.PI/180);d.sdx=sax*L/k;d.sdy=say*L/111320;d.gz=gz(d.p[0]+d.sdx,d.p[1]+d.sdy)+6*EXG;d.sh=1}
  // thermals: bubbles rising from the ground to the top of the climb (much faster than real), leaning with the measured drift
  const THB=[];for(const t of (LY.lth&&LTNM!=='n'?LTSH:[])){const c=ltCol(t.r),rgb=[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],g0=gz(t.lo,t.la)/EXG||GND0,a1=t.a1,H=Math.max(200,a1-g0),w=t.w||[0,0],dur=Math.min(H/Math.max(.5,t.r),.6*H/Math.max(.1,Math.hypot(w[0],w[1]))),k=Math.cos(t.la*Math.PI/180),age=(now-t.t1)/60e3;
   THB.push({lo1:t.lo,la1:t.la,lo0:t.lo-w[0]*dur/(111320*k),la0:t.la-w[1]*dur/111320,z0:g0,z1:a1,r:110+55*t.r,c:rgb,a:Math.max(.25,1-age/LTMAX),n:Math.max(3,Math.min(9,Math.round(H/400))),sp:.05+.025*t.r,seed:Math.abs(t.la*1e4+t.lo*1e4)%1})}
@@ -997,6 +1000,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.SimpleMeshLayer({id:'gm3',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,
    getColor:[246,247,249],material:{ambient:.55,diffuse:.65,shininess:40},pickable:true,onClick:pick}),
   // blue canopy; the red accents turn magenta for the selected glider and gold for favourites
+  new deck.SimpleMeshLayer({id:'gsh3',data:GM.filter(d=>d.sh),mesh:GMESH,getPosition:d=>[d.p[0]+d.sdx,d.p[1]+d.sdy,d.gz],getOrientation:d=>[0,-d.hd,0],getScale:d=>[d.sc,d.sc,.02],sizeScale:1,getColor:[10,14,20,70],material:{ambient:1,diffuse:0,shininess:0},parameters:{depthWriteEnabled:false,depthMask:false}}),
   new deck.SimpleMeshLayer({id:'gm3c',data:GM,mesh:GPARTS.c,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:[38,86,165],material:{ambient:.5,diffuse:.6,shininess:80}}),
   new deck.SimpleMeshLayer({id:'gm3r',data:GM,mesh:GPARTS.r,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:[210,32,40],material:{ambient:.55,diffuse:.6,shininess:30},updateTriggers:{getColor:[SEL,FAV.size]}}),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
@@ -1017,7 +1021,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
 function glDraw(){LDAY=0;if(D3&&D3.on)setTimeout(d3Draw,0);try{origin()}catch(e){}if(FAV.size)favFetch();if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
  for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?PTRK[o.id]:null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
   if(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'&&isGl(o)){const ft=favTail(o,now);if(ft.length>1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(ft,[o.lo,o.la])},properties:{s:3}})}
-  const h=FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:0}})}
+  const h=FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:FAV.has(o.id)?3:0}})}
 thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
 
 // ---------- Safety (beta): gliders that entered airspace, or were low with no field in reach ----------
@@ -2256,7 +2260,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225001031';let TERR=0,LIVET=0;
+const BUILD='20261225001718';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
