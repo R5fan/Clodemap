@@ -794,10 +794,13 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
   if(q.cu!=null&&q.cu<.28&&st_<.15){VL.push({p:[q.lo,q.la,zv+(q.rn-.5)*300*EXG],s:4200*far*(.85+.4*q.rn)*EXG,a:Math.round(22+30*q.a),ic:'v'});continue}
   // each ~8 km cell of cloud gets its own character: some flat, some towering; brighter on the picture = thicker
   const cl=hh(q.cx,q.cy),cl2=hh(q.cy+7,q.cx+3),cu=q.cu==null?.5:q.cu,th=Math.max(0,Math.min(1,(q.v-.68)/.3))*(.3+.7*cu),tower=(.35+1.5*cl*cl)*(.25+.75*cu),hz=(120+600*th*tower)*(.75+.5*q.rn)+st_*(5500+3500*q.rn)*Math.max(.4,q.v),sz=(380+620*q.a)*(.6+.8*((q.rn*13)%1))*(.75+.5*cl2)*far*(1+.9*st_)*1.2;
+  // a cloud is about as tall as it is wide (flatter when the picture is thin there), so small clouds stay small rather than becoming
+  // thin towers; storms are exempt. far-away stand-ins are wider, but keep the height of the cloud they stand for
+  const hzc=st_>.3?hz:Math.min(hz,2.5*sz/far*(.45+.75*q.a));
   OCC.add(Math.floor(q.lo*20)+'|'+Math.floor(q.la*20));BF.push({p:[q.lo,q.la,zb],s:sz*2.4*EXG,c:Math.round(205-130*th*Math.min(1,tower)),a:Math.round(130+100*q.a),ic:'p'+(Math.floor(q.rn*97)%4)});
   const dl=st_>.3||th*Math.min(1,tower)>.55?2:th*Math.min(1,tower)>.22?1:0;SB.push({p:[q.lo,q.la,zb],s:sz*2.5*EXG,ic:'b'+(dl*2+(Math.floor(q.rn*31)%2)),a:Math.round(190+60*q.a)});
-  const n=(near?1:0)+(st_>.3?6:hz>5000?9:hz>3000?7:hz>1500?5:hz>1000?4:hz>600?3:hz>300?2:1);
-  for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=sz*(near?.85:1)*(st_>.3?(.62-.12*f):(1-.4*f*(.5+cl))),jx=(hh(q.rn*91,m)-.5)*sz*.7/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.7/111320,zc=zb+(rr*1.05+f*Math.max(0,hz-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
+  const n=(near?1:0)+(st_>.3?6:hzc>5000?9:hzc>3000?7:hzc>1500?5:hzc>1000?4:hzc>600?3:hzc>300?2:1);
+  for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=sz*(near?.85:1)*(st_>.3?(.62-.12*f):(1-.4*f*(.5+cl))),jx=(hh(q.rn*91,m)-.5)*sz*.7/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.7/111320,zc=zb+(rr*1.05+f*Math.max(0,hzc-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
    const col=[0,1,2].map(i=>Math.round((i===2?255:249)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.2*EXG,c:col,a:Math.round(140+90*q.a),ic:'p'+(Math.floor(q.rn*97+m)%4)})}}
  // thunderstorms: one big towering cumulonimbus per storm cluster
  if(!d2){const CL=new Map();for(const b of SBOLT){if(b.k<.3)continue;const kk=Math.round(b.lo*2.5)+'|'+Math.round(b.la*2.5),o=CL.get(kk);if(!o)CL.set(kk,{lo:b.lo*b.k,la:b.la*b.k,w:b.k,k:b.k,n:1});else{o.lo+=b.lo*b.k;o.la+=b.la*b.k;o.w+=b.k;o.k=Math.max(o.k,b.k);o.n++}}
@@ -2115,7 +2118,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224213650';let TERR=0,LIVET=0;
+const BUILD='20261224214523';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
