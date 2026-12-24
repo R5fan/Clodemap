@@ -557,13 +557,56 @@ maplibregl.addProtocol('shadb',async(pr,ac)=>{const u=pr.url.replace(/^shadb:\/\
 function sunAzEl(t,la,lo){const n=(t-Date.UTC(2000,0,1,12))/864e5,r=Math.PI/180,L=(280.46+.9856474*n)%360,g=((357.528+.9856003*n)%360)*r,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,ep=23.439*r,
  dec=Math.asin(Math.sin(ep)*Math.sin(lam)),ra=Math.atan2(Math.cos(ep)*Math.sin(lam),Math.cos(lam)),gm=(280.46061837+360.98564736629*n)%360,H=(gm+lo)*r-ra,p=la*r,
  el=Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H)),az=Math.atan2(-Math.sin(H),Math.tan(dec)*Math.cos(p)-Math.sin(p)*Math.cos(H));return[(az/r+360)%360,el/r]}
+// ---- day and night in 3D: sky colours, the sun, the moon with its phase, stars, and darker light at night (moonlit when the moon is up) ----
+function moonPos(t,la,lo){const r=Math.PI/180,d=t/864e5-.5+2440588-2451545,e=r*23.4397,ra=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(e)-Math.tan(b)*Math.sin(e),Math.cos(l)),de=(l,b)=>Math.asin(Math.sin(b)*Math.cos(e)+Math.cos(b)*Math.sin(e)*Math.sin(l));
+ const L=r*(218.316+13.176396*d),M=r*(134.963+13.064993*d),F=r*(93.272+13.229350*d),l=L+r*6.289*Math.sin(M),b=r*5.128*Math.sin(F),dist=385001-20905*Math.cos(M),mra=ra(l,b),mde=de(l,b);
+ const lw=r*-lo,ph=r*la,H=r*(280.16+360.9856235*d)-lw-mra,alt=Math.asin(Math.sin(ph)*Math.sin(mde)+Math.cos(ph)*Math.cos(mde)*Math.cos(H)),az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(ph)-Math.tan(mde)*Math.cos(ph));
+ const Ms=r*(357.5291+.98560028*d),C=r*(1.9148*Math.sin(Ms)+.02*Math.sin(2*Ms)+.0003*Math.sin(3*Ms)),Ls=Ms+C+r*102.9372+Math.PI,sra=ra(Ls,0),sde=de(Ls,0),sd=149598000;
+ const phi=Math.acos(Math.sin(sde)*Math.sin(mde)+Math.cos(sde)*Math.cos(mde)*Math.cos(sra-mra)),inc=Math.atan2(sd*Math.sin(phi),dist-sd*Math.cos(phi));
+ return{az:(az/r+180+360)%360,el:alt/r,f:(1+Math.cos(inc))/2}}
+// windsock mesh: a tapering tube one unit long along +x (mouth at the pole), in 5 bands; 0 = the orange bands, 1 = the white ones
+const SOCKM=[];function sockMesh(wh){if(SOCKM[wh])return SOCKM[wh];const P=[],N=[],I=[],seg=14;let vi=0;
+ for(let b=wh;b<5;b+=2){const x0=b*.2,x1=x0+.2,r0=.17-.09*x0,r1=.17-.09*x1;for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,c=Math.cos(a),s_=Math.sin(a);P.push(x0,c*r0,s_*r0,x1,c*r1,s_*r1);N.push(.25,c,s_,.25,c,s_)}
+  for(let i=0;i<seg;i++){const q=vi+i*2;I.push(q,q+1,q+2,q+1,q+3,q+2)}vi+=(seg+1)*2}
+ return SOCKM[wh]={attributes:{positions:{size:3,value:new Float32Array(P)},normals:{size:3,value:new Float32Array(N)}},indices:{size:1,value:new Uint32Array(I)}}}
+// wind for a windsock: the wind map near the ground if it is on, else the drift of the nearest recent thermal (within 80 km)
+function sockWind(lo,la){const w=typeof windAt==='function'?windAt(la,lo,0):null;if(w)return[w.u,w.v];let best=null,bd=80;
+ for(const t of (typeof LTSH!=='undefined'?LTSH:[])){if(!t.w)continue;const d=Math.hypot((t.lo-lo)*Math.cos(la*Math.PI/180),t.la-la)*111;if(d<bd){bd=d;best=t.w}}return best?[best[0]*.7,best[1]*.7]:null}
+let SKYA=null;function skyAtlas(){if(SKYA)return SKYA;const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
+ let gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,250,1)');gr.addColorStop(.12,'rgba(255,253,235,1)');gr.addColorStop(.2,'rgba(255,240,200,.55)');gr.addColorStop(.5,'rgba(255,225,170,.16)');gr.addColorStop(1,'rgba(255,220,160,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+ gr=g.createRadialGradient(192,64,20,192,64,64);gr.addColorStop(0,'rgba(200,215,255,.25)');gr.addColorStop(1,'rgba(200,215,255,0)');g.fillStyle=gr;g.fillRect(128,0,128,128);return SKYA=c}
+// the moon's lit part changes with its phase, so it is drawn on its own small canvas
+let MOONC={k:null,c:null};function moonImg(f,right){const k=Math.round(f*40)+(right?'r':'l');if(MOONC.k===k)return MOONC.c;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),R_=26;
+ g.fillStyle='rgba(60,66,84,.55)';g.beginPath();g.arc(32,32,R_,0,7);g.fill();g.save();g.translate(32,32);if(!right)g.scale(-1,1);g.fillStyle='#f4f1e6';g.beginPath();g.arc(0,0,R_,-Math.PI/2,Math.PI/2);
+ const w=R_*(1-2*f);g.ellipse(0,0,Math.abs(w),R_,0,Math.PI/2,-Math.PI/2,w>0);g.fill();g.restore();MOONC={k,c};return c}
+let STARS=null;function skyLayers(){const D3o=window.D3;if(!D3o||!D3o.on)return[];const c=map.getCenter(),t=SIM.on?SIM.t:Date.now(),[saz,sel]=sunAzEl(t,c.lat,c.lng),mo=moonPos(t,c.lat,c.lng),cp=camPos(),k=111320*Math.cos(cp[1]*Math.PI/180),D=60000;
+ const at=(az,el,dd=D)=>{const a=az*Math.PI/180,e=el*Math.PI/180;return[cp[0]+Math.sin(a)*Math.cos(e)*dd/k,cp[1]+Math.cos(a)*Math.cos(e)*dd/111320,cp[2]+Math.sin(e)*dd]};
+ const L=[],night=Math.max(0,Math.min(1,(-sel-4)/8));
+ if(night>0){if(!STARS){STARS=[];let q=11;const r=()=>{q=(q*16807)%2147483647;return q/2147483647};for(let i=0;i<700;i++){const el=Math.asin(r())*180/Math.PI;STARS.push({az:r()*360,el,m:Math.pow(r(),3)})}}
+  const rot=(t/864e5*360.9856)%360;L.push(new deck.ScatterplotLayer({id:'stars3',data:STARS.filter(s=>s.el>2),getPosition:s=>at((s.az+rot)%360,s.el,D*1.05),getRadius:s=>1+2*s.m,radiusUnits:'pixels',getFillColor:s=>[255,255,255,Math.round(night*(150+105*s.m))],
+   parameters:{depthTest:false,depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:[cp[0],cp[1],cp[2],Math.round(rot*10)],getFillColor:night}}))}
+ const ic=[];if(sel>-2)ic.push({p:at(saz,sel),s:sel<6?110:80,i:'sun',a:Math.round(255*Math.min(1,(sel+2)/4))});
+ if(mo.el>-1){const rel=((saz-mo.az+540)%360)-180;ic.push({p:at(mo.az,mo.el,D*.98),s:28,i:'moon',a:Math.round(255*(.35+.65*night)),right:rel>0})}
+ if(ic.length){const mimg=moonImg(mo.f,(ic.find(x=>x.i==='moon')||{}).right);L.push(new deck.IconLayer({id:'sun3',data:ic.filter(x=>x.i==='sun'),iconAtlas:skyAtlas(),iconMapping:{sun:{x:0,y:0,width:128,height:128,mask:false}},getIcon:d=>d.i,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'pixels',billboard:true,getColor:d=>[255,255,255,d.a],parameters:{depthTest:false,depthWriteEnabled:false,depthMask:false}}));
+  L.push(new deck.IconLayer({id:'moon3',data:ic.filter(x=>x.i==='moon'),getIcon:()=>({url:mimg.toDataURL(),id:'m'+MOONC.k,width:64,height:64}),getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'pixels',billboard:true,getColor:d=>[255,255,255,d.a],parameters:{depthTest:false,depthWriteEnabled:false,depthMask:false}}))}
+ dayLight(sel,mo,night);return L}
+// sky colours and the brightness of the whole 3D view follow the sun; at night the moon (by its phase) lights things a little
+function dayLight(sel,mo,night){const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f)),hex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join(''),day={s:[110,165,225],h:[205,225,245]},dusk={s:[95,125,185],h:[245,165,105]},nt={s:[6,10,28],h:[24,34,62]};
+ let sky,hor;if(sel>12){sky=day.s;hor=day.h}else if(sel>-2){const f=(12-sel)/14;sky=mix(day.s,dusk.s,f);hor=mix(day.h,dusk.h,f)}else{const f=Math.min(1,(-2-sel)/10);sky=mix(dusk.s,nt.s,f);hor=mix(dusk.h,nt.h,f)}
+ try{map.setSky({'sky-color':hex(sky),'horizon-color':hex(hor),'fog-color':hex(mix(hor,[255,255,255],.25)),'sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.75,'atmosphere-blend':0})}catch(e){}
+ const moonL=mo.el>0?.06+.16*mo.f*Math.min(1,mo.el/15):0,bright=sel>8?1:sel>-6?.24+moonL*.6+(1-.24-moonL*.6)*(sel+6)/14:.24+moonL,warm=sel>-3&&sel<10?Math.max(0,1-Math.abs(sel-2)/8)*.35:0;
+ map.getCanvas().style.filter=bright>.99&&warm<.01?'':`brightness(${bright.toFixed(2)}) sepia(${warm.toFixed(2)}) saturate(${(1+warm*.6-night*.35).toFixed(2)})`}
+function dayOff(){try{map.getCanvas().style.filter='';map.setSky({'sky-color':'#88C6FC','horizon-color':'#ffffff','fog-color':'#ffffff','atmosphere-blend':0})}catch(e){}}
 function d3Shadow(){return;const k=LY.clouds&&SATOK&&CT&&VIEW!=='sat'?CT:null;if(map.getLayer('sh3')&&map.getLayer('sh3').metadata!==k){map.removeLayer('sh3');map.removeSource('sh3')}if(!k||map.getLayer('sh3')||!(D3&&D3.on))return;
  map.addSource('sh3',{type:'raster',minzoom:4,tiles:[`shadb://${SRV}/api/sat/tile?s=merc&mode=clouds&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:10});map.addLayer({id:'sh3',type:'raster',source:'sh3',metadata:k,paint:{'raster-opacity':.9,'raster-fade-duration':0}},firstOver())}
 // in 3D the map's round markers (airfields, outlanding fields, ...) lie flat on the ground, in perspective
 function d3Flat(on){for(const l of map.getStyle().layers)if(l.type==='circle')try{map.setPaintProperty(l.id,'circle-pitch-alignment',on?'map':'viewport')}catch(e){}}
-function d3Terrain(){d3Flat(true);if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:12,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG});
+function d3Terrain(){d3Flat(true);try{if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:12,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG})}catch(e){setTimeout(()=>{if(window.D3&&D3.on)d3Terrain()},400);return}
  for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_')&&!(VIEW==='sat'))map.setLayoutProperty(l.id,'visibility','none')}
-async function v3d(on){const b=$('b3d');
+// starting or stopping 3D must not fail half-way (it left the button on but the view flat and empty): errors are shown, and the
+// terrain is retried once the map style has finished loading
+async function v3d(on){try{await v3d0(on)}catch(e){d3Err('switch',e);if(on&&window.D3&&D3.on)setTimeout(()=>{try{d3Terrain();map.easeTo({pitch:62,duration:600});d3Draw(true)}catch(x){d3Err('switch',x)}},500)}}
+async function v3d0(on){const b=$('b3d');
  if(on){try{await d3Load()}catch(e){msg('e','Could not load the 3D view');return}
   D3=D3||{fol:null};if(!D3.on){d3NewOv();D3.on=1}
   if(D2)D2.setProps({layers:[]});
@@ -573,7 +616,7 @@ async function v3d(on){const b=$('b3d');
   // how to move around in 3D: shown the first three times
   {const n=+(localStorage.getItem('gl_3dhint')||0);if(n<3){localStorage.setItem('gl_3dhint',n+1);const touch=matchMedia('(pointer:coarse)').matches;
    note(touch?I18.tr('3D view: two fingers turn the view; hold the ▲ ▼ buttons to tilt (or slide two fingers up or down). Tap a glider to follow it.'):I18.tr('3D view: right-drag or Ctrl+drag to turn, middle mouse button to tilt, or hold the ▲ ▼ buttons. Click a glider to follow it.'),9000)}}}
- else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();map.easeTo({pitch:0,duration:700});rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
+ else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();map.easeTo({pitch:0,duration:700});rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
  b.setAttribute('aria-pressed',!!(D3&&D3.on));if(!(D3&&D3.on))setTimeout(d2Draw,300);$('b3c').hidden=!(D3&&D3.on);$('b3t').hidden=!(D3&&D3.on);$('b3c').textContent=D3C==='climb'?'↕ climb':D3C==='height'?'▲ height':'● plain'}
 let D3T=0;
 // test site: screenshot of the map (3D included) with a strip saying build, time and view, saved as a PNG to attach in chat
@@ -614,7 +657,7 @@ for(const [id,dp] of [['b3u',1],['b3w',-1]]){const b=$(id);let tm=null;const go=
 function cSunIcons(BB){const c=map.getCenter(),sp=sunAzEl(Date.parse(CT)||(SIM.on?SIM.t:Date.now()),c.lat,c.lng),el=sp[1],rel=(sp[0]-map.getBearing())*Math.PI/180,ahead=Math.cos(rel);
  let ic;if(el<2)ic=(d)=>'R1'+d.sk;else if(ahead>.55&&el<55)ic=d=>'R'+d.tn+d.sk;else{const sx=Math.sin(rel),sy=Math.max(.15,Math.sin(el*Math.PI/180)+.35*Math.max(0,-ahead)),dir=((Math.round(Math.atan2(sy,sx)/(Math.PI/4))%8)+8)%8;ic=d=>'L'+d.tn+d.sk+dir}
  for(const d of BB)if(d.sk!=null)d.ic=ic(d)}
-function cResort(){const BB=cLayers.bb;if(!BB||!BB.length||!D3.S)return;const i=D3.S.findIndex(l=>l&&l.id==='cpf3');if(i<0)return;const cp=camPos(),kx=111320*Math.cos(cp[1]*Math.PI/180);cSunIcons(BB);
+function cResort(){try{D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}const BB=cLayers.bb;if(!BB||!BB.length||!D3.S)return;const i=D3.S.findIndex(l=>l&&l.id==='cpf3');if(i<0)return;const cp=camPos(),kx=111320*Math.cos(cp[1]*Math.PI/180);cSunIcons(BB);
  for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd);
  D3.S[i]=D3.S[i].clone({data:BB.slice()});const m0=cLayers.m&&cLayers.m[0];if(m0){const j=m0.L.findIndex(l=>l.id==='cpf3');if(j>=0)m0.L[j]=D3.S[i]}d3Anim()}
 map.on('move',()=>{if(window.D3&&D3.on&&D3.S){const n=performance.now();if(n-(cResort.t||0)>140){cResort.t=n;cResort()}else if(!cResort.q){cResort.q=setTimeout(()=>{cResort.q=0;cResort.t=performance.now();cResort()},150)}}});
@@ -705,7 +748,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,
  const cb=D3.cb||3000;(D3.rn||[]).forEach((r,i)=>{const span=Math.max(300,cb-GND0),ph=((i*0.6180339887)%1+tt*.22)%1;RB.push({p:[r.lo,r.la,(cb-ph*span)*EXG],v:r.v,a:Math.sin(ph*Math.PI)})});
  const A=[...[[1.7,.07],[1.3,.13],[.9,.24]].map(([sz,al],k)=>new deck.SimpleMeshLayer({id:'bub3_'+k,data:B,mesh:SMESH,getPosition:d=>d.p,getScale:d=>[d.r*sz*EXG,d.r*sz*EXG,d.r*sz*1.15*EXG],getColor:d=>[...d.c,Math.round(255*al*d.a)],material:false,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getScale:tt,getColor:tt}})),
   new deck.SimpleMeshLayer({id:'rn3',data:RB,mesh:SMESH,getPosition:d=>d.p,getScale:d=>[170,170,420],getColor:d=>[70,130,230,Math.round(150*d.a*(.4+.6*d.v))],material:false,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getColor:tt}})];
- D3.ov.setProps({layers:[...D3.S.slice(0,3),...A,...D3.S.slice(3)]})}
+ D3.ov.setProps({layers:[...(D3.SKY||[]),...D3.S.slice(0,3),...A,...D3.S.slice(3)]})}
 // clouds in 3D: today's satellite cloud picture floating at cloud base. Cloud base comes from the gliders: the tops of the last hour's climbs
 // (with cumulus they top out just under the clouds), else a guess. The picture's ground shadows are taken out, and three faint copies stacked 250 m apart give the clouds some body.
 function cBase(){const now=cur().now,a=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*60e3&&t.t1<=now+60e3&&t.r>=.8&&Number.isFinite(t.a1)&&t.a1>GND0+300).map(t=>t.a1).sort((x,y)=>x-y);return a.length>=3?a[Math.floor(a.length*.6)]+120:(C.home[0]<0?4200:1700)}
@@ -758,12 +801,17 @@ async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=
  const o0=new Uint8ClampedArray(d);for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;if(v<140){d[i+3]=0;continue}const th=Math.max(0,Math.min(1,(v/255-.72)/.26)),b=Math.round(232-120*th);d[i]=b;d[i+1]=b+2;d[i+2]=b+8}g.putImageData(im,0,0);
  // samples for the cloud puffs: every 5 pixels (about 3 km), how much cloud and how bright (thicker cumulus look brighter)
  const n=2**z,lon=t=>t/n*360-180,lat=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/n)))*180/Math.PI,W_=bm.width,pf=[];
- for(let j=1;j<W_;j+=3)for(let i=1;i<W_;i+=3){let a=0,v=0,c=0;for(let q=-1;q<=1;q++)for(let r=-1;r<=1;r++){const o=((j+q)*W_+(i+r))*4;if(o<0||o>=d.length)continue;a+=d[o+3];v+=o0[o];c++}a/=c*255;v=v/c/255;if(a>.52&&v>.72){
+ for(let j=1;j<W_;j+=3)for(let i=1;i<W_;i+=3){let a=0,v=0,c=0;for(let q=-1;q<=1;q++)for(let r=-1;r<=1;r++){if(i+r<0||i+r>=W_||j+q<0||j+q>=W_)continue;const o=((j+q)*W_+(i+r))*4;a+=d[o+3];v+=o0[o];c++}a/=c*255;v=v/c/255;if(a>.52&&v>.72){
    // cumulus or a spread-out layer? Cumulus are compact white blobs, clearly brighter than what is around them (about 5 km);
    // an even grey slab is no brighter than its surroundings. Clear ground counts as dark.
    // (the edge of a big slab is not: compared with the slab's own cloud it is no brighter)
-   let sc_=0,nc_=0,nn=0;for(let q=-8;q<=8;q+=2)for(let r=-8;r<=8;r+=2){const o=((j+q)*W_+(i+r))*4;if(o<0||o>=d.length)continue;nn++;if(o0[o+3]>=60){const vv=(o0[o]+o0[o+1]+o0[o+2])/765;if(vv>=.55){sc_+=vv;nc_++}}}
-   const fr=nc_/Math.max(1,nn),cu=Math.max(0,Math.min(1,Math.max((v-(nc_?sc_/nc_:v)+.01)/.05,fr<.5&&v>.76?1:fr<.7&&v>.8?.6:0)));const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h);pf.push({lo:lon(x+(i+(rn-.5)*2.6)/W_),la:lat(y+(j+((rn*7)%1-.5)*2.6)/W_),a,v,rn,cu,cx:Math.floor((x*W_+i)/14),cy:Math.floor((y*W_+j)/14)})}}
+   // pixels beyond the tile are skipped (they used to wrap round to the other side and made tile edges look like rows of cumulus)
+   let sc_=0,nc_=0,nn=0;for(let q=-8;q<=8;q+=2)for(let r=-8;r<=8;r+=2){if(i+r<0||i+r>=W_||j+q<0||j+q>=W_)continue;const o=((j+q)*W_+(i+r))*4;nn++;if(o0[o+3]>=60){const vv=(o0[o]+o0[o+1]+o0[o+2])/765;if(vv>=.55){sc_+=vv;nc_++}}}
+   // the edge of the satellite picture is a dead straight line with nothing beyond it: a solid empty block on one side next to
+   // cloud is that edge, not a gap between cumulus, so the 'compact blob' test is not used there
+   const emp=(dx,dy)=>{for(let a1=4;a1<=12;a1+=2)for(let b1=-8;b1<=8;b1+=2){const ii=i+dx*a1+dy*b1,jj=j+dy*a1+dx*b1;if(ii<0||ii>=W_||jj<0||jj>=W_)return true;if(o0[(jj*W_+ii)*4+3]>=10)return false}return true};
+   const edge=emp(1,0)||emp(-1,0)||emp(0,1)||emp(0,-1);
+   const fr=edge?1:nc_/Math.max(1,nn),cu=Math.max(0,Math.min(1,Math.max((v-(nc_?sc_/nc_:v)+.01)/.05,fr<.5&&v>.76?1:fr<.7&&v>.8?.6:0)));const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h);pf.push({lo:lon(x+(i+(rn-.5)*2.6)/W_),la:lat(y+(j+((rn*7)%1-.5)*2.6)/W_),a,v,rn,cu,cx:Math.floor((x*W_+i)/14),cy:Math.floor((y*W_+j)/14)})}}
  CTL.set(k,{img:cv.transferToImageBitmap(),b:[lon(x),lat(y+1),lon(x+1),lat(y)],pf});d3Draw(true);d2Draw()}catch(e){CTL.delete(k)}}
 // a 3x3 block of zoom-7 cloud tiles (about 900 km across) around the view, kept while the picture is the same
 function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),T=[];
@@ -839,7 +887,7 @@ $('b3d').onclick=()=>v3d(!(D3&&D3.on));
 function d3NewOv(){try{if(D3.ov&&D3.ovOn)map.removeControl(D3.ov)}catch(e){}try{D3.ov&&D3.ov.finalize&&D3.ov.finalize()}catch(e){}
  D3.ov=new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null,onError:e=>d3Err('render',e)});map.addControl(D3.ov);D3.ovOn=1;cLayers.m={};cLayers.bb=null;D3.S=null}
 function d3Err(w,e){if(w==='render'&&D3&&D3.on&&!d3Err.fix&&/assertion/.test(String(e&&e.message))){d3Err.fix=setTimeout(()=>{d3Err.fix=0;try{d3NewOv();d3Draw(true)}catch(x){}},500)}console.error('3D',w,e);const m=String(e&&e.message||e).slice(0,140);if(d3Err.m!==m){d3Err.m=m;note('3D error ('+w+'): '+m+' · build '+BUILD,15000)}}
-function d3Draw(force){try{d3Draw0(force)}catch(e){d3Err('draw',e)}}
+function d3Draw(force){try{if(window.D3&&D3.on)D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}try{d3Draw0(force)}catch(e){d3Err('draw',e)}}
 function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!force&&n-D3T<800)return;D3T=n;const {now,list,trk}=cur(),Z=a=>(a||0)*EXG,gz=(lo,la)=>{try{return map.queryTerrainElevation([lo,la])||0}catch(e){return 0}};
  if(!SIM.on)d3Fetch();const cam=camPos(),G=list.filter(o=>isGl(o)&&(SIM.on||now-o.t<lostMin()*60e3)),rib=[],drops=[];
  for(const o of G){const fav=FAV.has(o.id),sel=o.id===SEL,h=sel&&DAY?DAY:tail30(o,now);
@@ -876,7 +924,11 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   ...(()=>{const AF=WPL.filter(w=>w.kind==='af').map(w=>{const ll=LL(w.o.x,w.o.y),own=(C.fields||[]).find(f=>Math.hypot(f.lo-ll[0],f.la-ll[1])<.02),g0=gz(ll[0],ll[1]),col=own&&own.c?own.c:'#0b57d0';
     return{p:ll,g:g0,top:g0+(own?900:500)*EXG,n:own?own.n:w.o.n,own:!!own,c:[parseInt(col.slice(1,3),16),parseInt(col.slice(3,5),16),parseInt(col.slice(5,7),16)]}}).filter(a=>Math.hypot((a.p[0]-cam[0])*Math.cos(cam[1]*Math.PI/180),a.p[1]-cam[1])*111<(a.own?400:160));
    return[new deck.LineLayer({id:'afp3',data:AF,getSourcePosition:a=>[a.p[0],a.p[1],a.g],getTargetPosition:a=>[a.p[0],a.p[1],a.top],getColor:[30,30,30,235],getWidth:a=>a.own?3:2,widthUnits:'pixels',parameters:{depthTest:false,depthCompare:'always'}}),
-    new deck.IconLayer({id:'aff3',data:AF,iconAtlas:flagAtlas(),iconMapping:FLAGMAP,getIcon:()=>'f',getPosition:a=>[a.p[0],a.p[1],a.top],getSize:a=>a.own?30:20,sizeUnits:'pixels',billboard:true,getColor:a=>[...a.c,255],parameters:{depthTest:false,depthCompare:'always'}}),
+    // windsocks instead of flags: orange and white, pointing downwind and drooping in light wind (limp when the wind is unknown)
+    ...(()=>{for(const a of AF){const w=sockWind(a.p[0],a.p[1]),d=Math.hypot((a.p[0]-cam[0])*111320*Math.cos(cam[1]*Math.PI/180),(a.p[1]-cam[1])*111320,a.top-cam[2]);
+      a.sc=Math.max(60,d*(a.own?.028:.02));a.yaw=w?Math.atan2(w[1],w[0])*180/Math.PI:a.p[0]*997%360;a.droop=w?72*(1-Math.min(1,Math.hypot(w[0],w[1])/7.7)):80}
+     const o={getPosition:a=>[a.p[0],a.p[1],a.top],getOrientation:a=>[a.droop,a.yaw,0],getScale:a=>[a.sc,a.sc,a.sc],material:{ambient:.65,diffuse:.55,shininess:8},parameters:{depthTest:false,depthCompare:'always'}};
+     return[new deck.SimpleMeshLayer({id:'aff3',data:AF,mesh:sockMesh(0),getColor:[240,96,20],...o}),new deck.SimpleMeshLayer({id:'aff3w',data:AF,mesh:sockMesh(1),getColor:[250,250,250],...o})]})(),
     new deck.TextLayer({id:'afn3',data:AF,getPosition:a=>[a.p[0],a.p[1],a.top],getText:a=>a.n,getSize:a=>a.own?12.5:10.5,sizeUnits:'pixels',getPixelOffset:a=>[a.own?26:18,a.own?10:7],getTextAnchor:'start',getAlignmentBaseline:'center',fontFamily:'Overpass, sans-serif',fontWeight:800,characterSet:'auto',
      getColor:a=>a.c,outlineWidth:3,outlineColor:[255,255,255,230],fontSettings:{sdf:true},parameters:{depthTest:false,depthCompare:'always'}})]})(),
   // a generous, invisible target around each glider, so they are easy to tap
@@ -2118,7 +2170,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224214523';let TERR=0,LIVET=0;
+const BUILD='20261224215807';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
