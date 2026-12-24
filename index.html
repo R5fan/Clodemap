@@ -1544,10 +1544,16 @@ map.on('load',()=>{READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend'
  map.addSource('meas',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addSource('gl',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  // favourites: a gold ring under the glider
-map.addLayer({id:'glfav',type:'circle',source:'gl',filter:['==',['get','fv'],1],paint:{'circle-radius':['interpolate',['linear'],['zoom'],6,11,11,16],'circle-color':'rgba(255,193,7,.28)','circle-stroke-color':'#f0a800','circle-stroke-width':2.2}});
 map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'],'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],6,.75,11,1.05],
-   'text-field':['case',['==',['get','s'],1],'',['get','l']],'text-font':['NotoSansBold'],'text-size':12,'text-offset':[1.1,-.9],'text-anchor':'left','text-allow-overlap':false,'text-optional':true,'symbol-sort-key':['get','s']},
+   'text-field':['case',['any',['==',['get','s'],1],['==',['get','fv'],1]],'',['get','l']],'text-font':['NotoSansBold'],'text-size':12,'text-offset':[1.1,-.9],'text-anchor':'left','text-allow-overlap':false,'text-optional':true,'symbol-sort-key':['get','s']},
   paint:{'text-color':'#13242e','text-halo-color':'#ffffff','text-halo-width':1.6}});
+ // favourites: the name sits in a gold tag with a star, a shape nothing else on the map uses (thermals are round dots)
+ if(!map.hasImage('favtag')){const k=2,cv=document.createElement('canvas');cv.width=44*k;cv.height=22*k;const g=cv.getContext('2d');g.scale(k,k);
+  g.fillStyle='#f2b705';g.strokeStyle='#16205a';g.lineWidth=1;g.beginPath();g.roundRect(.5,.5,43,21,10.5);g.fill();g.stroke();
+  g.fillStyle='#16205a';g.beginPath();for(let i=0;i<10;i++){const r=i%2?2.6:6,a=-Math.PI/2+i*Math.PI/5;g.lineTo(11+r*Math.cos(a),11+r*Math.sin(a))}g.closePath();g.fill();
+  map.addImage('favtag',{width:cv.width,height:cv.height,data:g.getImageData(0,0,cv.width,cv.height).data},{pixelRatio:k,stretchX:[[26*k,34*k]],stretchY:[[9*k,13*k]],content:[19*k,4*k,38*k,18*k]})}
+ map.addLayer({id:'glfavl',type:'symbol',source:'gl',filter:['all',['==',['get','fv'],1],['!=',['get','s'],1]],layout:{'text-field':['get','l'],'text-font':['NotoSansBold'],'text-size':12,'text-offset':[2.4,-.9],'text-anchor':'left','text-allow-overlap':true,'text-ignore-placement':true,
+   'icon-image':'favtag','icon-text-fit':'both','icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'text-color':'#16205a'}});
  // the selected glider's label always shows (its own layer, never hidden by others)
  map.addLayer({id:'glsel',type:'symbol',source:'gl',filter:['==',['get','s'],1],layout:{'text-field':['get','l'],'text-font':['NotoSansBold'],'text-size':12.5,'text-offset':[1.1,-.9],'text-anchor':'left','text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#d6127e','text-halo-color':'#ffffff','text-halo-width':1.8}});
  // measuring: on top of everything
@@ -1617,7 +1623,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)card(u.sel)}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261213165029';let TERR=0,LIVET=0;
+const BUILD='20261224121109';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
