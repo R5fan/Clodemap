@@ -483,7 +483,7 @@ function labLay(F){if(F)LABF=F;const ls=map.getSource('gll'),ds=map.getSource('g
  for(const o of it){const cand=[[12,-11,'left',0]];for(const r of[34,52,72,96])for(let k=0;k<12;k++){const a=(-30+k*30)*Math.PI/180;cand.push([r*Math.cos(a),r*Math.sin(a),Math.cos(a)>=-.01?'left':'right',1])}
   let got=null;for(const [dx,dy,an,mv] of cand){const x=o.p.x+dx,y=o.p.y+dy,x0=an==='left'?x:x-o.w,y0=y-o.h/2;if(!hit(x0-2,y0-1,x0+o.w+2,y0+o.h+1)){got={x,y,an,mv,b:[x0-2,y0-1,x0+o.w+2,y0+o.h+1]};break}}
   if(!got){if(o.t===0)continue;got={x:o.p.x+12,y:o.p.y-11,an:'left',mv:0,b:[0,0,0,0]}}B.push(got.b);
-  const g=map.unproject([got.x,got.y]);L.push({type:'Feature',geometry:{type:'Point',coordinates:[g.lng,g.lat]},properties:{l:o.l,t:o.t,an:got.an}});
+  const g=map.unproject([got.x,got.y]);L.push({type:'Feature',geometry:{type:'Point',coordinates:[g.lng,g.lat]},properties:{l:o.l,t:o.t,an:got.an,id:o.f.properties.id}});
   if(got.mv){const e=map.unproject([got.x+(got.an==='left'?-2:2),got.y]),s0=Math.hypot(got.x-o.p.x,got.y-o.p.y),q=map.unproject([o.p.x+(got.x-o.p.x)*9/s0,o.p.y+(got.y-o.p.y)*9/s0]);D.push({type:'Feature',geometry:{type:'LineString',coordinates:[[q.lng,q.lat],[e.lng,e.lat]]},properties:{}})}}
  ls.setData({type:'FeatureCollection',features:L});ds.setData({type:'FeatureCollection',features:D})}
 function glDraw(){if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
@@ -736,7 +736,7 @@ function mapLayers(){const before='saft';
   paint:{'text-color':['match',['get','r'],'ok','#1a7d30','tight','#9a6a00',['match',['get','kind'],'af','#0b3d91','pan','#5b3a99','#2f4a22']],'text-opacity':['match',['get','r'],'no',.45,1],'text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.4}},before);
  map.on('moveend',()=>ringsDraw(true));mapSync();if(WIND)windLoad();if(HEAT){heatShow();hxShow()}if(COVON)covShow();if(FCF)fcLoad(true)}
 // one click handler for the map: the top-most thing that was hit opens its card (gliders and thermals have their own)
-map.on('click',e=>{if(MS.on||SIMG.mode==='place')return;const hit=l=>map.queryRenderedFeatures(e.point,{layers:l.filter(x=>map.getLayer(x))});if(hit(['gl','lth','safm']).length)return;
+map.on('click',e=>{if(MS.on||SIMG.mode==='place')return;const hit=l=>map.queryRenderedFeatures(e.point,{layers:l.filter(x=>map.getLayer(x))});if(hit(['gl','gllab','glfavl','glsel','lth','safm']).length)return;
  const box=[[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]],q=l=>map.queryRenderedFeatures(box,{layers:l.filter(x=>map.getLayer(x))});
  {const c=q(['cams']);if(c.length){camOpen(c[0].properties.i);return}}
  const w=q(['wp','wpl']);if(w.length){wpCard(w[0].properties.i);return}
@@ -1617,7 +1617,7 @@ map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'
   {id:'measn',type:'symbol',source:'meas',filter:['all',['==',['get','k'],'p'],['!=',['get','n'],'']],layout:{'text-field':['get','n'],'text-font':['NotoSansBold'],'text-size':12,'text-anchor':'top','text-offset':[0,.9],'text-allow-overlap':true},paint:{'text-color':'#8e0e43','text-halo-color':'#fff','text-halo-width':2}}])map.addLayer(l);
  map.on('click','safm',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(f){const ev=safNow()[f.properties.i];if(ev)safCard(ev)}});map.on('mouseenter','safm',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','safm',()=>map.getCanvas().style.cursor='');
 // gliders, thermals and safety marks don't open their cards while measuring
-map.on('click','gl',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(!f)return;const id=f.properties.id,c=$('card');if(id===SEL&&!c.hidden&&!c.dataset.k){selDrop();return}card(id)});
+for(const ly of['gl','gllab','glfavl','glsel']){map.on('click',ly,e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(!f||e.originalEvent.__gl)return;e.originalEvent.__gl=1;const id=f.properties.id,c=$('card');if(id===SEL&&!c.hidden&&!c.dataset.k){selDrop();return}card(id)});if(ly!=='gl'){map.on('mouseenter',ly,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',ly,()=>map.getCanvas().style.cursor='')}}
  map.on('mouseenter','gl',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','gl',()=>map.getCanvas().style.cursor='');
  viewApply();rowsRender();twofApply();{const a=document.querySelector('.maplibregl-ctrl-attrib');if(a)a.classList.remove('maplibregl-compact-show')}satInfo();rainSync();ltngSync();liveFetch();lthLoad(true);ntLoad(true);
  setInterval(()=>{if(!document.hidden&&!SIM.on){lthLoad();ntLoad()}},20e3);
@@ -1677,7 +1677,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261224124008';let TERR=0,LIVET=0;
+const BUILD='20261224124355';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
