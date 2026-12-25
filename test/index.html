@@ -509,7 +509,16 @@ async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.no
 // for ADS-B (no type) OGN's device database is asked (types.json, built by tools/actypes.py)
 let OTHER=st('other',false);const NGT=new Map();fetch('types.json').then(r=>r.json()).then(j=>{for(const k in j)for(const d of j[k])NGT.set(d,+k);glDraw()}).catch(()=>{});
 const isGl=o=>o.ty===1&&!(o.dev&&NGT.has(o.dev));const acOk=o=>(OTHER||isGl(o)||o.id===SEL)&&!(GW!=null&&o.id===OWN&&o.id!==SEL);
-function cur(){if(SIM.on){const s_=simState();s_.list=s_.list.filter(acOk);return s_}return {now:Date.now(),list:[...LD.values()].filter(acOk),trk:id=>LH[id]}}
+function cur(){if(SIM.on){const s_=simState();s_.list=s_.list.filter(acOk);return s_}const now=Date.now(),L=[...LD.values()].filter(acOk);if(!LIVEI)return {now,list:L,trk:id=>LH[id]};
+ // live, smoothed: each glider is shown a little in the past (about two of its own position reports), moving steadily between
+ // the reports instead of jumping at each one; its 10-minute track is cut at that moment too
+ const TT={},list=L.map(o=>{const v=LH[o.id];if(!v||v.length<2)return o;const n=v.length,iv=Math.min(15e3,Math.max(1e3,(v[n-1][0]-v[Math.max(0,n-5)][0])/Math.min(4,n-1))),T=Math.min(now,v[n-1][0]+iv)-Math.min(20e3,Math.max(2e3,iv*1.6));
+  const i=bis(v,T);TT[o.id]=T;if(i<=0||i>=n)return o;const a=v[i-1],b=v[i];if(b[0]-a[0]>120e3)return o;const f=(T-a[0])/(b[0]-a[0]),la=a[1]+(b[1]-a[1])*f,lo=a[2]+(b[2]-a[2])*f,
+  dx=(b[2]-a[2])*Math.cos(la*Math.PI/180),dy=b[1]-a[1],tr=Math.hypot(dx,dy)*111.2>.01?(Math.atan2(dx,dy)*180/Math.PI+360)%360:o.trk;
+  return {...o,la,lo,alt:a[3]+(b[3]-a[3])*f,trk:tr}});
+ return {now,list,trk:id=>{const v=LH[id],T=TT[id];return v&&T?v.slice(0,bis(v,T)):v}}}
+// live smoothing (Map › Gliders): on by default
+let LIVEI=st('livei',true);
 // glider labels: next to the glider when there is room; when gliders bunch up, moved to the nearest free spot around it with a thin line back
 let LABF=[],LABQ=0;
 // a label pill in the colour of the field the glider took off from (white when unknown)
@@ -847,7 +856,7 @@ function rainCells(){if(!map.getSource('rain_a'))return RNC=[];const src=map.get
    for(let j=0;j<64;j++)for(let i=0;i<64;i++){const a=d[(j*64+i)*4+3];if(a>60)L.push({lo:W+(i+.5)/64*(E-W),la:N+(j+.5)/64*(S-N),v:a/255})}RNT.set(k,L);if(!rainCells.t)rainCells.t=setTimeout(()=>{rainCells.t=0;d3Draw(true)},1500)}catch(e){RNT.set(k,[])}})()}
   if(cells)out.push(...cells)}
  return RNC=out.slice(0,500)}
-let RNA=0;function rainAnim(){if(!D3||!D3.on||!((D3.thb&&D3.thb.length)||(D3.rn&&D3.rn.length)||SEL||(SIM.on&&SIM.play)||THC.length||(D3.GM||[]).some(d=>d.st))||RMO.matches){RNA=0;return}RNA=1;d3Anim();setTimeout(()=>requestAnimationFrame(rainAnim),70)}
+let RNA=0;function rainAnim(){if(!D3||!D3.on||!((D3.thb&&D3.thb.length)||(D3.rn&&D3.rn.length)||SEL||(SIM.on&&SIM.play)||(!SIM.on&&LIVEI)||THC.length||(D3.GM||[]).some(d=>d.st))||RMO.matches){RNA=0;return}RNA=1;d3Anim();setTimeout(()=>requestAnimationFrame(rainAnim),70)}
 function d3Anim(){try{d3Anim0()}catch(e){d3Err('anim',e)}}
 function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,B=[],RB=[];
  // thermals: dust drawn up from the ground, spiralling upwards. Light specks, a wide swirl at the ground narrowing as they rise,
@@ -860,13 +869,13 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,
  const cb=D3.cb||3000;(D3.rn||[]).forEach((r,i)=>{const span=Math.max(300,cb-GND0),ph=((i*0.6180339887)%1+tt*.22)%1;RB.push({p:[r.lo,r.la,(cb-ph*span)*EXG],v:r.v,a:Math.sin(ph*Math.PI)})});
  // the selected glider stays white but glows: a soft pink halo that gently pulses
  // replay: gliders glide smoothly between their fixes, updated every frame (not only when the scene is rebuilt)
- if(SIM.on&&SIM.play&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG+(d.lift||0)];hdSmooth(d,o);d.st=st.now-o.t>120e3}}
+ if(((SIM.on&&SIM.play)||(!SIM.on&&LIVEI))&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG+(d.lift||0)];hdSmooth(d,o);d.st=st.now-o.t>120e3}}
   if(D3.RIB)ribTail(D3.RIB,D3.GM);
   D3.S=D3.S.map(l=>{if(!l)return l;if(/^(rb3|rb3h|rb3g)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPath:tt,getColor:tt}});if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
    if(l.id==='lb3'){for(const d of l.props.data){const o=m.get(d.o.id);if(o)d.p=[o.lo,o.la,(o.alt||0)*EXG]}return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt}})}
    if(l.id==='dr3'){for(const d of l.props.data){const o=d.o&&m.get(d.o.id);if(o){d.s=[o.lo,o.la,d.s[2]];d.t=[o.lo,o.la,(o.alt||0)*EXG]}}return l.clone({updateTriggers:{getSourcePosition:tt,getTargetPosition:tt}})}return l});
   {const dr=D3.S.find(l=>l&&l.id==='dr3');if(dr)D3.S=D3.S.map(l=>l&&l.id==='drt3'?tickLayer(dr.props.data):l&&l.id==='drt3t'?tickText(dr.props.data):l)}}
- if(SIM.on&&SIM.play)try{lab3Layout()}catch(e){}
+ if((SIM.on&&SIM.play)||(!SIM.on&&LIVEI))try{lab3Layout()}catch(e){}
  const SG=(D3.GM||[]).filter(d=>d.o.id===SEL);
  // gliders not heard for over 2 minutes: faded, with a sleepy "z Z z" drifting up from them
  const ZZ=[];for(const d of D3.GM||[])if(d.st)for(let i=0;i<3;i++){const ph=(tt*.35+i/3+(d.p[0]*97%1))%1;ZZ.push({p:d.p,t:i===1?'Z':'z',ph})}
@@ -1090,13 +1099,17 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.TextLayer({id:'lb3',data:G.map(o=>({o,p:[o.lo,o.la,Z(o.alt)],t:(FAV.has(o.id)?'♥ ':'')+nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),st:now-o.t>120e3})),getPosition:d=>d.p,getText:d=>d.t,getSize:11,sizeUnits:'pixels',sizeMinPixels:9,sizeMaxPixels:13,getPixelOffset:d=>d.off||[12,-12],getTextAnchor:'start',getAlignmentBaseline:'center',
    fontFamily:'Overpass, sans-serif',fontWeight:700,characterSet:'auto',getColor:d=>[...(d.o.id===SEL||FAV.has(d.o.id)?[255,255,255]:[19,36,46]),d.st?120:255],background:true,backgroundPadding:[4,2],getBackgroundColor:d=>[...(FAV.has(d.o.id)?[224,49,64]:d.o.id===SEL?[61,139,240]:[251,250,243]),d.st?110:FAV.has(d.o.id)||d.o.id===SEL?255:235],
    getBorderColor:d=>{const c=d.o.id===SEL||FAV.has(d.o.id)?'':((ogF(d.o,SIM.on?SIM.mid:siteMid())||{}).c||'');return c?[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16),d.st?90:255]:[19,36,46,d.st?40:90]},getBorderWidth:1.5,pickable:true,onClick:pick,parameters:{depthTest:false,depthCompare:'always'}})
- ];d3Anim();if((THB.length||RN.length||SEL||(SIM.on&&SIM.play)||GM.some(d=>d.st))&&!RNA)setTimeout(rainAnim,60);
+ ];d3Anim();if((THB.length||RN.length||SEL||(SIM.on&&SIM.play)||(!SIM.on&&LIVEI)||GM.some(d=>d.st))&&!RNA)setTimeout(rainAnim,60);
 }
+// live, smoothed, in 2D: the gliders glide between position reports (10 times a second; labels follow 2 times a second)
+let GLF=[],GLFN=0;setInterval(()=>{if(SIM.on||!LIVEI||document.hidden||(window.D3&&D3.on)||!GLF.length||MS.on)return;const src=map.getSource('gl');if(!src)return;
+ const m=new Map(cur().list.map(o=>[o.id,o]));for(const f of GLF){const o=m.get(f.properties.id);if(o){f.geometry.coordinates=[o.lo,o.la];f.properties.r=o.trk}}
+ src.setData({type:'FeatureCollection',features:GLF});if(++GLFN%5===0)try{labLay(GLF)}catch(e){}},100);
 function glDraw(){LDAY=0;if(D3&&D3.on)setTimeout(d3Draw,0);try{origin()}catch(e){}if(FAV.size)favFetch();if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
  for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?PTRK[o.id]:null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>120e3;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
   if(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'&&isGl(o)){const ft=favTail(o,now);if(ft.length>1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(ft,[o.lo,o.la])},properties:{s:3}})}
   const h=FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:FAV.has(o.id)?3:0}})}
-thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
+thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);GLF=F;map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
 
 // ---------- Safety (beta): gliders that entered airspace, or were low with no field in reach ----------
 // The same checks as on the main site, on today's tracks (or the replay day): airspace and the outlanding list come from the
@@ -2060,6 +2073,7 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
     <div class="subr"><small>Tracks</small>${sg('trk',LTRK,[['off','Off'],['10','10 min'],['all','Whole day']])}</div>
     <div class="subr"><small>Track colours in 3D</small>${sg('d3c',D3C,[['climb','Climb'],['height','Height'],['solid','Plain']])}</div>
     ${SAFREF[SITE]?tgl('saf',SAF,'Safety <span class="beta">BETA</span>','Gliders that entered airspace or were low with no field in reach: their whole track, with a mark where it happened'):`<div class="subr"><span>Safety <span class="beta">BETA</span><small>Needs airspace and an outlanding list, not available for ${esc(C.name)} yet</small></span></div>`}
+    ${tgl('livei',LIVEI,'Smooth live movement','Gliders glide between their position reports, shown a few seconds behind')}
     ${tgl('other',OTHER,'Other aircraft','Tow planes, motor planes, helicopters and drones. Off: gliders only')}
     <div class="subr"><span>Lost gliders<small>When OGN stops hearing a glider, its last position stays on the map for a while${LOST==='0'?'':' (always in the traffic list)'}</small></span></div>${sg('lost',LOST,[['0','Remove'],['30','30 min'],['180','3 h']])}</div>`],
   ...(SAFREF[SITE]?[['as',MAPL.as,'Airspace',MAPL.as?(ASM==='glider'?'Simplified for gliders':'Full chart'):'Off',()=>`<div class="subp"><div class="subr"><small>Show</small>${sg('asm',ASM,[['glider','Simplified'],['full','Full chart']])}</div>${ASM==='glider'?`<div class="subr"><small>Seen from</small>${sg('aslim',ASLIM,[['0','Ground'],['1000','1,000 m'],['1500','1,500 m'],['2000','2,000 m'],['gps','GPS']])}</div>`:''}<small class="subn">${ASM==='glider'?'What matters to a glider from the ground up: red no entry (hatched from the ground), orange call ATC, blue radio, purple transponder; dashed with “from …” where it starts higher. Tap the map for the details at that spot.':'Every airspace as published. Tap the map for the details at that spot.'}</small>${(SD&&SD.ref&&SD.ref.as||[]).filter(z=>z.gld&&/Sector/.test(z.n)).map(z=>{const id=(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,''),nm=(z.n.match(/Sector\s+(\w+)/)||[])[1]||id;return tgl('gs_'+id,gsecOpen(z),'Glider sector '+nm+' open',asLim(z).lo.s+' – '+asLim(z).hi.s+(/Sector\s+(N|NE|NW)\b/.test(z.n)?' · closed unless opened':''))}).join('')}</div>`]]:[]),
@@ -2084,7 +2098,7 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
   else if(k==='map'){if(mapOn()){sv('maplast',{af:MAPL.af,ol:MAPL.ol,roads:MAPL.roads,bord:MAPL.bord});MAPL.af=MAPL.ol=MAPL.roads=MAPL.bord=false}else{Object.assign(MAPL,st('maplast',{af:true,ol:true,roads:true,bord:true}));LPOPEN='map'}sv('mapl',MAPL);mapSync()}
   else if(k==='lth'||k==='gl'){}else{if(wxOn()){sv('wxlast',{clouds:LY.clouds,rain:LY.rain,ltng:LY.ltng});LY.clouds=LY.rain=LY.ltng=false}else{const w=st('wxlast',{clouds:true,rain:false,ltng:true});Object.assign(LY,w);if(!wxOn())LY.clouds=LY.ltng=true;LPOPEN='wx'}for(const x of ['clouds','rain','ltng'])apply(x)}
   sv('ly',LY);if(wasOn&&LPOPEN===k)LPOPEN=null;lpRows()};
- for(const b of document.querySelectorAll('#rows [data-wx]'))b.onclick=()=>{const k=b.dataset.wx;if(k==='cu2d'){CU2D=!CU2D;sv('cu2d',CU2D);if(!CU2D&&D2)D2.setProps({layers:[]});else d2Draw();lpRows();return}if(k==='saf'){safSet(!SAF);lpRows();return}if(k==='other'){OTHER=!OTHER;sv('other',OTHER);glDraw();tlRender();lpRows();return}if(k==='rng'){MAPL.rings=!MAPL.rings;sv('mapl',MAPL);ringsDraw(true);lpRows();return}if(k==='grng'){GRNG=!GRNG;sv('grng',GRNG);grWarm();ringsDraw(true);lpRows();return}if(k.startsWith('hx_')){const x=k.slice(3);HX[x]=!HX[x];sv('hx',HX);hxShow();lpRows();return}if(k.startsWith('gs_')){const id=k.slice(3);GSEC[id]=!gsecOpen(SD.ref.as.find(z=>(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'')===id));try{localStorage.setItem('gsec',JSON.stringify(GSEC))}catch(_){}asDraw();lpRows();return}if(['af','ol','roads','bord'].includes(k)){MAPL[k]=!MAPL[k];sv('mapl',MAPL);mapSync();lpRows();return}LY[k]=!LY[k];sv('ly',LY);apply(k);lpRows()};
+ for(const b of document.querySelectorAll('#rows [data-wx]'))b.onclick=()=>{const k=b.dataset.wx;if(k==='cu2d'){CU2D=!CU2D;sv('cu2d',CU2D);if(!CU2D&&D2)D2.setProps({layers:[]});else d2Draw();lpRows();return}if(k==='saf'){safSet(!SAF);lpRows();return}if(k==='other'){OTHER=!OTHER;sv('other',OTHER);glDraw();tlRender();lpRows();return}if(k==='livei'){LIVEI=!LIVEI;sv('livei',LIVEI);glDraw();lpRows();return}if(k==='rng'){MAPL.rings=!MAPL.rings;sv('mapl',MAPL);ringsDraw(true);lpRows();return}if(k==='grng'){GRNG=!GRNG;sv('grng',GRNG);grWarm();ringsDraw(true);lpRows();return}if(k.startsWith('hx_')){const x=k.slice(3);HX[x]=!HX[x];sv('hx',HX);hxShow();lpRows();return}if(k.startsWith('gs_')){const id=k.slice(3);GSEC[id]=!gsecOpen(SD.ref.as.find(z=>(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'')===id));try{localStorage.setItem('gsec',JSON.stringify(GSEC))}catch(_){}asDraw();lpRows();return}if(['af','ol','roads','bord'].includes(k)){MAPL[k]=!MAPL[k];sv('mapl',MAPL);mapSync();lpRows();return}LY[k]=!LY[k];sv('ly',LY);apply(k);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-mc]'))b.onclick=()=>{RMC=+b.dataset.mc;sv('mc',RMC);RCH=0;reachUpd();ringsDraw(true);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-rctr]'))b.onclick=()=>{RCTR=b.dataset.rctr;sv('rctr',RCTR);ringsDraw(true);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-wlv]'))b.onclick=()=>{WLV=b.dataset.wlv;sv('wlv',WLV);windShow();lpRows()};
@@ -2345,7 +2359,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225092619';let TERR=0,LIVET=0;
+const BUILD='20261225092841';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
