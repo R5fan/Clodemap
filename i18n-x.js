@@ -139,6 +139,9 @@ var I18X=[
 ['Full screen','Volledig scherm','Vollbild','Plein écran'],
 ['Leave full screen','Volledig scherm verlaten','Vollbild beenden','Quitter le plein écran'],
 ['Namibia','Namibië','Namibia','Namibie'],
+['Incomplete: the control zone and TMA around Santiago are missing. Use the official chart.','Onvolledig: de controlezone en TMA rond Santiago ontbreken. Gebruik de officiële kaart.','Unvollständig: Kontrollzone und TMA um Santiago fehlen. Nutze die offizielle Karte.','Incomplet : la zone de contrôle et la TMA autour de Santiago manquent. Utilisez la carte officielle.'],
+['No rain or thunderstorm data for this area yet.','Nog geen regen- of onweersgegevens voor dit gebied.','Noch keine Regen- oder Gewitterdaten für dieses Gebiet.','Pas encore de données de pluie ou d’orage pour cette zone.'],
+['Chile','Chili','Chile','Chili'],
 ['New Zealand','Nieuw-Zeeland','Neuseeland','Nouvelle-Zélande'],
 ['Alps','Alpen','Alpen','Alpes'],
 // ---- buttons, bars
@@ -175,6 +178,7 @@ var I18X=[
 ['Clouds in the satellite picture','Wolken in het satellietbeeld','Wolken im Satellitenbild','Nuages dans l’image satellite'],
 ['Live Meteosat with shadows, every 10 minutes','Live Meteosat met schaduw, elke 10 minuten','Live-Meteosat mit Schatten, alle 10 Minuten','Meteosat en direct avec ombres, toutes les 10 minutes'],
 ['Live Himawari-9 with shadows, every 10 minutes','Live Himawari-9 met schaduw, elke 10 minuten','Live-Himawari-9 mit Schatten, alle 10 Minuten','Himawari-9 en direct avec ombres, toutes les 10 minutes'],
+['Live GOES-East with shadows, every 10 minutes','Live GOES-East met schaduw, elke 10 minuten','Live-GOES-East mit Schatten, alle 10 Minuten','GOES-East en direct avec ombres, toutes les 10 minutes'],
 ['Rain radar (RainViewer)','Regenradar (RainViewer)','Regenradar (RainViewer)','Radar de pluie (RainViewer)'],
 ['Satellite estimate (EUMETSAT); not very reliable','Schatting uit satelliet (EUMETSAT); niet erg betrouwbaar','Satellitenschätzung (EUMETSAT); nicht sehr zuverlässig','Estimation satellite (EUMETSAT) ; peu fiable'],
 ['Rain radar only goes back 2 hours','Regenradar gaat maar 2 uur terug','Regenradar reicht nur 2 Stunden zurück','Le radar de pluie ne remonte que 2 heures'],
