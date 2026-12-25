@@ -1011,7 +1011,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   // glider its whole day; where gliders crowd (more than 4 within 3 km, e.g. over an airfield) others get at most 4 minutes
   const fav=FAV.has(o.id),sel=o.id===SEL,crowd=G.reduce((n,q)=>n+(Math.abs(q.la-o.la)<.027&&Math.abs(q.lo-o.lo)<.03?1:0),0)>5,
    mins=sel?1e4:fav||PICK.has(o.id)?30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?DAY:mins?tail30(o,now,mins):null;
-  if(h&&h.length>1){const q=h.filter(x=>x[3]!=null&&x[0]<=now+1e3);q.push([now,o.la,o.lo,o.alt]);const base=sel?[61,139,240]:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,now,cam,sel));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:sel?6:fav?5:3.5})}}
+  if(h&&h.length>1){const q=h.filter(x=>x[3]!=null&&x[0]<=now+1e3);q.push([now,o.la,o.lo,o.alt]);const base=sel?[61,139,240]:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,now,cam,sel));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:sel?6:fav?5:1.6})}}
   drops.push({o,s:[o.lo,o.la,gz(o.lo,o.la)],t:[o.lo,o.la,Z(o.alt)],sel})}
  // gliders: a simple model, much bigger than life so it can be seen, and bigger still further away (but less than in proportion)
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
@@ -2299,7 +2299,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225010533';let TERR=0,LIVET=0;
+const BUILD='20261225011746';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
