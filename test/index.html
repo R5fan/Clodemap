@@ -1086,7 +1086,7 @@ function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement
    g.fillStyle=rg;g.fillRect(ox,oy,S,S);g.restore();PUFFMAP[tn===2?'N'+k:'R'+tn+k]={x:ox,y:oy,width:S,height:S,mask:false}}
   for(const[ox,oy]of RIMS){g.save();g.beginPath();g.rect(ox,oy,S,S);g.clip();g.globalCompositeOperation='destination-in';const cx=ox+S/2,cy=oy+S/2,fg=g.createRadialGradient(cx,cy,S*.36,cx,cy,S*.5);fg.addColorStop(0,'rgba(0,0,0,1)');fg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fg;g.fillRect(ox,oy,S,S);g.restore()}}PUFFMAP.a0={x:0,y:S,width:512,height:128,anchorY:24,mask:false};PUFFMAP.a1={x:0,y:S*2,width:512,height:128,anchorY:24,mask:false};return PUFFA=cv}
 const CTL=new Map();cLayers.n=0;
-async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=${z}&x=${x}&y=${y}&t=${encodeURIComponent(CT)}`;try{const r=await fetch(u);if(!r.ok){CTL.set(k,{img:null});return}
+async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=${z}&x=${x}&y=${y}&t=${encodeURIComponent(CT)}`;try{const r=await fetch(u);if(!r.ok){CTL.set(k,{img:null,bad:Date.now()});return}
  const bm=await createImageBitmap(await r.blob()),cv=new OffscreenCanvas(bm.width,bm.height),g=cv.getContext('2d');g.drawImage(bm,0,0);const im=g.getImageData(0,0,bm.width,bm.height),d=im.data;
  const o0=new Uint8ClampedArray(d);for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;if(v<140){d[i+3]=0;continue}const th=Math.max(0,Math.min(1,(v/255-.72)/.26)),b=Math.round(232-120*th);d[i]=b;d[i+1]=b+2;d[i+2]=b+8}g.putImageData(im,0,0);
  // samples for the cloud puffs: every 5 pixels (about 3 km), how much cloud and how bright (thicker cumulus look brighter)
@@ -1106,9 +1106,11 @@ async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=
 // a 3x3 block of zoom-7 cloud tiles (about 900 km across) around the view, kept while the picture is the same
 function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),T=[];
  // a new cloud picture: keep showing the previous one for each tile until its new one is in (clouds never vanish while loading)
- let all=true;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=cx+dx,y=cy+dy,tail='|'+z+'|'+x+'|'+y,k=CT+tail;if(!CTL.has(k)){CTL.set(k,{img:null,busy:1});cTile(z,x,y,k)}let t=CTL.get(k);
-  if(!(t&&t.img)){all=false;const old=[...CTL.entries()].filter(([kk,v])=>kk!==k&&kk.endsWith(tail)&&v.img).pop();t=old&&old[1]}if(t&&t.img)T.push(t)}
- if(all)for(const k of [...CTL.keys()])if(!k.startsWith(CT+'|'))CTL.delete(k);
+ // but only a picture from about the same time: after a jump in the replay the evening's clouds stood in the morning's sky
+ const near_=kk=>Math.abs(Date.parse(kk.split('|')[0])-Date.parse(CT))<=36e5;
+ let all=true;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=cx+dx,y=cy+dy,tail='|'+z+'|'+x+'|'+y,k=CT+tail;const h0=CTL.get(k);if(!h0||h0.bad&&Date.now()-h0.bad>8e3){/* a tile that failed is tried again */CTL.set(k,{img:null,busy:1});cTile(z,x,y,k)}let t=CTL.get(k);
+  if(!(t&&t.img)){all=false;const old=[...CTL.entries()].filter(([kk,v])=>kk!==k&&kk.endsWith(tail)&&v.img&&near_(kk)).pop();t=old&&old[1]}if(t&&t.img)T.push(t)}
+ for(const k of [...CTL.keys()])if(!k.startsWith(CT+'|')&&(all||!near_(k)))CTL.delete(k);
  // rebuilding tens of thousands of puffs every frame made 3D crawl (7 fps): reuse the last result until the camera moves
  // noticeably, a tile or the storm data changes, or 2 s pass in replay
  {const cp0=d2?null:camPos(),Z=map.getZoom(),key=[d2?1:0,T.map(t=>t.id||(t.id=++cLayers.n)).join(','),Math.round(c.lng*40),Math.round(c.lat*40),Math.round(Z*4),
@@ -2676,7 +2678,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225180052';let TERR=0,LIVET=0;
+const BUILD='20261225180536';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
