@@ -871,7 +871,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,
  const A=[...(TC.length?[new deck.IconLayer({id:'thc3',data:TC,iconAtlas:thcAtlas(),iconMapping:THCMAP,getIcon:x=>x.ic,getPosition:x=>x.p,getSize:x=>x.s,sizeUnits:'meters',billboard:false,
   getAngle:x=>-x.d*((tt/4*360)%360),parameters:{depthCompare:'less-equal'},updateTriggers:{getAngle:tt}})]:[]),...(ZZ.length?[new deck.TextLayer({id:'zz3',data:ZZ,getPosition:z=>z.p,getText:z=>z.t,getSize:z=>9+9*z.ph,sizeUnits:'pixels',getPixelOffset:z=>[-12-14*z.ph+3*Math.sin(z.ph*9),-12-34*z.ph],
   getColor:z=>[60,72,88,Math.round(230*Math.sin(z.ph*Math.PI))],fontFamily:'Overpass, sans-serif',fontWeight:800,characterSet:['z','Z'],outlineWidth:2,outlineColor:[255,255,255,200],fontSettings:{sdf:true},
-  parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getSize:tt,getPixelOffset:tt,getColor:tt}})]:[]),...(SG.length?[new deck.IconLayer({id:'gsel3',data:SG,iconAtlas:glowAtlas(),iconMapping:{g:{x:0,y:0,width:128,height:128,mask:true}},getIcon:()=>'g',getPosition:d=>d.p,getSize:72+16*Math.sin(tt*2.6),sizeUnits:'pixels',billboard:true,getColor:[255,255,255,240],parameters:{depthTest:false,depthCompare:'always'}})]:[]),
+  parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getSize:tt,getPixelOffset:tt,getColor:tt}})]:[]),...(SG.length?[new deck.IconLayer({id:'gsel3',data:SG,iconAtlas:glowAtlas(),iconMapping:{g:{x:0,y:0,width:128,height:128,mask:true}},getIcon:()=>'g',getPosition:d=>d.p,getSize:72+16*Math.sin(tt*2.6),sizeUnits:'pixels',billboard:true,getColor:[110,116,124,210],parameters:{depthTest:false,depthCompare:'always'}})]:[]),
   new deck.ScatterplotLayer({id:'thdust3',data:PT,getPosition:d=>d.p,getRadius:d=>d.s,radiusUnits:'pixels',billboard:true,getFillColor:d=>[...d.c,Math.round(200*d.a)],parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getFillColor:tt}}),
   new deck.SimpleMeshLayer({id:'rn3',data:RB,mesh:SMESH,getPosition:d=>d.p,getScale:d=>[170,170,420],getColor:d=>[70,130,230,Math.round(150*d.a*(.4+.6*d.v))],material:false,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getColor:tt}})];
  D3.ov.setProps({layers:[...(D3.SKY||[]),...D3.S.slice(0,3),...A,...D3.S.slice(3),...(D3.FR||[])]})}
@@ -1345,8 +1345,8 @@ map.on('click',e=>{if(MS.on||SIMG.mode==='place')return;if(window.D3&&D3.on){try
  {const c=q(['cams']);if(c.length){camOpen(c[0].properties.i);return}}
  const w=q(['wp','wpl']);if(w.length){wpCard(w[0].properties.i);return}
  {const h=q(['hxh','hxhl']);if(h.length){hsCard(h[0].properties.i);return}const sp=hit(['hxs']);if(sp.length){note(sp[0].properties.t,6000,'i');return}}
- // 3D: clicking away from the gliders lets go of the selected one (a second click then opens the airspace card)
- if(window.D3&&D3.on&&SEL&&!$('card').dataset.k){selDrop();return}
+ // clicking away from the gliders lets go of the selected one (a second click then opens the airspace card)
+ if(SEL&&!$('card').dataset.k){selDrop();return}
  if(MAPL.as&&hit(['asf']).length)asCard(e.lngLat.lat,e.lngLat.lng)});
 
 // ---------- wind (forecast, Open-Meteo via the Glidar server): speed as a colour field with drifting streaks, or wind barbs ----------
@@ -1696,7 +1696,7 @@ const ogF=(o,day)=>{const k=o.id+day;let f=(o.dev&&ORIG[o.dev+day])||ORIG[o.id+d
 function siteMid(){const n=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:C.tz,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(n).map(x=>[x.type,x.value]));return Math.round((n.getTime()-((+p.hour%24)*3600+(+p.minute)*60+(+p.second))*1000)/60e3)*60e3}   // whole minutes: it is used as a key, and the leftover milliseconds made it differ on every call
 // closing the card: the × (also caught on the card itself, whatever was redrawn in between) and the Escape key
 // closing a glider's card keeps the glider selected (track and highlight stay); tapping it again brings the card back
-function cardClose(){const c=$('card');if(window.D3&&D3.on&&!c.dataset.k&&SEL){selDrop();c.hidden=true;return}if(c.dataset.k==='th')LTSEL=null;else if(!c.dataset.k){BHOV=null;bDot(null);fdShow(null)}c.hidden=true;glDraw()}
+function cardClose(){const c=$('card');if(!c.dataset.k&&SEL){selDrop();c.hidden=true;return}if(c.dataset.k==='th')LTSEL=null;else if(!c.dataset.k){BHOV=null;bDot(null);fdShow(null)}c.hidden=true;glDraw()}
 function selDrop(){SEL=null;dayDrop();fdShow(null);BHOV=null;bDot(null);const c=$('card');if(!c.dataset.k)c.hidden=true;glDraw()}
 addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.closest('input,textarea,select'))return;const c=$('card');if(!c.hidden)cardClose();else if(SEL)selDrop()})
 // close on pointer-up (re-renders swap the button), then swallow the click that follows, or it lands on whatever was under the card (the Map button)
@@ -2269,7 +2269,7 @@ map.addLayer({id:'gl',type:'symbol',source:'gl',layout:{'icon-image':['get','ic'
   {id:'measn',type:'symbol',source:'meas',filter:['all',['==',['get','k'],'p'],['!=',['get','n'],'']],layout:{'text-field':['get','n'],'text-font':['NotoSansBold'],'text-size':12,'text-anchor':'top','text-offset':[0,.9],'text-allow-overlap':true},paint:{'text-color':'#8e0e43','text-halo-color':'#fff','text-halo-width':2}}])map.addLayer(l);
  map.on('click','safm',e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(f){const ev=safNow()[f.properties.i];if(ev)safCard(ev)}});map.on('mouseenter','safm',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','safm',()=>map.getCanvas().style.cursor='');
 // gliders, thermals and safety marks don't open their cards while measuring
-for(const ly of['gl','gllab','glfavl','glsel']){map.on('click',ly,e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(!f||e.originalEvent.__gl)return;e.originalEvent.__gl=1;const id=f.properties.id,c=$('card');if(e.originalEvent.shiftKey){pickToggle(id);return}if(id===SEL&&!c.hidden&&!c.dataset.k){selDrop();return}card(id)});if(ly!=='gl'){map.on('mouseenter',ly,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',ly,()=>map.getCanvas().style.cursor='')}}
+for(const ly of['gl','gllab','glfavl','glsel']){map.on('click',ly,e=>{if(MS.on||SIMG.mode==='place')return;const f=e.features&&e.features[0];if(!f||e.originalEvent.__gl)return;e.originalEvent.__gl=1;const id=f.properties.id,c=$('card');if(e.originalEvent.shiftKey){pickToggle(id);return}if(id===SEL&&!c.dataset.k){selDrop();return}card(id)});if(ly!=='gl'){map.on('mouseenter',ly,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',ly,()=>map.getCanvas().style.cursor='')}}
  map.on('mouseenter','gl',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','gl',()=>map.getCanvas().style.cursor='');
  viewApply();rowsRender();twofApply();{const a=document.querySelector('.maplibregl-ctrl-attrib');if(a)a.classList.remove('maplibregl-compact-show')}satInfo();rainSync();ltngSync();liveFetch();lthLoad(true);ntLoad(true);
  setInterval(()=>{if(!document.hidden&&!SIM.on){lthLoad();ntLoad()}},20e3);
@@ -2329,7 +2329,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225013922';let TERR=0,LIVET=0;
+const BUILD='20261225014437';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
