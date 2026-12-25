@@ -6,6 +6,7 @@ var I18X=[
 ['Map layers','Kaartlagen','Kartenebenen','Calques de la carte'],
 ['Distance','Afstand','Entfernung','Distance'],
 ['Weather','Weer','Wetter','Météo'],
+['Blue is rain, darker is heavier. Violet to red is a thunderstorm.','Blauw is regen, donkerder is zwaarder. Paars tot rood is onweer.','Blau ist Regen, dunkler ist stärker. Violett bis Rot ist Gewitter.','Bleu : pluie, plus foncé = plus forte. Violet à rouge : orage.'],
 ['Outlanding','Buitenlanden','Außenlandung','Champs'],
 ['Borders','Grenzen','Grenzen','Frontières'],
 ['Roads and borders','Wegen en grenzen','Straßen und Grenzen','Routes et frontières'],
