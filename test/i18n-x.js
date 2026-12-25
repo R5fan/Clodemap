@@ -285,6 +285,8 @@ var I18X=[
 ['Around','Rond','Um','Autour'],
 ['Take-off field','Startveld','Startplatz','Terrain de décollage'],
 ['last height','laatste hoogte','letzte Höhe','dernière hauteur'],
+['last seen','laatst gezien','zuletzt gesehen','vu'],
+['Signal waves','Signaalgolven','Signalwellen','Ondes'],
 ['height','hoogte','Höhe','hauteur'],
 ['average climb','gemiddelde stijging','mittleres Steigen','montée moyenne'],
 ['Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.','Positie van de transponder van het zweefvliegtuig (ADS-B), hoogte gecorrigeerd: FLARM heeft niets recents.','Position vom Transponder des Segelflugzeugs (ADS-B), Höhe korrigiert: FLARM hat nichts Aktuelles.','Position du transpondeur du planeur (ADS-B), hauteur corrigée : le FLARM n’a rien de récent.'],
