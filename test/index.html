@@ -845,7 +845,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,
  const cb=D3.cb||3000;(D3.rn||[]).forEach((r,i)=>{const span=Math.max(300,cb-GND0),ph=((i*0.6180339887)%1+tt*.22)%1;RB.push({p:[r.lo,r.la,(cb-ph*span)*EXG],v:r.v,a:Math.sin(ph*Math.PI)})});
  // the selected glider stays white but glows: a soft pink halo that gently pulses
  // replay: gliders glide smoothly between their fixes, updated every frame (not only when the scene is rebuilt)
- if(SIM.on&&SIM.play&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG];hdSmooth(d,o);d.st=st.now-o.t>120e3}}
+ if(SIM.on&&SIM.play&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG+(d.lift||0)];hdSmooth(d,o);d.st=st.now-o.t>120e3}}
   if(D3.RIB)ribTail(D3.RIB,D3.GM);
   D3.S=D3.S.map(l=>{if(!l)return l;if(/^(rb3|rb3h|rb3g)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPath:tt,getColor:tt}});if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
    if(l.id==='lb3'){for(const d of l.props.data){const o=m.get(d.o.id);if(o)d.p=[o.lo,o.la,(o.alt||0)*EXG]}return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt}})}
@@ -1024,9 +1024,16 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
  // glider shadows: the model squashed flat on the ground, shifted away from the sun by height/tan(sun elevation)
  const SUN=sunAzEl(now,map.getCenter().lat,map.getCenter().lng),shOn=SUN[1]>4,tl=shOn?1/Math.tan(SUN[1]*Math.PI/180):0,sax=-Math.sin(SUN[0]*Math.PI/180),say=-Math.cos(SUN[0]*Math.PI/180);D3.SUNV=[sax,say,tl,shOn];
- const GM=D3.GM=G.map(o=>{const p=[o.lo,o.la,Z(o.alt)],d=mDist(p,cam),cd=circDir(trk(o.id),now);let h=HDS.get(o.id);if(h&&performance.now()-h.t>2000){HDS.delete(o.id);h=null}return{o,p,sc:1.5*Math.max(10,Math.min(170,Math.pow(d,.72)/30)),hd:h?h.hd:o.trk||0,roll:h?h.roll:cd*28,rt:cd*28,st:now-o.t>120e3}});
+ const GM=D3.GM=G.map(o=>{const p=[o.lo,o.la,Z(o.alt)],d=mDist(p,cam),cd=circDir(trk(o.id),now);let h=HDS.get(o.id);if(h&&performance.now()-h.t>2000){HDS.delete(o.id);h=null}
+  // the model is drawn far bigger than life; low down, a banked wing would dip into the ground and flicker in and out of the
+  // terrain, so the size is held to what fits between the glider and the ground
+  const sc0=1.5*Math.max(10,Math.min(170,Math.pow(d,.72)/30)),agl=Math.max(0,p[2]-gz(o.lo,o.la)),rl=Math.max(Math.abs(h?h.roll:0),Math.abs(cd*28)),
+   gnd=agl<45*EXG,sc=gnd?sc0:Math.min(sc0,Math.max(sc0*.15,agl/(9.4*Math.sin(rl*Math.PI/180)+.7))),lift=gnd?Math.max(0,.7*sc0-agl):0;
+  // on the ground the (level) model is lifted just enough not to sink into the terrain
+  p[2]+=lift;
+  return{o,p,sc,lift,hd:h?h.hd:o.trk||0,roll:h?h.roll:cd*28,rt:cd*28,st:now-o.t>120e3}});
  D3.RIB=rib;ribTail(rib,GM);
- for(const d of GM){if(!shOn){d.sh=0;continue}const g0=gz(d.p[0],d.p[1]),L=Math.min(25000,Math.max(0,d.p[2]-g0)*tl),k=111320*Math.cos(d.p[1]*Math.PI/180);d.sdx=sax*L/k;d.sdy=say*L/111320;d.gz=gz(d.p[0]+d.sdx,d.p[1]+d.sdy)+6*EXG;const agl=Math.max(0,d.p[2]-g0)/EXG;d.sh=agl>40?1:0;d.sb=agl<600?0:agl<1500?1:agl<2800?2:3;d.sa=[85,70,58,48][d.sb]}
+ for(const d of GM){if(!shOn){d.sh=0;continue}const g0=gz(d.p[0],d.p[1]),L=Math.min(25000,Math.max(0,d.p[2]-g0)*tl),k=111320*Math.cos(d.p[1]*Math.PI/180);d.sdx=sax*L/k;d.sdy=say*L/111320;d.gz=gz(d.p[0]+d.sdx,d.p[1]+d.sdy)+6*EXG;const agl=Math.max(0,d.p[2]-(d.lift||0)-g0)/EXG;d.sh=agl>40?1:0;d.sb=agl<600?0:agl<1500?1:agl<2800?2:3;d.sa=[85,70,58,48][d.sb]}
  // thermals: bubbles rising from the ground to the top of the climb (much faster than real), leaning with the measured drift
  const THB=[];for(const t of (LY.lth&&LTNM!=='n'?LTSH:[])){const c=ltCol(t.r),rgb=[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],g0=gz(t.lo,t.la)/EXG||GND0,a1=t.a1,H=Math.max(200,a1-g0),w=t.w||[0,0],dur=Math.min(H/Math.max(.5,t.r),.6*H/Math.max(.1,Math.hypot(w[0],w[1]))),k=Math.cos(t.la*Math.PI/180),age=(now-t.t1)/60e3;
   THB.push({lo1:t.lo,la1:t.la,lo0:t.lo-w[0]*dur/(111320*k),la0:t.la-w[1]*dur/111320,z0:g0,z1:a1,r:110+55*t.r,c:rgb,a:Math.max(.25,1-age/LTMAX),n:Math.max(3,Math.min(9,Math.round(H/400))),sp:.05+.025*t.r,seed:Math.abs(t.la*1e4+t.lo*1e4)%1})}
@@ -2308,7 +2315,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225012537';let TERR=0,LIVET=0;
+const BUILD='20261225012748';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
