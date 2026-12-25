@@ -1668,17 +1668,30 @@ function barbIcon(kt){const s=112,c=document.createElement('canvas');c.width=c.h
  const[p,fl]=path();g.strokeStyle='#fff';g.lineWidth=2.6;g.stroke(p);g.fillStyle='#fff';g.fill(fl);g.lineWidth=2.2;g.strokeStyle='#fff';g.stroke(fl);g.strokeStyle='#13242e';g.lineWidth=1.1;g.stroke(p);g.fillStyle='#13242e';g.fill(fl);
  if(kt>=3){g.beginPath();g.arc(0,0,1.6,0,7);g.fill()}return g.getImageData(0,0,s,s)}
 function wBarbs(){const s_=map.getSource('wbarb');if(!s_)return;const F=[],W=map.getContainer().clientWidth,H=map.getContainer().clientHeight,sp=56;
- for(let y=sp/2;y<H;y+=sp)for(let x=sp/2+((Math.round(y/sp)%2)?sp/2:0);x<W;x+=sp){const q=map.unproject([x,y]),v=wAt(q.lat,q.lng);if(!v)continue;const s=Math.hypot(v[0],v[1]),kt=Math.min(100,Math.round(s/1.852/5)*5);
+ for(let y=sp/2;y<H;y+=sp)for(let x=sp/2+((Math.round(y/sp)%2)?sp/2:0);x<W;x+=sp){const q=wPt(x,y),v=q&&wAt(q.lat,q.lng);if(!v)continue;const s=Math.hypot(v[0],v[1]),kt=Math.min(100,Math.round(s/1.852/5)*5);
   const id='wb'+kt;if(!map.hasImage(id))map.addImage(id,barbIcon(kt),{pixelRatio:2});F.push({type:'Feature',geometry:{type:'Point',coordinates:[q.lng,q.lat]},properties:{ic:id,r:(Math.atan2(-v[0],-v[1])*180/Math.PI+360)%360}})}
  s_.setData(fc(F))}
-// streaks drifting with the wind, drawn on a canvas over the map (cleared when the map moves)
-let WC=null,WCX=null,WP=[],WRAF=0,WMV=0;
+// the place on the map under a screen point, on a flat plane at the height of the map centre; null in the sky. Not map.unproject: with the
+// 3D terrain on, every call of that reads a pixel back from the graphics card, which made this layer crawl. The wind changes too slowly over
+// distance for the relief to matter here
+function wPt(x,y){const T=map.transform,p=new maplibregl.Point(x,y);return T.isPointOnMapSurface(p)?T.screenPointToLocation(p):null}
+// streaks drifting with the wind, drawn on a canvas over the map (cleared when the map moves). Their drift in pixels per frame comes from a
+// coarse grid over the screen, worked out once per view, and follows the turn and tilt of the map
+let WC=null,WCX=null,WP=[],WRAF=0,WMV=0,WGR=null;
+function wGrid(W,H){const sp=40,nx=Math.ceil(W/sp)+1,ny=Math.ceil(H/sp)+1,d=new Float32Array(nx*ny*2).fill(NaN),T=map.transform,k=.045/T.worldSize;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=wPt(i*sp,j*sp),v=q&&wAt(q.lat,q.lng);if(!v)continue;
+  const m=maplibregl.MercatorCoordinate.fromLngLat(q);m.x+=v[0]*k;m.y-=v[1]*k;const e=T.locationToScreenPoint(m.toLngLat()),o=(j*nx+i)*2;d[o]=e.x-i*sp;d[o+1]=e.y-j*sp}
+ return{W,H,wg:WG,lv:WLV,sp,nx,d}}
 function wFlow(on){if(!WC){WC=document.createElement('canvas');WC.id='wflow';$('map').appendChild(WC);WCX=WC.getContext('2d');map.on('move',()=>{WMV=1})}WC.hidden=!on;if(!on){cancelAnimationFrame(WRAF);WRAF=0;return}if(!WRAF)WRAF=requestAnimationFrame(wTick)}
-function wTick(){WRAF=requestAnimationFrame(wTick);if(document.hidden)return;const W=WC.clientWidth,H=WC.clientHeight,r=devicePixelRatio>1?2:1;if(WC.width!==W*r||WC.height!==H*r){WC.width=W*r;WC.height=H*r;WCX.setTransform(r,0,0,r,0,0);WP=[]}
- if(WMV){WMV=0;WCX.clearRect(0,0,W,H);for(const p of WP)p.a=99}
- const N=Math.round(Math.min(1400,W*H/550));while(WP.length<N)WP.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*60|0});
+function wTick(){WRAF=requestAnimationFrame(wTick);if(document.hidden)return;const W=WC.clientWidth,H=WC.clientHeight,r=devicePixelRatio>1?2:1;if(!W||!H)return;if(WC.width!==W*r||WC.height!==H*r){WC.width=W*r;WC.height=H*r;WCX.setTransform(r,0,0,r,0,0);WP=[]}
+ if(WMV){WMV=0;WGR=null;WCX.clearRect(0,0,W,H);WP=[];return}
+ if(!WGR||WGR.W!==W||WGR.H!==H||WGR.wg!==WG||WGR.lv!==WLV)WGR=wGrid(W,H);
+ const{sp,nx,d}=WGR,N=Math.round(Math.min(1400,W*H/550));while(WP.length<N)WP.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*60|0});
  WCX.globalCompositeOperation='destination-in';WCX.fillStyle='rgba(0,0,0,.9)';WCX.fillRect(0,0,W,H);WCX.globalCompositeOperation='source-over';WCX.strokeStyle='rgba(255,255,255,.85)';WCX.lineWidth=1.1;WCX.beginPath();
- for(const p of WP){if(++p.a>60){p.x=Math.random()*W;p.y=Math.random()*H;p.a=0;continue}const q=map.unproject([p.x,p.y]),v=wAt(q.lat,q.lng);if(!v){p.a=99;continue}const k=.045,nx=p.x+v[0]*k,ny=p.y-v[1]*k;WCX.moveTo(p.x,p.y);WCX.lineTo(nx,ny);p.x=nx;p.y=ny;if(nx<0||ny<0||nx>W||ny>H)p.a=99}
+ for(const p of WP){if(++p.a>60){p.x=Math.random()*W;p.y=Math.random()*H;p.a=0;continue}
+  const fx=p.x/sp,fy=p.y/sp,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j,o=(j*nx+i)*2,u=o+nx*2,f=c=>(d[o+c]*(1-a)+d[o+2+c]*a)*(1-b)+(d[u+c]*(1-a)+d[u+2+c]*a)*b,dx=f(0),dy=f(1);
+  if(!(Math.abs(dx)+Math.abs(dy)<60)){p.a=99;continue}/* no wind here, or sky */
+  const x=p.x+dx,y=p.y+dy;WCX.moveTo(p.x,p.y);WCX.lineTo(x,y);p.x=x;p.y=y;if(x<0||y<0||x>=W||y>=H)p.a=99}
  WCX.stroke()}
 map.on('moveend',()=>{if(WIND&&WSTY!=='flow'&&WG)wBarbs()});setInterval(()=>{if(WIND&&!document.hidden)windLoad()},10*60e3);
 
@@ -2836,7 +2849,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225210846';let TERR=0,LIVET=0;
+const BUILD='20261225223845';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
