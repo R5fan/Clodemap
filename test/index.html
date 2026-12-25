@@ -541,7 +541,7 @@ function pill(c){const k='lb_'+(c||'none').replace('#','');if(map.hasImage(k))re
 function pillSel(){const k='lb_sel';if(map.hasImage(k))return k;const r=2,cv=document.createElement('canvas');cv.width=24*r;cv.height=18*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle='#3d8bf0';g.strokeStyle='#ffffff';g.lineWidth=1.2;g.beginPath();g.roundRect(1,1,22,16,5.5);g.fill();g.stroke();
  map.addImage(k,{width:cv.width,height:cv.height,data:g.getImageData(0,0,cv.width,cv.height).data},{pixelRatio:r,stretchX:[[7*r,17*r]],stretchY:[[7*r,11*r]],content:[5*r,3*r,19*r,15*r]});return k}
 const lum=c=>{const n=parseInt(c.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
-function labLay(F){if(F)LABF=F;const ls=map.getSource('gll'),ds=map.getSource('glld');if(!ls||!ds)return;const W=map.getCanvas().clientWidth,H=map.getCanvas().clientHeight,cw=7.1;
+function labLay(F){if(F)LABF=F;if(window.D3&&D3.on)return;/* 3D places its own labels; updating these flat ones on every move made the 3D terrain redraw */const ls=map.getSource('gll'),ds=map.getSource('glld');if(!ls||!ds)return;const W=map.getCanvas().clientWidth,H=map.getCanvas().clientHeight,cw=7.1;
  const it=LABF.map(f=>{const p=map.project(f.geometry.coordinates),P=f.properties,t=P.s===1&&!P.fv?1:P.fv?2:0,l=P.l||'';return{f,p,t,l,w:l.length*(t===1?6.8:t===0?6.2:cw)+(t===2?27:t<=1?14:4),h:t===2?22:t<=1?18:15,pr:t===1?0:t===2?1:2}})
   .filter(o=>o.l&&o.p.x>-80&&o.p.y>-40&&o.p.x<W+80&&o.p.y<H+40).sort((a,b)=>a.pr-b.pr);
  // thermal markers (with their turning arrows) count as taken space too, so a label never sits on a thermal
@@ -1956,7 +1956,9 @@ function thcUpd(force){const n=performance.now();if(!force&&n-THCT<2000)return;T
   for(const [i,b] of Object.entries(best)){const t=TH[i];F.push({type:'Feature',geometry:{type:'Point',coordinates:[t.lo,t.la]},properties:{d:b.d,k:t.r>=3?3:t.r>=2?2:t.r>=1.2?1:0}})}}
  THC=F;src.setData({type:'FeatureCollection',features:F});if(F.length&&!THCA)thcSpin()}
 const RMO=matchMedia('(prefers-reduced-motion: reduce)');
-function thcSpin(){if(!THC.length||RMO.matches){THCA=0;if(map.getLayer('lthc'))map.setLayoutProperty('lthc','icon-rotate',0);return}THCA=1;
+// (not in 3D: there the arrows are their own 3D layer, and changing a map layer's layout ~13 times a second made MapLibre redo
+// the labels over the 3D terrain every time — the slowness with relief on)
+function thcSpin(){if(window.D3&&D3.on){THCA=0;return}if(!THC.length||RMO.matches){THCA=0;if(map.getLayer('lthc'))map.setLayoutProperty('lthc','icon-rotate',0);return}THCA=1;
  const a=(performance.now()/4000*360)%360;if(map.getLayer('lthc'))map.setLayoutProperty('lthc','icon-rotate',['*',['get','d'],Math.round(a)]);setTimeout(()=>requestAnimationFrame(thcSpin),60)}
 function lthDraw(){const src=map.getSource('lth');if(!src)return;const F=[];
  LTSH=[];if(LY.lth&&LTNM!=='n'&&LTD){const now=cur().now;
@@ -2394,7 +2396,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225101550';let TERR=0,LIVET=0;
+const BUILD='20261225101838';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
