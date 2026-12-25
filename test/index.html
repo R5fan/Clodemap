@@ -344,6 +344,8 @@ window.map=map;
 
 // views: Relief (shaded elevation), Hi-res photo (EOX, cloud-free), Satellite (today's Meteosat picture), Plain
 const VIEWS=[['relief','Relief'],['photo','Hi-res photo'],['sat','Live Sat'],['plain','Plain']];
+// on a photo background (hi-res photo, live satellite) the favourites' tracks are bright pink with a white edge
+function trkTheme(dark){if(!map.getLayer('trk'))return;map.setPaintProperty('trk','line-color',['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,dark?'#ff2daa':'#e03140','#1d3fa6']);map.setPaintProperty('trk','line-opacity',dark?1:.8);map.setPaintProperty('trk','line-width',['match',['get','s'],1,2.6,2,2,3,dark?3:2.4,1.6]);map.setPaintProperty('trkw','line-opacity',dark?.8:0)}
 function viewApply(){if(!READY)return;map.setLayoutProperty('photo','visibility',VIEW==='photo'?'visible':'none');for(const l of ['water','waterx','river','rwy','twy'])if(map.getLayer(l))map.setLayoutProperty(l,'visibility',VIEW==='relief'||VIEW==='plain'?'visible':'none');
  map.setLayoutProperty('shade','visibility',VIEW==='relief'||VIEW==='plain'&&false?'visible':'none');
  map.setPaintProperty('bg','background-color',VIEW==='plain'?'#e7e3d6':C.bg);themeApply();satSync();if(map.getLayer('roads'))mapSync();
@@ -486,6 +488,22 @@ const JUNK=new Set();
 function hMerge(id,pts){const h=LH[id]||[],m=[...h,...pts].sort((a,b)=>a[0]-b[0]),v=[];let rej=0,bad=0;
  for(const p of m){const l=v[v.length-1];if(l){const dt=p[0]-l[0];if(dt<1500)continue;if(kmD(l[1],l[2],p[1],p[2])/(dt/3.6e6)>350){bad++;if(++rej<3)continue;v.pop();rej=0}else rej=0}v.push(p)}
  if(m.length>=30&&bad>=8&&bad>.04*m.length)JUNK.add(id);const cut=Date.now()-11*60e3;let i=0;while(i<v.length-1&&v[i][0]<cut)i++;LH[id]=v.slice(i);return v.length-h.length}
+// two pieces of one glider's track as one: b is the better one (live fixes), a fills in before it, after it and in its gaps of over a minute
+function tJoin(a,b){if(!a||!a.length)return b||[];if(!b||!b.length)return a;const out=[];let i=0,l=-1e15;
+ for(const q of b){const gap=q[0]-l>60e3;for(;i<a.length&&a[i][0]<q[0];i++)if(gap&&a[i][0]>l+1500&&a[i][0]<q[0]-1500)out.push(a[i]);out.push(q);l=q[0]}
+ for(;i<a.length;i++)if(a[i][0]>l+1500)out.push(a[i]);return out}
+// gliders with a satellite tracker: a fix every 10 minutes or so that can arrive over 10 minutes late, so their last hour and a half
+// comes from the server again with every new fix (TKT), and joins whatever track is drawn. trkAll also ends the track at the glider
+// itself: a glider shown at an old fix (not gliding between reports) never has its track stop short of it
+const TKT={};let TKB=0;
+async function tktFetch(ac,now){if(TKB||SIM.on)return;const ids=Object.keys(ac).filter(d=>{const v=ac[d],k=TKT[d];return/^(inreach|spot)$/.test(v.src)&&/^[0-9A-F]{6}$/.test(d)&&v.p[v.p.length-1][0]>now-90*60e3&&!(k&&(now-k.t<20e3||k.n===v.p[v.p.length-1][0]&&now-k.t<300e3))}).slice(0,60);if(!ids.length)return;TKB=1;
+ try{const r=await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-90*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'});if(r.ok){const j=await r.json();
+  for(const d of ids){const p=((j.ac||{})[d]||{}).p||[];TKT[d]={t:now,n:ac[d].p[ac[d].p.length-1][0],p:p.length?p:(TKT[d]||{}).p||[]};if(SEL&&DAY&&DAYID===SEL&&(LD.get(SEL)||{}).dev===d)DAY=tJoin(TKT[d].p,DAY)}glDraw()}}catch(e){}TKB=0}
+function trkAll(o,a,now){let p=tJoin(tJoin(a,(TKT[o.dev]||{}).p),LH[o.id]);const l=p[p.length-1];if(now-o.t>60e3&&(!l||o.t>l[0]+1500))p=[...p,[o.t,o.la,o.lo,o.alt,{ads:1,ph:2,ir:3}[o.via]||0]];return p}
+// the last m minutes of a track, counted from its last fix while the glider is not lost yet (with a satellite tracker: up to 45 minutes),
+// so it does not shrink away while waiting for the next one; with tracker fixes at least 30 minutes, as 10 would be a single one
+const isTk=(o,p)=>o.via==='ir'||p.length>0&&p.slice(-3).some(q=>q[4]===3),trkEnd=(o,p,now)=>{const l=p.length?p[p.length-1][0]:0;return l&&l<now&&now-l<(isTk(o,p)?45*60e3:LOSTMS)?l:now};
+function trkLast(o,p,now,m){return p.slice(Math.max(0,bis(p,trkEnd(o,p,now)-(isTk(o,p)?Math.max(30,m):m)*60e3-1)))}
 // ---- extra positions from the Glidar server: transponders (ADS-B), pilots' phones (Traccar), Garmin inReach / SPOT ----
 let XD={},XT=0;
 // pilots' names from their inReach / SPOT page, by glider: shown on the card, also while FLARM gives the position
@@ -499,7 +517,7 @@ let PNM={},PTT={},PNT=0;const pilotN=o=>{const n=(o&&o.dev&&PNM[o.dev])||'';retu
 function pnLoad(){if(Date.now()-PNT<(SEL&&PTK[(LD.get(SEL)||{}).dev]?60e3:300e3))return;PNT=Date.now();fetch(SRV+'/api/mapshare',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const m={},k={},lt={};for(const x of j.shares||[])if(x.dev){if(x.last_t)lt[x.dev]=Math.max(lt[x.dev]||0,x.last_t);k[x.dev]=/^spot:/.test(x.name)?'SPOT':'Garmin';if(x.label)m[x.dev]=String(x.label).replace(/\s+/g,' ').trim()}PNM=m;PTK=k;PTT=lt;if(SEL&&!SIM.on)card(SEL,1)}).catch(()=>{})}
 async function xFetch(){const now=Date.now();if(now-XT<15e3)return;XT=now;pnLoad();try{const r=await fetch(SRV+'/api/recent?age=10800',{cache:'no-store'});if(!r.ok)return;const ac=(await r.json()).ac||{};
  // the same ID can be heard on another continent: only points around this site
- for(const k in ac){const v=ac[k];v.p=(v.p||[]).filter(q=>Math.abs(q[1]-C.home[0])<22&&Math.abs(q[2]-C.home[1])<28);if(!v.p.length)delete ac[k]}XD=ac;
+ for(const k in ac){const v=ac[k];v.p=(v.p||[]).filter(q=>Math.abs(q[1]-C.home[0])<22&&Math.abs(q[2]-C.home[1])<28);if(!v.p.length)delete ac[k]}XD=ac;tktFetch(ac,now);
  // a tracker linked to a glider gets that glider's ID on the server: the contact under its old ID goes, a favourite or open card moves along
  for(const [id,o] of LD)if(o.via==='ir'&&!ac[id]){const to=Object.keys(ac).find(k=>ac[k].p.some(q=>Math.abs(q[0]-o.t)<1500&&kmD(q[1],q[2],o.la,o.lo)<.05));
   if(FAV.has(id)&&to){FAV.delete(id);FAV.add(to);sv('fav',[...FAV])}const open=SEL===id&&!$('card').hidden&&!$('card').dataset.k;LD.delete(id);if(open&&to&&LD.has(to))card(to);else if(open){$('card').hidden=true;SEL=null}}}catch(e){}}
@@ -516,9 +534,9 @@ function xMerge(out,now){for(const dev in XD){const v=XD[dev],q=v.p[v.p.length-1
   if(v.src==='adsb'){if(now-q[0]>90e3||(i>=0&&out[i].age<=60))continue;via='ads'}
   // pilot's phone (Traccar Client): where OGN has nothing newer; phones send late when they regain reception
   else if(v.src==='phone'){if(now-q[0]>10800e3||(i>=0&&out[i].age*1000<=now-q[0]+30e3))continue;via='ph'}
-  else if(v.src==='inreach'||v.src==='spot'||!v.src){if(now-q[0]>10800e3||i>=0)continue;via='ir'}else continue;
+  else if(v.src==='inreach'||v.src==='spot'||!v.src){/* FLARM is better, but not once it is over 2 minutes old and the tracker has something newer */if(now-q[0]>10800e3||(i>=0&&(out[i].age*1000<=AGEMS||out[i].age*1000<=now-q[0]+30e3)))continue;via='ir'}else continue;
   // a tracker linked to a glider is that glider, also when it flies next to another one
-  if(!(via==='ir'&&(v.r||DDB.d[dev]!=null))&&xCovered(q,out))continue;if(i>=0)out.splice(i,1);const o=xObj(dev,v,now,via);out.push(o);hMerge(o.id,v.p.filter(p=>p[0]>now-11*60e3).map(p=>[p[0],p[1],p[2],p[3],XSRC[via]]))}return out}
+  if(!(via==='ir'&&(v.r||DDB.d[dev]!=null))&&xCovered(q,out))continue;if(i>=0)out.splice(i,1);const o=xObj(dev,v,now,via);out.push(o);hMerge(o.id,v.p.filter(p=>p[0]>now-(via==='ir'?90:11)*60e3).map(p=>[p[0],p[1],p[2],p[3],XSRC[via]]))}return out}
 // ---- second trackers and transponder shadows ----
 // an anonymous OGN device (no ID, a new random name every day) flying right on top of a known glider is that glider's second
 // tracker: left out instead of drawn as a nameless shadow, and once matched it stays hidden while it is near.
@@ -598,13 +616,13 @@ async function srvTracks(){const hex=d=>/^[0-9A-F]{6}$/.test(d),now=Date.now();l
   fresher(now);glDraw()}catch(e){if(gap!=null)GAPF=gap}}
 // glider tracks: off, the last 10 minutes, or the whole day (from the Glidar server, every 10 s of flight, plus the live tail)
 let LTRK=st('trk','off');const DAYT={};let DAYB=0;
-function dayTrk(o,now){if(SIM.on){const g=SIM.by[o.id];return g?g.p.slice(0,bis(g.p,now)):null}const d=DAYT[o.id];if(!d||!d.p)return null;const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity;return[...d.p.filter(q=>q[0]<t0),...h]}
+function dayTrk(o,now){if(SIM.on){const g=SIM.by[o.id];return g?g.p.slice(0,bis(g.p,now)):null}const d=DAYT[o.id];if(!d||!d.p)return null;return trkAll(o,d.p,now)}
 // favourites: their last 10 minutes always show as a gold trail (fetched from the track server, then grown from live fixes)
 const FTL={};let FTB=0;
 async function favFetch(){if(SIM.on||FTB||!FAV.size)return;const now=Date.now(),ids=[...LD.values()].filter(o=>FAV.has(o.id)&&/^[0-9A-F]{6}$/.test(o.dev)&&!(FTL[o.id]&&now-FTL[o.id].t<120e3)).map(o=>o.dev).slice(0,30);if(!ids.length)return;FTB=1;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-11*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)FTL[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}FTB=0}
-function favTail(o,now){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else{const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity,d=(FTL[o.id]&&FTL[o.id].p)||[];p=[...d.filter(q=>q[0]<t0),...h]}
- const a=bis(p,now-10*60e3);return p.slice(a)}
+function favTail(o,now){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else p=trkAll(o,(FTL[o.id]&&FTL[o.id].p)||[],now);
+ return trkLast(o,p,now,10)}
 async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.now(),bb=map.getBounds(),ids=[...LD.values()].filter(o=>/^[0-9A-F]{6}$/.test(o.dev)&&o.ty===1&&bb.contains([o.lo,o.la])&&!(DAYT[o.id]&&now-DAYT[o.id].t<180e3)).map(o=>o.dev).slice(0,60);if(!ids.length)return;DAYB=1;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${siteMid()}&step=10&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)DAYT[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}DAYB=0}
 // what to draw: live (OGN now) or the replay moment
@@ -683,7 +701,7 @@ function favEdge(){let box=$('fved');if(!box){box=document.createElement('div');
  const html=out.join('');if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html;for(const b of box.querySelectorAll('.fve'))b.onclick=()=>{const o=cur().list.find(x=>x.id===b.dataset.id);if(o)map.easeTo({center:[o.lo,o.la],duration:700})}}}
 let LDAY=0,BOPEN=st('bopen',false);const SPLIT=()=>!PHONE()&&innerWidth>=900;
 // ---- 3D view (try-out): tilted map on real terrain; gliders, tracks, thermals and airspace at their true height (deck.gl on top of the map) ----
-window.D3=null;const EXG=1.5,L3=['gl','glwv','gllab','glfavl','glsel','glld','trk','day','lth','lthtx','lthc','lthx','fd','fdp'];
+window.D3=null;const EXG=1.5,L3=['gl','glwv','gllab','glfavl','glsel','glld','trk','trkw','day','lth','lthtx','lthc','lthx','fd','fdp'];
 // one load only: two calls before the first finished added the script twice, and a second copy of deck.gl breaks every layer
 function d3Load(){if(window.deck)return Promise.resolve();return d3Load.p||(d3Load.p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/deck.min.js';s.onload=ok;s.onerror=()=>{d3Load.p=null;no()};document.head.appendChild(s)}))}
 maplibregl.addProtocol('shadb',async(pr,ac)=>{const u=pr.url.replace(/^shadb:\/\//,''),m=u.match(/z=(\d+)&x=(\d+)&y=(\d+)/),z=+m[1],x=+m[2],y=+m[3],cv=new OffscreenCanvas(512,512),g=cv.getContext('2d');
@@ -739,7 +757,7 @@ function wplAf(on){try{if(!map.getLayer('wpl'))return;if(wplAf.f===undefined)wpl
 // The long ribbon is cut when the scene is built (rebuilding long paths every frame made 3D crawl); only a short last piece
 // from there to the tail follows the glider every frame (r.t, its own small layer)
 function ribTail(rib,GM,full){const tD=dispT(Date.now());for(const r of rib){if(full){r.p=r.p0;r.c=r.c0}r.t=null;if(!r.src||!r.p.length)continue;const t1=tD-r.gap;if(t1<=r.te+200)continue;
- const P=trackTo(r.src,r.te,t1).map(x=>[x[2],x[1],(x[3]||0)*EXG]);if(P.length<2)continue;P[0]=r.p[r.p.length-1];const cl=r.c[r.c.length-1];r.t={p:P,c:P.map(()=>cl),w:r.w}}}
+ const P=trackTo(r.src,r.te,t1).map(x=>[x[2],x[1],(x[3]||0)*EXG]);if(P.length<2)continue;P[0]=r.p[r.p.length-1];const cl=r.c[r.c.length-1];r.t={p:P,c:P.map(()=>cl),w:r.w,k:r.k,e:r.e}}}
 // replay: heading and bank follow the glider's actual motion between frames, smoothed, so the model does not jump
 // between the headings of successive fixes (that showed as flicker). The state survives the scene being rebuilt.
 // the glider's hidden faces (wing undersides seen from above) are not drawn: far away the thin wing's top and bottom are too
@@ -896,7 +914,7 @@ map.setMaxPitch(0);
 let CU2D=st('cu2d',true);let D2=null,D2Q=0;
 async function d2Draw(){if(!CU2D||(window.D3&&D3.on)||!READY)return;if(!(LY.clouds&&SATOK&&CT)){if(D2)D2.setProps({layers:[]});return}try{await d3Load()}catch(e){return}
  if(!D2){D2=new deck.MapboxOverlay({interleaved:true,layers:[]});map.addControl(D2)}// the puffs go under the rain, lightning, tracks and gliders, not over them
- const BELOW=new Set(['rain_a','ltng','bolts','day','trk','lthx','lth','gl']),bid=(map.getStyle().layers.find(l=>BELOW.has(l.id))||{}).id;
+ const BELOW=new Set(['rain_a','ltng','bolts','day','trkw','trk','lthx','lth','gl']),bid=(map.getStyle().layers.find(l=>BELOW.has(l.id))||{}).id;
  D2.setProps({layers:map.getZoom()<6.5?[]:cLayers(true).map(l=>bid?l.clone({beforeId:bid}):l)})}
 map.on('moveend',()=>{clearTimeout(D2Q);D2Q=setTimeout(d2Draw,200)});setTimeout(d2Draw,4000);setInterval(d2Draw,60e3);
 // tilt buttons (for phones, where the two-finger tilt is fiddly): hold to keep tilting
@@ -959,13 +977,15 @@ const mDist=(a,b)=>{const k=Math.cos(a[1]*Math.PI/180),dx=(a[0]-b[0])*k*111320,d
 const TR3={};let TR3B=0,TR3T=0;
 async function d3Fetch(){if(SIM.on||TR3B||Date.now()-TR3T<90e3)return;const now=Date.now(),ids=[...LD.values()].filter(o=>isGl(o)&&now-o.t<15*60e3&&/^[0-9A-F]{6}$/.test(o.dev)).map(o=>o.dev).slice(0,80);if(!ids.length)return;TR3B=1;TR3T=now;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-31*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)TR3[o.id]=r?r.p:[]}d3Draw(true)}catch(e){}TR3B=0}
-function tail30(o,now,m=30){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else{const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity,d=TR3[o.id]||(FTL[o.id]&&FTL[o.id].p)||[];p=[...d.filter(q=>q[0]<t0),...h]}return m>=1e4?p:p.slice(bis(p,now-m*60e3))}
+function tail30(o,now,m=30){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else p=trkAll(o,TR3[o.id]||(FTL[o.id]&&FTL[o.id].p)||[],now);return m>=1e4?p:trkLast(o,p,now,m)}
 // ribbon colours: by height, by climb, or one colour
 let D3C=st('d3c','climb');const RAMP=[[0,[49,54,149]],[.25,[69,117,180]],[.45,[116,173,209]],[.6,[254,224,144]],[.78,[244,109,67]],[1,[165,0,38]]];
 const ramp=f=>{f=Math.max(0,Math.min(1,f));for(let i=1;i<RAMP.length;i++)if(f<=RAMP[i][0]){const [a,ca]=RAMP[i-1],[b,cb]=RAMP[i],k=(f-a)/(b-a||1);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}return RAMP[RAMP.length-1][1]};
-function ribCols(q,base,now,cam,sel){const n=q.length,out=new Array(n);for(let i=0;i<n;i++){const x=q[i];let c;
-  if(D3C==='height')c=ramp((x[3]-GND0-300)/3500);else if(D3C==='climb'){const a=q[Math.max(0,i-3)],b=q[Math.min(n-1,i+3)],v=(b[3]-a[3])/Math.max(1,(b[0]-a[0])/1e3);c=v>=0?ramp(.5+Math.min(1,v/3.5)*.5):ramp(.5+Math.max(-1,v/3)*.5)}else c=base;
-  const age=sel?0:(now-x[0])/(30*60e3),d=mDist([x[2],x[1],x[3]*EXG],cam),fa=Math.max(.08,1-Math.max(0,age)),fd=Math.max(.3,Math.min(1,1-(d-60000)/150000));out[i]=[...c,Math.round(235*Math.pow(fa,.8)*fd)]}return out}
+// favourites on the photo background: one bright colour with a white edge, as climb colours and dark red vanish on brown rock
+const FAVP=[255,45,170];
+function ribCols(q,base,now,cam,sel,one){const n=q.length,out=new Array(n);for(let i=0;i<n;i++){const x=q[i];let c;
+  if(one)c=base;else if(D3C==='height')c=ramp((x[3]-GND0-300)/3500);else if(D3C==='climb'){const a=q[Math.max(0,i-3)],b=q[Math.min(n-1,i+3)],v=(b[3]-a[3])/Math.max(1,(b[0]-a[0])/1e3);c=v>=0?ramp(.5+Math.min(1,v/3.5)*.5):ramp(.5+Math.max(-1,v/3)*.5)}else c=base;
+  const age=sel?0:(now-x[0])/(30*60e3),d=mDist([x[2],x[1],x[3]*EXG],cam),fa=Math.max(one?.55:.08,1-Math.max(0,age)),fd=Math.max(.3,Math.min(1,1-(d-60000)/150000));out[i]=[...c,Math.round(235*Math.pow(fa,.8)*fd)]}return out}
 // ---- rain in 3D: blue balloons falling from cloud base where the rain radar shows rain ----
 const RNT=new Map();let RNC=[];
 // rain in 3D: thin blue-grey veils of streaks hanging from cloud base, always turned towards the camera
@@ -1023,7 +1043,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;P3T.a0=performance.now();const t
  // replay: gliders glide smoothly between their fixes, updated every frame (not only when the scene is rebuilt)
  if(((SIM.on&&SIM.play)||(!SIM.on&&LIVEI))&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG+(d.lift||0)];hdSmooth(d,o);d.st=st.now-o.t>LOSTMS;d.wv=wvOn(o,st.now)}}
   if(D3.RIB)ribTail(D3.RIB,D3.GM,false);
-  D3.S=D3.S.map(l=>{if(!l)return l;if(/^(rb3t|rb3th)$/.test(l.id))return l.clone({data:D3.RIB.filter(r=>r.t).map(r=>r.t)});if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
+  D3.S=D3.S.map(l=>{if(!l)return l;if(l.id==='rb3tw')return l.clone({data:D3.RIB.filter(r=>r.t&&r.e).map(r=>r.t)});if(/^(rb3t|rb3th)$/.test(l.id))return l.clone({data:D3.RIB.filter(r=>r.t).map(r=>r.t)});if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
    if(l.id==='lb3'){for(const d of l.props.data){const o=m.get(d.o.id);if(o)d.p=[o.lo,o.la,(o.alt||0)*EXG]}return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt}})}
    if(l.id==='dr3'){for(const d of l.props.data){const o=d.o&&m.get(d.o.id);if(o){d.s=[o.lo,o.la,d.s[2]];d.t=[o.lo,o.la,(o.alt||0)*EXG]}}return l.clone({updateTriggers:{getSourcePosition:tt,getTargetPosition:tt}})}return l});
   {const dr=D3.S.find(l=>l&&l.id==='dr3');if(dr)D3.S=D3.S.map(l=>l&&l.id==='drt3'?tickLayer(dr.props.data):l&&l.id==='drt3t'?tickText(dr.props.data):l)}}
@@ -1263,9 +1283,9 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
  for(const o of G){// ribbon length follows the layer menu's track setting (off / 10 min / whole day); favourites keep 30 minutes and the selected
   // glider its whole day; where gliders crowd (more than 4 within 3 km, e.g. over an airfield) others get at most 4 minutes
   const fav=FAV.has(o.id),sel=o.id===SEL,crowd=G.reduce((n,q)=>n+(Math.abs(q.la-o.la)<.027&&Math.abs(q.lo-o.lo)<.03?1:0),0)>5,
-   mins=sel?1e4:fav||PICK.has(o.id)?30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?DAY:mins?tail30(o,now,mins):null;
-  if(h&&h.length>1){const src=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p):LH[o.id],dsc=1.5*Math.max(10,Math.min(170,Math.pow(mDist([o.lo,o.la,Z(o.alt)],cam),.72)/30)),gap=Math.min(12e3,13.6*dsc/Math.max(8,(o.sp||60)/3.6)*1000),tD=dispT(Date.now()),te=tD-gap,
-   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const base=sel?[61,139,240]:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,now,cam,sel));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:sel?2.4:fav?2.1:1.6,te,gap,src})}}}
+   mins=sel?1e4:fav||PICK.has(o.id)?30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?(SIM.on?DAY:trkAll(o,DAY,now)):mins?tail30(o,now,mins):null;
+  if(h&&h.length>1){const src=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p):h,dsc=1.5*Math.max(10,Math.min(170,Math.pow(mDist([o.lo,o.la,Z(o.alt)],cam),.72)/30)),gap=Math.min(12e3,13.6*dsc/Math.max(8,(o.sp||60)/3.6)*1000),tD=dispT(Date.now()),te=tD-gap,
+   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const ph=VIEW==='photo',fp=ph&&fav&&!sel,base=sel?[61,139,240]:fp?FAVP:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,SIM.on?now:trkEnd(o,h,now),cam,sel,fp));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:fp?3:sel?2.4:fav?2.1:1.6,k:fp?1:ph?.7:fav||sel?.55:.34,e:fp||ph&&sel?1:0,te,gap,src})}}}
   drops.push({o,st:now-o.t>LOSTMS,s:[o.lo,o.la,gz(o.lo,o.la)],t:[o.lo,o.la,Z(o.alt)],sel})}
  // gliders: a simple model, much bigger than life so it can be seen, and bigger still further away (but less than in proportion)
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
@@ -1294,9 +1314,11 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.PolygonLayer({id:'as3',data:AS,extruded:true,wireframe:true,getPolygon:d=>d.p,getElevation:d=>d.e,getFillColor:d=>[...d.c,22],getLineColor:d=>[...d.c,100],material:false,pickable:false,parameters:{depthWriteEnabled:false,depthMask:false}}),
   // ribbons: smoothed, see-through, a constant width on screen, with a soft wide glow around a narrower core (a feathered edge)
   new deck.PathLayer({id:'rb3h',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
-  new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  // on the photo background: a white edge around the favourites' tracks and the selected glider's
+  ...[['rb3w',rib.filter(r=>r.e)],['rb3tw',rib.filter(r=>r.t&&r.e).map(r=>r.t)]].map(([id,data])=>new deck.PathLayer({id,data,getPath:d=>d.p,getColor:d=>d.c.map(c=>[255,255,255,Math.round((c[3]??255)*.8)]),getWidth:d=>d.w+2.6,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:Math.round(now/5e3)}})),
+  new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.PathLayer({id:'rb3th',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
-  new deck.PathLayer({id:'rb3t',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
+  new deck.PathLayer({id:'rb3t',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
   new deck.LineLayer({id:'dr3',data:drops,getSourcePosition:d=>d.s,getTargetPosition:d=>d.t,getColor:d=>d.sel?[61,139,240,d.st?100:230]:[30,40,48,d.st?60:190],getWidth:1.8}),
   tickLayer(drops),tickText(drops),
   new deck.IconLayer({id:'gsh3',data:GM.filter(d=>d.sh),iconAtlas:shadowAtlas(),iconMapping:SHMAP,getIcon:d=>'s'+d.sb,getPosition:d=>[d.p[0]+d.sdx,d.p[1]+d.sdy,d.gz],getAngle:d=>-d.hd,getSize:d=>d.sc*20,sizeUnits:'meters',sizeScale:1,billboard:false,getColor:d=>[10,14,20,d.st?Math.round(d.sa*.4):d.sa],parameters:{depthWriteEnabled:false,depthMask:false}}),
@@ -1307,7 +1329,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.SimpleMeshLayer({id:'gm3r',parameters:{cullMode:GCULL},data:GM,mesh:GPARTS.r,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:d=>[210,32,40,d.st?95:255],material:{ambient:.55,diffuse:.6,shininess:30},updateTriggers:{getColor:[SEL,FAV.size,Math.round(now/5e3)]}}),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
   ...RSH,...CLD,
-  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*Math.min(.6,d.k))]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.SimpleMeshLayer({id:'gm3g',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],opacity:.3,getColor:[236,238,242],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{cullMode:GCULL,depthTest:true,depthCompare:'less-equal',depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[SEL,FAV.size]}}),
   // airfields: a flagpole with a flag in the field's colour and the name, always visible (the site's own fields bigger)
   ...(()=>{const AF=WPL.filter(w=>w.kind==='af').map(w=>{const ll=LL(w.o.x,w.o.y),own=(C.fields||[]).find(f=>Math.hypot(f.lo-ll[0],f.la-ll[1])<.02),g0=gz(ll[0],ll[1]),col=own&&own.c?own.c:'#0b57d0';
@@ -1327,9 +1349,9 @@ let GLF=[],GLFN=0;setInterval(()=>{if(SIM.on||!LIVEI||document.hidden||(window.D
 // smoothed live: a track never goes past the moment the glider is shown at
 function liveCut(a,now){return a&&!SIM.on&&LIVEI&&Array.isArray(a)?a.filter(x=>x[0]<=now-LAG):a}
 function glDraw(){LDAY=0;if(D3&&D3.on)setTimeout(d3Draw,0);try{origin()}catch(e){}if(FAV.size)favFetch();if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
- for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?PTRK[o.id]:null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>LOSTMS,wv=wvOn(o,now)?1:0;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),wv,ag:wv&&o.id!==SEL?ageM(o,now):'',s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
+ for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?liveCut(PTRK[o.id]=tJoin(PTRK[o.id],trkAll(o,null,now)),now):null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>LOSTMS,wv=wvOn(o,now)?1:0;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),wv,ag:wv&&o.id!==SEL?ageM(o,now):'',s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
   if(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'&&isGl(o)){const ft=liveCut(favTail(o,now),now);if(ft.length>1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(ft,[o.lo,o.la])},properties:{s:3}})}
-  const h=liveCut(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id),now);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:FAV.has(o.id)?3:0}})}
+  const h=liveCut(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'&&dayTrk(o,now)||(SIM.on?trk(o.id):trkLast(o,trkAll(o,null,now),now,10)),now);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:FAV.has(o.id)?3:0}})}
 thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);GLF=F;map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
 
 // ---------- Safety (beta): gliders that entered airspace, or were low with no field in reach ----------
@@ -1540,7 +1562,7 @@ function homeList(){const R=(SD&&SD.ref)||{},L=(C.fields||[]).map(f=>({n:f.n,la:
  const h=homeF();let i=L.findIndex(o=>o.la===h.la&&o.lo===h.lo);if(i<0)i=L.findIndex(o=>!o.area&&near(o,h));if(i<0)i=L.unshift(h)-1;return{L,i}}
 function homePick(){const{L,i}=homeList();return `<select id="mmhf" class="tsel" aria-label="Home airfield">${L.map((o,k)=>`<option value="${o.la},${o.lo}"${k===i?' selected':''}>${o.area?'Middle of the area':esc(o.n)}</option>`).join('')}</select>`}
 function mapSync(){map.setLayoutProperty('roads','visibility',MAPL.roads?'visible':'none');map.setLayoutProperty('towns','visibility',MAPL.roads?'visible':'none');for(const l of ['bordc','bord'])map.setLayoutProperty(l,'visibility',MAPL.bord?'visible':'none');
- const dark=VIEW==='sat'||VIEW==='photo';map.setPaintProperty('roads','line-color',dark?'#ffe7a8':'#8a6a4a');map.setPaintProperty('towns','text-color',dark?'#fff':'#3b2e22');map.setPaintProperty('towns','text-halo-color',dark?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)');
+ const dark=VIEW==='sat'||VIEW==='photo';trkTheme(dark);map.setPaintProperty('roads','line-color',dark?'#ffe7a8':'#8a6a4a');map.setPaintProperty('towns','text-color',dark?'#fff':'#3b2e22');map.setPaintProperty('towns','text-halo-color',dark?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)');
  siteD().then(()=>{asDraw();wpData()});ringsDraw()}
 function mapLayers(){const before='saft';
  // OpenFreeMap: roads, towns, country borders
@@ -2091,7 +2113,7 @@ function smoTrack(p,tail){const q=p.map(x=>[x[2],x[1],x[0]]);if(tail)q.push([tai
   for(let k=1;k<=S;k++){const t=k/S,t2=t*t,t3=t2*t;out.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}return out}
 function dayShow(p,tail){const s=map.getSource('day');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(p,tail)},properties:{}})}
 // live: the selected glider's day track grows with every fix that arrives, so it stays joined to the glider
-function dayGrow(o){if(SIM.on||!DAY||!DAY.length||DAYID!==o.id)return;const L=DAY[DAY.length-1][0],h=LH[o.id]||[];let n=0;const tv=LIVEI?Date.now()-LAG:o.t+500;for(const q of h)if(q[0]>L+500&&q[0]<=tv){DAY.push(q);n++}const k=o.lo+','+o.la;if(n||dayGrow.k!==k){dayGrow.k=k;dayShow(DAY,[o.lo,o.la])}}
+function dayGrow(o){if(SIM.on||!DAY||!DAY.length||DAYID!==o.id)return;const L=DAY[DAY.length-1][0],h=trkAll(o,null,Date.now());let n=0;const tv=LIVEI?Date.now()-LAG:o.t+500;for(const q of h)if(q[0]>L+500&&q[0]<=tv){DAY.push(q);n++}const k=o.lo+','+o.la;if(n||dayGrow.k!==k){dayGrow.k=k;dayShow(DAY,[o.lo,o.la])}}
 function dayDrop(){DAY=null;DAYID=null;const s=map.getSource('day');if(s)s.setData({type:'FeatureCollection',features:[]})}
 
 // ---------- replay: the whole day's tracks from the Glidar server, clouds / rain / lightning of that moment ----------
@@ -2472,7 +2494,7 @@ if(RAIL){$('rail').hidden=false;$('rail').innerHTML=RKS.map(k=>!k?'<hr>':`<butto
  // choices saved from the old menu can hold two at once: keep the first
  {const a=Object.keys(MAINS).filter(k=>MAINS[k][0]());if(a.length>1){if(a[0]!=='heat')HEAT=false;WIND=false}if(WIND&&WXK.some(x=>LY[x])){sv('wxwind',Object.fromEntries(WXK.map(x=>[x,LY[x]])));for(const x of WXK)LY[x]=false}}
  addEventListener('resize',()=>railPlace());new ResizeObserver(()=>railPlace()).observe($('rp'));setTimeout(railPlace);railDraw()}
-function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain'){rainSync();wxVis();if(D3ON())d3Draw(true)}else if(k==='ltng'){LTT='-';ltngSync(true);wxVis()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');map.setLayoutProperty('trk','visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
+function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain'){rainSync();wxVis();if(D3ON())d3Draw(true)}else if(k==='ltng'){LTT='-';ltngSync(true);wxVis()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');for(const l of ['trk','trkw'])map.setLayoutProperty(l,'visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
 // ---------- View menu: the background, as pictures ----------
 const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.',
  sat:'Live '+SATNM+' picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.',plain:'A plain background, so gliders, tracks and weather stand out.'};
@@ -2611,6 +2633,7 @@ map.on('load',()=>{try{map.boxZoom.disable()}catch(e){}/* Shift+click picks glid
  for(const l of ['saft','safe','safd','safm'])map.moveLayer(l,'day');
  mapLayers();
  map.addSource('trk',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'trkw',type:'line',source:'trk',filter:['==',['get','s'],3],paint:{'line-color':'#fff','line-width':5,'line-opacity':0},layout:{'line-join':'round','line-cap':'round'}});
  map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,'#e03140','#1d3fa6'],'line-width':['match',['get','s'],1,2.6,2,2,3,2.4,1.6],'line-opacity':.8},layout:{'line-join':'round','line-cap':'round'}});
  map.addSource('pick',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'pick',type:'circle',source:'pick',paint:{'circle-radius':17,'circle-color':'rgba(11,114,133,.12)','circle-stroke-color':'#0b7285','circle-stroke-width':2}});
  for(const [k,c] of [[0,'#f3d046'],[1,'#f6a019'],[2,'#ee5a24'],[3,'#c81d25']]){const s=56,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');g.beginPath();g.arc(s/2,s/2,s/2-3,0,7);g.fillStyle=c;g.globalAlpha=.9;g.fill();g.globalAlpha=1;g.lineWidth=3;g.strokeStyle='#fff';g.stroke();map.addImage('th'+k,g.getImageData(0,0,s,s),{pixelRatio:2})}
@@ -2766,7 +2789,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225194805';let TERR=0,LIVET=0;
+const BUILD='20261225195329';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
