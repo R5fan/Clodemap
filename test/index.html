@@ -297,12 +297,15 @@ const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,rings:true,c
  // clouds from Himawari-9 (via the Glidar server and NASA GIBS); Meteosat's lightning does not reach this far
  nz:{name:'New Zealand',wip:true,home:[-44.4867,169.97],rings:true,z:7.6,bg:'#dde5cf',rain:'radar',tz:'Pacific/Auckland',noLtng:true,fields:[{n:'Omarama',la:-44.4867,lo:169.9717,c:'#2f9e44'}],him:true},
  // south-east Australia (Victoria and New South Wales), opening at Benalla; clouds from Himawari-9 like New Zealand
- seau:{name:'SE Australia',wip:true,home:[-36.5519,146.0067],rings:true,z:6.9,bg:'#e6dcc0',rain:'radar',tz:'Australia/Melbourne',noLtng:true,him:true,fields:[{n:'Benalla',la:-36.5519,lo:146.0067,c:'#2f9e44'}]}};
+ seau:{name:'SE Australia',wip:true,home:[-36.5519,146.0067],rings:true,z:6.9,bg:'#e6dcc0',rain:'radar',tz:'Australia/Melbourne',noLtng:true,him:true,fields:[{n:'Benalla',la:-36.5519,lo:146.0067,c:'#2f9e44'}]},
+ // central Chile, opening at Vitacura (Santiago); clouds from GOES-East via the Glidar server. No rain radar there (RainViewer has none in
+ // Chile, EUMETSAT's estimate doesn't reach it) and no lightning yet. gnd: ground height used where nothing better is known
+ chile:{name:'Chile',wip:true,home:[-33.3806,-70.5819],rings:true,z:7.8,bg:'#e3d9c2',tz:'America/Santiago',noLtng:true,noRain:true,goes:true,gnd:685,fields:[{n:'Vitacura',la:-33.3806,lo:-70.5819,c:'#2f9e44',el:685}]}};
 const Q=new URLSearchParams(location.search);
 // the Alps are still being built: only on /test/ for now
-if(!/\/test\//.test(location.pathname)){delete SITES.alps;delete SITES.seau}
+if(!/\/test\//.test(location.pathname)){delete SITES.alps;delete SITES.seau;delete SITES.chile}
 let SITE=Q.get('site')||(()=>{try{return localStorage.getItem('gl_site')||localStorage.getItem('site')}catch(e){return null}})()||'veronica';if(!SITES[SITE])SITE='veronica';window.GL_SITES=SITES;window.GL_SITE=SITE;
-const C=SITES[SITE];document.getElementById('site').textContent=C.name;
+const C=SITES[SITE],SATNM=C.goes?'GOES-East':C.him?'Himawari-9':'Meteosat';document.getElementById('site').textContent=C.name;
 // areas other than Namibia are still being built: say so once per visit
 if(C.wip)addEventListener('load',()=>setTimeout(()=>{try{if(sessionStorage.getItem('gl_wip_'+SITE))return;sessionStorage.setItem('gl_wip_'+SITE,'1')}catch(e){}note('Work in progress: not everything works for '+C.name+' yet',7000)},2500));
 const $=id=>document.getElementById(id);
@@ -351,7 +354,7 @@ function satSync(){if(!READY)return;if(SIM.on&&SIM.t)return simSat();const mode=
  if(!key){for(const l of have)drop(l.id);return}
  // the picture on screen is the topmost one; ones still loading under it give way to the newest
  for(const l of have.slice(0,-1))drop(l.id);have.splice(0,have.length-1);
- const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:11,attribution:C.him?'Himawari-9 (JMA) via NASA GIBS, via Glidar':'Meteosat-12 © EUMETSAT, via Glidar'});
+ const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:11,attribution:C.goes?'GOES-East (NOAA) via NASA GIBS, via Glidar':C.him?'Himawari-9 (JMA) via NASA GIBS, via Glidar':'Meteosat-12 © EUMETSAT, via Glidar'});
  const before=have.length?have[0].id:firstOver();
  // a picture still loading stays invisible: clouds are see-through, so it would show under the one on screen (double clouds)
  map.addLayer({id,type:'raster',source:id,metadata:{k:key},layout:{visibility:window.D3&&D3.on&&VIEW!=='sat'?'none':'visible'},paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':have.length?0:1,'raster-opacity-transition':{duration:0,delay:0}}},before);
@@ -419,7 +422,7 @@ function smoothUp(src,blur,floor){if(floor==null)floor=.62;const f=Math.max(1,Ma
 // in 3D the clouds always use rain and lightning (towers, rain sheets) even when those layers are switched off;
 // the layers then only decide what is drawn: in 3D the rain picture lies on the ground, with the storms in it when both are on; the
 // yellow to red storm picture alone is not painted on the ground there
-const D3ON=()=>!!(window.D3&&D3.on),RWANT=()=>LY.rain||(D3ON()&&LY.clouds),LWANT=()=>!C.noLtng&&(LY.ltng||(D3ON()&&LY.clouds));
+const D3ON=()=>!!(window.D3&&D3.on),RWANT=()=>!C.noRain&&(LY.rain||(D3ON()&&LY.clouds)),LWANT=()=>!C.noLtng&&(LY.ltng||(D3ON()&&LY.clouds));
 // storm clouds don't vanish the moment a 15-minute lightning picture is quiet: each storm cell is remembered and its tower
 // shrinks over 30 minutes (replay time when replaying); the flashes themselves still show only the latest picture
 let STORM=new Map(),STORMT=0;function stormKeep(L){const t=SIM.on?SIM.t:Date.now();if(t<STORMT-60e3||t-STORMT>3*36e5)STORM=new Map();STORMT=t;
@@ -1286,7 +1289,7 @@ thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);GLF=F;map
 // site's data file (km grid around the site's home), ground height from the Mapterhorn terrain tiles
 const SAFREF={veronica:{f:'../sites/veronica.json',h:[-23.4334,18.2714],dec:-12.5},benelux:{f:'../sites/benelux.json',h:[51.4,4.9]},alps:{f:'../sites/alps.json',h:[43.7378,5.7847]}};
 const SAFOK=/\/test\//.test(location.pathname);let SAF=SAFOK&&st('saf',false),SREF=null,SAFD=null,SAFEV=[],SAFT=0,SAFB=0,SAFK='';
-const SF={agl:400,ld:30,arr:50,asv:150,ash:.3,asdur:30e3,lodur:20e3,afr:5},GND0=C.home[0]<0?1345:40;
+const SF={agl:400,ld:30,arr:50,asv:150,ash:.3,asdur:30e3,lodur:20e3,afr:5},GND0=C.gnd||(C.home[0]<0?1345:40);
 const safCol=k=>k==='no'?'#c62828':k==='call'?'#2a5fc8':'#e8892a';
 function sP(la,lo){const h=(SAFREF[SITE]||{h:C.home}).h;return[(lo-h[1])*Math.cos(h[0]*Math.PI/180)*111.2,-(la-h[0])*111.2]}
 function asAlt(t){t=(t||'').trim();if(/^(GND|SFC)\b/i.test(t)||t==='')return{m:0,s:'ground'};if(/UNL/i.test(t))return{m:99999,s:'unlimited'};
@@ -2038,7 +2041,7 @@ function simState(){const t=SIM.t,list=[],tr={};
 function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satAhead()}simSat();ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync();if(wUse())windLoad()}
 // replay: the picture of this 10 minutes (A) shows; the next one (B) is already loading, hidden. Until A is complete,
 // whatever was showing before stays.
-function satAdd(key,mode,t,before){const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(t)}`],tileSize:512,maxzoom:11,attribution:C.him?'Himawari-9 (JMA) via NASA GIBS, via Glidar':'Meteosat-12 © EUMETSAT, via Glidar'});
+function satAdd(key,mode,t,before){const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(t)}`],tileSize:512,maxzoom:11,attribution:C.goes?'GOES-East (NOAA) via NASA GIBS, via Glidar':C.him?'Himawari-9 (JMA) via NASA GIBS, via Glidar':'Meteosat-12 © EUMETSAT, via Glidar'});
  map.addLayer({id,type:'raster',source:id,metadata:{k:key},layout:{visibility:window.D3&&D3.on&&VIEW!=='sat'?'none':'visible'},paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':0,'raster-opacity-transition':{duration:0,delay:0}}},before);return id}
 function satOp(id,v){if(Math.abs((map.getPaintProperty(id,'raster-opacity')??0)-v)>.004)map.setPaintProperty(id,'raster-opacity',v)}
 function simSat(){if(!READY)return;const mode=satWant(),L=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));if(!mode){for(const l of L)drop(l.id);return}
@@ -2284,14 +2287,14 @@ const IC={lth:['#ee5a24','<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v3M12
  rings:['#5c6b73','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/>']};
 const mapOn=()=>MAPL.af||MAPL.ol||MAPL.roads||MAPL.bord;
 let LPOPEN=null;
-const wxOn=()=>LY.clouds&&VIEW!=='sat'||LY.rain||(LY.ltng&&!C.noLtng);
+const wxOn=()=>LY.clouds&&VIEW!=='sat'||(LY.rain&&!C.noRain)||(LY.ltng&&!C.noLtng);
 function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub${SCR[k]?' scr':''}">${opts.map(([x,t])=>`<button data-${k}="${x}" aria-pressed="${v==x}">${t}</button>`).join('')}</div>`,
   tgl=(k,on,t,d,dis)=>`<div class="subr"><span>${t}${d?`<small>${d}</small>`:''}</span><button class="tg" data-wx="${k}" aria-pressed="${!!on&&!dis}"${dis?' disabled':''} aria-label="${t.replace(/<[^>]+>/g,'')}"></button></div>`;
- const wxs=[VIEW==='sat'?'Clouds in the satellite picture':LY.clouds?'Clouds':'',LY.rain?'Rain':'',LY.ltng&&!C.noLtng?'Thunderstorms':''].filter(Boolean).join(' · ')||'Off';
+ const wxs=[VIEW==='sat'?'Clouds in the satellite picture':LY.clouds?'Clouds':'',LY.rain&&!C.noRain?'Rain':'',LY.ltng&&!C.noLtng?'Thunderstorms':''].filter(Boolean).join(' · ')||'Off';
  const G=[
   ['lth',LY.lth,'Live thermals',LY.lth?(LTNM==='n'?'Lift and sink':`Last ${LTMAX} min${LTNM==='b'?' · lift and sink':''}`):'Off',()=>lthOpts()],
-  ['wx',wxOn(),'Live weather',wxs,()=>`<div class="subp">`+tgl('clouds',LY.clouds,'Clouds',VIEW==='sat'?'Already in the satellite picture':C.him?'Live Himawari-9 with shadows, every 10 minutes':'Live Meteosat with shadows, every 10 minutes',VIEW==='sat')+(LY.clouds&&VIEW!=='sat'?tgl('cu2d',CU2D,'Enhanced 2D clouds','Cumulus drawn over the picture where it shows them'):'')+
-    tgl('rain',LY.rain,'Rain',C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable')+(C.noLtng?'':tgl('ltng',LY.ltng,'Thunderstorms','Lightning of the last minutes, more flashes = redder'))+`</div>`],
+  ['wx',wxOn(),'Live weather',wxs,()=>`<div class="subp">`+tgl('clouds',LY.clouds,'Clouds',VIEW==='sat'?'Already in the satellite picture':'Live '+SATNM+' with shadows, every 10 minutes',VIEW==='sat')+(LY.clouds&&VIEW!=='sat'?tgl('cu2d',CU2D,'Enhanced 2D clouds','Cumulus drawn over the picture where it shows them'):'')+
+    (C.noRain?'':tgl('rain',LY.rain,'Rain',C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable'))+(C.noLtng?'':tgl('ltng',LY.ltng,'Thunderstorms','Lightning of the last minutes, more flashes = redder'))+`</div>`],
   ['wind',WIND,'Wind',WIND?(WLDG?'Loading wind…':((WLVS.find(x=>x[0]===WLV)||WLVS[0])[1]+(WG?' · '+fmt(WG.t)+' · Open-Meteo':''))):'Off',()=>`<div class="subp"><div class="subr"><small>Height</small>${sg('wlv',WLV,WLVS)}</div><div class="subr"><small>Show as</small>${sg('wsty',WSTY,[['flow','Flow'],['barbs','Wind barbs']])}</div>${WSTY==='flow'?'<div class="ntl"><i style="background:linear-gradient(90deg,rgb(88,64,170),rgb(64,134,214),rgb(72,180,190),rgb(110,205,140),rgb(220,225,90),rgb(245,165,70),rgb(225,75,60),rgb(190,40,140))"></i><span><b>0</b><b>30</b><b>60</b><b>90+ km/h</b></span></div>':''}<small class="subn">Forecast wind for this hour (Open-Meteo).${WSTY==='flow'?' Colour = speed, streaks drift with the wind.':' The staff points into the wind; half feather 5 kt, feather 10 kt, flag 50 kt.'}</small></div>`],
   ...(C.convek?[FCSOON?['fc',false,'Thermal forecast','Coming soon',null]:['fc',!!FCF,'Thermal forecast',FCF?(FCDEF[FCF].n+(FCT?' · '+fcLocal(FCT):'')+' · Convek'):'Convek model, eastern Benelux',()=>`<div class="subp"><div class="subr"><small>Show</small>${sg('fcf',FCF||'wstar_ms',[['wstar_ms','Thermals'],['cloudbase_agl_ft','Base'],['convergence_ms','Conv.']])}</div>${FCD&&FCD.err?`<small class="subn">Not available: ${esc(FCD.err)}</small>`:FCD&&FCD.fields?`<div class="seg sub" style="flex-wrap:wrap">${fcTimes().map(t=>`<button data-fct="${t}" aria-pressed="${FCT===t}">${fcLocal(t)}</button>`).join('')}</div><small class="subn">${FCD.sandbox?'<b style="color:#b3261e">Test data, not today.</b> ':''}Eastern Benelux only (east of 5.2° E). Model guidance, not official weather.</small>`:'<small class="subn">Loading…</small>'}</div>`]]:[]),
   ['gl',LY.gliders,'Gliders',LY.gliders?'Live from OGN · '+{off:'no tracks','10':'last 10 min of track',all:'whole-day tracks'}[LTRK]:'Off',()=>`<div class="subp">
@@ -2348,12 +2351,12 @@ function mainSet(k,v){const w=WIND;if(v)for(const o in MAINS)if(o!==k&&MAINS[o][
  if(!w&&WIND){if(WXK.some(x=>LY[x]))sv('wxwind',Object.fromEntries(WXK.map(x=>[x,LY[x]])));for(const x of WXK)LY[x]=false}else if(w&&!WIND){Object.assign(LY,st('wxwind',{})||{});sv('wxwind',null)}
  if(w!==WIND){sv('ly',LY);for(const x of WXK)apply(x)}}
 const RI={map:['Map',null,'','<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/>'],lth:['Thermals',()=>LY.lth,'#d9480f','<path d="M12 21V4M7.5 8.5 12 4l4.5 4.5"/><path d="M8.5 12.5C5.5 13 3.5 14 3.5 15.300c0 1.900 3.800 3.200 8.5 3.200s8.5-1.300 8.5-3.200c0-1.300-2-2.300-5-2.800"/>'],heat:['Heatmap',()=>HEAT,'#b02a5b','<g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.3"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.3"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="3.6"/><circle cx="19" cy="12" r="2.3"/><circle cx="5" cy="19" r="1.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="19" cy="19" r="1.4"/></g>'],wind:['Wind',()=>WIND,'#0e7c86','<path d="M3 8h10.5a2.75 2.75 0 1 0-2.7-3.3M3 12h15.5a2.75 2.75 0 1 1-2.7 3.3M3 16h7.5a2.5 2.5 0 1 1-2.4 3.1"/>'],
- wx:['Weather',()=>WXK.some(x=>LY[x]&&!(x==='ltng'&&C.noLtng)&&!(x==='clouds'&&VIEW==='sat')),'#2f66bd','<path d="M7 18a4 4 0 1 1 .8-7.9A5.5 5.5 0 0 1 18.5 12 3 3 0 0 1 17.500 18Z"/>'],gl:['Gliders',()=>LY.gliders,'#1d3fa6',IC.gl[1]],rings:['Distance',()=>MAPL.rings||GRNG,'#0b7285','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/>']};
+ wx:['Weather',()=>WXK.some(x=>LY[x]&&!(x==='ltng'&&C.noLtng)&&!(x==='rain'&&C.noRain)&&!(x==='clouds'&&VIEW==='sat')),'#2f66bd','<path d="M7 18a4 4 0 1 1 .8-7.9A5.5 5.5 0 0 1 18.5 12 3 3 0 0 1 17.500 18Z"/>'],gl:['Gliders',()=>LY.gliders,'#1d3fa6',IC.gl[1]],rings:['Distance',()=>MAPL.rings||GRNG,'#0b7285','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/>']};
 const RKS=['map','','lth',...(SAFREF[SITE]?['heat']:[]),'wind','','wx','gl','rings'];
 function railSet(k,v){if(MAINS[k])mainSet(k,v);
  else if(k==='gl'){LY.gliders=v;sv('ly',LY);apply('gliders')}
  else if(k==='rings'){if(!v)sv('ringlast',{r:MAPL.rings,g:GRNG});const l=v?st('ringlast',{r:true,g:false}):{r:false,g:false};MAPL.rings=l.r;GRNG=l.g;sv('mapl',MAPL);sv('grng',GRNG);WBT=0;grWarm();ringsDraw(true)}
- else if(k==='wx'){if(v){if(WIND)mainSet('wind',false);if(!RI.wx[1]())Object.assign(LY,st('wxlast',{clouds:true,rain:false,ltng:true}));if(!RI.wx[1]())LY[C.noLtng?'rain':'ltng']=true}else{sv('wxlast',Object.fromEntries(WXK.map(x=>[x,LY[x]])));for(const x of WXK)LY[x]=false}sv('ly',LY);for(const x of WXK)apply(x)}}
+ else if(k==='wx'){if(v){if(WIND)mainSet('wind',false);if(!RI.wx[1]())Object.assign(LY,st('wxlast',{clouds:true,rain:false,ltng:true}));if(!RI.wx[1]())LY[C.noLtng?(C.noRain?'clouds':'rain'):'ltng']=true}else{sv('wxlast',Object.fromEntries(WXK.map(x=>[x,LY[x]])));for(const x of WXK)LY[x]=false}sv('ly',LY);for(const x of WXK)apply(x)}}
 function railDraw(){for(const b of document.querySelectorAll('#rail button')){const k=b.dataset.r,on=RI[k][1];if(on)b.setAttribute('aria-pressed',!!on());b.setAttribute('aria-expanded',!$('lp').hidden&&RK===k);b.classList.toggle('off',k==='wx'&&WIND)}}
 function railBody(G,sg,tgl){const g=G.find(x=>x[0]===RK),on=RI[RK][1],ch=(k,v,t,dis)=>`<button data-wx="${k}" aria-pressed="${!!v&&!dis}"${dis?' disabled':''}>${t}</button>`,row=(t,b)=>`<div class="subr"><small>${t}</small>${b}</div>`,chs=b=>`<div class="seg sub chs">${b}</div>`;
  let h='';
@@ -2362,7 +2365,7 @@ function railBody(G,sg,tgl){const g=G.find(x=>x[0]===RK),on=RI[RK][1],ch=(k,v,t,
    (MAPL.as&&ASM==='glider'?row('Airspace seen from',sg('aslim',ASLIM,[['0','Ground'],['1000','1,000 m'],['1500','1,500 m'],['2000','2,000 m'],['gps','GPS']])):'')+
    (MAPL.as&&GS.length?row('Glider sectors open',chs(GS.map(z=>{const id=(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'');return ch('gs_'+id,gsecOpen(z),(z.n.match(/Sector\s+(\w+)/)||[])[1]||id).replace('>',` title="${asLim(z).lo.s} – ${asLim(z).hi.s}">`)}).join(''))):''):'<small class="subn" style="display:block">No airfield or outlanding list for this area yet.</small>')+
    row('Roads and borders',chs(ch('roads',MAPL.roads,'Roads')+ch('bord',MAPL.bord,'Borders')))+(cov?row('Experimental',chs(`<button data-rcov aria-pressed="${COVON}">FLARM coverage</button>`))+(COVON?cov[4]():''):'')+'</div>'}
- else if(RK==='wx')h=`<div class="subp"><div class="subr">${chs(ch('clouds',LY.clouds,'Clouds',VIEW==='sat')+ch('rain',LY.rain,'Rain')+(C.noLtng?'':ch('ltng',LY.ltng,'Thunderstorms')))}</div>${LY.clouds&&VIEW!=='sat'?tgl('cu2d',CU2D,'Enhanced 2D clouds','Cumulus drawn over the picture where it shows them'):''}${WIND?'<small class="rnote">Hidden while Wind is on. Tap one to switch back.</small>':VIEW==='sat'?'<small class="rnote">The clouds are already in the live satellite picture.</small>':''}<small class="subn">${C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable'}</small>${LTMIX()&&!C.noLtng?'<small class="subn">Blue is rain, darker is heavier. Violet to red is a thunderstorm.</small>':''}</div>`;
+ else if(RK==='wx')h=`<div class="subp"><div class="subr">${chs(ch('clouds',LY.clouds,'Clouds',VIEW==='sat')+(C.noRain?'':ch('rain',LY.rain,'Rain'))+(C.noLtng?'':ch('ltng',LY.ltng,'Thunderstorms')))}</div>${LY.clouds&&VIEW!=='sat'?tgl('cu2d',CU2D,'Enhanced 2D clouds','Cumulus drawn over the picture where it shows them'):''}${WIND?'<small class="rnote">Hidden while Wind is on. Tap one to switch back.</small>':VIEW==='sat'?'<small class="rnote">The clouds are already in the live satellite picture.</small>':''}<small class="subn">${C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable'}</small>${LTMIX()&&!C.noLtng?'<small class="subn">Blue is rain, darker is heavier. Violet to red is a thunderstorm.</small>':''}</div>`;
  else if(g&&g[4])h=g[4]();
  $('rows').innerHTML=h;const L=$('lp'),hd=L.querySelector('.lph'),q=$('rows').querySelector('.subn')||[...$('rows').querySelectorAll('.subr>span:not(:only-child) small')].length||RK==='map';
  L.classList.toggle('rmap',RK==='map');L.classList.toggle('rhelp',RHELP);L.setAttribute('aria-label',RI[RK][0]);
@@ -2395,7 +2398,7 @@ if(RAIL){$('rail').hidden=false;$('rail').innerHTML=RKS.map(k=>!k?'<hr>':`<butto
 function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain'){rainSync();wxVis();if(D3ON())d3Draw(true)}else if(k==='ltng'){LTT='-';ltngSync(true);wxVis()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');map.setLayoutProperty('trk','visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
 // ---------- View menu: the background, as pictures ----------
 const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.',
- sat:C.him?'Live Himawari-9 picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.':'Live Meteosat picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.',plain:'A plain background, so gliders, tracks and weather stand out.'};
+ sat:'Live '+SATNM+' picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.',plain:'A plain background, so gliders, tracks and weather stand out.'};
 function vpRender(){$('views').innerHTML=[['sat','Live Sat'],['relief','Relief'],['photo','Hi-res photo'],['plain','Plain']]// in 3D the live satellite picture lies flat on the terrain and looks wrong, so it is greyed out there
   .map(([k,t])=>`<button data-v="${k}" aria-pressed="${VIEW===k}"${k==='sat'&&window.D3&&D3.on?' disabled title="Not available in 3D" style="opacity:.4;filter:grayscale(1);cursor:not-allowed"':''}><img src="img/vw_${k}.jpg" alt="" loading="lazy"><span>${t}</span></button>`).join('');$('vdesc').textContent=VWD[VIEW]||'';
  $('thm').innerHTML=[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${THEME===k}" title="${k==='auto'?'Follows your device\'s dark mode':''}">${t}</button>`).join('');
@@ -2423,7 +2426,7 @@ function aboutOpen(){if($('abd'))return;const d=document.createElement('div');d.
  <h3>Where the data comes from</h3><ul>
  <li>Glider positions: ${L('https://www.glidernet.org','Open Glider Network (OGN)')} and its device database; aircraft types also from ${L('https://www.flarmnet.org','FlarmNet')}. ADS-B from ${L('https://adsb.lol','adsb.lol')} (ODbL). Shared trackers: Garmin inReach, SPOT and phones, only when their owner shares them.</li>
  <li>Map: ${L('https://openfreemap.org','OpenFreeMap')}, ${L('https://openmaptiles.org','OpenMapTiles')}, © ${L('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')}. Elevation and relief: ${L('https://mapterhorn.com','Mapterhorn')}. Photo map: Sentinel-2 cloudless by ${L('https://s2maps.eu','EOX')} (contains modified Copernicus Sentinel data).</li>
- <li>Clouds and lightning: Meteosat and the MTG Lightning Imager © ${L('https://www.eumetsat.int','EUMETSAT')}; Himawari-9 (JMA) via ${L('https://earthdata.nasa.gov/gibs','NASA GIBS')}. Rain: ${L('https://www.rainviewer.com','RainViewer')} and EUMETSAT ${L('https://hsaf.meteoam.it','H SAF')}.</li>
+ <li>Clouds and lightning: Meteosat and the MTG Lightning Imager © ${L('https://www.eumetsat.int','EUMETSAT')}; Himawari-9 (JMA) and GOES-East (NOAA) via ${L('https://earthdata.nasa.gov/gibs','NASA GIBS')}. Rain: ${L('https://www.rainviewer.com','RainViewer')} and EUMETSAT ${L('https://hsaf.meteoam.it','H SAF')}.</li>
  <li>Wind and cloud base forecast: ${L('https://open-meteo.com','Open-Meteo')} (CC BY 4.0)${C.convek?`; thermal forecast for this area: ${L('https://convek.dev','Convek')}`:''}.</li>
  <li>Airspace and airfields: ${L('https://www.openaip.net','OpenAIP')} (CC BY-NC 4.0). Outlanding fields: the XCSoar map data (2022) and local lists.</li>
  <li>Webcams belong to their owners; each one links to its source.</li>
@@ -2681,7 +2684,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225181343';let TERR=0,LIVET=0;
+const BUILD='20261225181724';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
@@ -2713,8 +2716,8 @@ function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
  if(LY.gliders){if(SIM.on)it.push(['OGN','g','replay',`replay ${fmt(SIM.t)} · ${SIM.list.length} gliders that day`]);else if(LFAIL>=1&&SRVLIVE&&Date.now()-SRVLIVE<60e3){const a=Date.now()-SRVLIVE;it.push(['OGN','a','via Glidar',`live.glidernet.org not answering; the same OGN gliders from the Glidar server, ${ageTxt(a)} ago · ${LD.size} aircraft`])}else{const a=LIVET?Date.now()-LIVET:null;it.push(['OGN',a==null?'r':a<30e3?'g':a<120e3?'a':'r',a==null?'…':ageTxt(a),a==null?'not reached yet':`${ageTxt(a)} ago · ${LD.size} aircraft`])}}
  if(GW!=null)it.push(['GPS',SIMG.mode!=='off'?'a':ME?'g':'a',SIMG.mode!=='off'?'simulated':ME?'on':'…',`${SIMG.mode==='follow'?'Simulated: following '+SIMG.n:SIMG.mode==='place'?'Simulated: placed on the map':ME?'Your position'+(ME.alt!=null?' · '+Math.round(ME.alt)+' m':''):'Waiting for a fix'}${OWN?' · your glider: '+ownName():''}`]);
  if(SRVBK&&Date.now()<SRVDN+60e3)it.push(['Glidar','a','backup',`main server not answering; using the backup ${SRVB.replace(/^https:\/\//,'')}`]);else it.push(['Glidar',SRVST.ok===false?'r':SRVST.ok?'g':'a',SRVST.ver||'…',SRVST.ok===false?'not answering':SRVST.ver?`${SRVST.ver} ${SRVST.role||''} · ${SRVST.ms} ms`:'…']);
- if(satWant()&&CT){const a=now-Date.parse(CT),lim=C.him?50:35;it.push([VIEW==='sat'?'Live Sat':'Clouds',a<lim*60e3?'g':a<90*60e3?'a':'r',`${fmt(Date.parse(CT))} · ${ageTxt(a)}`,`picture ${fmt(Date.parse(CT))} · ${ageTxt(a)} old${SIM.on?' at the replay time':''}`])}
- if(LY.rain){const t=C.rain==='radar'?RAINT:(SIM.on?Math.floor(SIM.t/900e3)*900e3:null);if(t){const a=now-t;it.push(['Rain',a<30*60e3?'g':a<60*60e3?'a':'r',ageTxt(a),`${C.rain==='radar'?'radar':'satellite estimate'} ${fmt(t)} · ${ageTxt(a)} old`])}}
+ if(satWant()&&CT){const a=now-Date.parse(CT),lim=C.goes?65:C.him?50:35;it.push([VIEW==='sat'?'Live Sat':'Clouds',a<lim*60e3?'g':a<90*60e3?'a':'r',`${fmt(Date.parse(CT))} · ${ageTxt(a)}`,`picture ${fmt(Date.parse(CT))} · ${ageTxt(a)} old${SIM.on?' at the replay time':''}`])}
+ if(LY.rain&&!C.noRain){const t=C.rain==='radar'?RAINT:(SIM.on?Math.floor(SIM.t/900e3)*900e3:null);if(t){const a=now-t;it.push(['Rain',a<30*60e3?'g':a<60*60e3?'a':'r',ageTxt(a),`${C.rain==='radar'?'radar':'satellite estimate'} ${fmt(t)} · ${ageTxt(a)} old`])}}
  if(LY.ltng&&!C.noLtng&&LTT&&+LTT){const a=now-+LTT;it.push(['Thunderstorms',a<25*60e3?'g':'a',ageTxt(a),`${fmt(+LTT)} · ${ageTxt(a)} old · ${LBOLT.length} bolts`])}
  if(LY.gliders&&!SIM.on){const c={ads:0,ph:0,ir:0};for(const g of LD.values())if(g.via)c[g.via]++;const a=XT?Date.now()-XT:null;it.push(['Other sources',a!=null&&a<60e3?'g':'a',`${c.ads+c.ph+c.ir}`,`${a==null?'…':ageTxt(a)+' ago'} · ADS-B ${c.ads} · phone ${c.ph} · inReach ${c.ir}${SHADN?` · ${SHADN} duplicate${SHADN>1?'s':''} hidden`:''}`])}
  if(NEWB)it.push(['Update','a','new version','A newer Glidar is out · tap to load it (it also loads by itself when you are not using the page)']);
