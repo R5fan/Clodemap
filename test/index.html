@@ -375,6 +375,9 @@ let RAINT=null,RAINK=0;
 // the middle of a shower keeps its strength). Each tile is fetched with a margin around it, or tile borders would show as seams.
 const RAINSM={radar:1200,sat:1500},RAINB=new Map();
 function rainTile(u){let p=RAINB.get(u);if(!p){p=(async()=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return createImageBitmap(await r.blob())})();RAINB.set(u,p);p.catch(()=>RAINB.delete(u));if(RAINB.size>80)RAINB.delete(RAINB.keys().next().value)}return p}
+// the satellite estimate has its own colour scale (pale green up to 2 mm/h, darker green, blue 20-25, purple, magenta 50+): colour -> 0..1
+const RAINSC=[[204,255,204,0],[153,230,153,.1],[102,204,102,.22],[51,179,51,.34],[51,153,204,.48],[51,102,255,.6],[0,0,255,.7],[102,0,204,.8],[153,51,204,.9],[204,0,153,1],[128,0,128,1]],RAINSK=new Map();
+function rainSatK(r,g,b){const c=r<<16|g<<8|b;let k=RAINSK.get(c);if(k===undefined){let m=1e9;for(const q of RAINSC){const e=(r-q[0])**2+(g-q[1])**2+(b-q[2])**2;if(e<m){m=e;k=q[3]}}RAINSK.set(c,k)}return k}
 // three box blurs in a row (close to a gaussian; canvas blur is missing in Safari), radius r, w×h, transparent outside
 function rainBlur(a,w,h,r){const n=2*r+1;let s=a,t=new Float32Array(a.length);
  for(let k=0;k<3;k++){for(let y=0;y<h;y++){const o=y*w;let v=0;for(let x=0;x<r;x++)v+=s[o+x];for(let x=0;x<w;x++){if(x+r<w)v+=s[o+x+r];if(x>r)v-=s[o+x-r-1];t[o+x]=v/n}}[s,t]=[t,s];
@@ -388,7 +391,7 @@ maplibregl.addProtocol('rainb',async(params,ac)=>{const u=params.url.slice(8),T=
  else{let q=u;if(bx){const b=decodeURIComponent(bx[1]).split(',').map(Number),px=(b[2]-b[0])/T;r=rainRad(px,RAINSM.sat);const m=3*r*px;q=u.replace(bx[0],'bbox='+[b[0]-m,b[1]-m,b[2]+m,b[3]+m].join(',')).replace('width=512','width='+(T+6*r)).replace('height=512','height='+(T+6*r))}
   cvs();const s=await fetch(q,{signal:ac.signal});if(!s.ok)throw new Error(s.status);g.drawImage(await createImageBitmap(await s.blob()),0,0,cv.width,cv.height)}
  const W=cv.width,N=W*W,d=g.getImageData(0,0,W,W).data,out=new ImageData(T,T),e=out.data;let M=new Float32Array(N),A=new Float32Array(N),K=new Float32Array(N),any=0;
- for(let j=0,i=0;j<N;j++,i+=4){const a=d[i+3];if(a<8)continue;any=1;const R_=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R_,G,B),mn=Math.min(R_,G,B);let h=0;
+ for(let j=0,i=0;j<N;j++,i+=4){const a=d[i+3];if(a<8)continue;any=1;if(!xy){M[j]=1;A[j]=a;K[j]=rainSatK(d[i],d[i+1],d[i+2]);continue}const R_=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R_,G,B),mn=Math.min(R_,G,B);let h=0;
   if(mx-mn>.05){h=mx===R_?((G-B)/(mx-mn))%6:mx===G?(B-R_)/(mx-mn)+2:(R_-G)/(mx-mn)+4;h*=60;if(h<0)h+=360}else h=240;
   M[j]=1;A[j]=a;K[j]=h>300?1:Math.max(0,Math.min(1,(240-h)/240))}
  if(any){if(r){M=rainBlur(M,W,W,r);A=rainBlur(A,W,W,r);K=rainBlur(K,W,W,r)}
@@ -2615,7 +2618,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225165205';let TERR=0,LIVET=0;
+const BUILD='20261225165519';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
