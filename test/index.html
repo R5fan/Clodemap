@@ -597,6 +597,9 @@ function ribTail(rib,GM){const m=new Map(GM.map(d=>[d.o.id,d]));for(const r of r
  r.p=[...r.p0.slice(0,n),tail];r.c=[...r.c0.slice(0,n),r.c0[r.c0.length-1]]}}
 // replay: heading and bank follow the glider's actual motion between frames, smoothed, so the model does not jump
 // between the headings of successive fixes (that showed as flicker). The state survives the scene being rebuilt.
+// the glider's hidden faces (wing undersides seen from above) are not drawn: far away the thin wing's top and bottom are too
+// close together for the depth buffer and the dark underside showed through in patches
+let GCULL='back';
 const HDS=new Map();
 function hdSmooth(d,o){const now=performance.now();let h=HDS.get(o.id);if(!h){h={hd:d.hd,roll:d.roll,lo:o.lo,la:o.la,t:now};HDS.set(o.id,h)}
  const dt=Math.min(.2,Math.max(.001,(now-h.t)/1000)),k=111320*Math.cos(o.la*Math.PI/180),dx=(o.lo-h.lo)*k,dy=(o.la-h.la)*111320;let tg=o.trk!=null?o.trk:h.hd;
@@ -1052,15 +1055,15 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.LineLayer({id:'dr3',data:drops,getSourcePosition:d=>d.s,getTargetPosition:d=>d.t,getColor:d=>d.sel?[61,139,240,d.st?100:230]:[30,40,48,d.st?60:190],getWidth:1.8}),
   tickLayer(drops),tickText(drops),
   new deck.IconLayer({id:'gsh3',data:GM.filter(d=>d.sh),iconAtlas:shadowAtlas(),iconMapping:SHMAP,getIcon:d=>'s'+d.sb,getPosition:d=>[d.p[0]+d.sdx,d.p[1]+d.sdy,d.gz],getAngle:d=>-d.hd,getSize:d=>d.sc*20,sizeUnits:'meters',sizeScale:1,billboard:false,getColor:d=>[10,14,20,d.st?Math.round(d.sa*.4):d.sa],parameters:{depthTest:false,depthCompare:'always',depthWriteEnabled:false,depthMask:false}}),
-  new deck.SimpleMeshLayer({id:'gm3',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,
+  new deck.SimpleMeshLayer({id:'gm3',parameters:{cullMode:GCULL},data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,
    getColor:d=>[246,247,249,d.st?95:255],material:{ambient:.55,diffuse:.65,shininess:40},pickable:true,onClick:pick,updateTriggers:{getColor:Math.round(now/5e3)}}),
   // blue canopy; the red accents turn magenta for the selected glider and gold for favourites
-  new deck.SimpleMeshLayer({id:'gm3c',data:GM,mesh:GPARTS.c,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:d=>[38,86,165,d.st?95:255],material:{ambient:.5,diffuse:.6,shininess:80},updateTriggers:{getColor:Math.round(now/5e3)}}),
-  new deck.SimpleMeshLayer({id:'gm3r',data:GM,mesh:GPARTS.r,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:d=>[210,32,40,d.st?95:255],material:{ambient:.55,diffuse:.6,shininess:30},updateTriggers:{getColor:[SEL,FAV.size,Math.round(now/5e3)]}}),
+  new deck.SimpleMeshLayer({id:'gm3c',parameters:{cullMode:GCULL},data:GM,mesh:GPARTS.c,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:d=>[38,86,165,d.st?95:255],material:{ambient:.5,diffuse:.6,shininess:80},updateTriggers:{getColor:Math.round(now/5e3)}}),
+  new deck.SimpleMeshLayer({id:'gm3r',parameters:{cullMode:GCULL},data:GM,mesh:GPARTS.r,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:d=>[210,32,40,d.st?95:255],material:{ambient:.55,diffuse:.6,shininess:30},updateTriggers:{getColor:[SEL,FAV.size,Math.round(now/5e3)]}}),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
   ...RSH,...CLD,
   new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
-  new deck.SimpleMeshLayer({id:'gm3g',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],opacity:.3,getColor:[236,238,242],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{depthTest:true,depthCompare:'less-equal',depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[SEL,FAV.size]}}),
+  new deck.SimpleMeshLayer({id:'gm3g',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],opacity:.3,getColor:[236,238,242],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{cullMode:GCULL,depthTest:true,depthCompare:'less-equal',depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[SEL,FAV.size]}}),
   // airfields: a flagpole with a flag in the field's colour and the name, always visible (the site's own fields bigger)
   ...(()=>{const AF=WPL.filter(w=>w.kind==='af').map(w=>{const ll=LL(w.o.x,w.o.y),own=(C.fields||[]).find(f=>Math.hypot(f.lo-ll[0],f.la-ll[1])<.02),g0=gz(ll[0],ll[1]),col=own&&own.c?own.c:'#0b57d0';
     return{p:ll,g:g0,top:g0+(own?900:500)*EXG,n:own?own.n:w.o.n,own:!!own,c:[parseInt(col.slice(1,3),16),parseInt(col.slice(3,5),16),parseInt(col.slice(5,7),16)]}}).filter(a=>Math.hypot((a.p[0]-cam[0])*Math.cos(cam[1]*Math.PI/180),a.p[1]-cam[1])*111<(a.own?400:160));
@@ -2316,7 +2319,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225013246';let TERR=0,LIVET=0;
+const BUILD='20261225013634';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
