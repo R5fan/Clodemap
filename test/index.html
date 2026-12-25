@@ -230,7 +230,9 @@ body.rail .btn{border-radius:23px}body.rail:not(.rfold) #blay{display:none}#tlay
 #rail{position:absolute;left:0;top:0;width:46px;border-radius:23px;background:var(--land);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center}#rail[hidden]{display:none}
 body.rfold #rail{top:54px}#tlay.ropen #rail{animation:flyin .14s ease-out}#tlay.rrow #rail{width:auto;height:46px;flex-direction:row}body.rfold #tlay.rrow #rail{left:54px;top:0}
 /* the bar stands under the menu: what used to open in that corner moves to the right of it */
-body.rail #gpsi{left:64px;max-width:min(520px,calc(100vw - 134px))}body.rail.hasfs:not(.sim) #gpsi{left:118px;max-width:calc(100vw - 188px)}
+body.rail #gpsi{left:64px;max-width:min(520px,calc(100vw - 134px))}body.rail.hasfs:not(.sim):not(.rfold) #gpsi{left:118px;max-width:calc(100vw - 188px)}
+/* phones: full screen in the free top right corner, below the replay panel where that takes the full width */
+body.sim:not(.rfold) #tl #bfs{position:relative;top:var(--rpx,0px)}body.rfold #tl #bfs{position:fixed;right:10px;top:calc(10px + var(--sat))}@media(max-width:700px){body.rfold.sim #tl #bfs{top:calc(64px + var(--rpx,0px) + var(--sat))}}
 @media(min-width:701px){body.rail #card:not(.split):not(.fp),body.rail #ntlg{left:66px}body.rail #mm,body.rail #camp{left:64px;top:calc(64px + var(--rpx,0px) + var(--sat))}}
 #rail hr{border:0;margin:2px 0;width:28px;height:1px;background:var(--line);flex:none}#tlay.rrow #rail hr{margin:0 2px;width:1px;height:28px}
 #rail button{width:44px;height:44px;flex:none;border:0;padding:0;background:none;border-radius:22px;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
@@ -712,7 +714,7 @@ function favEdge(){let box=$('fved');if(!box){box=document.createElement('div');
   const ax=Math.min(cx,(x0+x1)/2),sx=dx>0?(x1-ax)/dx:(x0-ax)/dx,sy=dy>0?(yb-ay)/dy:(mt-ay)/dy,k=Math.min(Math.abs(sx),Math.abs(sy)),a=Math.atan2(dy,dx)*180/Math.PI;let x=ax+dx*k,y=ay+dy*k;
   if(x<tx&&y<ty){if(tx-x<ty-y)x=tx;else y=ty}
   // clear of the layer bar, its button and the glider card too: to the nearest free side
-  for(const C of [RA,AB($('blay')),CR&&CR.width<=W*.8?CR:null]){if(!C)continue;const l=C.left-R0.left-8-hw,r=C.right-R0.left+8+hw,t=C.top-R0.top-20,b=C.bottom-R0.top+20;if(x>l&&x<r&&y>t&&y<b){const q=[[l,y],[r,y],[x,t],[x,b]].filter(p=>p[0]>=x0&&p[0]<=x1&&p[1]>=mt&&p[1]<=yb).sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y))[0];if(q)[x,y]=q}}
+  for(const C of [RA,AB($('blay')),AB($('bfs')),CR&&CR.width<=W*.8?CR:null]){if(!C)continue;const l=C.left-R0.left-8-hw,r=C.right-R0.left+8+hw,t=C.top-R0.top-20,b=C.bottom-R0.top+20;if(x>l&&x<r&&y>t&&y<b){const q=[[l,y],[r,y],[x,t],[x,b]].filter(p=>p[0]>=x0&&p[0]<=x1&&p[1]>=mt&&p[1]<=yb).sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y))[0];if(q)[x,y]=q}}
   out.push(`<button class="fve" data-id="${esc(o.id)}" style="left:${Math.round(R0.left+x)}px;top:${Math.round(R0.top+y)}px" aria-label="${esc(nm(o))}, ${Math.round(km)} km: show"><i style="transform:rotate(${Math.round(a)}deg)">➜</i><b>${esc(nm(o))}</b><small>${kt}</small></button>`)}
  const html=out.join('');if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html;for(const b of box.querySelectorAll('.fve'))b.onclick=()=>{const o=cur().list.find(x=>x.id===b.dataset.id);if(o)map.easeTo({center:[o.lo,o.la],duration:700})}}}
 // the sheet opened or closed, or the menu changed shape: move the arrows at once
@@ -2833,7 +2835,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225204151';let TERR=0,LIVET=0;
+const BUILD='20261225204408';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
