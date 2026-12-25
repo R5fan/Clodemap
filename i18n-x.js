@@ -157,6 +157,7 @@ var I18X=[
 ['Today','Vandaag','Heute','Aujourd’hui'],
 ['Yesterday','Gisteren','Gestern','Hier'],
 ['Live','Live','Live','Direct'],
+['Map credits','Bronnen van de kaart','Kartenquellen','Sources de la carte'],
 ['Status details','Statusdetails','Statusdetails','Détails de l’état'],
 ['New version','Nieuwe versie','Neue Version','Nouvelle version'],
 ['tap to update','tik om bij te werken','tippen zum Aktualisieren','touchez pour mettre à jour'],
