@@ -378,6 +378,8 @@ function rainTile(u){let p=RAINB.get(u);if(!p){p=(async()=>{const r=await fetch(
 // the satellite estimate has its own colour scale (pale green up to 2 mm/h, darker green, blue 20-25, purple, magenta 50+): colour -> 0..1
 const RAINSC=[[204,255,204,0],[153,230,153,.1],[102,204,102,.22],[51,179,51,.34],[51,153,204,.48],[51,102,255,.6],[0,0,255,.7],[102,0,204,.8],[153,51,204,.9],[204,0,153,1],[128,0,128,1]],RAINSK=new Map();
 function rainSatK(r,g,b){const c=r<<16|g<<8|b;let k=RAINSK.get(c);if(k===undefined){let m=1e9;for(const q of RAINSC){const e=(r-q[0])**2+(g-q[1])**2+(b-q[2])**2;if(e<m){m=e;k=q[3]}}RAINSK.set(c,k)}return k}
+// the radar runs through the rainbow (blue light … red heavy): hue -> 0..1
+function rainHueK(r,g,b){const mx=Math.max(r,g,b),e=mx-Math.min(r,g,b);if(e<=12)return 0;let h=60*(mx===r?((g-b)/e)%6:mx===g?(b-r)/e+2:(r-g)/e+4);if(h<0)h+=360;return h>300?1:Math.max(0,Math.min(1,(240-h)/240))}
 // three box blurs in a row (close to a gaussian; canvas blur is missing in Safari), radius r, w×h, transparent outside
 function rainBlur(a,w,h,r){const n=2*r+1;let s=a,t=new Float32Array(a.length);
  for(let k=0;k<3;k++){for(let y=0;y<h;y++){const o=y*w;let v=0;for(let x=0;x<r;x++)v+=s[o+x];for(let x=0;x<w;x++){if(x+r<w)v+=s[o+x+r];if(x>r)v-=s[o+x-r-1];t[o+x]=v/n}}[s,t]=[t,s];
@@ -391,9 +393,8 @@ maplibregl.addProtocol('rainb',async(params,ac)=>{const u=params.url.slice(8),T=
  else{let q=u;if(bx){const b=decodeURIComponent(bx[1]).split(',').map(Number),px=(b[2]-b[0])/T;r=rainRad(px,RAINSM.sat);const m=3*r*px;q=u.replace(bx[0],'bbox='+[b[0]-m,b[1]-m,b[2]+m,b[3]+m].join(',')).replace('width=512','width='+(T+6*r)).replace('height=512','height='+(T+6*r))}
   cvs();const s=await fetch(q,{signal:ac.signal});if(!s.ok)throw new Error(s.status);g.drawImage(await createImageBitmap(await s.blob()),0,0,cv.width,cv.height)}
  const W=cv.width,N=W*W,d=g.getImageData(0,0,W,W).data,out=new ImageData(T,T),e=out.data;let M=new Float32Array(N),A=new Float32Array(N),K=new Float32Array(N),any=0;
- for(let j=0,i=0;j<N;j++,i+=4){const a=d[i+3];if(a<8)continue;any=1;if(!xy){M[j]=1;A[j]=a;K[j]=rainSatK(d[i],d[i+1],d[i+2]);continue}const R_=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R_,G,B),mn=Math.min(R_,G,B);let h=0;
-  if(mx-mn>.05){h=mx===R_?((G-B)/(mx-mn))%6:mx===G?(B-R_)/(mx-mn)+2:(R_-G)/(mx-mn)+4;h*=60;if(h<0)h+=360}else h=240;
-  M[j]=1;A[j]=a;K[j]=h>300?1:Math.max(0,Math.min(1,(240-h)/240))}
+ for(let j=0,i=0;j<N;j++,i+=4){const a=d[i+3];if(a<8)continue;any=1;if(!xy){M[j]=1;A[j]=a;K[j]=rainSatK(d[i],d[i+1],d[i+2]);continue}
+  M[j]=1;A[j]=a;K[j]=rainHueK(d[i],d[i+1],d[i+2])}
  if(any){if(r){M=rainBlur(M,W,W,r);A=rainBlur(A,W,W,r);K=rainBlur(K,W,W,r)}
   for(let y=0;y<T;y++)for(let x=0;x<T;x++){const j=(y+p)*W+x+p,i=(y*T+x)*4,m=M[j];if(m<(r?.1:.5))continue;const k=Math.max(0,Math.min(1,K[j]/m));let f=r?Math.min(1,(m-.1)/.35):1;f=f*f*(3-2*f);
    e[i]=Math.round(95-85*k);e[i+1]=Math.round(150-110*k);e[i+2]=Math.round(240-70*k);e[i+3]=Math.round(Math.min(255,f*A[j]/m*(.8+.2*k)))}}
@@ -421,7 +422,9 @@ let STORM=new Map(),STORMT=0;function stormKeep(L){const t=SIM.on?SIM.t:Date.now
  for(const b of L){const k=Math.round(b.lo*10)+'|'+Math.round(b.la*10),o=STORM.get(k);if(!o||b.k>=o.k*(1-Math.min(1,(t-o.t)/18e5)))STORM.set(k,{lo:b.lo,la:b.la,k:b.k,t})}
  for(const [k,o] of STORM)if(t-o.t>18e5)STORM.delete(k)}
 function stormNow(){const t=SIM.on?SIM.t:Date.now(),O=[];if(t<STORMT-60e3)return typeof LBOLT!=='undefined'?LBOLT:[];for(const o of STORM.values()){const f=1-Math.max(0,t-o.t)/18e5;if(f>0)O.push({lo:o.lo,la:o.la,k:o.k*(.4+.6*f)})}return O}
-function wxVis(){const v=(id,on)=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',on?'visible':'none')};v('ltng',LY.ltng&&(LY.rain||!D3ON()));v('bolts',LY.ltng);v('rain_a',LY.rain);if(LTP&&LTP.mix!==LTMIX())ltPaint();if(!D3ON())setTimeout(()=>{try{d2Draw()}catch(e){}},50)}
+// storms always lie on top of the rain: the drawn 2D clouds sit in between, and whichever of the two came last used to end up below
+function wxOrder(){if(!map.getLayer('rain_a')||!map.getLayer('ltng'))return;const o=map.getLayersOrder();if(o.indexOf('rain_a')>o.indexOf('ltng'))map.moveLayer('rain_a','ltng')}
+function wxVis(){wxOrder();const v=(id,on)=>{if(map.getLayer(id))map.setLayoutProperty(id,'visibility',on?'visible':'none')};v('ltng',LY.ltng&&(LY.rain||!D3ON()));v('bolts',LY.ltng);v('rain_a',LY.rain);if(LTP&&LTP.mix!==LTMIX())ltPaint();if(!D3ON())setTimeout(()=>{try{d2Draw()}catch(e){}},50)}
 // a thunderstorm always rains, so with both layers on they are one picture: the rain's blue scale simply runs on through violet to
 // red where it flashes (few flashes = blue-violet, many = red), instead of orange patches over blue. Alone, the storms stay yellow to red.
 let LTP=null;const LTMIX=()=>LY.rain&&LY.ltng,LTRAMP=[[40,60,190],[110,30,175],[190,20,130],[230,20,60]];
@@ -941,18 +944,21 @@ let ANVA=null;function anvilAtlas(){if(ANVA)return ANVA;const c=document.createE
   // edges fade out like cirrus
   g.save();g.globalCompositeOperation='destination-in';const fx=g.createLinearGradient(0,0,512,0);fx.addColorStop(0,'rgba(0,0,0,0)');fx.addColorStop(.2,'rgba(0,0,0,.75)');fx.addColorStop(.4,'rgba(0,0,0,1)');fx.addColorStop(.6,'rgba(0,0,0,1)');fx.addColorStop(.8,'rgba(0,0,0,.75)');fx.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fx;g.fillRect(0,k*128,512,128);g.restore()}
  return ANVA=c}
-function rainAtlas(){if(RSHA)return RSHA;const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');
- for(let i=0;i<70;i++){const x=6+Math.random()*116,y0=Math.random()*60,len=120+Math.random()*130,gr=g.createLinearGradient(0,y0,0,y0+len);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.15,'rgba(255,255,255,.9)');gr.addColorStop(.8,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');
-  g.strokeStyle=gr;g.lineWidth=1+Math.random()*2.2;g.beginPath();g.moveTo(x,y0);g.lineTo(x-3,Math.min(256,y0+len));g.stroke()}
- // a soft haze behind the streaks, so the sheet reads as a curtain from far away
- const h=g.createRadialGradient(64,128,10,64,128,110);h.addColorStop(0,'rgba(255,255,255,.35)');h.addColorStop(1,'rgba(255,255,255,0)');g.globalCompositeOperation='destination-over';g.fillStyle=h;g.fillRect(0,0,128,256);
+function rainAtlas(){if(RSHA)return RSHA;const c=document.createElement('canvas');c.width=384;c.height=256;const g=c.getContext('2d');
+ // a soft haze with fine streaks in it, fading out to both sides, so neighbouring curtains run together instead of standing in rows
+ const h=g.createLinearGradient(0,0,0,256);h.addColorStop(0,'rgba(255,255,255,.5)');h.addColorStop(.6,'rgba(255,255,255,.34)');h.addColorStop(1,'rgba(255,255,255,.12)');g.fillStyle=h;g.fillRect(0,0,384,256);
+ for(let i=0;i<90;i++){const x=Math.random()*384,y0=Math.random()*70,len=110+Math.random()*130,gr=g.createLinearGradient(0,y0,0,y0+len);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.2,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.strokeStyle=gr;g.lineWidth=1+Math.random()*2;g.beginPath();g.moveTo(x,y0);g.lineTo(x-4,Math.min(256,y0+len));g.stroke()}
+ g.globalCompositeOperation='destination-in';const e=g.createLinearGradient(0,0,384,0);e.addColorStop(0,'rgba(0,0,0,0)');e.addColorStop(.35,'rgba(0,0,0,.85)');e.addColorStop(.5,'rgba(0,0,0,1)');e.addColorStop(.65,'rgba(0,0,0,.85)');e.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=e;g.fillRect(0,0,384,256);
  return RSHA=c}
 function rainSheets(RN,cb,cam){const k_=Math.cos(cam[1]*Math.PI/180),H=cb*EXG,D=[];
  for(const r of RN){if(r.v<.15)continue;const dk=Math.hypot((r.lo-cam[0])*k_,r.la-cam[1])*111;if(dk<400)D.push({r,dk})}
  // under a thunderstorm the curtain takes the storm's colour from the same scale as the map
  const B=LTMIX()?LBOLT:[],tint=r=>{let m=0;for(const b of B){const y=(b.la-r.la)*111;if(y>15||y<-15)continue;const x=(b.lo-r.lo)*111*k_;if(x>15||x<-15)continue;m=Math.max(m,(1-Math.hypot(x,y)/15)*(.4+.6*b.k))}if(m<=0)return [70,140,255];const k=Math.min(.999,m)*3,i=Math.floor(k),f=k-i;return LTRAMP[i].map((v,q)=>Math.round(v+(LTRAMP[i+1][q]-v)*f))};
- D.sort((a,b)=>a.dk-b.dk);const S=D.slice(0,400).map(({r,dk})=>({c:tint(r),p:[r.lo,r.la,H/2],s:H,a:Math.round(70+150*Math.min(1,r.v*1.4)),w:dk>150?1.5:1}));
- return S.length?[new deck.IconLayer({id:'rsh3',data:S,iconAtlas:rainAtlas(),iconMapping:{r:{x:0,y:0,width:128,height:256,anchorY:128,mask:true}},getIcon:()=>'r',getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:6,billboard:true,
+ // heavier rain = denser curtain; shifted a little off the grid of the rain picture, and the furthest ones fade out
+ D.sort((a,b)=>a.dk-b.dk);const N=D.slice(0,400),far=N.length?N[N.length-1].dk:1,hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)};
+ const S=N.map(({r,dk})=>({c:tint(r),p:[r.lo+(hh(r.lo*9,r.la)-.5)*.035,r.la+(hh(r.la*9,r.lo)-.5)*.035,H/2],s:H,a:Math.round((35+130*(r.i??.4))*Math.min(1,r.v*1.4)*Math.min(1,Math.max(0,(far*1.02-dk)/(far*.45))))})).reverse();
+ return S.length?[new deck.IconLayer({id:'rsh3',data:S,iconAtlas:rainAtlas(),iconMapping:{r:{x:0,y:0,width:384,height:256,anchorY:128,mask:true}},getIcon:()=>'r',getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:6,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.01,parameters:{depthWriteEnabled:false,depthMask:false}})]:[]}
 function rainCells(){if(!map.getSource('rain_a'))return RNC=[];const src=map.getSource('rain_a'),u0=(src.tiles&&src.tiles[0]||'').replace(/^rainb:\/\//,'');if(!u0)return RNC=[];
  const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),out=[];
@@ -961,7 +967,7 @@ function rainCells(){if(!map.getSource('rain_a'))return RNC=[];const src=map.get
   if(cells===undefined){RNT.set(k,null);(async()=>{try{const b=2**z,lon=t=>t/b*360-180,lat=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/b)))*180/Math.PI,W=lon(x),E=lon(x+1),N=lat(y),S=lat(y+1);
    const m=(lo,la_)=>[lo*20037508.34/180,Math.log(Math.tan((90+la_)*Math.PI/360))*20037508.34/Math.PI],bb=[...m(W,S),...m(E,N)].map(v=>v.toFixed(1)).join(','),url=u0.replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{bbox-epsg-3857}',bb);
    const im=await createImageBitmap(await(await fetch(url)).blob()),cv=new OffscreenCanvas(64,64),g=cv.getContext('2d');g.drawImage(im,0,0,64,64);const d=g.getImageData(0,0,64,64).data,L=[];
-   for(let j=0;j<64;j++)for(let i=0;i<64;i++){const a=d[(j*64+i)*4+3];if(a>60)L.push({lo:W+(i+.5)/64*(E-W),la:N+(j+.5)/64*(S-N),v:a/255})}RNT.set(k,L);if(!rainCells.t)rainCells.t=setTimeout(()=>{rainCells.t=0;d3Draw(true)},1500)}catch(e){RNT.set(k,[])}})()}
+   for(let j=0;j<64;j++)for(let i=0;i<64;i++){const a=d[(j*64+i)*4+3];if(a>60){const q=(j*64+i)*4;L.push({lo:W+(i+.5)/64*(E-W),la:N+(j+.5)/64*(S-N),v:a/255,i:C.rain==='radar'?rainHueK(d[q],d[q+1],d[q+2]):rainSatK(d[q],d[q+1],d[q+2])})}}RNT.set(k,L);if(!rainCells.t)rainCells.t=setTimeout(()=>{rainCells.t=0;d3Draw(true)},1500)}catch(e){RNT.set(k,[])}})()}
   if(cells)out.push(...cells)}
  // the 500 nearest the view (the first 500 used to be all from the north-west corner when it rained widely)
  const kx=Math.cos(la);return RNC=out.map(q=>[(((q.lo-c.lng)*kx)**2+(q.la-c.lat)**2),q]).sort((a,b)=>a[0]-b[0]).slice(0,500).map(q=>q[1])}
@@ -2628,7 +2634,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225170705';let TERR=0,LIVET=0;
+const BUILD='20261225171048';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
