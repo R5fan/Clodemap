@@ -875,7 +875,7 @@ for(const [id,dp] of [['b3u',1],['b3w',-1]]){const b=$(id);let tm=null;const go=
 // while turning or moving, re-sort the cloud sprites far-to-near a few times a second (a stale order shows dark bases over white puffs)
 // which lit puff to show: where the sun is relative to where the camera looks (same for all puffs, it changes as you turn)
 function cSunIcons(BB){const c=map.getCenter(),sp=sunAzEl(Date.parse(CT)||(SIM.on?SIM.t:Date.now()),c.lat,c.lng),el=sp[1],rel=(sp[0]-map.getBearing())*Math.PI/180,ahead=Math.cos(rel);
- let ic;if(el<2)ic=(d)=>'N'+d.sk;else if(ahead>.55&&el<55)ic=d=>'R'+d.tn+d.sk;else{const sx=Math.sin(rel),sy=Math.max(.15,Math.sin(el*Math.PI/180)+.35*Math.max(0,-ahead)),dir=((Math.round(Math.atan2(sy,sx)/(Math.PI/4))%8)+8)%8;ic=d=>'L'+d.tn+d.sk+dir}
+ let ic;if(el<2)ic=(d)=>'N'+d.sk;else{/* each puff changes over at its own angle (d.sr): all of them at once made the clouds flicker while turning */const sx=Math.sin(rel),sy=Math.max(.15,Math.sin(el*Math.PI/180)+.35*Math.max(0,-ahead)),an=Math.atan2(sy,sx)/(Math.PI/4);ic=d=>el<55&&ahead>.4+.3*d.sr?'R'+d.tn+d.sk:'L'+d.tn+d.sk+((Math.floor(an+d.sr)%8)+8)%8}
  for(const d of BB)if(d.sk!=null)d.ic=ic(d)}
 function cResort(){try{D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}const BB=cLayers.bb;if(!BB||!BB.length||!D3.S)return;const i=D3.S.findIndex(l=>l&&l.id==='cpf3');if(i<0)return;const cp=camPos(),kx=111320*Math.cos(cp[1]*Math.PI/180);cSunIcons(BB);
  for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd);
@@ -1014,9 +1014,11 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;P3T.a0=performance.now();const t
 // cloud detail adapts to the computer: fewer puffs (the far ones go first) while the frame rate stays low, more again when it is high
 // more puffs than may be drawn: thin them out with distance and make the remaining ones bigger, so every cloud stays in place. (Cutting off
 // the furthest ones left big storms as bare shadows.) Each puff has its own fixed number, so the same ones stay while the camera moves.
-function puffThin(BB,cap){const N=BB.length;if(N<=cap)return;const D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=Math.pow(Math.max(1,BB[i].dd),-.6);
+// d.dc = squared distance as seen from the middle of the view (does not change when turning or tilting), so the same puffs stay;
+// a puff about to be left out fades first
+function puffThin(BB,cap){const N=BB.length;if(N<=cap)return;const D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=Math.pow(Math.max(1,BB[i].dc),-.6);
  let a=0,b=40;for(let k=0;k<22;k++){const m=(a+b)/2,e=Math.exp(m);let t=0;for(let i=0;i<N;i++)t+=Math.min(1,e*D[i]);if(t>cap)b=m;else a=m}const lo=Math.exp(a);
- let j=0;for(let i=0;i<N;i++){const d=BB[i],q=Math.min(1,lo*D[i]),h=Math.sin(d.p[0]*9127.1+d.p[1]*7311.7+d.p[2]*.37)*43758.5453;if(h-Math.floor(h)>=q)continue;if(q<1)d.s*=Math.min(2.6,Math.pow(q,-.45));BB[j++]=d}BB.length=j}
+ let j=0;for(let i=0;i<N;i++){const d=BB[i],q=Math.min(1,lo*D[i]),h=Math.sin(d.p[0]*9127.1+d.p[1]*7311.7+d.p[2]*.37)*43758.5453;const hf=h-Math.floor(h);if(hf>=q)continue;if(q<1){d.a=Math.round(d.a*Math.min(1,(q-hf)/(q*.12)));d.s*=Math.min(2.6,Math.pow(q,-.45))}BB[j++]=d}BB.length=j}
 const CLCAP={n:42000};setInterval(()=>{if(!window.D3||!D3.on||document.hidden||typeof FPS!=='number'||!FPS)return;const o=CLCAP.n;
  if(FPS<24)CLCAP.n=Math.max(6000,Math.round(o*.65));else if(FPS>40)CLCAP.n=Math.min(42000,Math.round(o*1.25));if(CLCAP.n!==o){cLayers.m={};d3Draw(true)}},4000);
 let CBT={k:'',d:null,t:0};function cbLoad(){const from=SIM.on?SIM.mid:siteMid(),k=SITE+'|'+from,n=Date.now();if(CBT.k===k&&(SIM.on||n-CBT.t<300e3))return;if(CBT.k!==k){CBT.c=[];CBT.f=[]}CBT.k=k;CBT.t=n;
@@ -1062,7 +1064,7 @@ function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement
  g.drawImage(anvilAtlas(),0,S);
  // flat-bottomed puffs for the bottom of each cloud: round and lumpy on top, cut off sharply underneath, shaded white to grey towards the cut
  // (the shape is cut flat first and then blurred, so the base is flat but its edge is soft rather than razor-sharp)
- for(let k=0;k<6;k++){const ox=512+k*S,oy=S,dk=[.86,.68,.5][k>>1],cut=S*.7,t=document.createElement('canvas');t.width=S;t.height=S;const h=t.getContext('2d');
+ for(let k=0;k<6;k++){const ox=512+k*S,oy=S,dk=[.96,.86,.7][k>>1],cut=S*.7,t=document.createElement('canvas');t.width=S;t.height=S;const h=t.getContext('2d');
   for(let b=0;b<24;b++){const a=Math.PI+rnd()*Math.PI,rr=rnd()*S*.22,x=S/2+Math.cos(a)*rr*1.1,y=cut-S*.12+Math.sin(a)*rr*.95,R_=S*(.11+rnd()*.12),gr=h.createRadialGradient(x,y,0,x,y,R_);
    gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.6,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');h.fillStyle=gr;h.beginPath();h.arc(x,y,R_,0,7);h.fill()}
   h.clearRect(0,cut,S,S-cut);g.save();g.beginPath();g.rect(ox,oy,S,S);g.clip();g.filter='blur(2.5px)';g.drawImage(t,ox,oy);g.filter='none';
@@ -1075,7 +1077,7 @@ function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement
     gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.6,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,R_,0,7);g.fill()}};
   let n=0;const RIMS=[[0,0],[S,0],[2*S,0],[3*S,0]],slot=()=>{const i=n++,ox=(i%11)*S,oy=(3+Math.floor(i/11))*S;return[ox,oy]};
   for(let tn=0;tn<2;tn++)for(let k=0;k<4;k++)for(let d=0;d<8;d++){const[ox,oy]=slot();RIMS.push([ox,oy]);g.save();g.beginPath();g.rect(ox,oy,S,S);g.clip();shape(ox,oy,k);g.globalCompositeOperation='source-atop';
-   const an=d*Math.PI/4,vx=Math.cos(an),vy=-Math.sin(an),cx=ox+S/2,cy=oy+S/2,lg=g.createLinearGradient(cx+vx*S*.42,cy+vy*S*.42,cx-vx*S*.42,cy-vy*S*.42),hi=tn?232:255,mid=tn?186:226,lo=tn?128:162;
+   const an=d*Math.PI/4,vx=Math.cos(an),vy=-Math.sin(an),cx=ox+S/2,cy=oy+S/2,lg=g.createLinearGradient(cx+vx*S*.42,cy+vy*S*.42,cx-vx*S*.42,cy-vy*S*.42),hi=tn?244:255,mid=tn?208:228,lo=tn?150:168;
    lg.addColorStop(0,`rgb(${hi},${hi},${hi})`);lg.addColorStop(.45,`rgb(${mid},${mid+1},${mid+5})`);lg.addColorStop(1,`rgb(${lo},${lo+4},${lo+14})`);g.fillStyle=lg;g.fillRect(ox,oy,S,S);g.restore();
    PUFFMAP['L'+tn+k+d]={x:ox,y:oy,width:S,height:S,mask:false}}
   // (R = against the sun: bright on top, softly greyer below; grey middles with a bright edge made every puff a dark ball with a ring. N = after sunset, darker)
@@ -1099,7 +1101,7 @@ async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=
    // cloud is that edge, not a gap between cumulus, so the 'compact blob' test is not used there
    const emp=(dx,dy)=>{for(let a1=4;a1<=12;a1+=2)for(let b1=-8;b1<=8;b1+=2){const ii=i+dx*a1+dy*b1,jj=j+dy*a1+dx*b1;if(ii<0||ii>=W_||jj<0||jj>=W_)return true;if(o0[(jj*W_+ii)*4+3]>=10)return false}return true};
    const edge=emp(1,0)||emp(-1,0)||emp(0,1)||emp(0,-1);
-   const fr=edge?1:nc_/Math.max(1,nn),cu=Math.max(0,Math.min(1,Math.max((v-(nc_?sc_/nc_:v)+.01)/.05,fr<.5&&v>.76?1:fr<.7&&v>.8?.6:0)));const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h);pf.push({lo:lon(x+(i+(rn-.5)*2.6)/W_),la:lat(y+(j+((rn*7)%1-.5)*2.6)/W_),a,v,rn,cu,fr,cx:Math.floor((x*W_+i)/14),cy:Math.floor((y*W_+j)/14)})}}
+   const fr=edge?1:nc_/Math.max(1,nn),cu=Math.max(0,Math.min(1,Math.max((v-(nc_?sc_/nc_:v)+.01)/.05,fr<.5&&v>.76?1:fr<.7&&v>.8?.6:0)));const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h),r1=(rn*9301.7)%1,r2=(rn*49297.3)%1;/* shifted by numbers of their own: rn also decides which puffs are left out, and the ones left over all shifted the same way, in rows */pf.push({lo:lon(x+(i+(r1-.5)*3.8)/W_),la:lat(y+(j+(r2-.5)*3.8)/W_),a,v,rn,cu,fr,cx:Math.floor((x*W_+i)/14),cy:Math.floor((y*W_+j)/14)})}}
  CTL.set(k,{img:cv.transferToImageBitmap(),b:[lon(x),lat(y+1),lon(x+1),lat(y)],pf});d3Draw(true);d2Draw()}catch(e){CTL.delete(k)}}
 // a 3x3 block of zoom-7 cloud tiles (about 900 km across) around the view, kept while the picture is the same
 function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),T=[];
@@ -1111,27 +1113,29 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
  // noticeably, a tile or the storm data changes, or 2 s pass in replay
  {const cp0=d2?null:camPos(),Z=map.getZoom(),key=[d2?1:0,T.map(t=>t.id||(t.id=++cLayers.n)).join(','),Math.round(c.lng*40),Math.round(c.lat*40),Math.round(Z*4),
    d2?'':Math.round(cp0[2]/300)+'/'+Math.round(map.getBearing()/10)+'/'+Math.round(map.getPitch()/8),STORM.size+'/'+Math.floor((SIM.on?SIM.t:Date.now())/3e5),(typeof RNC!=='undefined'?RNC.length:0),LY.rain?1:0,Math.round(cBase()/100),Math.floor(Date.now()/(SIM.on?2000:20000))].join('|'),m=cLayers.m||(cLayers.m={});
-  if(m[d2?1:0]&&m[d2?1:0].k===key)return m[d2?1:0].L;cLayers.key=key}
+  if(m[d2?1:0]&&m[d2?1:0].k===key)return m[d2?1:0].L;
+  // while the view moves, keep the clouds as they are unless it has gone a long way; they are brought up to date when it stops
+  const w=[c.lng,c.lat,Z,T.length,CT,LY.rain];if(!d2){const o=m[0]&&m[0].w;if(o&&map.isMoving()&&Math.hypot(w[0]-o[0],w[1]-o[1])<.25*2**Math.max(0,9-Z)&&Math.abs(w[2]-o[2])<.5&&w[3]===o[3]&&w[4]===o[4]&&w[5]===o[5])return m[0].L}cLayers.w=w;cLayers.key=key}
  const SBOLT=(LY.ltng||!d2)?stormNow():[],SRAIN=(map.getSource('rain_a')&&typeof RNC!=='undefined'?RNC:[]),SG=new Map(),OCC=new Set(),CUG=new Set(),AN=[],zb=d2?0:cBase()*EXG,L=[],PF=[],BF=[],SB=[],hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)},k_=Math.cos(c.lat*Math.PI/180);
  // lightning and rain in 0.2° cells, so each puff only looks at what is near it (checking all of them per puff froze replay)
  for(const b of [...SBOLT.map(b=>({lo:b.lo,la:b.la,k:b.k||0})),...SRAIN]){const kk=Math.floor(b.lo*5)+'|'+Math.floor(b.la*5);(SG.get(kk)||SG.set(kk,[]).get(kk)).push(b)}
  // how many to draw: in 3D by distance from the camera (all of a country like Namibia in view, thinning out far away);
  // in 2D only what is on screen, thinned evenly when zoomed far out
- const cp=d2?null:camPos(),bb=d2?map.getBounds():null,bw=bb?(bb.getEast()-bb.getWest())*.1:0,bh=bb?(bb.getNorth()-bb.getSouth())*.1:0;let n2=0;
+ const cp=d2?null:camPos(),CKM=1.5*map.getCanvas().clientHeight*40075.0167*k_/(512*2**map.getZoom()),bb=d2?map.getBounds():null,bw=bb?(bb.getEast()-bb.getWest())*.1:0,bh=bb?(bb.getNorth()-bb.getSouth())*.1:0;let n2=0;
  if(d2)for(const t of T)for(const q of t.pf||[])if(q.lo>bb.getWest()-bw&&q.lo<bb.getEast()+bw&&q.la>bb.getSouth()-bh&&q.la<bb.getNorth()+bh)n2++;const keep2=d2?Math.min(1,9000/Math.max(1,n2)):1;
- const VL=[],zv=Math.max(zb+2500*EXG,(C.home[0]<0?7500:6500)*EXG);for(const t of T)for(const q of t.pf||[]){let far=1,near=false,dkv=0;
+ const VL=[],zv=Math.max(zb+2500*EXG,(C.home[0]<0?7500:6500)*EXG);for(const t of T)for(const q of t.pf||[]){let far=1,near=false,dkv=0,fade=1;
   if(d2){if(!(q.lo>bb.getWest()-bw&&q.lo<bb.getEast()+bw&&q.la>bb.getSouth()-bh&&q.la<bb.getNorth()+bh)||q.rn>keep2)continue;far=Math.min(3,Math.sqrt(1/keep2))}
-  else{const dk=Math.hypot((q.lo-cp[0])*k_,q.la-cp[1])*111;dkv=dk;// thinning out with distance keeps the cover the same (kept share = 1/far²) but with gentler steps, so clouds no longer
-   // visibly shrink as you zoom in; nearby clouds get a few more, smaller puffs instead
-   // continuous, not in steps: within 50 km every puff stays exactly as it is; beyond, a cloud fades out of the set only when
-   // its own share is crossed, so moving the camera changes a few far clouds at a time instead of whole bands
-   // the distance counts the camera's height too: straight from above everything used to count as near, so big clouds became
-   // thousands of tiny cells. For scattered cumulus the height counts less than for closed cloud, or small ones would disappear.
-   if(dk>700)continue;const fd=d=>d<=50?1:Math.pow(d/50,.55),wd=Math.min(1,Math.max(0,((q.fr==null?1:q.fr)-.35)/.35));far=fd(dk);far+=(fd(Math.hypot(dk,Math.max(0,cp[2]-zb)/1000))-far)*(.35+.65*wd);if(far>1&&q.rn<1-1/(far*far))continue}
+  else{const dk=Math.hypot((q.lo-c.lng)*k_,q.la-c.lat)*111;dkv=dk;// fewer, larger puffs with distance; the cover stays the same (kept share = 1/far²)
+   // the distance is that from the middle of the view plus how far the camera is from there, not from the camera's own position:
+   // turning or tilting then leaves every puff as it is, and from above it looks the same as from an angle.
+   // for scattered cumulus the camera distance counts less than for closed cloud, or small ones would disappear
+   if(dk>700)continue;const fd=d=>d<=50?1:Math.pow(d/50,.55),wd=Math.min(1,Math.max(0,((q.fr==null?1:q.fr)-.35)/.35));far=fd(dk);far+=(fd(Math.hypot(dk,CKM))-far)*(.6+.4*wd);
+   // a puff about to be left out fades away first instead of popping
+   const cut=1-1/(far*far);if(far>1&&q.rn<cut)continue;if(far>1)fade=Math.min(1,(q.rn-cut)/.05)}
   let st_=0;const gx=Math.floor(q.lo*5),gy=Math.floor(q.la*5);for(let a=-1;a<=1;a++)for(let b_=-1;b_<=1;b_++){const cell=SG.get((gx+a)+'|'+(gy+b_));if(cell)for(const b of cell){const dd=Math.hypot((b.lo-q.lo)*k_,b.la-q.la)*111;
    if(b.k!=null){if(dd<18)st_=Math.max(st_,(1-dd/18)*(.5+.5*b.k))}else if(dd<9)st_=Math.max(st_,(1-dd/9)*.7*b.v)}}
   if(d2&&!(q.cu>=.5||st_>.2))continue;
-  if(q.cu!=null&&q.cu<.28&&st_<.15){VL.push({p:[q.lo,q.la,zv+(q.rn-.5)*300*EXG],s:4200*far*(.85+.4*q.rn)*EXG,a:Math.round(22+30*q.a),ic:'v'});continue}
+  if(q.cu!=null&&q.cu<.28&&st_<.15){VL.push({p:[q.lo,q.la,zv+(q.rn-.5)*300*EXG],s:4200*far*(.85+.4*q.rn)*EXG,a:Math.round((22+30*q.a)*fade),ic:'v'});continue}
   // each ~8 km cell of cloud gets its own character: some flat, some towering; brighter on the picture = thicker
   const cl=hh(q.cx,q.cy),cl2=hh(q.cy+7,q.cx+3),cu=q.cu==null?.5:q.cu,th=Math.max(0,Math.min(1,(q.v-.68)/.3))*(.3+.7*cu),tower=(.35+1.5*cl*cl)*(.25+.75*cu),hz=(120+600*th*tower)*(.75+.5*q.rn)+st_*(5500+3500*q.rn)*Math.max(.4,q.v),sz=(380+620*q.a)*(.6+.8*((q.rn*13)%1))*(.75+.5*cl2)*far*(1+.9*st_)*1.2;
   // a cloud is about as tall as it is wide (flatter when the picture is thin there), so small clouds stay small rather than becoming
@@ -1139,12 +1143,14 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
   const hzc=st_>.3?hz:Math.min(hz,1.1*sz/far*(.35+.65*q.a)*(.4+.6*cu));
   // the puffs themselves are round, so a big puff is as tall as it is wide: their size follows how thick the cloud is
   // (thin, dull cloud = small low puffs; only bright, cumulus-like cloud gets big ones), the flat base keeps the full footprint
-  const pz=st_>.3?sz:Math.min(sz,(260+1100*th*(.35+.65*cu))*far*1.2);
+  // (never much smaller than the base puff under them, or thin cloud shows as big grey balls with small white dots on them)
+  const pz=st_>.3?sz:Math.min(sz,Math.max(.74*sz,(260+1100*th*(.35+.65*cu))*far*1.2));
   OCC.add(Math.floor(q.lo*20)+'|'+Math.floor(q.la*20));if(cu>=.45)CUG.add(Math.floor(q.lo*10)+'|'+Math.floor(q.la*10));if(dkv<250)BF.push({p:[q.lo,q.la,zb],s:sz*2.4*EXG,c:Math.round(205-130*th*Math.min(1,tower)),a:Math.round(130+100*q.a),ic:'p'+(Math.floor(q.rn*97)%4)});
   const dl=st_>.3||th*Math.min(1,tower)>.55?2:th*Math.min(1,tower)>.22?1:0;SB.push({p:[q.lo,q.la,zb],s:sz*2.5*EXG,ic:'b'+(dl*2+(Math.floor(q.rn*31)%2)),a:Math.round(190+60*q.a)});
-  const n=(near?1:0)+(pz<sz*.6&&st_<=.3?1:0)+(st_>.3?6:hzc>5000?9:hzc>3000?7:hzc>1500?5:hzc>1000?4:hzc>600?3:hzc>300?2:1);
+  const p0_=PF.length;const n=(near?1:0)+(pz<sz*.6&&st_<=.3?1:0)+(st_>.3?6:hzc>5000?9:hzc>3000?7:hzc>1500?5:hzc>1000?4:hzc>600?3:hzc>300?2:1);
   for(let m=0;m<n;m++){const f=n>1?m/(n-1):1,rr=pz*(near?.85:1)*(st_>.3?(.62-.12*f):(1-.4*f*(.5+cl))),jx=(hh(q.rn*91,m)-.5)*sz*.9/(111320*k_),jy=(hh(m,q.rn*57)-.5)*sz*.9/111320,zc=zb+(rr*(st_>.3?1.05:.75)+f*Math.max(0,hzc-rr*.9))*EXG,sh=.25+.75*f,dk_=1-.5*th;
-   const col=[0,1,2].map(i=>Math.round((i===2?255:249)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.2*EXG,c:col,a:Math.round(140+90*q.a),ic:'p'+(Math.floor(q.rn*97+m)%4)})}}
+   const col=[0,1,2].map(i=>Math.round((i===2?255:249)*(dk_+(1-dk_)*sh)));PF.push({p:[q.lo+jx,q.la+jy,zc],s:rr*2.2*EXG,c:col,a:Math.round(140+90*q.a),ic:'p'+(Math.floor(q.rn*97+m)%4)})}
+  if(fade<1){for(let m=p0_;m<PF.length;m++)PF[m].a=Math.round(PF[m].a*fade);const b_=SB[SB.length-1];b_.a=Math.round(b_.a*fade);if(dkv<250){const f_=BF[BF.length-1];f_.a=Math.round(f_.a*fade)}}}
  // strong thermals (2 m/s or more, in the last 20 minutes) that reach close to cloud base, near cumulus the satellite sees:
  // their own cumulus on top, where the picture shows none yet (it is 10 minutes old and coarse)
  if(!d2&&LTD&&LTD.th){const nowT=cur().now,cbm=(zb/EXG);for(const t of LTD.th){if(!(t.r>=2)||!(nowT-t.t1<20*60e3)||t.t1>nowT+60e3||!Number.isFinite(t.a1)||t.a1<cbm-450)continue;
@@ -1155,7 +1161,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
     PF.push({p:[t.lo+jx,t.la+jy,zc],s:rr*2.2*EXG,c:col,a:210,ic:'p'+(Math.floor(sd*97+m)%4)})}}}
  // thunderstorms: one big towering cumulonimbus per storm cluster
  if(!d2){const CL=new Map();for(const b of SBOLT){if(b.k<.3)continue;const kk=Math.round(b.lo*2.5)+'|'+Math.round(b.la*2.5),o=CL.get(kk);if(!o)CL.set(kk,{lo:b.lo*b.k,la:b.la*b.k,w:b.k,k:b.k,n:1});else{o.lo+=b.lo*b.k;o.la+=b.la*b.k;o.w+=b.k;o.k=Math.max(o.k,b.k);o.n++}}
-  for(const o of CL.values()){const lo=o.lo/o.w,la=o.la/o.w,dk=Math.hypot((lo-cp[0])*k_,la-cp[1])*111;if(dk>500)continue;const h1=hh(lo*3,la*5),k=o.k*Math.min(1,.6+.1*o.n),
+  for(const o of CL.values()){const lo=o.lo/o.w,la=o.la/o.w,dk=Math.hypot((lo-c.lng)*k_,la-c.lat)*111;if(dk>500)continue;const h1=hh(lo*3,la*5),k=o.k*Math.min(1,.6+.1*o.n),
     zt=zb+(6000+3500*k)*EXG,aw=(14000+12000*k)*(.85+.3*h1)*(dk>220?1.3:1),cw=3000+1800*k,dx=aw*.12/(111320*k_);
    // a big cauliflower: a broad flat dark base, widening upwards into a lumpy dome (no separate anvil sheet), shaded darker lower down
    const H_=(zt-zb)/EXG;for(let m=0;m<34;m++){const f=Math.pow(hh(m*1.7,h1),.8),z=zb+(cw*.35+f*(H_-cw*.7))*EXG,sp=cw*(.55+1.3*f*f),a=hh(h1*5,m)*6.283,r=sp*Math.sqrt(hh(m,h1*3)),
@@ -1164,7 +1170,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
    SB.push({p:[lo,la,zb],s:cw*2.6*EXG,ic:'b5',a:240});SB.push({p:[lo+cw*.6/(111320*k_),la,zb],s:cw*2*EXG,ic:'b4',a:230})}}
  // where it rains there is always cloud: a thin grey cumulus deck over rain cells the picture did not give puffs for
  if(!d2)for(const r of SRAIN){if(r.v<.15)continue;const kk=Math.floor(r.lo*20)+'|'+Math.floor(r.la*20);if(OCC.has(kk))continue;OCC.add(kk);
-  const dk=Math.hypot((r.lo-cp[0])*k_,r.la-cp[1])*111;if(dk>450)continue;const sz=(2600+1400*r.v)*(dk>200?1.6:1),h1=hh(r.lo*7,r.la*3),g=Math.round(165-55*r.v);
+  const dk=Math.hypot((r.lo-c.lng)*k_,r.la-c.lat)*111;if(dk>450)continue;const sz=(2600+1400*r.v)*(dk>200?1.6:1),h1=hh(r.lo*7,r.la*3),g=Math.round(165-55*r.v);
   BF.push({p:[r.lo,r.la,zb],s:sz*1.5*EXG,c:g,a:200,ic:'p'+(Math.floor(h1*97)%4)});SB.push({p:[r.lo,r.la,zb],s:sz*1.5*EXG,ic:'b'+(r.v>.5?4:2),a:220});
   for(let m=0;m<2;m++){const sh=m?.95:.7;PF.push({p:[r.lo+(hh(m,h1)-.5)*.02,r.la+(hh(h1,m)-.5)*.02,zb+(sz*.45+m*(250+500*r.v))*EXG],s:sz*1.2*EXG,c:[0,1,2].map(i=>Math.round((i===2?236:226)*sh)),a:190,ic:'p'+(Math.floor(h1*31+m)%4)})}}
  if(d2){if(PF.length)L.push(new deck.IconLayer({id:'cpf2',data:PF.map(d=>({...d,p:[d.p[0],d.p[1],0]})),iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:1,billboard:false,getColor:d=>[...d.c.map(v=>Math.round(v*.86)),Math.round(d.a*.55)],alphaCutoff:.02,parameters:{depthTest:false,depthCompare:'always'}}));return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
@@ -1176,14 +1182,14 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
    SH.push({p:[q[0]+ax*L_/(111320*k_),q[1]+ay*L_/111320,g0+60],s:b.s*.9,a:Math.round(b.a*.55*(1.3-b.c/255)),ic:b.ic})}
   L.unshift(new deck.IconLayer({id:'csh3',data:SH,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
  // the flat-bottomed base sprites showed as loose grey bars under the clouds from most angles: the base is now a darker, wider puff low in each cloud
- for(const b of SB){const lv=+b.ic[1]>>1;b.s*=.8;b.c=[255,255,255];b.ic='f'+(lv*2+(Math.floor(Math.abs(b.p[0]*977+b.p[1]*331))%2));b.lift=0}const BB=SB.concat(PF);for(const d of PF)if(d.ic&&d.ic[0]==='p'){d.sk=+d.ic[1];d.tn=(d.c[0]+d.c[1]+d.c[2])/3<222?1:0}cSunIcons(BB);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd);puffThin(BB,CLCAP.n)}
+ for(const b of SB){const lv=+b.ic[1]>>1;b.s*=.8;b.c=[255,255,255];b.ic='f'+(lv*2+(Math.floor(Math.abs(b.p[0]*977+b.p[1]*331))%2));b.lift=0}const BB=SB.concat(PF);for(const d of PF)if(d.ic&&d.ic[0]==='p'){d.sk=+d.ic[1];{const h=Math.sin(d.p[0]*7127.3+d.p[1]*5311.9)*43758.5453;d.sr=h-Math.floor(h)}d.tn=(d.c[0]+d.c[1]+d.c[2])/3<222?1:0}cSunIcons(BB);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1);const ex=(d.p[0]-c.lng)*kx,ey=(d.p[1]-c.lat)*111320;d.dc=ex*ex+ey*ey+CKM*CKM*1e6}BB.sort((a,b)=>b.dd-a.dd);puffThin(BB,CLCAP.n)}
  cLayers.bb=BB;if(BB.length)L.push(new deck.IconLayer({id:'cpf3',data:BB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
   // invisible copy of the cumulus that only marks their solid middles in the depth buffer: the faint see-through ribbon drawn
   // after the clouds is then hidden behind cumulus, but not behind the thin cirrus veil
   if(!d2)L.push(new deck.IconLayer({id:'cpf3z',data:BB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:[255,255,255,255],alphaCutoff:.5,parameters:{depthWriteEnabled:true,depthMask:true,blend:true,blendColorOperation:'add',blendColorSrcFactor:'zero',blendColorDstFactor:'one',blendAlphaOperation:'add',blendAlphaSrcFactor:'zero',blendAlphaDstFactor:'one'}}));
- return (cLayers.m[d2?1:0]={k:cLayers.key,L}).L}
+ return (cLayers.m[d2?1:0]={k:cLayers.key,w:cLayers.w,L}).L}
 $('b3d').onclick=()=>v3d(!(D3&&D3.on));
 // camera like Google Earth: hold the middle mouse button and drag up/down to tilt towards the horizon, left/right to turn
 {const cv=map.getCanvasContainer();let mm=null;cv.addEventListener('pointerdown',e=>{if(e.button!==1||!(window.D3&&D3.on))return;e.preventDefault();mm={x:e.clientX,y:e.clientY,p:map.getPitch(),b:map.getBearing()};cv.setPointerCapture(e.pointerId);if(D3)D3.fol=null});
@@ -2670,7 +2676,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225174213';let TERR=0,LIVET=0;
+const BUILD='20261225180052';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
