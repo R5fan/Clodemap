@@ -732,11 +732,8 @@ function d3Shadow(){return;const k=LY.clouds&&SATOK&&CT&&VIEW!=='sat'?CT:null;if
  map.addSource('sh3',{type:'raster',minzoom:4,tiles:[`shadb://${SRV}/api/sat/tile?s=merc&mode=clouds&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:10});map.addLayer({id:'sh3',type:'raster',source:'sh3',metadata:k,paint:{'raster-opacity':.9,'raster-fade-duration':0}},firstOver())}
 // in 3D the map's round markers (airfields, outlanding fields, ...) lie flat on the ground, in perspective
 function d3Flat(on){for(const l of map.getStyle().layers)if(l.type==='circle')try{map.setPaintProperty(l.id,'circle-pitch-alignment',on?'map':'viewport')}catch(e){}}
-// 3D relief was very slow in Edge on a fast PC: browsers other than Chrome and Brave get coarser terrain (fewer, lighter tiles;
-// Namibia is flat enough that it hardly shows)
-const TCOARSE=(()=>{try{if(navigator.brave)return false;const b=(navigator.userAgentData&&navigator.userAgentData.brands||[]).map(x=>x.brand).join('|');if(/Google Chrome/.test(b))return false;
- if(b)return true;return !(/Chrome\//.test(navigator.userAgent)&&!/Edg\/|OPR\/|SamsungBrowser/.test(navigator.userAgent))}catch(e){return true}})();
-function d3Terrain(){d3Flat(true);try{if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:TCOARSE?9:12,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG})}catch(e){setTimeout(()=>{if(window.D3&&D3.on)d3Terrain()},400);return}
+// 3D relief: coarse terrain for everyone (zoom 9 at most: much lighter, and plenty for the gliding areas)
+function d3Terrain(){d3Flat(true);try{if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:9,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG})}catch(e){setTimeout(()=>{if(window.D3&&D3.on)d3Terrain()},400);return}
  for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_')&&!(VIEW==='sat'))map.setLayoutProperty(l.id,'visibility','none')}
 // starting or stopping 3D must not fail half-way (it left the button on but the view flat and empty): errors are shown, and the
 // terrain is retried once the map style has finished loading
@@ -2412,7 +2409,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225102412';let TERR=0,LIVET=0;
+const BUILD='20261225102518';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
