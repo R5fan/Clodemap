@@ -938,7 +938,12 @@ const CLCAP={n:42000};setInterval(()=>{if(!window.D3||!D3.on||document.hidden||t
 let CBT={k:'',d:null,t:0};function cbLoad(){const from=SIM.on?SIM.mid:siteMid(),k=SITE+'|'+from,n=Date.now();if(CBT.k===k&&(SIM.on||n-CBT.t<300e3))return;CBT.k=k;CBT.t=n;
  fetch(`${SRV}/api/cloudbase?near=${C.home[0]},${C.home[1]}&from=${from}&to=${from+864e5}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.cb&&j.cb.length&&CBT.k===k){CBT.d=j.cb;if(window.D3&&D3.on)d3Draw(true)}}).catch(()=>{})}
 function cBaseSrv(now){const d=CBT.d;if(!d||!d.length||now<d[0][0]-36e5||now>d[d.length-1][0]+36e5)return null;let i=0;while(i<d.length-1&&d[i+1][0]<=now)i++;const a=d[i],b=d[Math.min(d.length-1,i+1)];return b[0]>a[0]?a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(now-a[0])/(b[0]-a[0]))):a[1]}
-function cBase(){cbLoad();{const v=cBaseSrv(cur().now);if(v!=null)return v}const now=cur().now,a=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*60e3&&t.t1<=now+60e3&&t.r>=.8&&Number.isFinite(t.a1)&&t.a1>GND0+300).map(t=>t.a1).sort((x,y)=>x-y);return a.length>=3?a[Math.floor(a.length*.6)]+120:(C.home[0]<0?4200:1700)}
+// cloud base, kept a little above what the gliders actually reach: never below the 90th percentile of the heights of the
+// gliders flying now (and of the thermal tops of the last hour) plus 200 m, so tracks don't run through the cloud bases
+function cBase(){const b=cBase0(),now=cur().now,A=cur().list.filter(o=>isGl(o)&&(o.sp||0)>40&&now-o.t<120e3&&o.alt>GND0+300).map(o=>o.alt),
+ T=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*60e3&&t.t1<=now+60e3&&Number.isFinite(t.a1)).map(t=>t.a1),q=X=>{if(X.length<3)return 0;X.sort((x,y)=>x-y);return X[Math.floor(X.length*.9)]};
+ return Math.max(b+100,q(A)+200,q(T)+200)}
+function cBase0(){cbLoad();{const v=cBaseSrv(cur().now);if(v!=null)return v}const now=cur().now,a=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*60e3&&t.t1<=now+60e3&&t.r>=.8&&Number.isFinite(t.a1)&&t.a1>GND0+300).map(t=>t.a1).sort((x,y)=>x-y);return a.length>=3?a[Math.floor(a.length*.6)]+120:(C.home[0]<0?4200:1700)}
 const FLAGMAP={f:{x:0,y:0,width:64,height:64,anchorX:4,anchorY:6,mask:true}};let FLAGA=null;
 // a flag waving from the top of the pole (tinted per airfield)
 function flagAtlas(){if(FLAGA)return FLAGA;const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#fff';g.beginPath();g.moveTo(4,6);g.bezierCurveTo(22,0,38,14,60,6);g.lineTo(60,34);g.bezierCurveTo(38,42,22,28,4,34);g.closePath();g.fill();return FLAGA=cv}
@@ -2427,7 +2432,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225110209';let TERR=0,LIVET=0;
+const BUILD='20261225110451';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
