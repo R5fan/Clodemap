@@ -937,19 +937,25 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;P3T.a0=performance.now();const t
 // cloud detail adapts to the computer: fewer puffs (the far ones go first) while the frame rate stays low, more again when it is high
 const CLCAP={n:42000};setInterval(()=>{if(!window.D3||!D3.on||document.hidden||typeof FPS!=='number'||!FPS)return;const o=CLCAP.n;
  if(FPS<24)CLCAP.n=Math.max(6000,Math.round(o*.65));else if(FPS>50)CLCAP.n=Math.min(42000,Math.round(o*1.25));if(CLCAP.n!==o){cLayers.m={};d3Draw(true)}},4000);
-let CBT={k:'',d:null,t:0};function cbLoad(){const from=SIM.on?SIM.mid:siteMid(),k=SITE+'|'+from,n=Date.now();if(CBT.k===k&&(SIM.on||n-CBT.t<300e3))return;if(CBT.k!==k)CBT.c=[];CBT.k=k;CBT.t=n;
- fetch(`${SRV}/api/cloudbase?near=${C.home[0]},${C.home[1]}&from=${from}&to=${from+864e5}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.cb&&j.cb.length&&CBT.k===k){CBT.d=j.cb;CBT.c=j.cells||[];if(window.D3&&D3.on)d3Draw(true)}}).catch(()=>{})}
+let CBT={k:'',d:null,t:0};function cbLoad(){const from=SIM.on?SIM.mid:siteMid(),k=SITE+'|'+from,n=Date.now();if(CBT.k===k&&(SIM.on||n-CBT.t<300e3))return;if(CBT.k!==k){CBT.c=[];CBT.f=[]}CBT.k=k;CBT.t=n;
+ fetch(`${SRV}/api/cloudbase?near=${C.home[0]},${C.home[1]}&from=${from}&to=${from+864e5}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.cb&&j.cb.length&&CBT.k===k){CBT.d=j.cb;CBT.c=j.cells||[];CBT.f=j.fc||[];CBT.m=j.fcm||400;if(window.D3&&D3.on)d3Draw(true)}}).catch(()=>{})}
 function cBaseSrv(now){const d=CBT.d;if(!d||!d.length||now<d[0][0]-36e5||now>d[d.length-1][0]+36e5)return null;let i=0;while(i<d.length-1&&d[i+1][0]<=now)i++;const a=d[i],b=d[Math.min(d.length-1,i+1)];return b[0]>a[0]?a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(now-a[0])/(b[0]-a[0]))):a[1]}
 // cloud base, kept a little above what the gliders actually reach: never below the 90th percentile of the heights of the
 // gliders flying now (and of the thermal tops of the last hour) plus 200 m, so tracks don't run through the cloud bases
 function cBase(){const b=cBase0(),now=cur().now,A=cur().list.filter(o=>isGl(o)&&(o.sp||0)>40&&now-o.t<120e3&&o.alt>GND0+300).map(o=>o.alt),
- T=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*60e3&&t.t1<=now+60e3&&Number.isFinite(t.a1)).map(t=>t.a1),q=X=>{if(X.length<3)return 0;X.sort((x,y)=>x-y);return X[Math.floor(X.length*.9)]};
- return Math.max(b+100,q(A)+200,q(T)+200)}
+ T=(LTD&&LTD.th||[]).filter(t=>now-t.t1<20*60e3&&t.t1<=now+60e3&&Number.isFinite(t.a1)).map(t=>t.a1),q=X=>{if(X.length<3)return 0;X.sort((x,y)=>x-y);return X[Math.floor(X.length*.9)]};
+ const v=Math.max(b+100,q(A)+200,q(T)+200),f=fcAt(C.home[0],C.home[1],now);return f?Math.min(v,f.b+(CBT.m||400)):v}
 // regional cloud base: the server gives cells of ~75 km, each with how much higher or lower its base is than the area's;
 // blended with a soft weight (about 60 km), fading to the area value where no cell has climbs
 function cbSer(d,now){if(!d||!d.length||now<d[0][0]-36e5||now>d[d.length-1][0]+36e5)return null;let i=0;while(i<d.length-1&&d[i+1][0]<=now)i++;const a=d[i],b=d[Math.min(d.length-1,i+1)];return b[0]>a[0]?a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(now-a[0])/(b[0]-a[0]))):a[1]}
 function cbOffs(now){const c=CBT.c;if(!c||!c.length)return [];const o=[];for(const x of c){const v=cbSer(x.r,now);if(v!=null)o.push([x.la,x.lo,v,Math.min(1,x.n/12)])}return o}
-function cbOff(O,la,lo){if(!O.length)return 0;const k=Math.cos(la*Math.PI/180);let sw=.12,sv=0;for(const [a,b,v,q] of O){const dy=(la-a)*111.2,dx=(lo-b)*111.2*k,w=q*Math.exp(-(dx*dx+dy*dy)/3600);sw+=w;sv+=w*v}return sv/sw}
+// forecast (Open-Meteo, via the track server): blended between its points ~150 km apart; b = base m MSL, blue = share of blue
+function fcAt(la,lo,now){const F=CBT.f;if(!F||!F.length)return null;const k=Math.cos(la*Math.PI/180);let sw=0,sb=0,su=0;for(const p of F){const r=p.r;if(!r||!r.length)continue;let i=0;while(i<r.length-1&&r[i+1][0]<=now)i++;const a=r[i],b=r[Math.min(r.length-1,i+1)];if(Math.abs(a[0]-now)>2*36e5&&Math.abs(b[0]-now)>2*36e5)continue;const f=b[0]>a[0]?Math.max(0,Math.min(1,(now-a[0])/(b[0]-a[0]))):0,dy=(la-p.la)*111.2,dx=(lo-p.lo)*111.2*k,w=Math.exp(-(dx*dx+dy*dy)/2e4)+1e-6;sw+=w;sb+=w*(a[1]+(b[1]-a[1])*f);su+=w*(f<.5?a[2]:b[2])}return sw?{b:sb/sw,blue:su/sw}:null}
+function cbOff(O,la,lo,now){const fh=now!=null?fcAt(C.home[0],C.home[1],now):null,fl=fh?fcAt(la,lo,now):null,fd=fl?Math.max(-1500,Math.min(1500,fl.b-fh.b)):0;if(!O.length)return fd;const k=Math.cos(la*Math.PI/180);let sw=.12,sv=.12*fd;for(const [a,b,v,q] of O){const dy=(la-a)*111.2,dx=(lo-b)*111.2*k,w=q*Math.exp(-(dx*dx+dy*dy)/3600);sw+=w;sv+=w*v}return sv/sw}
+function cbRange(){const now=cur().now,c=map.getCenter(),k=Math.cos(c.lat*Math.PI/180),B=cBase(),O=cbOffs(now),ob=[],fb=[];let bl=0,nf=0;
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const la=c.lat+i*.6,lo=c.lng+j*.6/k,f=fcAt(la,lo,now);let z=B+cbOff(O,la,lo,now);if(f){z=Math.min(z,f.b+(CBT.m||400));fb.push(f.b);bl+=f.blue;nf++}ob.push(z)}
+ const r=a=>a.length?(()=>{const lo=Math.round(Math.min(...a)/50)*50,hi=Math.round(Math.max(...a)/50)*50;return lo===hi?lo+' m':lo+'–'+hi+' m'})():'–';
+ return {fc:fb.length?r(fb)+(nf&&bl/nf>.5?' (blue)':''):'no forecast',ob:(CBT.d&&CBT.d.length?r(ob):r([B])+' (no server data)'),cells:(CBT.c||[]).length}}
 function cBase0(){cbLoad();{const v=cBaseSrv(cur().now);if(v!=null)return v}const now=cur().now,a=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*60e3&&t.t1<=now+60e3&&t.r>=.8&&Number.isFinite(t.a1)&&t.a1>GND0+300).map(t=>t.a1).sort((x,y)=>x-y);return a.length>=3?a[Math.floor(a.length*.6)]+120:(C.home[0]<0?4200:1700)}
 const FLAGMAP={f:{x:0,y:0,width:64,height:64,anchorX:4,anchorY:6,mask:true}};let FLAGA=null;
 // a flag waving from the top of the pole (tinted per airfield)
@@ -1080,7 +1086,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
  if(VL.length)L.push(new deck.IconLayer({id:'cvl3',data:VL,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s*.6,sizeUnits:'meters',billboard:true,getColor:d=>[238,241,246,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  if(BF.length&&d2===2)L.push(new deck.IconLayer({id:'cbf3',data:BF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[d.c,d.c+3,d.c+10,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  {const sp=sunAzEl(Date.parse(CT)||Date.now(),c.lat,c.lng);if(sp[1]>3){const tl=1/Math.tan(sp[1]*Math.PI/180),ax=-Math.sin(sp[0]*Math.PI/180),ay=-Math.cos(sp[0]*Math.PI/180),SH=[];
-  {const O_=cbOffs(cur().now);if(O_.length){const CO=new Map(),sh_=q=>{const kk=Math.round(q[0]*20)+'|'+Math.round(q[1]*20);let v=CO.get(kk);if(v==null){v=cbOff(O_,q[1],q[0])*EXG;CO.set(kk,v)}q[2]+=v};for(const a of [PF,BF,SB])for(const b of a)sh_(b.p)}}
+  {const nw_=cur().now,O_=cbOffs(nw_);if(O_.length||(CBT.f&&CBT.f.length)){const B_=cBase(),CO=new Map(),sh_=q=>{const kk=Math.round(q[0]*20)+'|'+Math.round(q[1]*20);let v=CO.get(kk);if(v==null){const f=fcAt(q[1],q[0],nw_);let z=B_+cbOff(O_,q[1],q[0],nw_);if(f)z=Math.min(z,f.b+(CBT.m||400));v=(z-B_)*EXG;CO.set(kk,v)}q[2]+=v};for(const a of [PF,BF,SB])for(const b of a)sh_(b.p)}}
   for(const b of BF){const q=b.p,gh=(()=>{try{return map.queryTerrainElevation([q[0],q[1]])}catch(e){return null}})();if(gh==null)continue;/* ground not loaded there yet: a guessed height left shadows floating as thin dark lines at the horizon */const g0=gh,L_=Math.min(30000,Math.max(0,zb-g0)/EXG*tl);
    SH.push({p:[q[0]+ax*L_/(111320*k_),q[1]+ay*L_/111320,g0+60],s:b.s*.9,a:Math.round(b.a*.55*(1.3-b.c/255)),ic:b.ic})}
   L.unshift(new deck.IconLayer({id:'csh3',data:SH,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
@@ -2448,7 +2454,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225115415';let TERR=0,LIVET=0;
+const BUILD='20261225120821';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
@@ -2467,7 +2473,7 @@ let FPS=0,FWORST=0;{let n=0,t=performance.now(),lt=t,w=0;(function f(){n++;const
 const P3GROUPS={'Cumulus puffs':['cpf3'],'Cloud depth copy':['cpf3z'],'Cloud veil, bases, shadows':['cvl3','cbf3','csh3'],'Rain and storms':['rn3','rsh3'],'Thermal dust':['thdust3'],'Thermal discs, arrows':['thg3','thg3s','thg3t','thc3'],
  'Gliders':['gm3','gm3c','gm3r','gm3g','gp3','gsel3'],'Glider shadows':['gsh3'],'Labels':['lb3'],'Tracks':['rb3','rb3h','rb3g','rb3t','rb3th'],'Ground lines':['dr3','drt3','drt3t'],'Airfields':['afp3','aff3','aff3w','afn3','afs3'],'Airspace':['as3'],'Sky':['sun3','moon3','stars3','sh3'],'Zzz':['zz3']};
 const P3G={};for(const[g,L]of Object.entries(P3GROUPS))for(const id of L)P3G[id]=g;const P3X=new Set(st('p3x',[]));const P3T={a0:0,js:0};
-function p3Info(){const L=window.D3&&D3.ov?(D3.ov._props.layers||[]).filter(Boolean):[],cp=L.find(l=>l.id==='cpf3');$('p3i').textContent=`${FPS} fps · worst frame ${FWORST} ms · 3D script ${P3T.js.toFixed(1)} ms/frame · ${L.length} layers · ${cp?cp.props.data.length:0} puffs (cap ${CLCAP.n})`}
+function p3Info(){const L=window.D3&&D3.ov?(D3.ov._props.layers||[]).filter(Boolean):[],cp=L.find(l=>l.id==='cpf3');$('p3i').textContent=`${FPS} fps · worst frame ${FWORST} ms · 3D script ${P3T.js.toFixed(1)} ms/frame · ${L.length} layers · ${cp?cp.props.data.length:0} puffs (cap ${CLCAP.n})`+(()=>{const r=cbRange();return ` · cloud base predicted ${r.fc} · observed ${r.ob}`})()}
 function p3Panel(){let p=$('p3p');if(!p){p=document.createElement('div');p.id='p3p';p.style.cssText='position:fixed;left:10px;bottom:44px;z-index:9;background:var(--land);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 12px Overpass,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:300px';document.body.appendChild(p)}
  else if(!p.hidden){p.hidden=true;return}p.hidden=false;
  p.innerHTML='<b style="font-size:13px">3D parts</b> <small>(test only · P to close)</small><div id="p3i" style="margin:4px 0 6px;color:#c92a2a"></div>'+Object.keys(P3GROUPS).map(g=>`<label style="display:block"><input type="checkbox" data-g="${g}"${P3X.has(g)?'':' checked'}> ${g}</label>`).join('')+'<label style="display:block"><input type="checkbox" id="p3ter" checked> Terrain (relief in 3D)</label>';
@@ -2486,6 +2492,7 @@ function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
  if(LY.gliders&&!SIM.on){const c={ads:0,ph:0,ir:0};for(const g of LD.values())if(g.via)c[g.via]++;const a=XT?Date.now()-XT:null;it.push(['Other sources',a!=null&&a<60e3?'g':'a',`${c.ads+c.ph+c.ir}`,`${a==null?'…':ageTxt(a)+' ago'} · ADS-B ${c.ads} · phone ${c.ph} · inReach ${c.ir}${SHADN?` · ${SHADN} duplicate${SHADN>1?'s':''} hidden`:''}`])}
  if(NEWB)it.push(['Update','a','new version','A newer Glidar is out · tap to load it (it also loads by itself when you are not using the page)']);
  if(SAF&&SAFD){const n=safNow().length;it.push(['Safety',n?'r':'g',n?'⚠ '+n:'0',n?`${n} event${n>1?'s':''}${SIM.on?' up to this moment':' today'} · tap to list`:'no events'+(SIM.on?' up to this moment':' today so far')])}
+ if(window.D3&&D3.on){const r=cbRange();it.push(['Cloud base','g',r.ob,`predicted ${r.fc} · observed ${r.ob}${r.cells?' · '+r.cells+(r.cells>1?' areas':' area')+' with climbs':''} (around the map centre)`])}
  if(LY.lth&&LTD&&LTNM!=='n')it.push(['Thermals','g',ageTxt(Math.abs(now-THT)),`${ageTxt(Math.abs(now-THT))} ago · ${LTD.th.length} thermals`]);
  if(LY.lth&&NTD&&LTNM!=='c')it.push(['Netto map',NTD.n?'g':'a',ageTxt(Math.abs(now-NTT)),NTD.n?`${ageTxt(Math.abs(now-NTT))} ago · ${NTD.n} gliders`:'not enough flying']);
  return it}
