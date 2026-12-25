@@ -276,7 +276,7 @@ try{const n=+localStorage.getItem('gl_defv')||0;// each reset runs once: only fo
 // 24 Dec: live thermals show the thermals only (no netto map), reset once for everyone
 // the map view is kept per area; Benelux starts on relief
 let VIEW=st('view_'+SITE,SITE==='benelux'?'relief':st('view','relief'));const LY=Object.assign({lth:true,clouds:true,rain:false,ltng:true,gliders:true,tracks:true},st('ly',{}));
-let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','c'),NTSTY=st('ntsty','smooth');const NTFLD=/\/test\//.test(location.pathname);if(!NTFLD)NTSTY='hex';// the smooth and field looks are test-only for now
+let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','c'),NTSTY=st('ntsty2','smooth');const NTFLD=/\/test\//.test(location.pathname);if(!NTFLD)NTSTY='hex';// the smooth and field looks are test-only for now; new key (25 Dec) so an old choice doesn't hide the smooth look
 function note(t,ms){const n=$('note');n.textContent=t;n.hidden=!t;clearTimeout(note.t);if(t&&ms)note.t=setTimeout(()=>n.hidden=true,ms)}
 
 // ---------- the map ----------
@@ -1993,7 +1993,7 @@ function lthOpts(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])
   (LTNM!=='c'&&NTSTY==='hex'?`<div class="ntl ntlh"><i></i><span><b>sink</b><b>+0.5</b><b>+2</b><b>+4 m/s</b></span></div><small class="subn">Netto, measured: each hexagon is about 3 km of air the gliders flew through in the last hour, coloured by how much it went up after their own sink is taken out. Paler means fewer gliders measured it; grey hatching is sinking air. Empty where nobody flew.${NTD&&NTD.n?' '+NTD.n+' gliders':''}</small>`:'')+
   (LTNM!=='c'&&NTSTY==='smooth'?`<div class="ntl ntls"><i></i><span><b>−1.6</b><b>0</b><b>+1</b><b>+2.2 m/s</b></span></div><small class="subn">Netto, smoothed: how the air itself moved in the last hour, measured in straight flight with the gliders’ own sink taken out. Orange and red went up, blue went down, white is neutral. Clear means nobody flew there.${NTD&&NTD.n?' '+NTD.n+' gliders':''}</small>`:'')+
   (LTNM!=='c'&&NTSTY==='field'?`<div class="ntl"><i></i><span><b>−2</b><b>0</b><b>+2</b><b>+4 m/s</b></span></div><small class="subn">Netto map: how much the air went up (yellow, red) or down (blue) along the gliders’ paths in the last hour, with their own sink taken out. Empty where nobody flew.${NTD&&NTD.n?' '+NTD.n+' gliders'+(NTD.wind&&NTD.wind[0]?' · wind '+NTD.wind[0]+' km/h':''):''}</small>`:'')+`</div>`}
-function lthWire(){for(const b of document.querySelectorAll('[data-nts]'))b.onclick=()=>{NTSTY=b.dataset.nts;sv('ntsty',NTSTY);rowsRender();ntShow()};
+function lthWire(){for(const b of document.querySelectorAll('[data-nts]'))b.onclick=()=>{NTSTY=b.dataset.nts;sv('ntsty2',NTSTY);rowsRender();ntShow()};
  for(const b of document.querySelectorAll('[data-ntm]'))b.onclick=()=>{LTNM=b.dataset.ntm;sv('ltnm',LTNM);rowsRender();lthLoad(true);ntLoad(true);lthDraw();ntShow()};
  for(const b of document.querySelectorAll('[data-ltm]'))b.onclick=()=>{LTMAX=+b.dataset.ltm;sv('ltmax',LTMAX);rowsRender();lthDraw()};
  const f=document.querySelector('[data-ltf]');if(f)f.onclick=()=>{LTFADE=!LTFADE;sv('ltfade',LTFADE);rowsRender();lthDraw()}}
@@ -2501,7 +2501,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225144653';let TERR=0,LIVET=0;
+const BUILD='20261225145731';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
