@@ -284,7 +284,6 @@ var I18X=[
 ['Later','Later','Später','Plus tard'],
 ['Around','Rond','Um','Autour'],
 ['Take-off field','Startveld','Startplatz','Terrain de décollage'],
-['mark = update','streep = update','Strich = Update','trait = mise à jour'],
 ['none today','vandaag geen','heute keine','aucune aujourd’hui'],
 ['Garmin tracker','Garmin-tracker','Garmin-Tracker','Traceur Garmin'],
 ['SPOT tracker','SPOT-tracker','SPOT-Tracker','Traceur SPOT'],
