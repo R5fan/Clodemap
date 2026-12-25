@@ -345,7 +345,7 @@ window.map=map;
 // views: Relief (shaded elevation), Hi-res photo (EOX, cloud-free), Satellite (today's Meteosat picture), Plain
 const VIEWS=[['relief','Relief'],['photo','Hi-res photo'],['sat','Live Sat'],['plain','Plain']];
 // on a photo background (hi-res photo, live satellite) the favourites' tracks are lime with a white edge
-function trkTheme(dark){if(!map.getLayer('trk'))return;map.setPaintProperty('trk','line-color',['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,dark?'#96ff00':'#e03140','#1d3fa6']);map.setPaintProperty('trk','line-opacity',dark?1:.8);map.setPaintProperty('trk','line-width',['match',['get','s'],1,2.6,2,2,3,dark?3:2.4,1.6]);map.setPaintProperty('trkw','line-opacity',dark?.8:0)}
+function trkTheme(dark){if(!map.getLayer('trk'))return;map.setPaintProperty('trk','line-color',['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,dark?'#a4d44c':'#e03140','#1d3fa6']);map.setPaintProperty('trk','line-opacity',dark?1:.8);map.setPaintProperty('trk','line-width',['match',['get','s'],1,2.6,2,2,3,dark?2.6:2.4,1.6]);map.setPaintProperty('trkw','line-opacity',dark?.45:0)}
 function viewApply(){if(!READY)return;map.setLayoutProperty('photo','visibility',VIEW==='photo'?'visible':'none');for(const l of ['water','waterx','river','rwy','twy'])if(map.getLayer(l))map.setLayoutProperty(l,'visibility',VIEW==='relief'||VIEW==='plain'?'visible':'none');
  map.setLayoutProperty('shade','visibility',VIEW==='relief'||VIEW==='plain'&&false?'visible':'none');
  map.setPaintProperty('bg','background-color',VIEW==='plain'?'#e7e3d6':C.bg);themeApply();satSync();if(map.getLayer('roads'))mapSync();
@@ -991,7 +991,7 @@ function tail30(o,now,m=30){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(
 let D3C=st('d3c','climb');const RAMP=[[0,[49,54,149]],[.25,[69,117,180]],[.45,[116,173,209]],[.6,[254,224,144]],[.78,[244,109,67]],[1,[165,0,38]]];
 const ramp=f=>{f=Math.max(0,Math.min(1,f));for(let i=1;i<RAMP.length;i++)if(f<=RAMP[i][0]){const [a,ca]=RAMP[i-1],[b,cb]=RAMP[i],k=(f-a)/(b-a||1);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}return RAMP[RAMP.length-1][1]};
 // favourites on the photo background: one bright colour with a white edge, as climb colours and dark red vanish on brown rock
-const FAVP=[150,255,0];
+const FAVP=[164,212,76];
 function ribCols(q,base,now,cam,sel,one){const n=q.length,out=new Array(n);for(let i=0;i<n;i++){const x=q[i];let c;
   if(one)c=base;else if(D3C==='height')c=ramp((x[3]-GND0-300)/3500);else if(D3C==='climb'){const a=q[Math.max(0,i-3)],b=q[Math.min(n-1,i+3)],v=(b[3]-a[3])/Math.max(1,(b[0]-a[0])/1e3);c=v>=0?ramp(.5+Math.min(1,v/3.5)*.5):ramp(.5+Math.max(-1,v/3)*.5)}else c=base;
   const age=sel?0:(now-x[0])/(30*60e3),d=mDist([x[2],x[1],x[3]*EXG],cam),fa=Math.max(one?.55:.08,1-Math.max(0,age)),fd=Math.max(.3,Math.min(1,1-(d-60000)/150000));out[i]=[...c,Math.round(235*Math.pow(fa,.8)*fd)]}return out}
@@ -1294,7 +1294,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   const fav=FAV.has(o.id),sel=o.id===SEL,crowd=G.reduce((n,q)=>n+(Math.abs(q.la-o.la)<.027&&Math.abs(q.lo-o.lo)<.03?1:0),0)>5,
    mins=sel?1e4:fav||PICK.has(o.id)?30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?(SIM.on?DAY:trkAll(o,DAY,now)):mins?tail30(o,now,mins):null;
   if(h&&h.length>1){const src=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p):h,dsc=1.5*Math.max(10,Math.min(170,Math.pow(mDist([o.lo,o.la,Z(o.alt)],cam),.72)/30)),gap=Math.min(12e3,13.6*dsc/Math.max(8,(o.sp||60)/3.6)*1000),tD=dispT(Date.now()),te=tD-gap,
-   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const ph=VIEW==='photo',fp=ph&&fav&&!sel,base=sel?[61,139,240]:fp?FAVP:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,SIM.on?now:trkEnd(o,h,now),cam,sel,fp));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:fp?3:sel?2.4:fav?2.1:1.6,k:fp?1:ph?.7:fav||sel?.55:.34,e:fp||ph&&sel?1:0,te,gap,src})}}}
+   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const ph=VIEW==='photo',fp=ph&&fav&&!sel,base=sel?[61,139,240]:fp?FAVP:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,SIM.on?now:trkEnd(o,h,now),cam,sel,fp));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:fp?2.6:sel?2.4:fav?2.1:1.6,k:fp?.9:ph?.7:fav||sel?.55:.34,e:fp||ph&&sel?1:0,te,gap,src})}}}
   drops.push({o,st:now-o.t>LOSTMS,s:[o.lo,o.la,gz(o.lo,o.la)],t:[o.lo,o.la,Z(o.alt)],sel})}
  // gliders: a simple model, much bigger than life so it can be seen, and bigger still further away (but less than in proportion)
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
@@ -1324,7 +1324,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   // ribbons: smoothed, see-through, a constant width on screen, with a soft wide glow around a narrower core (a feathered edge)
   new deck.PathLayer({id:'rb3h',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   // on the photo background: a white edge around the favourites' tracks and the selected glider's
-  ...[['rb3w',rib.filter(r=>r.e)],['rb3tw',rib.filter(r=>r.t&&r.e).map(r=>r.t)]].map(([id,data])=>new deck.PathLayer({id,data,getPath:d=>d.p,getColor:d=>d.c.map(c=>[255,255,255,Math.round((c[3]??255)*.8)]),getWidth:d=>d.w+2.6,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:Math.round(now/5e3)}})),
+  ...[['rb3w',rib.filter(r=>r.e)],['rb3tw',rib.filter(r=>r.t&&r.e).map(r=>r.t)]].map(([id,data])=>new deck.PathLayer({id,data,getPath:d=>d.p,getColor:d=>d.c.map(c=>[255,255,255,Math.round((c[3]??255)*.45)]),getWidth:d=>d.w+2,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:Math.round(now/5e3)}})),
   new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.PathLayer({id:'rb3th',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
   new deck.PathLayer({id:'rb3t',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
@@ -2649,7 +2649,7 @@ map.on('load',()=>{try{map.boxZoom.disable()}catch(e){}/* Shift+click picks glid
  for(const l of ['saft','safe','safd','safm'])map.moveLayer(l,'day');
  mapLayers();
  map.addSource('trk',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
- map.addLayer({id:'trkw',type:'line',source:'trk',filter:['==',['get','s'],3],paint:{'line-color':'#fff','line-width':5,'line-opacity':0},layout:{'line-join':'round','line-cap':'round'}});
+ map.addLayer({id:'trkw',type:'line',source:'trk',filter:['==',['get','s'],3],paint:{'line-color':'#fff','line-width':4.6,'line-opacity':0},layout:{'line-join':'round','line-cap':'round'}});
  map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,'#e03140','#1d3fa6'],'line-width':['match',['get','s'],1,2.6,2,2,3,2.4,1.6],'line-opacity':.8},layout:{'line-join':'round','line-cap':'round'}});
  map.addSource('pick',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'pick',type:'circle',source:'pick',paint:{'circle-radius':17,'circle-color':'rgba(11,114,133,.12)','circle-stroke-color':'#0b7285','circle-stroke-width':2}});
  for(const [k,c] of [[0,'#f3d046'],[1,'#f6a019'],[2,'#ee5a24'],[3,'#c81d25']]){const s=56,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');g.beginPath();g.arc(s/2,s/2,s/2-3,0,7);g.fillStyle=c;g.globalAlpha=.9;g.fill();g.globalAlpha=1;g.lineWidth=3;g.strokeStyle='#fff';g.stroke();map.addImage('th'+k,g.getImageData(0,0,s,s),{pixelRatio:2})}
@@ -2805,7 +2805,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225200720';let TERR=0,LIVET=0;
+const BUILD='20261225201310';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
