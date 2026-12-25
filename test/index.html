@@ -617,10 +617,12 @@ function afShadow(AF){const V=window.D3&&D3.SUNV;if(!V||!V[3]||!AF.length)return
 function wplAf(on){try{if(!map.getLayer('wpl'))return;if(wplAf.f===undefined)wplAf.f=map.getFilter('wpl');map.setFilter('wpl',on?wplAf.f:['all',wplAf.f,['!=',['get','kind'],'af']])}catch(e){}}
 // a ribbon ends at the glider's tail, at the glider's height: the last bit of track that would run into the (oversized) model is
 // cut off and replaced by the tail. In replay this follows the gliding model every frame.
-function ribTail(rib,GM){const m=new Map(GM.map(d=>[d.o.id,d]));for(const r of rib){const g=m.get(r.id);if(!g){r.p=r.p0;r.c=r.c0;continue}
+// The long ribbon is cut when the scene is built (rebuilding long paths every frame made 3D crawl); only a short last piece
+// from there to the tail follows the glider every frame (r.t, its own small layer)
+function ribTail(rib,GM,full){const m=new Map(GM.map(d=>[d.o.id,d]));for(const r of rib){const g=m.get(r.id);if(!g){if(full){r.p=r.p0;r.c=r.c0}r.t=null;continue}
  const k=111320*Math.cos(g.p[1]*Math.PI/180),a=g.hd*Math.PI/180,L=6.1*g.sc,tail=[g.p[0]-Math.sin(a)*L/k,g.p[1]-Math.cos(a)*L/111320,g.p[2]+.25*g.sc];
- let n=r.p0.length;while(n>1){const q=r.p0[n-1];if(Math.hypot((q[0]-g.p[0])*k,(q[1]-g.p[1])*111320)>L*1.15)break;n--}
- r.p=[...r.p0.slice(0,n),tail];r.c=[...r.c0.slice(0,n),r.c0[r.c0.length-1]]}}
+ if(full){let n=r.p0.length;while(n>1){const q=r.p0[n-1];if(Math.hypot((q[0]-g.p[0])*k,(q[1]-g.p[1])*111320)>L*1.15)break;n--}r.p=r.p0.slice(0,n);r.c=r.c0.slice(0,n)}
+ const e=r.p[r.p.length-1],cl=r.c[r.c.length-1];r.t=e?{p:[e,tail],c:[cl,cl],w:r.w}:null}}
 // replay: heading and bank follow the glider's actual motion between frames, smoothed, so the model does not jump
 // between the headings of successive fixes (that showed as flicker). The state survives the scene being rebuilt.
 // the glider's hidden faces (wing undersides seen from above) are not drawn: far away the thin wing's top and bottom are too
@@ -883,8 +885,8 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,
  // the selected glider stays white but glows: a soft pink halo that gently pulses
  // replay: gliders glide smoothly between their fixes, updated every frame (not only when the scene is rebuilt)
  if(((SIM.on&&SIM.play)||(!SIM.on&&LIVEI))&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG+(d.lift||0)];hdSmooth(d,o);d.st=st.now-o.t>120e3}}
-  if(D3.RIB)ribTail(D3.RIB,D3.GM);
-  D3.S=D3.S.map(l=>{if(!l)return l;if(/^(rb3|rb3h|rb3g)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPath:tt,getColor:tt}});if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
+  if(D3.RIB)ribTail(D3.RIB,D3.GM,false);
+  D3.S=D3.S.map(l=>{if(!l)return l;if(/^(rb3t|rb3th)$/.test(l.id))return l.clone({data:D3.RIB.filter(r=>r.t).map(r=>r.t)});if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
    if(l.id==='lb3'){for(const d of l.props.data){const o=m.get(d.o.id);if(o)d.p=[o.lo,o.la,(o.alt||0)*EXG]}return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt}})}
    if(l.id==='dr3'){for(const d of l.props.data){const o=d.o&&m.get(d.o.id);if(o){d.s=[o.lo,o.la,d.s[2]];d.t=[o.lo,o.la,(o.alt||0)*EXG]}}return l.clone({updateTriggers:{getSourcePosition:tt,getTargetPosition:tt}})}return l});
   {const dr=D3.S.find(l=>l&&l.id==='dr3');if(dr)D3.S=D3.S.map(l=>l&&l.id==='drt3'?tickLayer(dr.props.data):l&&l.id==='drt3t'?tickText(dr.props.data):l)}}
@@ -1077,7 +1079,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   // on the ground the (level) model is lifted just enough not to sink into the terrain
   p[2]+=lift;
   return{o,p,sc,lift,hd:h?h.hd:o.trk||0,roll:h?h.roll:cd*28,rt:cd*28,st:now-o.t>120e3}});
- D3.RIB=rib;ribTail(rib,GM);
+ D3.RIB=rib;ribTail(rib,GM,true);
  for(const d of GM){if(!shOn){d.sh=0;continue}const g0=gz(d.p[0],d.p[1]),L=Math.min(25000,Math.max(0,d.p[2]-g0)*tl),k=111320*Math.cos(d.p[1]*Math.PI/180);d.sdx=sax*L/k;d.sdy=say*L/111320;d.gz=gz(d.p[0]+d.sdx,d.p[1]+d.sdy)+6*EXG;const agl=Math.max(0,d.p[2]-(d.lift||0)-g0)/EXG;d.sh=agl>40?1:0;d.sb=agl<600?0:agl<1500?1:agl<2800?2:3;d.sa=[85,70,58,48][d.sb]}
  // thermals: bubbles rising from the ground to the top of the climb (much faster than real), leaning with the measured drift
  const THB=[];for(const t of (LY.lth&&LTNM!=='n'?LTSH:[])){const c=ltCol(t.r),rgb=[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],g0=gz(t.lo,t.la)/EXG||GND0,a1=t.a1,H=Math.max(200,a1-g0),w=t.w||[0,0],dur=Math.min(H/Math.max(.5,t.r),.6*H/Math.max(.1,Math.hypot(w[0],w[1]))),k=Math.cos(t.la*Math.PI/180),age=(now-t.t1)/60e3;
@@ -1093,6 +1095,8 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   // ribbons: smoothed, see-through, a constant width on screen, with a soft wide glow around a narrower core (a feathered edge)
   new deck.PathLayer({id:'rb3h',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  new deck.PathLayer({id:'rb3th',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
+  new deck.PathLayer({id:'rb3t',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
   new deck.LineLayer({id:'dr3',data:drops,getSourcePosition:d=>d.s,getTargetPosition:d=>d.t,getColor:d=>d.sel?[61,139,240,d.st?100:230]:[30,40,48,d.st?60:190],getWidth:1.8}),
   tickLayer(drops),tickText(drops),
   new deck.IconLayer({id:'gsh3',data:GM.filter(d=>d.sh),iconAtlas:shadowAtlas(),iconMapping:SHMAP,getIcon:d=>'s'+d.sb,getPosition:d=>[d.p[0]+d.sdx,d.p[1]+d.sdy,d.gz],getAngle:d=>-d.hd,getSize:d=>d.sc*20,sizeUnits:'meters',sizeScale:1,billboard:false,getColor:d=>[10,14,20,d.st?Math.round(d.sa*.4):d.sa],parameters:{depthTest:false,depthCompare:'always',depthWriteEnabled:false,depthMask:false}}),
@@ -2388,7 +2392,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225100049';let TERR=0,LIVET=0;
+const BUILD='20261225100823';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
