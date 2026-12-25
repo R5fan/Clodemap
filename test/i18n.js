@@ -615,6 +615,7 @@ var P=[
 [/^Answered (\d+) min ago(.*)$/,'$1 min geleden geantwoord$2','Vor $1 min geantwortet$2','Réponse il y a $1 min$2'],
 [/^(.+) km from you$/,'$1 km van jou','$1 km von dir','$1 km de vous'],
 [/^Free up to (.+)$/,'Vrij tot $1','Frei bis $1','Libre jusqu\'à $1'],
+[/^Restricted from (.+)$/,'Beperkt vanaf $1','Beschränkt ab $1','Réglementé à partir de $1'],
 [/^At this point, top to bottom · you: (.+) m$/,'Op dit punt, van boven naar onder · jij: $1 m','An diesem Punkt, von oben nach unten · du: $1 m','À cet endroit, de haut en bas · vous : $1 m'],
 [/^(.+) m above ground$/,'$1 m boven de grond','$1 m über Grund','$1 m sol'],
 [/^Plus (\d+) OGN flights \((.+) – (.+)\), added to the heatmaps every night\.$/,'Plus $1 OGN-vluchten ($2 – $3), elke nacht toegevoegd aan de thermiekkaarten.','Plus $1 OGN-Flüge ($2 – $3), jede Nacht zu den Thermikkarten hinzugefügt.','Plus $1 vols OGN ($2 – $3), ajoutés chaque nuit aux cartes de thermiques.'],

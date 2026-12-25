@@ -300,14 +300,16 @@ const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,rings:true,c
  seau:{name:'SE Australia',wip:true,home:[-36.5519,146.0067],rings:true,z:6.9,bg:'#e6dcc0',rain:'radar',tz:'Australia/Melbourne',noLtng:true,him:true,fields:[{n:'Benalla',la:-36.5519,lo:146.0067,c:'#2f9e44'}]},
  // central Chile, opening at Vitacura (Santiago); clouds from GOES-East via the Glidar server. No rain radar there (RainViewer has none in
  // Chile, EUMETSAT's estimate doesn't reach it) and no lightning yet. gnd: ground height used where nothing better is known
- chile:{name:'Chile',wip:true,home:[-33.3806,-70.5819],rings:true,z:7.8,bg:'#e3d9c2',tz:'America/Santiago',noLtng:true,noRain:true,goes:true,gnd:685,fields:[{n:'Vitacura',la:-33.3806,lo:-70.5819,c:'#2f9e44',el:685}]}};
+ chile:{name:'Chile',wip:true,home:[-33.3806,-70.5819],rings:true,z:7.8,bg:'#e3d9c2',tz:'America/Santiago',noLtng:true,noRain:true,goes:true,gnd:600,
+  // openAIP (Dec 2026) has only the restricted and prohibited areas around Santiago
+  asnote:'Incomplete: the control zone and TMA around Santiago are missing. Use the official chart.',fields:[{n:'Vitacura',la:-33.3806,lo:-70.5819,c:'#2f9e44',el:685}]}};
 const Q=new URLSearchParams(location.search);
 // the Alps are still being built: only on /test/ for now
 if(!/\/test\//.test(location.pathname)){delete SITES.alps;delete SITES.seau;delete SITES.chile}
 let SITE=Q.get('site')||(()=>{try{return localStorage.getItem('gl_site')||localStorage.getItem('site')}catch(e){return null}})()||'veronica';if(!SITES[SITE])SITE='veronica';window.GL_SITES=SITES;window.GL_SITE=SITE;
 const C=SITES[SITE],SATNM=C.goes?'GOES-East':C.him?'Himawari-9':'Meteosat';document.getElementById('site').textContent=C.name;
 // areas other than Namibia are still being built: say so once per visit
-if(C.wip)addEventListener('load',()=>setTimeout(()=>{try{if(sessionStorage.getItem('gl_wip_'+SITE))return;sessionStorage.setItem('gl_wip_'+SITE,'1')}catch(e){}note('Work in progress: not everything works for '+C.name+' yet',7000)},2500));
+if(C.wip)addEventListener('load',()=>setTimeout(()=>{try{if(sessionStorage.getItem('gl_wip_'+SITE))return;sessionStorage.setItem('gl_wip_'+SITE,'1')}catch(e){}note('Work in progress: not everything works for '+C.name+' yet',7000);if(C.asnote)setTimeout(()=>note(C.asnote,9000),7500)},2500));
 const $=id=>document.getElementById(id);
 const st=(k,d)=>{try{const v=localStorage.getItem('gl_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('gl_'+k,JSON.stringify(v))}catch(e){}};
 // new defaults (13 Dec): thermals without the netto map, glider tracks off, glide range off; applied once to everyone
@@ -1287,7 +1289,7 @@ thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);GLF=F;map
 // ---------- Safety (beta): gliders that entered airspace, or were low with no field in reach ----------
 // The same checks as on the main site, on today's tracks (or the replay day): airspace and the outlanding list come from the
 // site's data file (km grid around the site's home), ground height from the Mapterhorn terrain tiles
-const SAFREF={veronica:{f:'../sites/veronica.json',h:[-23.4334,18.2714],dec:-12.5},benelux:{f:'../sites/benelux.json',h:[51.4,4.9]},alps:{f:'../sites/alps.json',h:[43.7378,5.7847]}};
+const SAFREF={veronica:{f:'../sites/veronica.json',h:[-23.4334,18.2714],dec:-12.5},benelux:{f:'../sites/benelux.json',h:[51.4,4.9]},alps:{f:'../sites/alps.json',h:[43.7378,5.7847]},chile:{f:'../sites/chile.json',h:[-33.3806,-70.5819]}};
 const SAFOK=/\/test\//.test(location.pathname);let SAF=SAFOK&&st('saf',false),SREF=null,SAFD=null,SAFEV=[],SAFT=0,SAFB=0,SAFK='';
 const SF={agl:400,ld:30,arr:50,asv:150,ash:.3,asdur:30e3,lodur:20e3,afr:5},GND0=C.gnd||(C.home[0]<0?1345:40);
 const safCol=k=>k==='no'?'#c62828':k==='call'?'#2a5fc8':'#e8892a';
@@ -1434,10 +1436,10 @@ function wpCard(i){const w=WPL[i];if(!w)return;const o=w.o,kind=w.kind,c=$('card
 // airspace card: everything at the tapped point, highest floor last
 function asCard(la,lo){const A=(SD&&SD.ref&&SD.ref.as)||[],h=(SAFREF[SITE]||{h:C.home}).h,x=(lo-h[1])*Math.cos(h[0]*Math.PI/180)*111.2,y=-(la-h[0])*111.2;
  const Z=A.filter(z=>(ASM!=='glider'||asCat(z)||z.gld)&&inPoly(z.p,x,y)).sort((a,b)=>asLim(a).lo.m-asLim(b).lo.m);if(!Z.length)return false;const c=$('card');
- const gl=Z.filter(z=>!z.gld),head=gl.some(z=>asCat(z)==='no'&&asLim(z).lo.m<150)?'No entry here':gl.some(z=>asCat(z)==='call'&&asLim(z).lo.m<150)?'Call ATC before entering':gl.some(z=>asCat(z)==='rmz'&&asLim(z).lo.m<150)?'Allowed with radio on':gl.some(z=>asCat(z)==='tmz'&&asLim(z).lo.m<150)?'Allowed with transponder on':(()=>{const lo_=gl.filter(z=>asCat(z)==='no'||asCat(z)==='call').map(z=>asLim(z).lo).sort((a,b)=>a.m-b.m)[0];return lo_?'Free up to '+lo_.s:'Free here'})();if(head==='Free here')return false;
+ const gl=Z.filter(z=>!z.gld),head=gl.some(z=>asCat(z)==='no'&&asLim(z).lo.m<150)?'No entry here':gl.some(z=>asCat(z)==='call'&&asLim(z).lo.m<150)?'Call ATC before entering':gl.some(z=>asCat(z)==='rmz'&&asLim(z).lo.m<150)?'Allowed with radio on':gl.some(z=>asCat(z)==='tmz'&&asLim(z).lo.m<150)?'Allowed with transponder on':(()=>{const lo_=gl.filter(z=>asCat(z)==='no'||asCat(z)==='call').map(z=>asLim(z).lo).sort((a,b)=>a.m-b.m)[0];return lo_?(C.asnote?'Restricted from ':'Free up to ')+lo_.s:'Free here'})();if(head==='Free here')return false;
  const col=z=>z.gld?(gsecOpen(z)?'#2e8b3a':'#c62828'):{no:'#c62828',call:'#e8892a',rmz:'#1f78b4',tmz:'#7a4fc4'}[asCat(z)]||'#3d5a80';
  SEL=null;dayDrop();fdShow(null);glDraw();c.dataset.k='as';c.hidden=false;
- c.innerHTML=`<div class="hd"><i class="thdot" style="background:${col(gl[0]||Z[0])}"></i><b>${head}</b><button id="cx" aria-label="Close">×</button></div><div class="asl">${Z.map(z=>{const l=asLim(z);return `<div class="asr"><span class="ash">${esc(l.lo.s)} – ${esc(l.hi.s)}</span><span class="asn"><i style="background:${col(z)}"></i><b>${esc(z.gld?'Glider sector '+((z.n.match(/Sector\s+(\w+)/)||[])[1]||'')+(gsecOpen(z)?' · open':' · closed'):l.nm||z.n)}</b><small>Class ${esc(z.c)}${l.fq?' · <b>'+esc(l.fq)+'</b>':''}</small></span></div>`}).join('')}</div>
+ c.innerHTML=`<div class="hd"><i class="thdot" style="background:${col(gl[0]||Z[0])}"></i><b>${head}</b><button id="cx" aria-label="Close">×</button></div><div class="asl">${Z.map(z=>{const l=asLim(z);return `<div class="asr"><span class="ash">${esc(l.lo.s)} – ${esc(l.hi.s)}</span><span class="asn"><i style="background:${col(z)}"></i><b>${esc(z.gld?'Glider sector '+((z.n.match(/Sector\s+(\w+)/)||[])[1]||'')+(gsecOpen(z)?' · open':' · closed'):l.nm||z.n)}</b><small>Class ${esc(z.c)}${l.fq?' · <b>'+esc(l.fq)+'</b>':''}</small></span></div>`}).join('')}</div>${C.asnote?`<p class="safw" style="color:#b3261e">${esc(C.asnote)}</p>`:''}
   <p class="safw">Heights: flight levels and above-ground limits converted roughly. Check the official chart and NOTAMs before you fly.</p>`;
  $('cx').onclick=()=>{c.hidden=true};return true}
 // distance rings: centred on the home field, on you, or on the selected glider (Auto: the selected glider while its card is
@@ -2361,11 +2363,11 @@ function railDraw(){for(const b of document.querySelectorAll('#rail button')){co
 function railBody(G,sg,tgl){const g=G.find(x=>x[0]===RK),on=RI[RK][1],ch=(k,v,t,dis)=>`<button data-wx="${k}" aria-pressed="${!!v&&!dis}"${dis?' disabled':''}>${t}</button>`,row=(t,b)=>`<div class="subr"><small>${t}</small>${b}</div>`,chs=b=>`<div class="seg sub chs">${b}</div>`;
  let h='';
  if(RK==='map'){const cov=G.find(x=>x[0]==='cov'),GS=(SD&&SD.ref&&SD.ref.as||[]).filter(z=>z.gld&&/Sector/.test(z.n));
-  h='<div class="subp">'+(SAFREF[SITE]?row('Fields',chs(ch('af',MAPL.af,'Airfields')+ch('ol',MAPL.ol,'Outlanding')))+row('Airspace',sg('rasm',MAPL.as?ASM:'off',[['off','Off'],['glider','Simplified'],['full','Full chart']]))+
+  h='<div class="subp">'+(SAFREF[SITE]?row('Fields',chs(ch('af',MAPL.af,'Airfields')+ch('ol',MAPL.ol,'Outlanding')))+row('Airspace',sg('rasm',MAPL.as?ASM:'off',[['off','Off'],['glider','Simplified'],['full','Full chart']]))+(C.asnote&&MAPL.as?`<small class="rnote" style="display:block;color:#b3261e">${esc(C.asnote)}</small>`:'')+
    (MAPL.as&&ASM==='glider'?row('Airspace seen from',sg('aslim',ASLIM,[['0','Ground'],['1000','1,000 m'],['1500','1,500 m'],['2000','2,000 m'],['gps','GPS']])):'')+
    (MAPL.as&&GS.length?row('Glider sectors open',chs(GS.map(z=>{const id=(z.n.match(/FYA\s?\d+/)||[z.n])[0].replace(/\s/g,'');return ch('gs_'+id,gsecOpen(z),(z.n.match(/Sector\s+(\w+)/)||[])[1]||id).replace('>',` title="${asLim(z).lo.s} – ${asLim(z).hi.s}">`)}).join(''))):''):'<small class="subn" style="display:block">No airfield or outlanding list for this area yet.</small>')+
    row('Roads and borders',chs(ch('roads',MAPL.roads,'Roads')+ch('bord',MAPL.bord,'Borders')))+(cov?row('Experimental',chs(`<button data-rcov aria-pressed="${COVON}">FLARM coverage</button>`))+(COVON?cov[4]():''):'')+'</div>'}
- else if(RK==='wx')h=`<div class="subp"><div class="subr">${chs(ch('clouds',LY.clouds,'Clouds',VIEW==='sat')+(C.noRain?'':ch('rain',LY.rain,'Rain'))+(C.noLtng?'':ch('ltng',LY.ltng,'Thunderstorms')))}</div>${LY.clouds&&VIEW!=='sat'?tgl('cu2d',CU2D,'Enhanced 2D clouds','Cumulus drawn over the picture where it shows them'):''}${WIND?'<small class="rnote">Hidden while Wind is on. Tap one to switch back.</small>':VIEW==='sat'?'<small class="rnote">The clouds are already in the live satellite picture.</small>':''}<small class="subn">${C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable'}</small>${LTMIX()&&!C.noLtng?'<small class="subn">Blue is rain, darker is heavier. Violet to red is a thunderstorm.</small>':''}</div>`;
+ else if(RK==='wx')h=`<div class="subp"><div class="subr">${chs(ch('clouds',LY.clouds,'Clouds',VIEW==='sat')+(C.noRain?'':ch('rain',LY.rain,'Rain'))+(C.noLtng?'':ch('ltng',LY.ltng,'Thunderstorms')))}</div>${LY.clouds&&VIEW!=='sat'?tgl('cu2d',CU2D,'Enhanced 2D clouds','Cumulus drawn over the picture where it shows them'):''}${WIND?'<small class="rnote">Hidden while Wind is on. Tap one to switch back.</small>':VIEW==='sat'?'<small class="rnote">The clouds are already in the live satellite picture.</small>':''}<small class="subn">${C.noRain?'No rain or thunderstorm data for this area yet.':C.rain==='radar'?'Rain radar (RainViewer)':'Satellite estimate (EUMETSAT); not very reliable'}</small>${LTMIX()&&!C.noLtng?'<small class="subn">Blue is rain, darker is heavier. Violet to red is a thunderstorm.</small>':''}</div>`;
  else if(g&&g[4])h=g[4]();
  $('rows').innerHTML=h;const L=$('lp'),hd=L.querySelector('.lph'),q=$('rows').querySelector('.subn')||[...$('rows').querySelectorAll('.subr>span:not(:only-child) small')].length||RK==='map';
  L.classList.toggle('rmap',RK==='map');L.classList.toggle('rhelp',RHELP);L.setAttribute('aria-label',RI[RK][0]);
@@ -2684,7 +2686,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225181724';let TERR=0,LIVET=0;
+const BUILD='20261225183443';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});

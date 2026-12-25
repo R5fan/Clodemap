@@ -139,6 +139,8 @@ var I18X=[
 ['Full screen','Volledig scherm','Vollbild','Plein écran'],
 ['Leave full screen','Volledig scherm verlaten','Vollbild beenden','Quitter le plein écran'],
 ['Namibia','Namibië','Namibia','Namibie'],
+['Incomplete: the control zone and TMA around Santiago are missing. Use the official chart.','Onvolledig: de controlezone en TMA rond Santiago ontbreken. Gebruik de officiële kaart.','Unvollständig: Kontrollzone und TMA um Santiago fehlen. Nutze die offizielle Karte.','Incomplet : la zone de contrôle et la TMA autour de Santiago manquent. Utilisez la carte officielle.'],
+['No rain or thunderstorm data for this area yet.','Nog geen regen- of onweersgegevens voor dit gebied.','Noch keine Regen- oder Gewitterdaten für dieses Gebiet.','Pas encore de données de pluie ou d’orage pour cette zone.'],
 ['Chile','Chili','Chile','Chili'],
 ['New Zealand','Nieuw-Zeeland','Neuseeland','Nouvelle-Zélande'],
 ['Alps','Alpen','Alpen','Alpes'],
