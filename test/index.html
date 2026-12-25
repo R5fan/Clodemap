@@ -995,7 +995,9 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
   if(d2){if(!(q.lo>bb.getWest()-bw&&q.lo<bb.getEast()+bw&&q.la>bb.getSouth()-bh&&q.la<bb.getNorth()+bh)||q.rn>keep2)continue;far=Math.min(3,Math.sqrt(1/keep2))}
   else{const dk=Math.hypot((q.lo-cp[0])*k_,q.la-cp[1])*111;// thinning out with distance keeps the cover the same (kept share = 1/far²) but with gentler steps, so clouds no longer
    // visibly shrink as you zoom in; nearby clouds get a few more, smaller puffs instead
-   if(dk>700||(dk>45&&q.rn<.36)||(dk>100&&q.rn<.61)||(dk>200&&q.rn<.77)||(dk>350&&q.rn<.87))continue;far=dk>350?2.8:dk>200?2.1:dk>100?1.6:dk>45?1.25:1;near=dk<40}
+   // continuous, not in steps: within 50 km every puff stays exactly as it is; beyond, a cloud fades out of the set only when
+   // its own share is crossed, so moving the camera changes a few far clouds at a time instead of whole bands
+   if(dk>700)continue;far=dk<=50?1:Math.pow(dk/50,.55);if(far>1&&q.rn<1-1/(far*far))continue}
   let st_=0;const gx=Math.floor(q.lo*5),gy=Math.floor(q.la*5);for(let a=-1;a<=1;a++)for(let b_=-1;b_<=1;b_++){const cell=SG.get((gx+a)+'|'+(gy+b_));if(cell)for(const b of cell){const dd=Math.hypot((b.lo-q.lo)*k_,b.la-q.la)*111;
    if(b.k!=null){if(dd<18)st_=Math.max(st_,(1-dd/18)*(.5+.5*b.k))}else if(dd<9)st_=Math.max(st_,(1-dd/9)*.7*b.v)}}
   if(d2&&!(q.cu>=.5||st_>.2))continue;
@@ -2384,7 +2386,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225094627';let TERR=0,LIVET=0;
+const BUILD='20261225094912';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
