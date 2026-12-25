@@ -507,7 +507,8 @@ function xMerge(out,now){for(const dev in XD){const v=XD[dev],q=v.p[v.p.length-1
   // pilot's phone (Traccar Client): where OGN has nothing newer; phones send late when they regain reception
   else if(v.src==='phone'){if(now-q[0]>10800e3||(i>=0&&out[i].age*1000<=now-q[0]+30e3))continue;via='ph'}
   else if(v.src==='inreach'||v.src==='spot'||!v.src){if(now-q[0]>10800e3||i>=0)continue;via='ir'}else continue;
-  if(xCovered(q,out))continue;if(i>=0)out.splice(i,1);const o=xObj(dev,v,now,via);out.push(o);hMerge(o.id,v.p.filter(p=>p[0]>now-11*60e3).map(p=>[p[0],p[1],p[2],p[3],XSRC[via]]))}return out}
+  // a tracker linked to a glider is that glider, also when it flies next to another one
+  if(!(via==='ir'&&(v.r||DDB.d[dev]!=null))&&xCovered(q,out))continue;if(i>=0)out.splice(i,1);const o=xObj(dev,v,now,via);out.push(o);hMerge(o.id,v.p.filter(p=>p[0]>now-11*60e3).map(p=>[p[0],p[1],p[2],p[3],XSRC[via]]))}return out}
 // ---- second trackers and transponder shadows ----
 // an anonymous OGN device (no ID, a new random name every day) flying right on top of a known glider is that glider's second
 // tracker: left out instead of drawn as a nameless shadow, and once matched it stays hidden while it is near.
@@ -1050,8 +1051,18 @@ function cbOffs(now){const c=CBT.c;if(!c||!c.length)return [];const o=[];for(con
 // forecast (Open-Meteo, via the track server): blended between its points ~150 km apart; b = base m MSL, blue = share of blue
 function fcAt(la,lo,now){const F=CBT.f;if(!F||!F.length)return null;const k=Math.cos(la*Math.PI/180);let sw=0,sb=0,su=0;for(const p of F){const r=p.r;if(!r||!r.length)continue;let i=0;while(i<r.length-1&&r[i+1][0]<=now)i++;const a=r[i],b=r[Math.min(r.length-1,i+1)];if(Math.abs(a[0]-now)>2*36e5&&Math.abs(b[0]-now)>2*36e5)continue;const f=b[0]>a[0]?Math.max(0,Math.min(1,(now-a[0])/(b[0]-a[0]))):0,dy=(la-p.la)*111.2,dx=(lo-p.lo)*111.2*k,w=Math.exp(-(dx*dx+dy*dy)/2e4)+1e-6;sw+=w;sb+=w*(a[1]+(b[1]-a[1])*f);su+=w*(f<.5?a[2]:b[2])}return sw?{b:sb/sw,blue:su/sw}:null}
 function cbOff(O,la,lo,now){const fh=now!=null?fcAt(C.home[0],C.home[1],now):null,fl=fh?fcAt(la,lo,now):null,fd=fl?Math.max(-1500,Math.min(1500,fl.b-fh.b)):0;if(!O.length)return fd;const k=Math.cos(la*Math.PI/180);let sw=.12,sv=.12*fd;for(const [a,b,v,q] of O){const dy=(la-a)*111.2,dx=(lo-b)*111.2*k,w=q*Math.exp(-(dx*dx+dy*dy)/3600);sw+=w;sv+=w*v}return sv/sw}
+// in mountains the forecast points (~150 km apart) mix valley and high ground: gliders seen well above the local forecast lift the
+// base around them (about 25 km), up to the highest forecast point nearby + the usual margin, so wave flights don't lift it further
+let CBE={k:'',t:0,m:new Map()};
+function cbSeen(now){const E=CBE;if(E.k!==SITE||now<E.t-6e4||now>E.t+36e5){E.k=SITE;E.m.clear();E.t=0}if(now-E.t<2e4)return E.m;E.t=now;
+ for(const o of cur().list){if(!isGl(o)||!(o.alt>GND0+300)||(o.sp!=null&&o.sp<40)||now-o.t>15*6e4)continue;const f=fcAt(o.la,o.lo,now);if(!f||o.alt+150<f.b)continue;
+  let top=0;for(const p of CBT.f){if(Math.hypot((p.la-o.la)*111.2,(p.lo-o.lo)*111.2*Math.cos(o.la*Math.PI/180))>170)continue;const v=cbSer((p.r||[]).map(x=>[x[0],x[1]]),now);if(v>top)top=v}
+  const z=Math.min(o.alt+150,top+(CBT.m||400)),k=Math.round(o.la*10)+'|'+Math.round(o.lo*10),h=E.m.get(k);if(!h||z>=h.z||now-h.t>45*6e4)E.m.set(k,{la:o.la,lo:o.lo,z,t:now})}
+ for(const [k,h] of E.m)if(now-h.t>60*6e4)E.m.delete(k);return E.m}
+function cbAt(B,O,la,lo,now,f){let z=B+cbOff(O,la,lo,now);if(f)z=Math.min(z,f.b+(CBT.m||400));const k=Math.cos(la*Math.PI/180);let up=0;
+ for(const h of cbSeen(now).values()){const dy=(la-h.la)*111.2,dx=(lo-h.lo)*111.2*k,u=(h.z-z)*Math.exp(-(dx*dx+dy*dy)/1250);if(u>up)up=u}return z+up}
 function cbRange(){const now=cur().now,c=map.getCenter(),k=Math.cos(c.lat*Math.PI/180),B=cBase(),O=cbOffs(now),ob=[],fb=[];let bl=0,nf=0;
- for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const la=c.lat+i*.6,lo=c.lng+j*.6/k,f=fcAt(la,lo,now);let z=B+cbOff(O,la,lo,now);if(f){z=Math.min(z,f.b+(CBT.m||400));fb.push(f.b);bl+=f.blue;nf++}ob.push(z)}
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const la=c.lat+i*.6,lo=c.lng+j*.6/k,f=fcAt(la,lo,now);const z=cbAt(B,O,la,lo,now,f);if(f){fb.push(f.b);bl+=f.blue;nf++}ob.push(z)}
  const r=a=>a.length?(()=>{const lo=Math.round(Math.min(...a)/50)*50,hi=Math.round(Math.max(...a)/50)*50;return lo===hi?lo+' m':lo+'–'+hi+' m'})():'–';
  return {fc:fb.length?r(fb)+(nf&&bl/nf>.5?' (blue)':''):'no forecast',ob:(CBT.d&&CBT.d.length?r(ob):r([B])+' (no server data)'),cells:(CBT.c||[]).length}}
 function cBase0(){cbLoad();{const v=cBaseSrv(cur().now);if(v!=null)return v}const now=cur().now,a=(LTD&&LTD.th||[]).filter(t=>now-t.t1<60*60e3&&t.t1<=now+60e3&&t.r>=.8&&Number.isFinite(t.a1)&&t.a1>GND0+300).map(t=>t.a1).sort((x,y)=>x-y);return a.length>=3?a[Math.floor(a.length*.6)]+120:(C.home[0]<0?4200:1700)}
@@ -1193,7 +1204,7 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
  if(VL.length)L.push(new deck.IconLayer({id:'cvl3',data:VL,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s*.6,sizeUnits:'meters',billboard:true,getColor:d=>[238,241,246,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  if(BF.length&&d2===2)L.push(new deck.IconLayer({id:'cbf3',data:BF,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[d.c,d.c+3,d.c+10,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
  {const sp=sunAzEl(Date.parse(CT)||Date.now(),c.lat,c.lng);if(sp[1]>3){const tl=1/Math.tan(sp[1]*Math.PI/180),ax=-Math.sin(sp[0]*Math.PI/180),ay=-Math.cos(sp[0]*Math.PI/180),SH=[];
-  {const nw_=cur().now,O_=cbOffs(nw_);if(O_.length||(CBT.f&&CBT.f.length)){const B_=cBase(),CO=new Map(),sh_=q=>{const kk=Math.round(q[0]*20)+'|'+Math.round(q[1]*20);let v=CO.get(kk);if(v==null){const f=fcAt(q[1],q[0],nw_);let z=B_+cbOff(O_,q[1],q[0],nw_);if(f)z=Math.min(z,f.b+(CBT.m||400));v=(z-B_)*EXG;CO.set(kk,v)}q[2]+=v};for(const a of [PF,BF,SB])for(const b of a)sh_(b.p)}}
+  {const nw_=cur().now,O_=cbOffs(nw_);if(O_.length||(CBT.f&&CBT.f.length)){const B_=cBase(),CO=new Map(),sh_=q=>{const kk=Math.round(q[0]*20)+'|'+Math.round(q[1]*20);let v=CO.get(kk);if(v==null){const f=fcAt(q[1],q[0],nw_);const z=cbAt(B_,O_,q[1],q[0],nw_,f);v=(z-B_)*EXG;CO.set(kk,v)}q[2]+=v};for(const a of [PF,BF,SB])for(const b of a)sh_(b.p)}}
   for(const b of BF){const q=b.p,gh=(()=>{try{return map.queryTerrainElevation([q[0],q[1]])}catch(e){return null}})();if(gh==null)continue;/* ground not loaded there yet: a guessed height left shadows floating as thin dark lines at the horizon */const g0=gh,L_=Math.min(30000,Math.max(0,zb-g0)/EXG*tl);
    SH.push({p:[q[0]+ax*L_/(111320*k_),q[1]+ay*L_/111320,g0+60],s:b.s*.9,a:Math.round(b.a*.55*(1.3-b.c/255)),ic:b.ic})}
   L.unshift(new deck.IconLayer({id:'csh3',data:SH,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
@@ -2693,7 +2704,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225184930';let TERR=0,LIVET=0;
+const BUILD='20261225185540';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
