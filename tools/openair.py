@@ -4,7 +4,8 @@
 Usage: openair.py <site.json> <home_lat> <home_lon> <keep_km> <centre_lat> <centre_lon> file [file ...]
 
 Files are OpenAir (.txt) or openAIP's public country exports (.geojson, from
-https://storage.openaip.net/openaip-system-exports/<cc>_asp.geojson, no key needed).
+https://storage.openaip.net/openaip-system-exports/<cc>_asp.geojson, no key needed). For Canada and the US only what a VFR glider needs
+is taken: class E and the class B layer over Canada from 12,500 ft up are left out, control zones keep their class (B, C, D).
 
 Each airspace becomes {"n": "<name> <freq> <class> <lower>–<upper>", "c": <class or type>, "p": [x, y, ...]} with x, y in km
 from the home field (x east, y south), as the map expects. Only airspaces with a point within keep_km of the centre are kept.
@@ -12,7 +13,7 @@ Extended OpenAir (AY type lines) is understood: R, P, Q, RMZ, TMZ, CTR and GSEC 
 """
 import json, math, re, sys
 
-TYPES = {"R", "P", "Q", "RMZ", "TMZ", "CTR", "GSEC", "W"}
+TYPES = {"R", "P", "Q", "RMZ", "TMZ", "CTR", "GSEC", "W", "MOA"}
 
 
 def coord(t):
@@ -116,9 +117,19 @@ def parse_geojson(path):
         if t not in OAIP_TYPE or g["type"] != "Polygon":
             continue
         c = OAIP_TYPE[t] or OAIP_CLASS.get(pr.get("icaoClass"), "UNC")
+        name = pr.get("name", "")
+        if pr.get("country") in ("CA", "US"):
+            low = pr.get("lowerLimit") or {}
+            if t in (0, 4, 26):
+                c = OAIP_CLASS.get(pr.get("icaoClass"), "UNC")
+                if c in ("E", "G") or (c == "B" and low.get("unit") == 1 and low.get("value", 0) >= 12500):
+                    continue
+            elif t == 25:              # US military operations areas: open to VFR, so not a restricted area
+                c = "MOA"
+            name = re.sub(r"\s+OCSL\b.*", " (occasional)", name)      # else the map takes "BY NOTAM" for a temporary area and hides it
         fq = next((x["value"] for x in pr.get("frequencies") or [] if x.get("primary")), "") or \
              next((x["value"] for x in pr.get("frequencies") or []), "")
-        out.append({"ac": c, "ay": c, "an": pr.get("name", ""), "al": oaip_lim(pr.get("lowerLimit")),
+        out.append({"ac": c, "ay": c, "an": name, "al": oaip_lim(pr.get("lowerLimit")),
                     "ah": oaip_lim(pr.get("upperLimit")), "af": fq, "pts": [(la, lo) for lo, la in g["coordinates"][0]]})
     return out
 

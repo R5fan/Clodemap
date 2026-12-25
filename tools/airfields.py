@@ -14,6 +14,8 @@ SMALL = {"De", "Del", "La", "Las", "Los", "El", "Y"}
 
 def title(s):
     w = re.sub(r"[^\W\d_]+", lambda m: m.group().capitalize(), s.strip()).split()
+    # the US list has "FRANKLIN S AIRPORT" and "HEAVEN'S LANDING"
+    w = re.sub(r"(?<=[a-z]{2})(?:'S\b| S(?= [A-Z]))", "'s", " ".join(w)).split()
     return " ".join(x.lower() if i and x in SMALL and x not in ("Los", "Las", "El", "La") else x for i, x in enumerate(w))
 
 
