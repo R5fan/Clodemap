@@ -873,7 +873,7 @@ function rainCells(){if(!map.getSource('rain_a'))return RNC=[];const src=map.get
  return RNC=out.slice(0,500)}
 let RNA=0;function rainAnim(){if(!D3||!D3.on||!((D3.thb&&D3.thb.length)||(D3.rn&&D3.rn.length)||SEL||(SIM.on&&SIM.play)||(!SIM.on&&LIVEI)||THC.length||(D3.GM||[]).some(d=>d.st))||RMO.matches){RNA=0;return}RNA=1;d3Anim();setTimeout(()=>requestAnimationFrame(rainAnim),70)}
 function d3Anim(){try{d3Anim0()}catch(e){d3Err('anim',e)}}
-function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,B=[],RB=[];
+function d3Anim0(){if(!D3||!D3.on||!D3.S)return;P3T.a0=performance.now();const tt=performance.now()/1000,B=[],RB=[];
  // thermals: dust drawn up from the ground, spiralling upwards. Light specks, a wide swirl at the ground narrowing as they rise,
  // leaning with the drift and fading out towards the top of the climb; tinted by the climb rate
  const cp=D3.camp||camPos(),PT=[];for(const t of D3.thb||[]){const k=111320*Math.cos(t.la1*Math.PI/180),dk=Math.hypot((t.lo1-cp[0])*k,(t.la1-cp[1])*111320);if(dk>150000)continue;
@@ -902,7 +902,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;const tt=performance.now()/1000,
   parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getSize:tt,getPixelOffset:tt,getColor:tt}})]:[]),...(SG.length?[new deck.IconLayer({id:'gsel3',data:SG,iconAtlas:glowAtlas(),iconMapping:{g:{x:0,y:0,width:128,height:128,mask:true}},getIcon:()=>'g',getPosition:d=>d.p,getSize:72+16*Math.sin(tt*2.6),sizeUnits:'pixels',billboard:true,getColor:[110,116,124,210],parameters:{depthTest:false,depthCompare:'always'}})]:[]),
   new deck.ScatterplotLayer({id:'thdust3',data:PT,getPosition:d=>d.p,getRadius:d=>d.s,radiusUnits:'pixels',billboard:true,getFillColor:d=>[...d.c,Math.round(200*d.a)],parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getFillColor:tt}}),
   new deck.SimpleMeshLayer({id:'rn3',data:RB,mesh:SMESH,getPosition:d=>d.p,getScale:d=>[170,170,420],getColor:d=>[70,130,230,Math.round(150*d.a*(.4+.6*d.v))],material:false,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getColor:tt}})];
- D3.ov.setProps({layers:[...(D3.SKY||[]),...D3.S.slice(0,3),...A,...D3.S.slice(3),...(D3.FR||[])]})}
+ let LL=[...(D3.SKY||[]),...D3.S.slice(0,3),...A,...D3.S.slice(3),...(D3.FR||[])];if(P3X.size)LL=LL.filter(l=>!l||!P3X.has(P3G[l.id]));D3.ov.setProps({layers:LL});P3T.js=performance.now()-P3T.a0}
 // clouds in 3D: today's satellite cloud picture floating at cloud base. Cloud base comes from the gliders: the tops of the last hour's climbs
 // (with cumulus they top out just under the clouds), else a guess. The picture's ground shadows are taken out, and three faint copies stacked 250 m apart give the clouds some body.
 // cloud base through the whole day from the track server (steady in replay, corrected by later climbs); the old guess from
@@ -2392,7 +2392,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225100823';let TERR=0,LIVET=0;
+const BUILD='20261225101318';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
@@ -2406,7 +2406,18 @@ const SRVST={ver:null,role:null,ms:null,ok:null,t:0,bk:null,bkver:null,bkok:null
 async function srvStatus(){const t0=performance.now();try{const j=await(await fetch(SRV+'/api/status',{cache:'no-store'})).json();const was=SRVST.ok;Object.assign(SRVST,{ver:j.version,role:j.role,ms:Math.round(performance.now()-t0),ok:true,t:Date.now(),bk:j.backup_url||null});if(was===false)msg('i','Glidar server back');msgOk('srv')}
  catch(e){if(SRVST.ok!==false)msg('e','Glidar server not answering','srv');SRVST.ok=false}
  if(SRVST.bk&&Date.now()-(srvStatus.bt||0)>300e3){srvStatus.bt=Date.now();fetch(SRVST.bk+'/api/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{SRVST.bkver=j.version;SRVST.bkok=true}).catch(()=>{SRVST.bkok=false})}sbRender()}
-let FPS=0;{let n=0,t=performance.now();(function f(){n++;const now=performance.now();if(now-t>1000){FPS=Math.round(n*1000/(now-t));n=0;t=now}requestAnimationFrame(f)})()}
+let FPS=0,FWORST=0;{let n=0,t=performance.now(),lt=t,w=0;(function f(){n++;const now=performance.now();w=Math.max(w,now-lt);lt=now;if(now-t>1000){FPS=Math.round(n*1000/(now-t));FWORST=Math.round(w);w=0;n=0;t=now;if($('p3p')&&!$('p3p').hidden)p3Info()}requestAnimationFrame(f)})()}
+// test site: switch parts of the 3D view off one at a time to find what is slow (press P)
+const P3GROUPS={'Cumulus puffs':['cpf3'],'Cloud depth copy':['cpf3z'],'Cloud veil, bases, shadows':['cvl3','cbf3','csh3'],'Rain and storms':['rn3','rsh3'],'Thermal dust':['thdust3'],'Thermal discs, arrows':['thg3','thg3s','thg3t','thc3'],
+ 'Gliders':['gm3','gm3c','gm3r','gm3g','gp3','gsel3'],'Glider shadows':['gsh3'],'Labels':['lb3'],'Tracks':['rb3','rb3h','rb3g','rb3t','rb3th'],'Ground lines':['dr3','drt3','drt3t'],'Airfields':['afp3','aff3','aff3w','afn3','afs3'],'Airspace':['as3'],'Sky':['sun3','moon3','stars3','sh3'],'Zzz':['zz3']};
+const P3G={};for(const[g,L]of Object.entries(P3GROUPS))for(const id of L)P3G[id]=g;const P3X=new Set(st('p3x',[]));const P3T={a0:0,js:0};
+function p3Info(){const L=window.D3&&D3.ov?(D3.ov._props.layers||[]).filter(Boolean):[],cp=L.find(l=>l.id==='cpf3');$('p3i').textContent=`${FPS} fps · worst frame ${FWORST} ms · 3D script ${P3T.js.toFixed(1)} ms/frame · ${L.length} layers · ${cp?cp.props.data.length:0} puffs (cap ${CLCAP.n})`}
+function p3Panel(){let p=$('p3p');if(!p){p=document.createElement('div');p.id='p3p';p.style.cssText='position:fixed;left:10px;bottom:44px;z-index:9;background:var(--land);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 12px Overpass,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:300px';document.body.appendChild(p)}
+ else if(!p.hidden){p.hidden=true;return}p.hidden=false;
+ p.innerHTML='<b style="font-size:13px">3D parts</b> <small>(test only · P to close)</small><div id="p3i" style="margin:4px 0 6px;color:#c92a2a"></div>'+Object.keys(P3GROUPS).map(g=>`<label style="display:block"><input type="checkbox" data-g="${g}"${P3X.has(g)?'':' checked'}> ${g}</label>`).join('')+'<label style="display:block"><input type="checkbox" id="p3ter" checked> Terrain (relief in 3D)</label>';
+ for(const c of p.querySelectorAll('[data-g]'))c.onchange=()=>{c.checked?P3X.delete(c.dataset.g):P3X.add(c.dataset.g);sv('p3x',[...P3X]);if(window.D3&&D3.on)d3Anim()};
+ $('p3ter').checked=!!map.getTerrain();$('p3ter').onchange=e=>{if(e.target.checked){try{d3Terrain()}catch(_){}}else map.setTerrain(null)};p3Info()}
+if(/\/test\//.test(location.pathname))addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))p3Panel()});
 const ageTxt=ms=>{const s_=Math.max(0,Math.round(ms/1000));return s_<90?s_+' s':s_<5400?Math.round(s_/60)+' min':Math.round(s_/3600)+' h'};
 // what is shown and how fresh it is: [label, dot colour, short text, long text]
 function sbItems(){const now=SIM.on?SIM.t:Date.now(),it=[];
