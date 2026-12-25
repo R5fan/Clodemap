@@ -453,8 +453,8 @@ function dedupReg(now){const key=o=>{const r=String(o.reg||'').toUpperCase().rep
 function fresher(now){for(const o of LD.values()){if(o.via)continue;const h=LH[o.id],q=h&&h[h.length-1];if(!q||q[0]<=o.t+30e3||q[0]>now+5e3)continue;
  o.la=q[1];o.lo=q[2];if(q[3]>0)o.alt=q[3];o.t=q[0];const p=h[h.length-2];if(p&&kmD(p[1],p[2],q[1],q[2])>.03)o.trk=Math.round((Math.atan2((q[2]-p[2])*Math.cos(q[1]*Math.PI/180),q[1]-p[1])*180/Math.PI+360)%360)}}
 // everything a live update goes through, whether it came from OGN or (when OGN can't be reached) from the Glidar server
-function ingest(out,now){shadows(out,now);xMerge(out,now);
- for(const o of out){if(JUNK.has(o.id))continue;LD.set(o.id,o);if(!o.via&&o.sp>=30){const l=(LH[o.id]||[]).slice(-1)[0];if(!l||o.t-l[0]>1500)hMerge(o.id,[[o.t,o.la,o.lo,o.alt]])}}
+function ingest(out,now){shadows(out,now);xMerge(out,now);const rn=Date.now();lagUpd(rn);
+ for(const o of out){if(JUNK.has(o.id))continue;lagNote(o,LD.get(o.id),rn);LD.set(o.id,o);if(!o.via&&o.sp>=30){const l=(LH[o.id]||[]).slice(-1)[0];if(!l||o.t-l[0]>1500)hMerge(o.id,[[o.t,o.la,o.lo,o.alt]])}}
  for(const [id,o] of LD)if(JUNK.has(id)||now-o.t>(LOST==='0'?(o.via==='ir'||o.via==='ph'?30:15):180)*60e3||ANONP[id]&&!o.dev)LD.delete(id);
  dedupReg(now);fresher(now);keepSave(now)}
 // lost gliders: when OGN stops hearing a glider its last position stays: Remove (OGN's own 15 minutes), 30 min or 3 h on the
@@ -510,13 +510,21 @@ async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.no
 let OTHER=st('other',false);const NGT=new Map();fetch('types.json').then(r=>r.json()).then(j=>{for(const k in j)for(const d of j[k])NGT.set(d,+k);glDraw()}).catch(()=>{});
 const isGl=o=>o.ty===1&&!(o.dev&&NGT.has(o.dev));const acOk=o=>(OTHER||isGl(o)||o.id===SEL)&&!(GW!=null&&o.id===OWN&&o.id!==SEL);
 function cur(){if(SIM.on){const s_=simState();s_.list=s_.list.filter(acOk);return s_}const now=Date.now(),L=[...LD.values()].filter(acOk);if(!LIVEI)return {now,list:L,trk:id=>LH[id]};
- // live, smoothed: each glider is shown a little in the past (about two of its own position reports), moving steadily between
- // the reports instead of jumping at each one; its 10-minute track is cut at that moment too
- const TT={},list=L.map(o=>{const v=LH[o.id];if(!v||v.length<2)return o;const n=v.length,iv=Math.min(15e3,Math.max(1e3,(v[n-1][0]-v[Math.max(0,n-5)][0])/Math.min(4,n-1))),T=Math.min(now,v[n-1][0]+iv)-Math.min(20e3,Math.max(2e3,iv*1.6));
-  const i=bis(v,T);TT[o.id]=T;if(i<=0||i>=n)return o;const a=v[i-1],b=v[i];if(b[0]-a[0]>120e3)return o;const f=(T-a[0])/(b[0]-a[0]),la=a[1]+(b[1]-a[1])*f,lo=a[2]+(b[2]-a[2])*f,
-  dx=(b[2]-a[2])*Math.cos(la*Math.PI/180),dy=b[1]-a[1],tr=Math.hypot(dx,dy)*111.2>.01?(Math.atan2(dx,dy)*180/Math.PI+360)%360:o.trk;
+ // live, smoothed: everything is shown LAG ms in the past (about one live update plus the usual delay of a report), so there
+ // is nearly always a later report to move towards and the gliders move steadily instead of standing still and jumping.
+ // Past the last report it carries on along its last heading and speed for a few seconds; its 10-minute track is cut there too.
+ {const dt=Math.min(1000,now-(LAGN||now));LAGN=now;LAG+=Math.max(-dt*.2,Math.min(dt*.2,LAGTG-LAG))}// the delay changes gently (20% of real time), never as a jump
+ const T=now-LAG,list=L.map(o=>{const v=LH[o.id];if(!v||v.length<2||now-o.t>60e3)return o;const n=v.length,i=bis(v,T);let a,b,f;
+  if(i<=0)return o;if(i<n){a=v[i-1];b=v[i];if(b[0]-a[0]>60e3)return o;f=(T-a[0])/(b[0]-a[0])}else{a=v[n-2];b=v[n-1];if(b[0]-a[0]>30e3||b[0]===a[0])return o;f=1+Math.min(6e3,T-b[0])/(b[0]-a[0])}
+  const la=a[1]+(b[1]-a[1])*f,lo=a[2]+(b[2]-a[2])*f,dx=(b[2]-a[2])*Math.cos(la*Math.PI/180),dy=b[1]-a[1],tr=Math.hypot(dx,dy)*111.2>.01?(Math.atan2(dx,dy)*180/Math.PI+360)%360:o.trk;
   return {...o,la,lo,alt:a[3]+(b[3]-a[3])*f,trk:tr}});
- return {now,list,trk:id=>{const v=LH[id],T=TT[id];return v&&T?v.slice(0,bis(v,T)):v}}}
+ return {now,list,trk:id=>{const v=LH[id];return v?v.slice(0,bis(v,T)):v}}}
+// how far behind to show live traffic: from how late reports arrive and how often updates come (worked out as they come in)
+let LAG=6000,LAGTG=6000,LAGN=0;const LAGD=[],LAGP=[];let LAGT=0;// before the first estimate: a safe 10 s
+LAG=LAGTG=10e3;
+function lagNote(o,prev,now){if(prev&&o.t>prev.t&&now-o.t<60e3){LAGD.push(now-o.t);if(LAGD.length>300)LAGD.shift()}}
+function lagUpd(now){if(LAGT){LAGP.push(now-LAGT);if(LAGP.length>12)LAGP.shift()}LAGT=now;if(LAGD.length<10||!LAGP.length)return;
+ const q=(A,p)=>{const B=[...A].sort((x,y)=>x-y);return B[Math.min(B.length-1,Math.floor(B.length*p))]};LAGTG=Math.max(2500,Math.min(25e3,q(LAGD,.65)+q(LAGP,.5)+800));if(!lagUpd.ok){lagUpd.ok=1;LAG=LAGTG}}
 // live smoothing (Map › Gliders): on by default
 let LIVEI=st('livei',true);
 // glider labels: next to the glider when there is room; when gliders bunch up, moved to the nearest free spot around it with a thin line back
@@ -2359,7 +2367,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225092841';let TERR=0,LIVET=0;
+const BUILD='20261225093910';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
