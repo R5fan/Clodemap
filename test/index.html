@@ -486,13 +486,16 @@ function hMerge(id,pts){const h=LH[id]||[],m=[...h,...pts].sort((a,b)=>a[0]-b[0]
 let XD={},XT=0;
 async function xFetch(){const now=Date.now();if(now-XT<15e3)return;XT=now;try{const r=await fetch(SRV+'/api/recent?age=10800',{cache:'no-store'});if(!r.ok)return;const ac=(await r.json()).ac||{};
  // the same ID can be heard on another continent: only points around this site
- for(const k in ac){const v=ac[k];v.p=(v.p||[]).filter(q=>Math.abs(q[1]-C.home[0])<22&&Math.abs(q[2]-C.home[1])<28);if(!v.p.length)delete ac[k]}XD=ac}catch(e){}}
+ for(const k in ac){const v=ac[k];v.p=(v.p||[]).filter(q=>Math.abs(q[1]-C.home[0])<22&&Math.abs(q[2]-C.home[1])<28);if(!v.p.length)delete ac[k]}XD=ac;
+ // a tracker linked to a glider gets that glider's ID on the server: the contact under its old ID goes, a favourite or open card moves along
+ for(const [id,o] of LD)if(o.via==='ir'&&!ac[id]){const to=Object.keys(ac).find(k=>ac[k].p.some(q=>Math.abs(q[0]-o.t)<1500&&kmD(q[1],q[2],o.la,o.lo)<.05));
+  if(FAV.has(id)&&to){FAV.delete(id);FAV.add(to);sv('fav',[...FAV])}const open=SEL===id&&!$('card').hidden&&!$('card').dataset.k;LD.delete(id);if(open&&to&&LD.has(to))card(to);else if(open){$('card').hidden=true;SEL=null}}}catch(e){}}
 // a position left out when an OGN glider was within 2 km of it at that time (same flight, OGN is better)
 function xCovered(q,out){for(const o of out){if(o.via)continue;const h=LH[o.id];if(!h||!h.length)continue;let b=null,bd=1e15;
   for(let k=h.length-1;k>=0;k--){const d=Math.abs(h[k][0]-q[0]);if(d<bd){bd=d;b=h[k]}if(h[k][0]<q[0]-400e3)break}
   if(b&&bd<=360e3&&kmD(q[1],q[2],b[1],b[2])<2+bd/1000*.04)return true}return false}
 function xObj(dev,v,now,via){const a=v.p,q=a[a.length-1],o=a.length>1?a[via==='ir'?a.length-2:0]:q,dt=(q[0]-o[0])/1000||1,dy=(q[1]-o[1])*111200,dx=(q[2]-o[2])*111200*Math.cos(q[1]*Math.PI/180);
- return{id:dev,dev:via==='ir'?'':dev,la:q[1],lo:q[2],alt:via==='ir'?(a.slice().reverse().find(p=>p[3]>0)||q)[3]:q[3],t:q[0],age:Math.round((now-q[0])/1000),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),
+ return{id:dev,dev,la:q[1],lo:q[2],alt:via==='ir'?(a.slice().reverse().find(p=>p[3]>0)||q)[3]:q[3],t:q[0],age:Math.round((now-q[0])/1000),trk:Math.round((Math.atan2(dx,dy)*180/Math.PI+360)%360),
   sp:a.length>1?Math.round(Math.hypot(dx,dy)/dt*3.6):0,vz:via==='ads'&&a.length>1?+((q[3]-o[3])/dt).toFixed(1):0,ty:1,reg:v.r||(via==='ir'?'inReach':''),cn:v.c||'',via,irm:v.m||''}}
 const XSRC={ads:1,ph:2,ir:3};
 function xMerge(out,now){for(const dev in XD){const v=XD[dev],q=v.p[v.p.length-1],i=out.findIndex(o=>(o.dev||o.id)===dev);let via;
@@ -2686,7 +2689,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225183443';let TERR=0,LIVET=0;
+const BUILD='20261225184306';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
