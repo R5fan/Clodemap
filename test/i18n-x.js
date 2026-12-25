@@ -1,6 +1,10 @@
 // Text that only the WebGL version has: [English, Dutch, German, French], and patterns for text with numbers.
 // The DOM is translated node by node (see i18n.js), so each entry is one whole piece of text as it appears on screen.
 var I18X=[
+['live','live','live','en direct'],
+['Live pictures from the airfield cameras, small, right here; tap one for the big view.','Live beelden van de camera’s op het vliegveld, klein, meteen hier; tik er een aan voor het grote beeld.','Live-Bilder der Flugplatzkameras, klein, direkt hier; tippe auf eins für die große Ansicht.','Images en direct des caméras du terrain, en petit, ici même ; touchez-en une pour la grande vue.'],
+['Open the big view','Groot beeld openen','Große Ansicht öffnen','Ouvrir la grande vue'],
+[' (not the replay time)',' (niet het replaytijdstip)',' (nicht die Replay-Zeit)',' (pas l’heure du replay)'],
 ['Smooth live movement','Vloeiende live beweging','Flüssige Live-Bewegung','Mouvement en direct fluide'],
 ['Gliders glide between their position reports, shown a few seconds behind','Zweefvliegtuigen glijden tussen hun positiemeldingen, enkele seconden vertraagd','Segelflugzeuge gleiten zwischen ihren Positionsmeldungen, ein paar Sekunden verzögert','Les planeurs glissent entre leurs positions, avec quelques secondes de retard'],
 ['Gliding is over for today','Het zweefvliegen is voorbij voor vandaag','Für heute ist das Segelfliegen vorbei','Le vol à voile est fini pour aujourd’hui'],

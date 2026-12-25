@@ -41,7 +41,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 #b3d .exp{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:800 7px/1 Overpass,sans-serif;letter-spacing:.02em;text-transform:uppercase;background:#c92a2a;color:#fff;border-radius:4px;padding:2px 3px;font-style:normal;white-space:nowrap;pointer-events:none}
 #b3t{width:92px;display:flex;height:46px;border-radius:12px;overflow:hidden;background:var(--panel,#fbfaf3);box-shadow:0 1px 4px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.08)}
 #b3t button{flex:1;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}#b3t button+button{border-left:1px solid var(--line)}#b3t button:active{background:rgba(26,109,128,.15)}#b3t svg{width:22px;height:22px}
-#bshot{grid-column:1;grid-row:2}
+#bcam{grid-column:1;grid-row:2}#bshot{grid-column:1;grid-row:3}
+#camp{position:fixed;top:calc(118px + var(--sat));left:10px;z-index:6;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 200px);overflow:auto;background:var(--land);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px}
+#camp .cph{display:flex;align-items:center;justify-content:space-between;font:800 15px Overpass,sans-serif;margin:0 0 8px}#camp .cph small{font:600 12px Overpass,sans-serif;color:var(--mute);margin-left:6px}#camp .cph button{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+#camp .cpg{display:grid;grid-template-columns:1fr 1fr;gap:6px}#camp figure{margin:0;cursor:pointer}#camp img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block;background:#d8ceb3}#camp figcaption{font:700 11px Overpass,sans-serif;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#camp figure.cpx img{visibility:hidden}#camp figure.cpx::before{content:'no picture';position:absolute;font:700 11px Overpass,sans-serif;color:var(--mute);margin:8px}#camp figure{position:relative}#camp .cpf{grid-column:1/3;font:800 12px Overpass,sans-serif;margin:4px 0 0}#camp .cpa{display:block;text-align:center;margin-top:8px;font:700 13px Overpass,sans-serif;color:#0b6f80;cursor:pointer;background:none;border:0;width:100%}
 #tl{position:fixed;top:calc(10px + var(--sat));left:10px;display:grid;grid-template-columns:46px 46px;gap:8px;align-items:center;z-index:5}#tl #bfs{grid-column:2;grid-row:2}body.hasfs:not(.sim) #gpsi{left:64px;max-width:calc(100vw - 134px)}
 .pill{background:var(--land);border:1px solid var(--line);border-radius:14px;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;font:800 14px Overpass,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .pill small{font:600 12px Overpass,sans-serif;color:var(--mute)}
@@ -209,6 +212,7 @@ a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;fl
 <div id="tl"><button class="btn" id="bmenu" aria-label="Menu" aria-expanded="false" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  <span hidden><span class="ld" id="ld"></span><span id="site"></span><small id="mode"></small></span>
  <button class="btn" id="brp" aria-label="Replay" aria-expanded="false" title="Replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button>
+ <button class="btn" id="bcam" aria-label="Webcams" title="Webcams" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><circle cx="12" cy="10" r="2" fill="currentColor"/><path d="M12 16v3M7.5 20h9"/></svg></button>
  <button class="btn" id="bshot" aria-label="Screenshot for Claude" title="Screenshot to the clipboard (with build, time and view) — or press Shift+S" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
  <button class="btn" id="bfs" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div id="tr">
@@ -733,6 +737,7 @@ async function v3d0(on){const b=$('b3d');
  b.setAttribute('aria-pressed',!!(D3&&D3.on));if(!(D3&&D3.on))setTimeout(d2Draw,300);$('b3t').hidden=!(D3&&D3.on)}
 let D3T=0;
 // test site: screenshot of the map (3D included) with a strip saying build, time and view, saved as a PNG to attach in chat
+if(C.cams&&C.cams.length){$('bcam').hidden=false;$('bcam').onclick=()=>camPop()}
 if(/\/test\//.test(location.pathname)){$('bshot').hidden=false;$('bshot').onclick=()=>shot();addEventListener('keydown',e=>{if(e.shiftKey&&(e.key==='S'||e.key==='s')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))shot()})}
 // the exact view as a code (also in the screenshot strip): centre, zoom, pitch, bearing, 3D, replay time. Opening ...#v=<code> restores it
 function viewCode(){const c=map.getCenter();return [c.lat.toFixed(4),c.lng.toFixed(4),map.getZoom().toFixed(2),map.getPitch().toFixed(1),map.getBearing().toFixed(1),window.D3&&D3.on?1:0,SIM.on?Math.round(SIM.t/1000):0].join(',')}
@@ -1549,6 +1554,15 @@ async function folShare(o){const u=gLink(o),t=`${nm(o)} live on Glidar`;try{if(n
 
 // ---------- webcams (Namibia): all cameras of a field below each other, refreshed every minute ----------
 let CAMT=null;
+// webcam button: small previews of every camera in a pop-up (refreshed each minute while open); tap one for the big view
+let CAMPT=null;function camPop(on){let p=$('camp');if(on===undefined)on=!p||p.hidden;if(!on){if(p)p.hidden=true;clearInterval(CAMPT);CAMPT=null;$('bcam').setAttribute('aria-expanded','false');return}
+ const FS=C.cams||[];if(!FS.length)return;if(!p){p=document.createElement('div');p.id='camp';p.setAttribute('role','dialog');document.body.appendChild(p)}
+ const url=c=>c.i+(c.i.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/60000);
+ p.innerHTML=`<div class="cph"><span>Webcams<small>live${SIM.on?' (not the replay time)':''}</small></span><button aria-label="Close">×</button></div><div class="cpg">`+FS.map((F,fi)=>(FS.length>1?`<div class="cpf">${esc(F.f)}</div>`:'')+F.c.map((c,ci)=>`<figure data-f="${fi}" data-c="${ci}"><img alt="" src="${esc(url(c))}" onerror="this.closest('figure').classList.add('cpx')"><figcaption>${esc(c.n)}</figcaption></figure>`).join('')).join('')+`</div><button class="cpa">Open the big view</button>`;
+ p.hidden=false;$('bcam').setAttribute('aria-expanded','true');p.querySelector('.cph button').onclick=()=>camPop(false);p.querySelector('.cpa').onclick=()=>{camPop(false);camOpen(0)};
+ for(const fg of p.querySelectorAll('figure'))fg.onclick=()=>{camPop(false);camOpen(+fg.dataset.f)};
+ clearInterval(CAMPT);CAMPT=setInterval(()=>{if(p.hidden)return;p.querySelectorAll('figure').forEach(fg=>{const c=FS[+fg.dataset.f].c[+fg.dataset.c],im=fg.querySelector('img'),n=new Image();n.onload=()=>{im.src=n.src};n.src=url(c)})},60e3)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camp')&&!$('camp').hidden)camPop(false)});
 function camOpen(fi){const FS=C.cams||[];if(!FS.length)return;let f=Math.min(fi||0,FS.length-1);let v=$('camv');if(!v){v=document.createElement('div');v.id='camv';v.setAttribute('role','dialog');document.body.appendChild(v)}
  const close=()=>{v.hidden=true;clearInterval(CAMT);CAMT=null;document.removeEventListener('keydown',key)},key=e=>{if(e.key==='Escape')close()},url=c=>c.i+(c.i.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/60000),
   show=()=>{const F=FS[f];v.innerHTML=`<div class="camh"><span><b>Webcams</b> · ${esc(F.f)}</span><button class="camx" aria-label="Close">✕</button></div>`+(FS.length>1?`<div class="camn">${FS.map((x,j)=>`<button data-f="${j}" aria-pressed="${j===f}">${esc(x.f)}</button>`).join('')}</div>`:'')+
@@ -2323,6 +2337,7 @@ let TS;const TOUR=[
  {h:'Live weather',p:'Satellite clouds with their shadows every 10 minutes, plus rain and thunderstorms: the orange cells are storm clouds, the yellow bolts recent lightning.',img:'clouds'},
  {el:'bmenu',h:'Menu',p:'Change area, open webcams, set your glider, share your position from an inReach or your phone, and take this tour again.'},
  {el:'brp',h:'Replay',p:'Play back today and the last 24 hours, with the clouds and weather of that moment, up to 200× faster.'},
+ ...(C.cams?[{el:'bcam',h:'Webcams',p:'Live pictures from the airfield cameras, small, right here; tap one for the big view.'}]:[]),
  {el:'b3d',h:'3D view (experimental)',p:'Fly along in 3D: see the gliders with their 3D tracks, real-time 3D clouds at the actual cloud base, the thermals in 3D, and even the sun where it should be. The arrows beside the button tilt the view; with a mouse, hold the middle button and drag. Still being developed, and it needs a reasonably quick device.',p2:'Track colours in 3D: Map › Gliders.',img:'3d'},
  {el:'bgps',h:'Your position',p:'Take Glidar along in flight: it shows where you are among the live thermals and the other gliders, which fields you can still reach (green, amber, red) and the glide range, with terrain and wind (MC 1.5, 200 m reserve).',img:'range'},
  {el:'btl',h:'Traffic',p:'Everyone flying in the area, nearest first, with free distance and speed. Filter by home airfield, and give your friends a ♥ to find them quickly.'},
@@ -2369,7 +2384,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225093956';let TERR=0,LIVET=0;
+const BUILD='20261225094627';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
