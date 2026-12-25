@@ -1756,7 +1756,7 @@ map.on('dragstart',()=>{if(FOL){FOL=false;gpsUI()}});
     for(const m of new DOMParser().parseFromString(x,'text/xml').getElementsByTagName('m')){const f=(m.getAttribute('a')||'').split(',');if(f.length<14||!(N(f[2])===g||N(f[3])===g||N(f[12])===g))continue;map.jumpTo({center:[+f[1],+f[0]],zoom:Math.max(map.getZoom(),10)});liveFetch();break}}).catch(()=>{})}return}
   // a shared glider link also makes that glider a favourite, so it stays easy to spot
   clearInterval(tm);if(!FAV.has(o.id)){FAV.add(o.id);sv('fav',[...FAV]);glDraw()}if(SIM.on)return;map.jumpTo({center:[o.lo,o.la],zoom:Math.max(map.getZoom(),10)});card(o.id)},500)})();
-function gLink(o){const k=o.cn&&!o.cn.startsWith('_')?o.cn:o.reg||o.dev||o.id,u=new URL(location.href);u.search='';u.searchParams.set('site',SITE);u.searchParams.set('g',k);return u.toString()}
+function gLink(o){const k=o.cn&&!o.cn.startsWith('_')?o.cn:o.reg||o.dev||o.id,u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('site',SITE);u.searchParams.set('g',k);return u.toString()}
 // the middle of the map part the glider card leaves free (phone: above the sheet; wide screen: right of the card), as an offset from the map centre
 function cardOff(){const c=$('card');if(!c||c.hidden)return[0,0];const r=c.getBoundingClientRect(),m=map.getCanvas().getBoundingClientRect();
  if(PHONE()||r.width>m.width*.6)return[0,Math.min(0,(r.top-m.top)/2-m.height/2)];return r.left<m.width/2?[Math.max(0,(r.right-m.left)/2),0]:[0,0]}
@@ -2471,7 +2471,8 @@ function menu(id,v){for(const k in MENUS)if(k!==id||!v){if(k==='tlp'&&id!=='tlp'
 $('blay').onclick=()=>menu('lp',$('lp').hidden);$('lpx').onclick=()=>menu('lp',false);
 $('bmenu').onclick=()=>menu('mm',$('mm').hidden);
 map.on('click',()=>{if(!$('mm').hidden)menu('mm',false)});
-const siteGo=k=>{if(k===SITE)return;try{localStorage.setItem('gl_site',k)}catch(e){}const u=new URL(location.href);u.searchParams.set('site',k);location.href=u};
+// another area opens at its own home view, live: the view (#v=) and glider (g=) of a link belong to the old area
+const siteGo=k=>{if(k===SITE)return;try{localStorage.setItem('gl_site',k)}catch(e){}const u=new URL(location.href);u.hash='';u.searchParams.delete('g');u.searchParams.set('site',k);location.href=u};
 function apRender(){$('ap').innerHTML=Object.entries(SITES).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===SITE}">${esc(v.name)}${v.wip?'<i class="wipt">work in progress</i>':''}${k===SITE?'<small>✓</small>':''}</button>`).join('');for(const b of $('ap').querySelectorAll('button'))b.onclick=()=>{if(b.dataset.s===SITE)menu('ap',false);else siteGo(b.dataset.s)}}
 // ---------- main menu ----------
 let TWOF=st('twof',false);const COARSE=matchMedia('(pointer:coarse)').matches;
@@ -2745,7 +2746,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225193657';let TERR=0,LIVET=0;
+const BUILD='20261225194032';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
