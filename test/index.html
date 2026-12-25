@@ -608,16 +608,16 @@ function frameLayers(){const D3o=window.D3;if(!D3o||!D3o.on)return[];const cp=ca
  const AF=D3o.AF||[];for(const a of AF){if(fresh||!a.g)a.g=tq(a.p[0],a.p[1],a.g);const d=dist(a.p[0],a.p[1],a.g),ph=Math.max(40,Math.min((a.own?900:500)*EXG,d*(a.own?.07:.05)));a.top=a.g+ph;a.sc=ph*.5;
   if(a.yaw==null||a.wt!==Math.floor(Date.now()/6e4)){const w=sockWind(a.p[0],a.p[1]);a.wt=Math.floor(Date.now()/6e4);a.yaw=w?Math.atan2(w[1],w[0])*180/Math.PI:a.p[0]*997%360;a.droop=w?72*(1-Math.min(1,Math.hypot(w[0],w[1])/7.7)):65}}
  if(AF.length){const o={data:AF,getPosition:a=>[a.p[0],a.p[1],a.top],getOrientation:a=>[a.droop,a.yaw,0],getScale:a=>[a.sc,a.sc,a.sc],material:{ambient:.65,diffuse:.55,shininess:8},parameters:{depthTest:true,depthCompare:'less-equal'},updateTriggers:{getPosition:cp,getScale:cp,getOrientation:cp}};
+  L.push(...afShadow(AF));
   L.push(new deck.LineLayer({id:'afp3',data:AF,getSourcePosition:a=>[a.p[0],a.p[1],a.g],getTargetPosition:a=>[a.p[0],a.p[1],a.top],getColor:[30,30,30,235],getWidth:a=>a.own?3:2,widthUnits:'pixels',parameters:nd,updateTriggers:{getTargetPosition:cp}}),
    new deck.SimpleMeshLayer({id:'aff3',mesh:sockMesh(0),getColor:[240,96,20],...o}),new deck.SimpleMeshLayer({id:'aff3w',mesh:sockMesh(1),getColor:[250,250,250],...o}),
-   ...afShadow(AF),
    new deck.TextLayer({id:'afn3',data:AF,getPosition:a=>[a.p[0],a.p[1],a.top],getText:a=>a.n,getSize:a=>a.own?12.5:10.5,sizeUnits:'pixels',getPixelOffset:a=>[a.own?18:13,a.own?2:1],getTextAnchor:'start',getAlignmentBaseline:'center',fontFamily:'Overpass, sans-serif',fontWeight:800,characterSet:'auto',
     getColor:a=>a.c,outlineWidth:3,outlineColor:[255,255,255,230],fontSettings:{sdf:true},parameters:nd,updateTriggers:{getPosition:cp}}))}
  const TG=D3o.THG||[];if(TG.length){for(const t of TG){if(fresh||!t.g)t.g=tq(t.lo,t.la,t.g);const d=dist(t.lo,t.la,t.g);t.rm=Math.max(60,Math.min(1100,d*.0095));t.col=(()=>{const c=ltCol(t.r);return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]})()}
   const fade=t=>Math.round(255*Math.max(.4,1-t.age/LTMAX)),br=map.getBearing();
   L.push(new deck.ScatterplotLayer({id:'thg3s',data:TG,getPosition:t=>[t.lo,t.la,t.g+t.rm*.12],getRadius:t=>t.rm*1.06,radiusUnits:'meters',billboard:false,getFillColor:t=>[0,0,0,Math.round(fade(t)*.35)],updateTriggers:{getPosition:cp,getRadius:cp}}),
    new deck.ScatterplotLayer({id:'thg3',data:TG,getPosition:t=>[t.lo,t.la,t.g+t.rm*.28],getRadius:t=>t.rm,radiusUnits:'meters',billboard:false,stroked:true,lineWidthUnits:'meters',getLineWidth:t=>t.rm*.12,getLineColor:[255,255,255,230],getFillColor:t=>[...t.col,fade(t)],updateTriggers:{getPosition:cp,getRadius:cp,getLineWidth:cp}}),
-   new deck.TextLayer({id:'thg3t',data:TG,getPosition:t=>[t.lo,t.la,t.g+t.rm*.3],getText:t=>t.r.toFixed(1),getSize:t=>t.rm*.95,sizeUnits:'meters',billboard:false,getAngle:-br,fontFamily:'Overpass, sans-serif',fontWeight:800,characterSet:'auto',
+   new deck.TextLayer({id:'thg3t',data:TG,getPosition:t=>[t.lo,t.la,t.g+t.rm*.6],getText:t=>t.r.toFixed(1),getSize:t=>t.rm*.95,sizeUnits:'meters',billboard:false,getAngle:-br,fontFamily:'Overpass, sans-serif',fontWeight:800,characterSet:'auto',
     getColor:t=>t.r<1.2?[58,42,0]:[255,255,255],getTextAnchor:'middle',getAlignmentBaseline:'center',updateTriggers:{getPosition:cp,getSize:cp,getAngle:br}}))}
  return L}
 // one round of corner cutting (Chaikin): smooths the zig-zag of sparse fixes, colours follow
@@ -1050,10 +1050,10 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.LineLayer({id:'dr3',data:drops,getSourcePosition:d=>d.s,getTargetPosition:d=>d.t,getColor:d=>d.sel?[61,139,240,d.st?100:230]:[30,40,48,d.st?60:190],getWidth:1.8}),
   tickLayer(drops),tickText(drops),
+  new deck.IconLayer({id:'gsh3',data:GM.filter(d=>d.sh),iconAtlas:shadowAtlas(),iconMapping:SHMAP,getIcon:d=>'s'+d.sb,getPosition:d=>[d.p[0]+d.sdx,d.p[1]+d.sdy,d.gz],getAngle:d=>-d.hd,getSize:d=>d.sc*20,sizeUnits:'meters',sizeScale:1,billboard:false,getColor:d=>[10,14,20,d.st?Math.round(d.sa*.4):d.sa],parameters:{depthTest:false,depthCompare:'always',depthWriteEnabled:false,depthMask:false}}),
   new deck.SimpleMeshLayer({id:'gm3',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,
    getColor:d=>[246,247,249,d.st?95:255],material:{ambient:.55,diffuse:.65,shininess:40},pickable:true,onClick:pick,updateTriggers:{getColor:Math.round(now/5e3)}}),
   // blue canopy; the red accents turn magenta for the selected glider and gold for favourites
-  new deck.IconLayer({id:'gsh3',data:GM.filter(d=>d.sh),iconAtlas:shadowAtlas(),iconMapping:SHMAP,getIcon:d=>'s'+d.sb,getPosition:d=>[d.p[0]+d.sdx,d.p[1]+d.sdy,d.gz],getAngle:d=>-d.hd,getSize:d=>d.sc*20,sizeUnits:'meters',sizeScale:1,billboard:false,getColor:d=>[10,14,20,d.st?Math.round(d.sa*.4):d.sa],parameters:{depthTest:false,depthCompare:'always',depthWriteEnabled:false,depthMask:false}}),
   new deck.SimpleMeshLayer({id:'gm3c',data:GM,mesh:GPARTS.c,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:d=>[38,86,165,d.st?95:255],material:{ambient:.5,diffuse:.6,shininess:80},updateTriggers:{getColor:Math.round(now/5e3)}}),
   new deck.SimpleMeshLayer({id:'gm3r',data:GM,mesh:GPARTS.r,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:d=>[210,32,40,d.st?95:255],material:{ambient:.55,diffuse:.6,shininess:30},updateTriggers:{getColor:[SEL,FAV.size,Math.round(now/5e3)]}}),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
@@ -2315,7 +2315,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225012748';let TERR=0,LIVET=0;
+const BUILD='20261225013122';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
