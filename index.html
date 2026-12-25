@@ -107,19 +107,19 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 #card{left:10px;bottom:calc(44px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 80px))}
 #card .hd{display:flex;align-items:center;gap:8px}#card .hd b{font:800 18px Overpass,sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #card .hd button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
-#card .hd .hic{min-width:32px;padding:0;display:grid;place-items:center;color:var(--mute);border-radius:9px}#card .hd .hic[aria-pressed=true]{background:var(--acc);color:#fff}
+#card .hd .hic{min-width:32px;padding:0;display:grid;place-items:center;color:var(--mute);border-radius:9px}#card .hd .hic[aria-pressed=true]{background:var(--acc);color:#fff}#card .hd #cdet.hic[aria-pressed=true]{background:none;color:var(--acc)}
 #card .cnm{cursor:default}#card .ccar{font-style:normal;font-size:13px;color:var(--mute);margin-left:5px}.hmini{display:none;font:700 13px Overpass,sans-serif;color:var(--mute);white-space:nowrap}
-#card.tiny .tiles,#card.short .sub,#card.short .brd,#card.short .bzc,#card.tight #cshr,#card.tight #cfav,#card.short .cmore{display:none!important}#card.tiny .hmini{display:inline}
+#card.tiny .tiles,#card.short .sub,#card.short .brd,#card.short .bzc,#card.tight #cshr,#card.tight #cfav{display:none!important}#card.tiny .hmini{display:inline}
 #lp,#mm,#ap,#tlp,#rp{z-index:12}
-#card.split{left:auto;right:10px;top:10px;bottom:auto;width:340px;resize:none}#card.split .cbr{display:flex;gap:6px;margin-top:8px;align-items:stretch}#card.split .cbr:empty{display:none}#card.split .cmw{flex:1;display:flex;flex-direction:column;gap:2px}#card.split .cmh{font:600 11px Overpass,sans-serif;color:var(--mute);padding-left:2px}#card.split .cbr .bzdet{align-self:flex-start}#card.split .cmb{flex:none;padding:0;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.5);cursor:pointer;height:46px}#card.split .cmb[aria-pressed=true]{border-color:#1a6d80;box-shadow:inset 0 0 0 1px #1a6d80}#card.split #mbaro{width:100%;height:100%;display:block}#card.split .bzdet{height:46px}#card.split .cbb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:5px 10px;font:600 13px Overpass,sans-serif;cursor:pointer}#card.split .cbb[aria-pressed=true]{border-color:#1a6d80;color:#1a6d80}#card.split .bzdet{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;height:31px}
+#card.split{left:auto;right:10px;top:10px;bottom:auto;width:340px;resize:none}#card.split .cbr{display:flex;gap:6px;margin-top:8px;align-items:stretch}#card.split .cbr:empty{display:none}#card.split .cmw{flex:1;display:flex;flex-direction:column;gap:2px}#card.split .cmh{font:600 11px Overpass,sans-serif;color:var(--mute);padding-left:2px}#card.split .cbr .bzdet{align-self:flex-start}#card.split .cmb{flex:none;padding:0;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.5);cursor:pointer;height:46px}#card.split .cmb[aria-pressed=true]{border-color:#1a6d80;box-shadow:inset 0 0 0 1px #1a6d80}#card.split #mbaro{width:100%;height:100%;display:block}#card.split .cbb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:5px 10px;font:600 13px Overpass,sans-serif;cursor:pointer}#card.split .cbb[aria-pressed=true]{border-color:#1a6d80;color:#1a6d80}#card.split .bzdet{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;height:31px}
 #bcard{position:fixed;z-index:11;left:calc(50% - min(490px,(100vw - 160px)/2));bottom:calc(44px + env(safe-area-inset-bottom));width:min(980px,calc(100vw - 160px));height:var(--bh,280px);max-height:calc(100dvh - 20px);min-height:150px;min-width:420px;resize:both;overflow:hidden;display:flex;flex-direction:column;padding:8px 12px 10px}#bcard[hidden]{display:none}#bcard .hd{display:flex;align-items:center;gap:8px;cursor:move}#bcard .hd button{cursor:pointer;border:0;background:none;font-size:20px;color:var(--ink)}#bcard #brd:empty{display:none}#bcard #bcx{font-size:30px;line-height:1;width:38px;height:38px;font-weight:400;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}#bcard #bcx:hover{background:rgba(0,0,0,.06)}#bcard .hd .bhb{margin-left:auto;display:flex;align-items:center;gap:4px}#bcard .bzdet{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;height:30px;width:34px;display:inline-flex;align-items:center;justify-content:center;margin:0}#bcard .bzdet[aria-pressed=true]{color:#1a6d80;border-color:#1a6d80}#bcard .cmore{flex:0 1 auto;min-height:0;overflow:auto;font-size:12.5px}#bcard .cmore p{margin:4px 0}#bcard .bw{flex:1 1 0;min-height:60px;display:flex}#bcard #baro{position:absolute;inset:0;height:100%}#bcard .bzc{display:flex}
-#fved .fve{position:fixed;z-index:9;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border-radius:12px;border:1px solid #ffffff;background:#e03140;color:#ffffff;font:700 11.5px/1.2 Overpass,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}#fved .fve i{font-style:normal;display:inline-block;font-size:13px}#fved .fve small{font-weight:600;opacity:.8}#card.tight .tiles span{display:none}#card.short .tiles div{padding:3px 7px}#card.short.sized .bw{min-height:44px}[data-theme=dark] #card.split .cmb{background:rgba(255,255,255,.88)}
+#fved .fve{position:fixed;z-index:4;white-space:nowrap;width:max-content;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border-radius:12px;border:1px solid #ffffff;background:#e03140;color:#ffffff;font:700 11.5px/1.2 Overpass,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}#fved .fve i{font-style:normal;display:inline-block;font-size:13px}#fved .fve small{font-weight:600;opacity:.8}#card.tight .tiles span{display:none}#card.short .tiles div{padding:3px 7px}#card.short.sized .bw{min-height:44px}[data-theme=dark] #card.split .cmb{background:rgba(255,255,255,.88)}
 #card.tiny .bax{display:none}#card.fold .bw,#card.fold .bax{display:none!important}#card.fold{overflow:hidden}
 #card .sub{color:var(--mute);font-size:13px;margin:-2px 0 6px}
-.srcs{display:flex;flex-wrap:wrap;gap:1px 12px;font:600 12.5px/1.35 Overpass,sans-serif;margin-top:6px}.srcs:empty{display:none}#bcard .hd .srcs{margin:0 0 0 8px}.srlg{display:flex;flex-wrap:wrap;gap:0 9px}.srlg i{display:inline-block;width:4px;height:10px;border-radius:1px;margin-right:4px;vertical-align:-1px;background:var(--c)}.srlg span{color:var(--c);font-weight:700;white-space:nowrap}.srlg em{font-style:normal}.srcs span{white-space:nowrap;color:var(--mute)}.srcs i{display:inline-block;width:5px;height:11px;border-radius:1px;margin-right:5px;vertical-align:-1px;background:var(--c)}.srcs u{text-decoration:none;font-weight:800;color:var(--c)}.srcs span,.srlg span{--c:#0b7285}.srcs .s1,.srlg .s1{--c:#ba7517}.srcs .s2,.srlg .s2{--c:#7f77dd}.srcs .s3,.srlg .s3{--c:#c2255c}
-[data-theme=dark] :is(.srcs,.srlg) span{--c:#3fb6c9}[data-theme=dark] :is(.srcs,.srlg) .s1{--c:#f0a94a}[data-theme=dark] :is(.srcs,.srlg) .s2{--c:#aaa4f5}[data-theme=dark] :is(.srcs,.srlg) .s3{--c:#ff8fc0}
-#blan{display:block;width:100%;height:0;margin-top:3px}#card.fold #blan,#card.fold .srcs{display:none}#card.tight .srcs{margin-top:2px}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tiles div{background:#eef2ec;border-radius:7px;padding:2px 7px 3px;min-width:0}
+.srcs{display:flex;flex-wrap:wrap;gap:1px 12px;font:600 12.5px/1.35 Overpass,sans-serif;margin:0 0 6px}.srcs:empty{display:none}#bcard .hd .srcs{margin:0 0 0 8px}.srcs span{white-space:nowrap;color:var(--mute)}.srcs i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}.srcs u{text-decoration:none;font-weight:800;color:var(--c)}.srcs span{--c:#0b7285}.srcs .s1{--c:#ba7517}.srcs .s2{--c:#7f77dd}.srcs .s3{--c:#c2255c}
+[data-theme=dark] .srcs span{--c:#3fb6c9}[data-theme=dark] .srcs .s1{--c:#f0a94a}[data-theme=dark] .srcs .s2{--c:#aaa4f5}[data-theme=dark] .srcs .s3{--c:#ff8fc0}
+#card.fold .srcs,#card.tight .srcs{display:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.gln{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:0 0 3px;white-space:nowrap}.gln b{font:800 25px/1.15 Overpass,sans-serif}.gln .gvz,.gln .glo{font:800 16px/1.15 Overpass,sans-serif;font-style:normal}.gln .up{color:#2b8a3e}.gln .down,.gln .glo{color:#c92a2a}.gln>span{color:var(--mute);font-size:13px}[data-theme=dark] .gln .up{color:#5fd47a}[data-theme=dark] .gln .down,[data-theme=dark] .gln .glo{color:#ff7b7b}#card.tiny .gln{display:none}.cid{color:var(--ink)}.tiles div{background:#eef2ec;border-radius:7px;padding:2px 7px 3px;min-width:0}
 .tiles b{display:block;font:800 15px/1.2 Overpass,sans-serif;white-space:nowrap}.tiles span{display:block;font-size:10.5px;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #baro{width:100%;height:120px;display:block}#card.sized{display:flex;flex-direction:column}.panel[hidden],#card[hidden]{display:none!important}#card.sized .bw{flex:1 1 auto;min-height:120px;display:flex}#card.sized #baro{position:absolute;inset:0;height:100%}#card.sized>*{flex-shrink:0}#card.sized .bw{flex-shrink:1}
 .bw{touch-action:none;cursor:crosshair}#bcur{position:absolute;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:#13242e;pointer-events:none;z-index:1}.brd{font-size:12.5px;color:var(--mute);min-height:18px;margin-top:6px}.brd b{color:var(--ink)}
@@ -145,7 +145,7 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 #card .mdl{font:600 12px Overpass,sans-serif;color:var(--mute);margin-left:4px}
 .tiles div.up b{color:#2b8a3e}.tiles div.down b{color:#c92a2a}.tiles div.lost b{color:#c92a2a}
 .ogd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
-.bw{position:relative;margin-top:8px}#blab b{position:absolute;transform:translate(-50%,-115%);font:700 10px Overpass,sans-serif;background:#fff;border:1px solid;border-radius:5px;padding:0 4px;pointer-events:none;white-space:nowrap}
+.bw{position:relative;margin-top:8px}
 .bax{display:flex;justify-content:space-between;font:600 11px Overpass,sans-serif;color:var(--mute);margin-top:2px}.bzc{display:none;align-items:center;gap:4px;margin-top:6px}#card.big .bzc{display:flex}.bzc button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;min-width:34px;height:30px;font:800 14px Overpass,sans-serif;cursor:pointer}.bzc button:disabled{opacity:.35;cursor:default}.bzc .bza{font-size:12.5px;padding:0 10px;margin-left:auto}.bzdet{margin-left:6px;width:34px;display:inline-flex;align-items:center;justify-content:center}.bzdet[aria-pressed=true]{color:var(--acc,#1f6feb)}.bzs{font:600 12px Overpass,sans-serif;color:var(--mute);min-width:96px;text-align:center}
 .cdt{border:0;background:none;color:var(--acc);font:700 13px Overpass,sans-serif;cursor:pointer;width:100%;min-height:32px}
 .cmore p{font-size:12.5px;color:var(--mute);margin:4px 0}.cmore a{color:var(--acc);font-weight:700}
@@ -223,9 +223,9 @@ body.sim #brp{display:none}#bfs[hidden]{display:none}
 a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;flex:none}a.mbtn{display:inline-flex;align-items:center;text-decoration:none}
 #sgp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:min(460px,calc(100vw - 24px));background:var(--land);color:var(--ink);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.25);padding:8px 12px;font:600 13px Overpass,sans-serif}#sgp[hidden]{display:none}#sgp b{color:#1a73e8}#sgp label{display:flex;align-items:center;gap:6px;flex:1;min-width:220px}#sgp input{flex:1}#sgp button{border:0;border-radius:9px;background:var(--ink);color:var(--land);font:700 13px Overpass,sans-serif;min-height:32px;padding:0 12px;cursor:pointer;margin-left:auto}
 /* the slim layer rail (test-only for now): one icon per layer above the round buttons, its options in a small card beside it */
-body.rail .btn{border-radius:23px}body.rail #blay{display:none}
-#rail{position:absolute;right:0;bottom:calc(100% + 8px);width:46px;border-radius:23px;background:var(--land);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center}#rail[hidden]{display:none}
-#tr.rside #rail{right:54px;bottom:0}#tr.rrow #rail{right:54px;bottom:0;width:auto;height:46px;flex-direction:row}#tr.rside #r3d #b3t{right:108px}
+body.rail .btn{border-radius:23px}body.rail #blay{order:-1}#tr.ropen{z-index:12}#tr.ropen #blay{background:var(--ink);color:var(--land)}
+#rail{position:absolute;right:54px;bottom:0;width:46px;animation:flyin .14s ease-out;border-radius:23px;background:var(--land);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center}#rail[hidden]{display:none}
+#tr.rrow #rail{right:54px;bottom:0;width:auto;height:46px;flex-direction:row}#tr.rside #r3d #b3t{right:108px}
 #rail hr{border:0;margin:2px 0;width:28px;height:1px;background:var(--line);flex:none}#tr.rrow #rail hr{margin:0 2px;width:1px;height:28px}
 #rail button{width:44px;height:44px;flex:none;border:0;padding:0;background:none;border-radius:22px;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
 #rail button:focus-visible{outline:3px solid #1a73e8;outline-offset:-1px}
@@ -270,7 +270,7 @@ body:not(.rail) .seg.scr button::before,body:not(.rail) .seg.scr button::after{c
  <button class="btn" id="bgps" aria-label="My position" aria-pressed="false" title="Show my position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
  <button class="btn" id="btl" aria-label="Traffic list" aria-expanded="false" title="Traffic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg><i id="tln"></i></button>
  <button class="btn" id="bmeas" aria-label="Measure distances" aria-pressed="false" title="Measure distances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
- <button class="btn" id="blay" aria-label="Map: view and layers" aria-expanded="false" title="View and layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+ <button class="btn" id="blay" aria-label="Map: view and layers" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
 </div>
 <div class="panel" id="lp" hidden role="dialog" aria-label="Map"><div class="lph"><b>Map</b><button id="lpx" aria-label="Close">×</button></div><div class="lpt">View</div><div class="vcards" id="views"></div><p class="vdesc" id="vdesc"></p><div class="vthm"><span>Theme</span><div class="seg sub" id="thm"></div></div><div class="lpt">Layers</div><div id="rows"></div></div>
 <div id="ntlg" hidden></div><div id="gpsi" hidden></div><div id="sgp" hidden></div><div id="msr" hidden></div><div class="panel" id="mm" hidden></div><div class="panel" id="ap" hidden></div>
@@ -344,6 +344,8 @@ window.map=map;
 
 // views: Relief (shaded elevation), Hi-res photo (EOX, cloud-free), Satellite (today's Meteosat picture), Plain
 const VIEWS=[['relief','Relief'],['photo','Hi-res photo'],['sat','Live Sat'],['plain','Plain']];
+// on a photo background (hi-res photo, live satellite) the favourites' tracks are lime with a white edge
+function trkTheme(dark){if(!map.getLayer('trk'))return;map.setPaintProperty('trk','line-color',['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,dark?'#a4d44c':'#e03140','#1d3fa6']);map.setPaintProperty('trk','line-opacity',dark?1:.8);map.setPaintProperty('trk','line-width',['match',['get','s'],1,2.6,2,2,3,dark?2.6:2.4,1.6]);map.setPaintProperty('trkw','line-opacity',dark?.45:0)}
 function viewApply(){if(!READY)return;map.setLayoutProperty('photo','visibility',VIEW==='photo'?'visible':'none');for(const l of ['water','waterx','river','rwy','twy'])if(map.getLayer(l))map.setLayoutProperty(l,'visibility',VIEW==='relief'||VIEW==='plain'?'visible':'none');
  map.setLayoutProperty('shade','visibility',VIEW==='relief'||VIEW==='plain'&&false?'visible':'none');
  map.setPaintProperty('bg','background-color',VIEW==='plain'?'#e7e3d6':C.bg);themeApply();satSync();if(map.getLayer('roads'))mapSync();
@@ -486,6 +488,22 @@ const JUNK=new Set();
 function hMerge(id,pts){const h=LH[id]||[],m=[...h,...pts].sort((a,b)=>a[0]-b[0]),v=[];let rej=0,bad=0;
  for(const p of m){const l=v[v.length-1];if(l){const dt=p[0]-l[0];if(dt<1500)continue;if(kmD(l[1],l[2],p[1],p[2])/(dt/3.6e6)>350){bad++;if(++rej<3)continue;v.pop();rej=0}else rej=0}v.push(p)}
  if(m.length>=30&&bad>=8&&bad>.04*m.length)JUNK.add(id);const cut=Date.now()-11*60e3;let i=0;while(i<v.length-1&&v[i][0]<cut)i++;LH[id]=v.slice(i);return v.length-h.length}
+// two pieces of one glider's track as one: b is the better one (live fixes), a fills in before it, after it and in its gaps of over a minute
+function tJoin(a,b){if(!a||!a.length)return b||[];if(!b||!b.length)return a;const out=[];let i=0,l=-1e15;
+ for(const q of b){const gap=q[0]-l>60e3;for(;i<a.length&&a[i][0]<q[0];i++)if(gap&&a[i][0]>l+1500&&a[i][0]<q[0]-1500)out.push(a[i]);out.push(q);l=q[0]}
+ for(;i<a.length;i++)if(a[i][0]>l+1500)out.push(a[i]);return out}
+// gliders with a satellite tracker: a fix every 10 minutes or so that can arrive over 10 minutes late, so their last hour and a half
+// comes from the server again with every new fix (TKT), and joins whatever track is drawn. trkAll also ends the track at the glider
+// itself: a glider shown at an old fix (not gliding between reports) never has its track stop short of it
+const TKT={};let TKB=0;
+async function tktFetch(ac,now){if(TKB||SIM.on)return;const ids=Object.keys(ac).filter(d=>{const v=ac[d],k=TKT[d];return/^(inreach|spot)$/.test(v.src)&&/^[0-9A-F]{6}$/.test(d)&&v.p[v.p.length-1][0]>now-90*60e3&&!(k&&(now-k.t<20e3||k.n===v.p[v.p.length-1][0]&&now-k.t<300e3))}).slice(0,60);if(!ids.length)return;TKB=1;
+ try{const r=await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-90*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'});if(r.ok){const j=await r.json();
+  for(const d of ids){const p=((j.ac||{})[d]||{}).p||[];TKT[d]={t:now,n:ac[d].p[ac[d].p.length-1][0],p:p.length?p:(TKT[d]||{}).p||[]};if(SEL&&DAY&&DAYID===SEL&&(LD.get(SEL)||{}).dev===d)DAY=tJoin(TKT[d].p,DAY)}glDraw()}}catch(e){}TKB=0}
+function trkAll(o,a,now){let p=tJoin(tJoin(a,(TKT[o.dev]||{}).p),LH[o.id]);const l=p[p.length-1];if(now-o.t>60e3&&(!l||o.t>l[0]+1500))p=[...p,[o.t,o.la,o.lo,o.alt,{ads:1,ph:2,ir:3}[o.via]||0]];return p}
+// the last m minutes of a track, counted from its last fix while the glider is not lost yet (with a satellite tracker: up to 45 minutes),
+// so it does not shrink away while waiting for the next one; with tracker fixes at least 30 minutes, as 10 would be a single one
+const isTk=(o,p)=>o.via==='ir'||p.length>0&&p.slice(-3).some(q=>q[4]===3),trkEnd=(o,p,now)=>{const l=p.length?p[p.length-1][0]:0;return l&&l<now&&now-l<(isTk(o,p)?45*60e3:LOSTMS)?l:now};
+function trkLast(o,p,now,m){return p.slice(Math.max(0,bis(p,trkEnd(o,p,now)-(isTk(o,p)?Math.max(30,m):m)*60e3-1)))}
 // ---- extra positions from the Glidar server: transponders (ADS-B), pilots' phones (Traccar), Garmin inReach / SPOT ----
 let XD={},XT=0;
 // pilots' names from their inReach / SPOT page, by glider: shown on the card, also while FLARM gives the position
@@ -499,7 +517,7 @@ let PNM={},PTT={},PNT=0;const pilotN=o=>{const n=(o&&o.dev&&PNM[o.dev])||'';retu
 function pnLoad(){if(Date.now()-PNT<(SEL&&PTK[(LD.get(SEL)||{}).dev]?60e3:300e3))return;PNT=Date.now();fetch(SRV+'/api/mapshare',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const m={},k={},lt={};for(const x of j.shares||[])if(x.dev){if(x.last_t)lt[x.dev]=Math.max(lt[x.dev]||0,x.last_t);k[x.dev]=/^spot:/.test(x.name)?'SPOT':'Garmin';if(x.label)m[x.dev]=String(x.label).replace(/\s+/g,' ').trim()}PNM=m;PTK=k;PTT=lt;if(SEL&&!SIM.on)card(SEL,1)}).catch(()=>{})}
 async function xFetch(){const now=Date.now();if(now-XT<15e3)return;XT=now;pnLoad();try{const r=await fetch(SRV+'/api/recent?age=10800',{cache:'no-store'});if(!r.ok)return;const ac=(await r.json()).ac||{};
  // the same ID can be heard on another continent: only points around this site
- for(const k in ac){const v=ac[k];v.p=(v.p||[]).filter(q=>Math.abs(q[1]-C.home[0])<22&&Math.abs(q[2]-C.home[1])<28);if(!v.p.length)delete ac[k]}XD=ac;
+ for(const k in ac){const v=ac[k];v.p=(v.p||[]).filter(q=>Math.abs(q[1]-C.home[0])<22&&Math.abs(q[2]-C.home[1])<28);if(!v.p.length)delete ac[k]}XD=ac;tktFetch(ac,now);
  // a tracker linked to a glider gets that glider's ID on the server: the contact under its old ID goes, a favourite or open card moves along
  for(const [id,o] of LD)if(o.via==='ir'&&!ac[id]){const to=Object.keys(ac).find(k=>ac[k].p.some(q=>Math.abs(q[0]-o.t)<1500&&kmD(q[1],q[2],o.la,o.lo)<.05));
   if(FAV.has(id)&&to){FAV.delete(id);FAV.add(to);sv('fav',[...FAV])}const open=SEL===id&&!$('card').hidden&&!$('card').dataset.k;LD.delete(id);if(open&&to&&LD.has(to))card(to);else if(open){$('card').hidden=true;SEL=null}}}catch(e){}}
@@ -516,9 +534,9 @@ function xMerge(out,now){for(const dev in XD){const v=XD[dev],q=v.p[v.p.length-1
   if(v.src==='adsb'){if(now-q[0]>90e3||(i>=0&&out[i].age<=60))continue;via='ads'}
   // pilot's phone (Traccar Client): where OGN has nothing newer; phones send late when they regain reception
   else if(v.src==='phone'){if(now-q[0]>10800e3||(i>=0&&out[i].age*1000<=now-q[0]+30e3))continue;via='ph'}
-  else if(v.src==='inreach'||v.src==='spot'||!v.src){if(now-q[0]>10800e3||i>=0)continue;via='ir'}else continue;
+  else if(v.src==='inreach'||v.src==='spot'||!v.src){/* FLARM is better, but not once it is over 2 minutes old and the tracker has something newer */if(now-q[0]>10800e3||(i>=0&&(out[i].age*1000<=AGEMS||out[i].age*1000<=now-q[0]+30e3)))continue;via='ir'}else continue;
   // a tracker linked to a glider is that glider, also when it flies next to another one
-  if(!(via==='ir'&&(v.r||DDB.d[dev]!=null))&&xCovered(q,out))continue;if(i>=0)out.splice(i,1);const o=xObj(dev,v,now,via);out.push(o);hMerge(o.id,v.p.filter(p=>p[0]>now-11*60e3).map(p=>[p[0],p[1],p[2],p[3],XSRC[via]]))}return out}
+  if(!(via==='ir'&&(v.r||DDB.d[dev]!=null))&&xCovered(q,out))continue;if(i>=0)out.splice(i,1);const o=xObj(dev,v,now,via);out.push(o);hMerge(o.id,v.p.filter(p=>p[0]>now-(via==='ir'?90:11)*60e3).map(p=>[p[0],p[1],p[2],p[3],XSRC[via]]))}return out}
 // ---- second trackers and transponder shadows ----
 // an anonymous OGN device (no ID, a new random name every day) flying right on top of a known glider is that glider's second
 // tracker: left out instead of drawn as a nameless shadow, and once matched it stays hidden while it is near.
@@ -598,13 +616,13 @@ async function srvTracks(){const hex=d=>/^[0-9A-F]{6}$/.test(d),now=Date.now();l
   fresher(now);glDraw()}catch(e){if(gap!=null)GAPF=gap}}
 // glider tracks: off, the last 10 minutes, or the whole day (from the Glidar server, every 10 s of flight, plus the live tail)
 let LTRK=st('trk','off');const DAYT={};let DAYB=0;
-function dayTrk(o,now){if(SIM.on){const g=SIM.by[o.id];return g?g.p.slice(0,bis(g.p,now)):null}const d=DAYT[o.id];if(!d||!d.p)return null;const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity;return[...d.p.filter(q=>q[0]<t0),...h]}
+function dayTrk(o,now){if(SIM.on){const g=SIM.by[o.id];return g?g.p.slice(0,bis(g.p,now)):null}const d=DAYT[o.id];if(!d||!d.p)return null;return trkAll(o,d.p,now)}
 // favourites: their last 10 minutes always show as a gold trail (fetched from the track server, then grown from live fixes)
 const FTL={};let FTB=0;
 async function favFetch(){if(SIM.on||FTB||!FAV.size)return;const now=Date.now(),ids=[...LD.values()].filter(o=>FAV.has(o.id)&&/^[0-9A-F]{6}$/.test(o.dev)&&!(FTL[o.id]&&now-FTL[o.id].t<120e3)).map(o=>o.dev).slice(0,30);if(!ids.length)return;FTB=1;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-11*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)FTL[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}FTB=0}
-function favTail(o,now){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else{const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity,d=(FTL[o.id]&&FTL[o.id].p)||[];p=[...d.filter(q=>q[0]<t0),...h]}
- const a=bis(p,now-10*60e3);return p.slice(a)}
+function favTail(o,now){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else p=trkAll(o,(FTL[o.id]&&FTL[o.id].p)||[],now);
+ return trkLast(o,p,now,10)}
 async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.now(),bb=map.getBounds(),ids=[...LD.values()].filter(o=>/^[0-9A-F]{6}$/.test(o.dev)&&o.ty===1&&bb.contains([o.lo,o.la])&&!(DAYT[o.id]&&now-DAYT[o.id].t<180e3)).map(o=>o.dev).slice(0,60);if(!ids.length)return;DAYB=1;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${siteMid()}&step=10&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)DAYT[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}DAYB=0}
 // what to draw: live (OGN now) or the replay moment
@@ -666,10 +684,14 @@ function labLay(F){if(F)LABF=F;if(window.D3&&D3.on){favEdge();return}/* 3D place
   const g=map.unproject([got.x,got.y]);L.push({type:'Feature',geometry:{type:'Point',coordinates:[g.lng,g.lat]},properties:{l:o.l,...(o.f.properties.ag?{l0:o.f.properties.l+' ',ag:o.f.properties.ag}:{}),t:o.t,an:got.an,id:o.f.properties.id,pb:o.t===0?pill(o.f.properties.oc):o.t===1?pillSel():'',tc:'#13242e'}});
   if(got.mv){const e=map.unproject([got.x+(got.an==='left'?-2:2),got.y]),s0=Math.hypot(got.x-o.p.x,got.y-o.p.y),q=map.unproject([o.p.x+(got.x-o.p.x)*9/s0,o.p.y+(got.y-o.p.y)*9/s0]);D.push({type:'Feature',geometry:{type:'LineString',coordinates:[[q.lng,q.lat],[e.lng,e.lat]]},properties:{}})}}
  ls.setData({type:'FeatureCollection',features:L});ds.setData({type:'FeatureCollection',features:D});favEdge()}
+// half the width of a favourite's label, to keep it clear of the buttons without waiting for the layout
+let FVG=null;const favHW=(a,b)=>{const g=FVG||(FVG=document.createElement('canvas').getContext('2d'));g.font='700 11.5px Overpass,sans-serif';const w=g.measureText(a).width;g.font='600 9.6px Overpass,sans-serif';return(w+g.measureText(b).width+33)/2};
 // favourites out of view: a gold arrow at the screen edge pointing to each, with its distance; tap to go there
 function favEdge(){let box=$('fved');if(!box){box=document.createElement('div');box.id='fved';document.body.appendChild(box)}
  const cv=map.getCanvas(),R0=cv.getBoundingClientRect(),W=R0.width,H=R0.height,c=map.getCenter(),out=[];if(!FAV.size){box.innerHTML='';return}
- const {now,list}=cur(),cx=W/2,cy=H/2,ml=60,mr=W>700?70:60,mt=70,mb=$('sb')?$('sb').offsetHeight+60:70,V=window.D3&&D3.on?(()=>{const p=camPos(),b=map.getBearing()*Math.PI/180,t=map.getPitch()*Math.PI/180,fv=(map.getVerticalFieldOfView?map.getVerticalFieldOfView():36.87)*Math.PI/180;
+ const {now,list}=cur(),cx=W/2,cy=H/2,mt=70,AB=e=>{const q=e&&!e.hidden&&e.getBoundingClientRect();return q&&q.width?q:null},TR=$('tr'),RA=AB($('rail')),row=TR.classList.contains('rrow'),
+  // the menu can stand beside the buttons (two columns) or lie in a row under the map; a glider sheet over the full width takes the bottom
+  RL=Math.min(TR.getBoundingClientRect().left,RA&&!row?RA.left:1e9)-R0.left-14,CR=AB($('card')),TL=$('tl').getBoundingClientRect(),mb=$('sb')?$('sb').offsetHeight+60:70,yb=Math.max(mt+30,Math.min(H-mb,RA&&row?RA.top-R0.top-20:1e9,CR&&CR.width>W*.8?CR.top-R0.top-22:1e9)),ay=Math.min(cy,(mt+yb)/2),V=window.D3&&D3.on?(()=>{const p=camPos(),b=map.getBearing()*Math.PI/180,t=map.getPitch()*Math.PI/180,fv=(map.getVerticalFieldOfView?map.getVerticalFieldOfView():36.87)*Math.PI/180;
   return{p,k:111320*Math.cos(p[1]*Math.PI/180),sb:Math.sin(b),cb:Math.cos(b),sp:Math.sin(t),cp:Math.cos(t),f:cy/Math.tan(fv/2)}})():null;
  for(const o of list){if(!FAV.has(o.id)||o.id===SEL&&!$('card').hidden)continue;if(!SIM.on&&now-o.t>LOSTMS)continue;/* lost: no arrow */let dx,dy;
   if(V){// 3D: where the glider itself shows (at its height, not the ground below it) as seen from the camera; behind the camera the same sums say which way to turn
@@ -678,12 +700,19 @@ function favEdge(){let box=$('fved');if(!box){box=document.createElement('div');
   else{const q=map.project([o.lo,o.la]);if(q.x>=0&&q.y>=0&&q.x<=W&&q.y<=H)continue;dx=q.x-cx;dy=q.y-cy}
   // a tilted flat map: a point far away or behind the camera projects to nonsense, so point by the compass direction from the centre instead
   if(!V&&map.getPitch()>5||!Number.isFinite(dx+dy)||!dx&&!dy){const br=(Math.atan2((o.lo-c.lng)*Math.cos(c.lat*Math.PI/180),o.la-c.lat)*180/Math.PI-map.getBearing())*Math.PI/180;dx=Math.sin(br);dy=-Math.cos(br)}
-  const sx=dx>0?(W-mr-cx)/dx:(ml-cx)/dx,sy=dy>0?(H-mb-cy)/dy:(mt-cy)/dy,k=Math.min(Math.abs(sx),Math.abs(sy)),x=cx+dx*k,y=cy+dy*k,a=Math.atan2(dy,dx)*180/Math.PI,
-   km=hv([0,c.lat,c.lng],[0,o.la,o.lo]);out.push(`<button class="fve" data-id="${esc(o.id)}" style="left:${Math.round(R0.left+x)}px;top:${Math.round(R0.top+y)}px" aria-label="${esc(nm(o))}, ${Math.round(km)} km: show"><i style="transform:rotate(${Math.round(a)}deg)">➜</i><b>${esc(nm(o))}</b><small>${km<10?km.toFixed(1):Math.round(km)} km</small></button>`)}
+  // left of the layer menu and the buttons on the right, and clear of the ones at the top left
+  const km=hv([0,c.lat,c.lng],[0,o.la,o.lo]),kt=(km<10?km.toFixed(1):Math.round(km))+' km',hw=favHW(nm(o),kt),x0=Math.max(60,hw+10),x1=RL-hw,tx=TL.right-R0.left+8+hw,ty=TL.bottom-R0.top+20;
+  const ax=Math.min(cx,(x0+x1)/2),sx=dx>0?(x1-ax)/dx:(x0-ax)/dx,sy=dy>0?(yb-ay)/dy:(mt-ay)/dy,k=Math.min(Math.abs(sx),Math.abs(sy)),a=Math.atan2(dy,dx)*180/Math.PI;let x=ax+dx*k,y=ay+dy*k;
+  if(x<tx&&y<ty){if(tx-x<ty-y)x=tx;else y=ty}
+  // clear of the glider card too: to the nearest free side of it
+  if(CR&&CR.width<=W*.8){const l=CR.left-R0.left-8-hw,r=CR.right-R0.left+8+hw,t=CR.top-R0.top-20,b=CR.bottom-R0.top+20;if(x>l&&x<r&&y>t&&y<b){const q=[[l,y],[r,y],[x,t],[x,b]].filter(p=>p[0]>=x0&&p[0]<=x1&&p[1]>=mt&&p[1]<=yb).sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y))[0];if(q)[x,y]=q}}
+  out.push(`<button class="fve" data-id="${esc(o.id)}" style="left:${Math.round(R0.left+x)}px;top:${Math.round(R0.top+y)}px" aria-label="${esc(nm(o))}, ${Math.round(km)} km: show"><i style="transform:rotate(${Math.round(a)}deg)">➜</i><b>${esc(nm(o))}</b><small>${kt}</small></button>`)}
  const html=out.join('');if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html;for(const b of box.querySelectorAll('.fve'))b.onclick=()=>{const o=cur().list.find(x=>x.id===b.dataset.id);if(o)map.easeTo({center:[o.lo,o.la],duration:700})}}}
+// the sheet opened or closed, or the menu changed shape: move the arrows at once
+{const ro=new ResizeObserver(()=>{if(FAV.size)try{favEdge()}catch(e){}});for(const i of ['card','rail'])if($(i))ro.observe($(i))}
 let LDAY=0,BOPEN=st('bopen',false);const SPLIT=()=>!PHONE()&&innerWidth>=900;
 // ---- 3D view (try-out): tilted map on real terrain; gliders, tracks, thermals and airspace at their true height (deck.gl on top of the map) ----
-window.D3=null;const EXG=1.5,L3=['gl','glwv','gllab','glfavl','glsel','glld','trk','day','lth','lthtx','lthc','lthx','fd','fdp'];
+window.D3=null;const EXG=1.5,L3=['gl','glwv','gllab','glfavl','glsel','glld','trk','trkw','day','lth','lthtx','lthc','lthx','fd','fdp'];
 // one load only: two calls before the first finished added the script twice, and a second copy of deck.gl breaks every layer
 function d3Load(){if(window.deck)return Promise.resolve();return d3Load.p||(d3Load.p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/deck.min.js';s.onload=ok;s.onerror=()=>{d3Load.p=null;no()};document.head.appendChild(s)}))}
 maplibregl.addProtocol('shadb',async(pr,ac)=>{const u=pr.url.replace(/^shadb:\/\//,''),m=u.match(/z=(\d+)&x=(\d+)&y=(\d+)/),z=+m[1],x=+m[2],y=+m[3],cv=new OffscreenCanvas(512,512),g=cv.getContext('2d');
@@ -739,7 +768,7 @@ function wplAf(on){try{if(!map.getLayer('wpl'))return;if(wplAf.f===undefined)wpl
 // The long ribbon is cut when the scene is built (rebuilding long paths every frame made 3D crawl); only a short last piece
 // from there to the tail follows the glider every frame (r.t, its own small layer)
 function ribTail(rib,GM,full){const tD=dispT(Date.now());for(const r of rib){if(full){r.p=r.p0;r.c=r.c0}r.t=null;if(!r.src||!r.p.length)continue;const t1=tD-r.gap;if(t1<=r.te+200)continue;
- const P=trackTo(r.src,r.te,t1).map(x=>[x[2],x[1],(x[3]||0)*EXG]);if(P.length<2)continue;P[0]=r.p[r.p.length-1];const cl=r.c[r.c.length-1];r.t={p:P,c:P.map(()=>cl),w:r.w}}}
+ const P=trackTo(r.src,r.te,t1).map(x=>[x[2],x[1],(x[3]||0)*EXG]);if(P.length<2)continue;P[0]=r.p[r.p.length-1];const cl=r.c[r.c.length-1];r.t={p:P,c:P.map(()=>cl),w:r.w,k:r.k,e:r.e}}}
 // replay: heading and bank follow the glider's actual motion between frames, smoothed, so the model does not jump
 // between the headings of successive fixes (that showed as flicker). The state survives the scene being rebuilt.
 // the glider's hidden faces (wing undersides seen from above) are not drawn: far away the thin wing's top and bottom are too
@@ -896,7 +925,7 @@ map.setMaxPitch(0);
 let CU2D=st('cu2d',true);let D2=null,D2Q=0;
 async function d2Draw(){if(!CU2D||(window.D3&&D3.on)||!READY)return;if(!(LY.clouds&&SATOK&&CT)){if(D2)D2.setProps({layers:[]});return}try{await d3Load()}catch(e){return}
  if(!D2){D2=new deck.MapboxOverlay({interleaved:true,layers:[]});map.addControl(D2)}// the puffs go under the rain, lightning, tracks and gliders, not over them
- const BELOW=new Set(['rain_a','ltng','bolts','day','trk','lthx','lth','gl']),bid=(map.getStyle().layers.find(l=>BELOW.has(l.id))||{}).id;
+ const BELOW=new Set(['rain_a','ltng','bolts','day','trkw','trk','lthx','lth','gl']),bid=(map.getStyle().layers.find(l=>BELOW.has(l.id))||{}).id;
  D2.setProps({layers:map.getZoom()<6.5?[]:cLayers(true).map(l=>bid?l.clone({beforeId:bid}):l)})}
 map.on('moveend',()=>{clearTimeout(D2Q);D2Q=setTimeout(d2Draw,200)});setTimeout(d2Draw,4000);setInterval(d2Draw,60e3);
 // tilt buttons (for phones, where the two-finger tilt is fiddly): hold to keep tilting
@@ -959,13 +988,15 @@ const mDist=(a,b)=>{const k=Math.cos(a[1]*Math.PI/180),dx=(a[0]-b[0])*k*111320,d
 const TR3={};let TR3B=0,TR3T=0;
 async function d3Fetch(){if(SIM.on||TR3B||Date.now()-TR3T<90e3)return;const now=Date.now(),ids=[...LD.values()].filter(o=>isGl(o)&&now-o.t<15*60e3&&/^[0-9A-F]{6}$/.test(o.dev)).map(o=>o.dev).slice(0,80);if(!ids.length)return;TR3B=1;TR3T=now;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-31*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)TR3[o.id]=r?r.p:[]}d3Draw(true)}catch(e){}TR3B=0}
-function tail30(o,now,m=30){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else{const h=LH[o.id]||[],t0=h.length?h[0][0]:Infinity,d=TR3[o.id]||(FTL[o.id]&&FTL[o.id].p)||[];p=[...d.filter(q=>q[0]<t0),...h]}return m>=1e4?p:p.slice(bis(p,now-m*60e3))}
+function tail30(o,now,m=30){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else p=trkAll(o,TR3[o.id]||(FTL[o.id]&&FTL[o.id].p)||[],now);return m>=1e4?p:trkLast(o,p,now,m)}
 // ribbon colours: by height, by climb, or one colour
 let D3C=st('d3c','climb');const RAMP=[[0,[49,54,149]],[.25,[69,117,180]],[.45,[116,173,209]],[.6,[254,224,144]],[.78,[244,109,67]],[1,[165,0,38]]];
 const ramp=f=>{f=Math.max(0,Math.min(1,f));for(let i=1;i<RAMP.length;i++)if(f<=RAMP[i][0]){const [a,ca]=RAMP[i-1],[b,cb]=RAMP[i],k=(f-a)/(b-a||1);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}return RAMP[RAMP.length-1][1]};
-function ribCols(q,base,now,cam,sel){const n=q.length,out=new Array(n);for(let i=0;i<n;i++){const x=q[i];let c;
-  if(D3C==='height')c=ramp((x[3]-GND0-300)/3500);else if(D3C==='climb'){const a=q[Math.max(0,i-3)],b=q[Math.min(n-1,i+3)],v=(b[3]-a[3])/Math.max(1,(b[0]-a[0])/1e3);c=v>=0?ramp(.5+Math.min(1,v/3.5)*.5):ramp(.5+Math.max(-1,v/3)*.5)}else c=base;
-  const age=sel?0:(now-x[0])/(30*60e3),d=mDist([x[2],x[1],x[3]*EXG],cam),fa=Math.max(.08,1-Math.max(0,age)),fd=Math.max(.3,Math.min(1,1-(d-60000)/150000));out[i]=[...c,Math.round(235*Math.pow(fa,.8)*fd)]}return out}
+// favourites on the photo background: one bright colour with a white edge, as climb colours and dark red vanish on brown rock
+const FAVP=[164,212,76];
+function ribCols(q,base,now,cam,sel,one){const n=q.length,out=new Array(n);for(let i=0;i<n;i++){const x=q[i];let c;
+  if(one)c=base;else if(D3C==='height')c=ramp((x[3]-GND0-300)/3500);else if(D3C==='climb'){const a=q[Math.max(0,i-3)],b=q[Math.min(n-1,i+3)],v=(b[3]-a[3])/Math.max(1,(b[0]-a[0])/1e3);c=v>=0?ramp(.5+Math.min(1,v/3.5)*.5):ramp(.5+Math.max(-1,v/3)*.5)}else c=base;
+  const age=sel?0:(now-x[0])/(30*60e3),d=mDist([x[2],x[1],x[3]*EXG],cam),fa=Math.max(one?.55:.08,1-Math.max(0,age)),fd=Math.max(.3,Math.min(1,1-(d-60000)/150000));out[i]=[...c,Math.round(235*Math.pow(fa,.8)*fd)]}return out}
 // ---- rain in 3D: blue balloons falling from cloud base where the rain radar shows rain ----
 const RNT=new Map();let RNC=[];
 // rain in 3D: thin blue-grey veils of streaks hanging from cloud base, always turned towards the camera
@@ -1023,7 +1054,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;P3T.a0=performance.now();const t
  // replay: gliders glide smoothly between their fixes, updated every frame (not only when the scene is rebuilt)
  if(((SIM.on&&SIM.play)||(!SIM.on&&LIVEI))&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG+(d.lift||0)];hdSmooth(d,o);d.st=st.now-o.t>LOSTMS;d.wv=wvOn(o,st.now)}}
   if(D3.RIB)ribTail(D3.RIB,D3.GM,false);
-  D3.S=D3.S.map(l=>{if(!l)return l;if(/^(rb3t|rb3th)$/.test(l.id))return l.clone({data:D3.RIB.filter(r=>r.t).map(r=>r.t)});if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
+  D3.S=D3.S.map(l=>{if(!l)return l;if(l.id==='rb3tw')return l.clone({data:D3.RIB.filter(r=>r.t&&r.e).map(r=>r.t)});if(/^(rb3t|rb3th)$/.test(l.id))return l.clone({data:D3.RIB.filter(r=>r.t).map(r=>r.t)});if(/^(gm3|gm3c|gm3r|gm3g|gp3|gsh3)$/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
    if(l.id==='lb3'){for(const d of l.props.data){const o=m.get(d.o.id);if(o)d.p=[o.lo,o.la,(o.alt||0)*EXG]}return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt}})}
    if(l.id==='dr3'){for(const d of l.props.data){const o=d.o&&m.get(d.o.id);if(o){d.s=[o.lo,o.la,d.s[2]];d.t=[o.lo,o.la,(o.alt||0)*EXG]}}return l.clone({updateTriggers:{getSourcePosition:tt,getTargetPosition:tt}})}return l});
   {const dr=D3.S.find(l=>l&&l.id==='dr3');if(dr)D3.S=D3.S.map(l=>l&&l.id==='drt3'?tickLayer(dr.props.data):l&&l.id==='drt3t'?tickText(dr.props.data):l)}}
@@ -1263,9 +1294,9 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
  for(const o of G){// ribbon length follows the layer menu's track setting (off / 10 min / whole day); favourites keep 30 minutes and the selected
   // glider its whole day; where gliders crowd (more than 4 within 3 km, e.g. over an airfield) others get at most 4 minutes
   const fav=FAV.has(o.id),sel=o.id===SEL,crowd=G.reduce((n,q)=>n+(Math.abs(q.la-o.la)<.027&&Math.abs(q.lo-o.lo)<.03?1:0),0)>5,
-   mins=sel?1e4:fav||PICK.has(o.id)?30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?DAY:mins?tail30(o,now,mins):null;
-  if(h&&h.length>1){const src=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p):LH[o.id],dsc=1.5*Math.max(10,Math.min(170,Math.pow(mDist([o.lo,o.la,Z(o.alt)],cam),.72)/30)),gap=Math.min(12e3,13.6*dsc/Math.max(8,(o.sp||60)/3.6)*1000),tD=dispT(Date.now()),te=tD-gap,
-   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const base=sel?[61,139,240]:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,now,cam,sel));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:sel?2.4:fav?2.1:1.6,te,gap,src})}}}
+   mins=sel?1e4:fav||PICK.has(o.id)?30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?(SIM.on?DAY:trkAll(o,DAY,now)):mins?tail30(o,now,mins):null;
+  if(h&&h.length>1){const src=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p):h,dsc=1.5*Math.max(10,Math.min(170,Math.pow(mDist([o.lo,o.la,Z(o.alt)],cam),.72)/30)),gap=Math.min(12e3,13.6*dsc/Math.max(8,(o.sp||60)/3.6)*1000),tD=dispT(Date.now()),te=tD-gap,
+   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const ph=VIEW==='photo',fp=ph&&fav&&!sel,base=sel?[61,139,240]:fp?FAVP:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,SIM.on?now:trkEnd(o,h,now),cam,sel,fp));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:fp?2.6:sel?2.4:fav?2.1:1.6,k:fp?.9:ph?.7:fav||sel?.55:.34,e:fp||ph&&sel?1:0,te,gap,src})}}}
   drops.push({o,st:now-o.t>LOSTMS,s:[o.lo,o.la,gz(o.lo,o.la)],t:[o.lo,o.la,Z(o.alt)],sel})}
  // gliders: a simple model, much bigger than life so it can be seen, and bigger still further away (but less than in proportion)
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
@@ -1294,9 +1325,11 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.PolygonLayer({id:'as3',data:AS,extruded:true,wireframe:true,getPolygon:d=>d.p,getElevation:d=>d.e,getFillColor:d=>[...d.c,22],getLineColor:d=>[...d.c,100],material:false,pickable:false,parameters:{depthWriteEnabled:false,depthMask:false}}),
   // ribbons: smoothed, see-through, a constant width on screen, with a soft wide glow around a narrower core (a feathered edge)
   new deck.PathLayer({id:'rb3h',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
-  new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  // on the photo background: a white edge around the favourites' tracks and the selected glider's
+  ...[['rb3w',rib.filter(r=>r.e)],['rb3tw',rib.filter(r=>r.t&&r.e).map(r=>r.t)]].map(([id,data])=>new deck.PathLayer({id,data,getPath:d=>d.p,getColor:d=>d.c.map(c=>[255,255,255,Math.round((c[3]??255)*.45)]),getWidth:d=>d.w+2,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:Math.round(now/5e3)}})),
+  new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.PathLayer({id:'rb3th',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
-  new deck.PathLayer({id:'rb3t',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
+  new deck.PathLayer({id:'rb3t',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
   new deck.LineLayer({id:'dr3',data:drops,getSourcePosition:d=>d.s,getTargetPosition:d=>d.t,getColor:d=>d.sel?[61,139,240,d.st?100:230]:[30,40,48,d.st?60:190],getWidth:1.8}),
   tickLayer(drops),tickText(drops),
   new deck.IconLayer({id:'gsh3',data:GM.filter(d=>d.sh),iconAtlas:shadowAtlas(),iconMapping:SHMAP,getIcon:d=>'s'+d.sb,getPosition:d=>[d.p[0]+d.sdx,d.p[1]+d.sdy,d.gz],getAngle:d=>-d.hd,getSize:d=>d.sc*20,sizeUnits:'meters',sizeScale:1,billboard:false,getColor:d=>[10,14,20,d.st?Math.round(d.sa*.4):d.sa],parameters:{depthWriteEnabled:false,depthMask:false}}),
@@ -1307,7 +1340,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   new deck.SimpleMeshLayer({id:'gm3r',parameters:{cullMode:GCULL},data:GM,mesh:GPARTS.r,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],sizeScale:1,getColor:d=>[210,32,40,d.st?95:255],material:{ambient:.55,diffuse:.6,shininess:30},updateTriggers:{getColor:[SEL,FAV.size,Math.round(now/5e3)]}}),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
   ...RSH,...CLD,
-  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.34)]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*Math.min(.6,d.k))]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   new deck.SimpleMeshLayer({id:'gm3g',data:GM,mesh:GMESH,getPosition:d=>d.p,getOrientation:d=>[d.roll,-d.hd,0],getScale:d=>[d.sc,d.sc,d.sc],opacity:.3,getColor:[236,238,242],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{cullMode:GCULL,depthTest:true,depthCompare:'less-equal',depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[SEL,FAV.size]}}),
   // airfields: a flagpole with a flag in the field's colour and the name, always visible (the site's own fields bigger)
   ...(()=>{const AF=WPL.filter(w=>w.kind==='af').map(w=>{const ll=LL(w.o.x,w.o.y),own=(C.fields||[]).find(f=>Math.hypot(f.lo-ll[0],f.la-ll[1])<.02),g0=gz(ll[0],ll[1]),col=own&&own.c?own.c:'#0b57d0';
@@ -1327,9 +1360,9 @@ let GLF=[],GLFN=0;setInterval(()=>{if(SIM.on||!LIVEI||document.hidden||(window.D
 // smoothed live: a track never goes past the moment the glider is shown at
 function liveCut(a,now){return a&&!SIM.on&&LIVEI&&Array.isArray(a)?a.filter(x=>x[0]<=now-LAG):a}
 function glDraw(){LDAY=0;if(D3&&D3.on)setTimeout(d3Draw,0);try{origin()}catch(e){}if(FAV.size)favFetch();if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;const {now,list,trk}=cur(),F=[],T=[],PK=[];
- for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?PTRK[o.id]:null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>LOSTMS,wv=wvOn(o,now)?1:0;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),wv,ag:wv&&o.id!==SEL?ageM(o,now):'',s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
+ for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?liveCut(PTRK[o.id]=tJoin(PTRK[o.id],trkAll(o,null,now)),now):null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>LOSTMS,wv=wvOn(o,now)?1:0;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),wv,ag:wv&&o.id!==SEL?ageM(o,now):'',s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
   if(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'&&isGl(o)){const ft=liveCut(favTail(o,now),now);if(ft.length>1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(ft,[o.lo,o.la])},properties:{s:3}})}
-  const h=liveCut(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'?dayTrk(o,now)||trk(o.id):trk(o.id),now);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:FAV.has(o.id)?3:0}})}
+  const h=liveCut(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'&&dayTrk(o,now)||(SIM.on?trk(o.id):trkLast(o,trkAll(o,null,now),now,10)),now);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:FAV.has(o.id)?3:0}})}
 thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);GLF=F;map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
 
 // ---------- Safety (beta): gliders that entered airspace, or were low with no field in reach ----------
@@ -1540,7 +1573,7 @@ function homeList(){const R=(SD&&SD.ref)||{},L=(C.fields||[]).map(f=>({n:f.n,la:
  const h=homeF();let i=L.findIndex(o=>o.la===h.la&&o.lo===h.lo);if(i<0)i=L.findIndex(o=>!o.area&&near(o,h));if(i<0)i=L.unshift(h)-1;return{L,i}}
 function homePick(){const{L,i}=homeList();return `<select id="mmhf" class="tsel" aria-label="Home airfield">${L.map((o,k)=>`<option value="${o.la},${o.lo}"${k===i?' selected':''}>${o.area?'Middle of the area':esc(o.n)}</option>`).join('')}</select>`}
 function mapSync(){map.setLayoutProperty('roads','visibility',MAPL.roads?'visible':'none');map.setLayoutProperty('towns','visibility',MAPL.roads?'visible':'none');for(const l of ['bordc','bord'])map.setLayoutProperty(l,'visibility',MAPL.bord?'visible':'none');
- const dark=VIEW==='sat'||VIEW==='photo';map.setPaintProperty('roads','line-color',dark?'#ffe7a8':'#8a6a4a');map.setPaintProperty('towns','text-color',dark?'#fff':'#3b2e22');map.setPaintProperty('towns','text-halo-color',dark?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)');
+ const dark=VIEW==='sat'||VIEW==='photo';trkTheme(dark);map.setPaintProperty('roads','line-color',dark?'#ffe7a8':'#8a6a4a');map.setPaintProperty('towns','text-color',dark?'#fff':'#3b2e22');map.setPaintProperty('towns','text-halo-color',dark?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)');
  siteD().then(()=>{asDraw();wpData()});ringsDraw()}
 function mapLayers(){const before='saft';
  // OpenFreeMap: roads, towns, country borders
@@ -1814,7 +1847,7 @@ function igcCard(){if(!IGC)return;const c=$('card'),p=IGC.p,w=wgFree(p),d=w&&w.d
  SEL=null;dayDrop();fdShow(d?w:null);DAY=null;DAYID='igc';c.dataset.k='igc';c.hidden=false;
  c.innerHTML=`<div class="hd"><b>${esc(IGC.cn||IGC.reg||IGC.name)}${IGC.gl?` <small class="mdl">${esc(IGC.gl)}</small>`:''}</b><button id="cx" aria-label="Close">×</button></div><div class="sub">${esc([IGC.pilot,IGC.reg,new Date(p[0][0]).toISOString().slice(0,10)].filter(Boolean).join(' · '))}</div>
   <div class="tiles"><div><b>${mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min'}</b><span>flight</span></div><div><b>${Math.round(mx).toLocaleString()} m</b><span>highest</span></div>${d?`<div><b>${Math.round(d)} km</b><span>free distance</span></div>`:''}${av?`<div><b>${av}</b><span>km/h avg</span></div>`:''}</div>
-  <div class="brd" id="brd"></div><div class="bw"><i id="bcur" hidden></i><canvas id="baro"></canvas><div id="blab"></div></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div><div class="bzc" id="bzc"><button data-z="l" aria-label="Earlier">◀</button><button data-z="out" aria-label="Zoom out">−</button><span class="bzs"></span><button data-z="in" aria-label="Zoom in">+</button><button data-z="r" aria-label="Later">▶</button><button data-z="all" class="bza">Whole flight</button></div>
+  <div class="brd" id="brd"></div><div class="bw"><i id="bcur" hidden></i><canvas id="baro"></canvas></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div><div class="bzc" id="bzc"><button data-z="l" aria-label="Earlier">◀</button><button data-z="out" aria-label="Zoom out">−</button><span class="bzs"></span><button data-z="in" aria-label="Zoom in">+</button><button data-z="r" aria-label="Later">▶</button><button data-z="all" class="bza">Whole flight</button></div>
   <p class="safw">From the file ${esc(IGC.name)}, only on this device.${d?' Dashed line: free distance by WeGlide rules.':''} <a href="#" id="igcx">Remove from the map</a></p>`;
  $('cx').onclick=()=>{c.hidden=true};$('igcx').onclick=e=>{e.preventDefault();IGC=null;map.getSource('igc').setData(fc([]));fdShow(null);c.hidden=true};baro(p,null,'igc')}
 // ---------- heatmap extras: climbs, repeat spots, past flight tracks, hotspots (from the site's data, as on the classic site) ----------
@@ -1900,9 +1933,12 @@ function srcList(o,H,now){if(!o)return[];const L=[0,0,0,0],see=q=>{const k=q[4]|
  const kd=trkKind(o),tk=o.via==='ir'||L[3]||(kd&&kd!=='Traccar')?3:o.via==='ph'||L[2]||kd?2:0;if(!SIM.on&&tk===3&&PTT[o.dev]&&PTT[o.dev]<=now)L[3]=Math.max(L[3],PTT[o.dev]);
  const it=(k,n)=>({k,n,c:k?BSRC[k][1]:FLC,t:now-L[k]<864e5?L[k]:0,a:now-L[k]<864e5?agoT(Math.max(0,Math.round((now-L[k])/1000))):'–'});
  return[it(0,'FLARM'),...(L[1]?[it(1,'Transponder')]:[]),...(tk?[it(tk,tk===2?'Phone (Traccar)':(kd&&kd!=='Traccar'?kd:/spot/i.test(o.irm||'')?'SPOT':'Garmin')+' tracker')]:[])]}
-// a strip per source with a mark for every update, on the time axis of the barogram above it
-const LANE=14;function lanes(g,S,p,X,x0,x1,y){S.forEach((s,i)=>{const yy=y+i*LANE;g.fillStyle=s.c+'22';g.fillRect(x0,yy,x1-x0,9);g.fillStyle=s.c;const w=s.k>1?2.4:1.6,m=t=>{const x=X(t);if(x>=x0-1&&x<=x1+1)g.fillRect(Math.min(x1-w,Math.max(x0,x-w/2)),yy,w,9)};for(const q of p)if((q[4]||0)===s.k)m(q[0]);if(s.t)m(s.t)})}
-async function card(id,refresh){if(refresh&&$('card').hidden)return;if(!refresh&&D3&&D3.on){D3.fol=null;setTimeout(()=>{d3Draw(true);const o=cur().list.find(x=>x.id===id);if(o){map.easeTo({center:[o.lo,o.la],duration:700,essential:true});camElevTo((o.alt||0)*EXG,700)}},50)}SEL=id;if(!refresh){BHOV=null;bDot(null);$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;if(!refresh&&o)setTimeout(()=>cardReveal(o),450);
+// phone sheet: the details (i) are closed for every glider opened; while open the sheet is taller by their height
+let CXH=0;function cxSheet(v){CXP=v;const c=$('card');if(!v&&CXH){if(c.style.height)c.style.height=Math.max(190,parseInt(c.style.height)-CXH)+'px';CXH=0}}
+function cxGrow(){const c=$('card'),m=c.querySelector('.cmore');if(!CXP||!m||!c.style.height)return;const h=parseInt(c.style.height),n=Math.min(innerHeight-130,h+m.offsetHeight+4);CXH=Math.max(0,n-h);c.style.height=n+'px';
+ // a taller sheet also gets its graph buttons back: once more, by what then still sticks out
+ setTimeout(()=>{const d=c.scrollHeight-c.clientHeight;if(!CXP||!CXH||d<=0)return;const a=parseInt(c.style.height),b=Math.min(innerHeight-130,a+d);CXH+=b-a;c.style.height=b+'px'},120)}
+async function card(id,refresh){if(!refresh&&!SPLIT())cxSheet(false);if(refresh&&$('card').hidden)return;if(!refresh&&D3&&D3.on){D3.fol=null;setTimeout(()=>{d3Draw(true);const o=cur().list.find(x=>x.id===id);if(o){map.easeTo({center:[o.lo,o.la],duration:700,essential:true});camElevTo((o.alt||0)*EXG,700)}},50)}SEL=id;if(!refresh){BHOV=null;bDot(null);$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;if(!refresh&&o)setTimeout(()=>cardReveal(o),450);
  const g=SIM.on?SIM.by[id]:null,mdl=(o&&o.m)||(g&&g.m)||(o&&o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
  if(SIM.on){if(DAYID!==id){DAYID=id;DAY=g?g.p:null;if(DAY)dayShow(DAY)}}
  else if(!refresh||DAYID!==id){DAYID=id;DAY=null;if(o&&o.dev){fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{const r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;dayShow(DAY);card(id,1)}}).catch(()=>{})}}
@@ -1912,25 +1948,27 @@ async function card(id,refresh){if(refresh&&$('card').hidden)return;if(!refresh&
  const H=DAY?(SIM.on?DAY.slice(0,bis(DAY,now)):DAY):null,w=H&&H.length>2?fdGet(id,H):null,hasW=w&&w.d>=5,av=hasW?avgKm(H,w.d):null;
  fdShow(hasW&&CXP!==null?w:null);
  const age=o?Math.max(0,Math.round((now-o.t)/1000)):null,gone=!o||age>LOSTMS/1000,old=!!o&&!gone&&age>120,fav=FAV.has(id),og=o&&ogF(o,SIM.on?SIM.mid:siteMid());
- const tile=(v,l,cl)=>`<div${cl?` class="${cl}"`:''}><b>${v}</b><span>${l}</span></div>`,T=[];
+ const N=[];let NM='';
  if(o&&!gone){const gz=seAt(o.la,o.lo,10)??seAt(o.la,o.lo,8);if(gz==null&&card.gp!==o.id+Math.round(o.la*50)+Math.round(o.lo*50)){card.gp=o.id+Math.round(o.la*50)+Math.round(o.lo*50);sePre([[o.la,o.lo]],8).then(()=>{if(SEL===id)card(id,1)}).catch(()=>{})}
-  T.push(tile(Math.round(o.alt).toLocaleString()+' m',gz!=null?Math.max(0,Math.round(o.alt-gz)).toLocaleString()+' m AGL':'height'),old||o.via==='ir'||o.via==='ph'?tile('–','m/s'):tile((o.vz>0?'+':'')+o.vz.toFixed(1),'m/s',o.vz>=1?'up':o.vz<=-1?'down':''))}
- else if(o)T.push(tile('Lost','signal '+(age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h')+' ago','lost'),tile(Math.round(o.alt).toLocaleString()+' m','last height'));
- if(hasW)T.push(tile(Math.round(w.d)+' km','free distance'));if(av)T.push(tile(av,'km/h avg'));
+  if(gz!=null)N.push(Math.max(0,Math.round(o.alt-gz)).toLocaleString()+' m AGL');
+  if(!old&&o.via!=='ir'&&o.via!=='ph')NM=`<i class="gvz${o.vz>=1?' up':o.vz<=-1?' down':''}">${(o.vz>0?'+':'')+o.vz.toFixed(1)} m/s</i>`}
+ else if(o)NM='<i class="glo">Lost</i>';
+ if(hasW)N.push(Math.round(w.d)+' km');if(av)N.push('⌀ '+av+' km/h');
  const sub=[pilotN(o)?`<b class="pln" data-notr>${esc(pilotN(o))}</b>`:'',og?`<i class="ogd" style="background:${og.c}"></i>${esc(og.n)}`:'',o&&!gone&&!old?Math.round(o.sp)+' km/h':'',''].filter(Boolean).join(' · ');
  const mins=H&&H.length>1?Math.round((H[H.length-1][0]-H[0][0])/60e3):0,dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  const srcs=new Set();for(const q of H||[])if(q[4]&&BSRC[q[4]])srcs.add(q[4]);
  const CDB=`<button id="cdet" class="bzdet" aria-pressed="${CXP}" aria-label="${CXP?'Hide details':'Show details'}" title="${CXP?'Hide details':'Show details'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>`,CM=`  <div class="cmore"${CXP?'':' hidden'}>
+  ${o?`<p class="cid">${[o.reg&&o.reg!==o.cn?esc(o.reg):'',sub].filter(Boolean).join(' · ')}</p>`:''}
   ${o&&o.via?`<p>${{ads:'Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.',ph:'Position from the pilot\'s phone (Traccar Client): OGN has nothing newer.',ir:`Position from ${esc(o.irm||'inReach')}, which sends about every 10 minutes.`}[o.via]}</p>`:''}
   ${o&&GRNG&&GRC.info&&GRC.who===nm(o)?`<p>Glide range: up to <b>${GRC.info.km} km</b> with ${esc(GRC.info.pl)}, MC ${RMC}, staying ${GRES} m above the terrain${GRC.info.W?', with the forecast wind':` (${NOWND})`}. Teal outline on the map.</p>`:''}
   ${hasW?`<p>Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), turnpoints, finish (red). Based on today's track from your track server.</p>`:''}
   ${srcs.size?`<p class="bleg"><span><i style="border-top:2px solid #0b7285"></i>FLARM / OGN</span>${[...srcs].map(k=>`<span><i style="border-top:2px dashed ${BSRC[k][1]}"></i>${BSRC[k][2]}</span>`).join('')}</p>`:''}
   <p>${H&&H.length>1?`Track today (track server): ${dur}, ${H.length} points`:'No track yet today'}${o&&o.dev?` · <a href="${SRV}/api/igc/${o.dev}?from=${SIM.on?SIM.mid:siteMid()}&near=${C.home[0]},${C.home[1]}" download="${o.dev}.igc">IGC file</a>`:''}${o&&!SIM.on?` · <a href="${esc(gLink(o))}" id="glink">Link to this glider</a>`:''}</p></div>`;
  const SL=srcList(o,H,now),SAG=`<div class="srcs">${SL.map(s=>`<span class="s${s.k}"><i></i><u>${s.n}</u> <em style="font-style:normal">${s.t?s.a+' ago':'none today'}</em></span>`).join('')}</div>`;
- const SPL=SPLIT(),BH=`<div class="brd" id="brd"></div><div class="bw"><i id="bcur" hidden></i><canvas id="baro"></canvas><div id="blab"></div></div><canvas id="blan"></canvas><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div><div class="bzc" id="bzc"><button data-z="l" aria-label="Earlier">◀</button><button data-z="out" aria-label="Zoom out">−</button><span class="bzs"></span><button data-z="in" aria-label="Zoom in">+</button><button data-z="r" aria-label="Later">▶</button><button data-z="all" class="bza">Whole flight</button></div>`;
- patch(c,`<div class="hd"><b class="cnm">${esc(o?(o.cn||o.reg||o.id):(g.cn||g.reg||id))}${mdl?` <small class="mdl">${esc(mdl)}</small>`:''}</b>${o?`<span class="hmini">${Math.round(o.alt).toLocaleString()} m${gone||old?'':` · ${o.vz>=0?'+':''}${(o.vz||0).toFixed(1)}`}</span>`:''}${o?`${SIM.on?'':`<button id="cshr" class="hic" aria-label="Share a link to this glider" title="Share a link to this glider"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>`}`:''}<button id="cfav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'♥':'♡'}</button><button id="cx" aria-label="Close">×</button></div>
-  ${SPL?`<div class="sub csub">${o&&o.reg&&o.reg!==o.cn?esc(o.reg)+(sub?' · ':''):''}${sub||''}</div>`:o&&o.reg&&o.reg!==o.cn?`<div class="sub csub">${esc(o.reg)}</div>`:''}<div class="tiles">${T.slice(0,4).join('')}</div>${sub&&!SPL?`<div class="sub">${sub}</div>`:''}
-  ${SPL?`<div class="cbr">${BOPEN?'':`<div class="cmw"><button id="cbaro" class="cmb" aria-pressed="${BOPEN}" aria-label="${BOPEN?'Hide the barogram':'Show the barogram'}" title="Click for the full barogram" style="height:${50+SL.length*LANE}px"><canvas id="mbaro"></canvas></button><small class="cmh srlg">${SL.map(s=>`<span class="s${s.k}"><i></i>${s.n}</span>`).join('')}<em>mark = update</em></small></div>`}${SPL&&BOPEN?'':CDB}</div>`:SAG+BH}${SPL&&BOPEN?SAG:CM}`);
+ const SPL=SPLIT(),BH=`<div class="brd" id="brd"></div><div class="bw"><i id="bcur" hidden></i><canvas id="baro"></canvas></div><div class="bax"><span id="b0"></span><span id="bm"></span><span id="b1"></span></div><div class="bzc" id="bzc"><button data-z="l" aria-label="Earlier">◀</button><button data-z="out" aria-label="Zoom out">−</button><span class="bzs"></span><button data-z="in" aria-label="Zoom in">+</button><button data-z="r" aria-label="Later">▶</button><button data-z="all" class="bza">Whole flight</button></div>`;
+ patch(c,`<div class="hd"><b class="cnm">${esc(o?(o.cn||o.reg||o.id):(g.cn||g.reg||id))}${mdl?` <small class="mdl">${esc(mdl)}</small>`:''}</b>${o?`<span class="hmini">${Math.round(o.alt).toLocaleString()} m${gone||old?'':` · ${o.vz>=0?'+':''}${(o.vz||0).toFixed(1)}`}</span>`:''}${!SPL||!BOPEN?CDB.replace('bzdet','hic'):''}${o?`${SIM.on?'':`<button id="cshr" class="hic" aria-label="Share a link to this glider" title="Share a link to this glider"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>`}`:''}<button id="cfav" aria-pressed="${fav}" aria-label="${fav?'Remove from favourites':'Add to favourites'}">${fav?'♥':'♡'}</button><button id="cx" aria-label="Close">×</button></div>
+  <div class="gln">${o?`<b>${Math.round(o.alt).toLocaleString()} m</b>${NM}<span>${N.join(' · ')}</span>`:''}</div>${SAG}
+  ${SPL?`<div class="cbr">${BOPEN?'':`<div class="cmw"><button id="cbaro" class="cmb" aria-pressed="${BOPEN}" aria-label="${BOPEN?'Hide the barogram':'Show the barogram'}" title="Click for the full barogram" style="height:62px"><canvas id="mbaro"></canvas></button></div>`}</div>`:BH}${SPL&&BOPEN?'':CM}`);
  {let b=$('bcard');if(SPL&&BOPEN){if(!b){b=document.createElement('div');b.id='bcard';b.className='panel';document.body.appendChild(b);floaty(b,'.hd','bcard');new ResizeObserver(()=>{if(b.hidden||!BARO||!$('baro'))return;const k=b.clientWidth+'x'+b.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe(b)}
    b.hidden=false;patch(b,`<div class="hd"><b>${esc(o?nm(o):id)}</b><small class="mdl">barogram</small>${SAG}<span class="bhb">${CDB}<button id="bcx" aria-label="Close the barogram">×</button></span></div>`+BH+CM);$('bcx').onclick=()=>{BOPEN=false;sv('bopen',false);b.hidden=true;card(id,1)}}else if(b)b.hidden=true}
  c.classList.toggle('split',SPL);if(SPL)for(const k of ['left','top','right','bottom','width','height'])c.style[k]='';
@@ -1939,11 +1977,10 @@ async function card(id,refresh){if(refresh&&$('card').hidden)return;if(!refresh&
  $('cx').onclick=()=>cardClose();
  if($('cshr'))$('cshr').onclick=()=>folShare(o);
  $('cfav').onclick=()=>{FAV.has(id)?FAV.delete(id):FAV.add(id);sv('fav',[...FAV]);glDraw();card(id,1)};
- {const db=$('cdet');if(db)db.onclick=()=>{CXP=!CXP;sv('cxp',CXP);const b=$('bcard');if(!CXP&&b&&!b.hidden&&b.contains(db))bcInfo(b,-(b.querySelector('.cmore')||b).scrollHeight);card(id,1)}}
+ {const db=$('cdet');if(db)db.onclick=()=>{if(!SPLIT()){cxSheet(!CXP);card(id,1);cxGrow();return}CXP=!CXP;sv('cxp',CXP);const b=$('bcard');if(!CXP&&b&&!b.hidden&&b.contains(db))bcInfo(b,-(b.querySelector('.cmore')||b).scrollHeight);card(id,1)}}
  {const nb=c.querySelector('.cnm');nb.onclick=()=>{if(PHONE()&&c.classList.contains('fold')){c.style.height=cardDefH()+'px';sv('sh_card',parseInt(c.style.height))}}}
  if(o&&o.dev)origin();
- BSL=SL;baro(H,now,id);bcFit($('bcard'),id)}
-let BSL=[];
+ splPlace();baro(H,now,id);bcFit($('bcard'),id)}
 // ---- free distance (WeGlide rules), as on the main site ----
 function hv(a,b){const r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[2]-a[2])*r,s=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(s))}
 // keep the n points that shape the track most (Douglas-Peucker order): turn points and the far end of a leg survive
@@ -2036,40 +2073,37 @@ new MutationObserver(trPlace).observe($('card'),{attributes:true,attributeFilter
 new MutationObserver(()=>{const c=$('card'),b=$('bcard');if(b&&!b.hidden&&(c.hidden||c.dataset.k))b.hidden=true}).observe($('card'),{attributes:true,attributeFilter:['hidden','data-k']});
 new ResizeObserver(()=>{const c=$('card');trPlace();if(c.hidden||c.classList.contains('split')){c.classList.remove('short','tight','tiny','fold');if(c.hidden)return}{const u=!!c.style.height&&!c.classList.contains('split'),h=c.clientHeight;c.classList.toggle('short',u&&h<380);c.classList.toggle('tight',u&&h<205);c.classList.toggle('tiny',u&&h<170);c.classList.toggle('fold',u&&h<120)}if(!BARO||!$('baro'))return;c.classList.toggle('sized',!!c.style.height);{const h=c.clientHeight,lim=PHONE()?300:250;c.classList.toggle('big',c.clientWidth>=340&&h>=(c.classList.contains('big')?lim-50:lim))}const k=c.clientWidth+'x'+c.clientHeight;if(k===BARO.k)return;BARO.k=k;baro(BARO.a[0],BARO.a[1],BARO.a[2])}).observe($('card'));
 // the info box's mini barogram: the flight so far at a glance, with the height now; click for the full one
-function mBaro(H,o,hx,SL){const cv=$('mbaro');if(!cv)return;if(!SL)SL=MBA?MBA[2]:[];MBA=[H,o,SL];const r=devicePixelRatio||1,W=cv.clientWidth||260,CH=cv.clientHeight||44,Hh=CH-SL.length*LANE-2;cv.width=W*r;cv.height=CH*r;const g=cv.getContext('2d');g.scale(r,r);g.clearRect(0,0,W,CH);
+function mBaro(H,o,hx,SL){const cv=$('mbaro');if(!cv)return;if(!SL)SL=MBA?MBA[2]:[];MBA=[H,o,SL];const r=devicePixelRatio||1,W=cv.clientWidth||260,CH=cv.clientHeight||44,Hh=CH;cv.width=W*r;cv.height=CH*r;const g=cv.getContext('2d');g.scale(r,r);g.clearRect(0,0,W,CH);
  if(!cv.dataset.w){cv.dataset.w=1;const pt=e=>{const b=cv.getBoundingClientRect();return e.clientX-b.left};cv.addEventListener('pointermove',e=>{if(MBA)mBaro(MBA[0],MBA[1],pt(e),MBA[2])});cv.addEventListener('pointerleave',()=>{if(MBA)mBaro(MBA[0],MBA[1],null,MBA[2]);bDot(null)})}
  const p=(H||[]).filter(q=>q[3]!=null);if(p.length<2){g.fillStyle='#8a969c';g.font='600 11px Overpass,sans-serif';g.fillText('Barogram',8,Hh/2+4);return}
- const ti=p.findIndex(q=>q[3]>p[0][3]+150),la=p[p.length-1],mins=ti>=0?Math.round((la[0]-p[ti][0])/60e3):0,mx=Math.max(...p.map(q=>q[3]));
- // right-hand text: how long it has been flying and its best height today; while pointing: the time and height there
+ const ti=p.findIndex(q=>q[3]>p[0][3]+150),la=p[p.length-1],mins=ti>=0?Math.round((la[0]-p[ti][0])/60e3):0;
+ // text in the emptier top corner: how long it has been flying; while pointing: the time, height and source there
  let hq=null;const t0=p[0][0],tN=SIM.on?SIM.t:Date.now(),t1=Math.max(t0+1,Math.min(tN,Math.max(la[0],...SL.map(s=>s.t||0))+18e5));
- const l1=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min',l2='max '+Math.round(mx).toLocaleString()+' m';
- g.font='700 12.5px Overpass,sans-serif';const w1=g.measureText(hx!=null?'00:00':l1).width;g.font='600 11px Overpass,sans-serif';const w2=g.measureText(hx!=null?'0,000 m':l2).width,tw=Math.max(w1,w2,g.measureText(l2).width,g.measureText('00 min').width+4)+12;
- let lo=Infinity,hi=-Infinity;for(const q of p){lo=Math.min(lo,q[3]);hi=Math.max(hi,q[3])}lo=Math.min(lo,hi-300);const pad=4,cw=W-tw-pad*2,X=t=>pad+(t-t0)/(t1-t0||1)*cw,Y=a=>Hh-4-(a-lo)/(hi-lo||1)*(Hh-10);
+ const l1=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
+ let lo=Infinity,hi=-Infinity;for(const q of p){lo=Math.min(lo,q[3]);hi=Math.max(hi,q[3])}lo=Math.min(lo,hi-300);const pad=4,cw=W-pad*2,X=t=>pad+(t-t0)/(t1-t0||1)*cw,Y=a=>Hh-4-(a-lo)/(hi-lo||1)*(Hh-14);
  if(hx!=null&&hx>=pad&&hx<=pad+cw){const t=t0+(hx-pad)/cw*(t1-t0);hq=p[Math.max(0,Math.min(p.length-1,bis(p,t)-1))]}
  g.beginPath();g.moveTo(X(t0),Hh);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(la[0]),Hh);g.closePath();g.fillStyle='rgba(26,109,128,.16)';g.fill();
  // where the height came from: FLARM teal, stretches filled by a tracker, phone or transponder dashed in their colour
  {let i=1;while(i<p.length){const s=p[i][4]||p[i-1][4]||0;let j=i;while(j+1<p.length&&(p[j+1][4]||p[j][4]||0)===s)j++;const c=s&&BSRC[s]?BSRC[s][1]:'#1a6d80',xa=X(p[i-1][0]),xb=X(p[j][0]);
   g.setLineDash(s&&BSRC[s]?[4,2.5]:[]);g.beginPath();g.moveTo(xa,Y(p[i-1][3]));for(let k=i;k<=j;k++)g.lineTo(X(p[k][0]),Y(p[k][3]));g.strokeStyle=c;g.lineWidth=1.6;g.stroke();i=j+1}g.setLineDash([])}
  g.fillStyle=la[4]&&BSRC[la[4]]?BSRC[la[4]][1]:'#13242e';g.beginPath();g.arc(X(la[0]),Y(la[3]),2.6,0,7);g.fill();
- lanes(g,SL,p,X,pad,pad+cw,Hh+4);g.textAlign='left';g.font='800 12px Overpass,sans-serif';SL.forEach((s,i)=>{g.fillStyle=s.c;g.fillText(s.a,pad+cw+5,Hh+4+i*LANE+9)});
  if(hq){g.strokeStyle='#3d8bf0';g.lineWidth=1.2;g.beginPath();g.moveTo(X(hq[0]),0);g.lineTo(X(hq[0]),Hh);g.stroke();g.fillStyle='#3d8bf0';g.beginPath();g.arc(X(hq[0]),Y(hq[3]),2.8,0,7);g.fill();bDot(hq)}
- g.textAlign='right';g.fillStyle=hq?'#3d8bf0':'#13242e';g.font='700 12.5px Overpass,sans-serif';g.fillText(hq?fmt(hq[0]):l1,W-6,Hh/2-2);
- g.font='600 11px Overpass,sans-serif';g.fillStyle=hq?'#3d8bf0':'#5e5e5e';g.fillText(hq?Math.round(hq[3]).toLocaleString()+' m':l2,W-6,Hh/2+13);if(hq){g.font='600 9.5px Overpass,sans-serif';g.fillStyle=hq[4]&&BSRC[hq[4]]?BSRC[hq[4]][1]:'#1a6d80';g.fillText(hq[4]&&BSRC[hq[4]]?BSRC[hq[4]][0]:'FLARM',W-6,9)}}
+ const top=(a,b)=>Math.min(Hh,...p.filter(q=>X(q[0])>=a&&X(q[0])<=b).map(q=>Y(q[3]))),R=top(W-95,W)>top(0,95),tx=R?W-8:8;g.textAlign=R?'right':'left';
+ const txt=(t,y,f,c)=>{g.font=f+' Overpass,sans-serif';g.lineWidth=3;g.lineJoin='round';g.strokeStyle='rgba(247,249,244,.85)';g.strokeText(t,tx,y);g.fillStyle=c;g.fillText(t,tx,y)};
+ txt(hq?fmt(hq[0])+' · '+Math.round(hq[3]).toLocaleString()+' m':l1,16,'700 12.5px',hq?'#2f74d0':'#13242e');
+ if(hq)txt(hq[4]&&BSRC[hq[4]]?BSRC[hq[4]][0]:'FLARM',30,'600 11px',hq[4]&&BSRC[hq[4]]?BSRC[hq[4]][1]:'#0b7285');}
 let MBA=null;
-function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO&&BARO.k,p,id,t0:0,t1:1};bWire();{const bl=$('blan'),h=(id===SEL?BSL.length:0)*LANE+'px';if(bl&&bl.style.height!==h)bl.style.height=h}
- const r=devicePixelRatio||1,W=cv.clientWidth,H=Math.max(cv.closest('.sized,#bcard')?40:120,cv.clientHeight||120);cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle=document.documentElement.dataset.theme==='dark'?'#1f2c33':'#f3f6f4';g.fillRect(0,0,W,H);const lab=$('blab');lab.innerHTML='';
+function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO&&BARO.k,p,id,t0:0,t1:1};bWire();
+ const r=devicePixelRatio||1,W=cv.clientWidth,H=Math.max(cv.closest('.sized,#bcard')?40:120,cv.clientHeight||120);cv.width=W*r;cv.height=H*r;const g=cv.getContext('2d');g.scale(r,r);g.fillStyle=document.documentElement.dataset.theme==='dark'?'#1f2c33':'#f3f6f4';g.fillRect(0,0,W,H);
  if(!p||p.length<2){g.fillStyle='#5d6d74';g.font='12px Overpass';g.fillText(I18.tr(p?'No track today':'Loading today’s track…'),8,20);return}
  const full=DAY||p;grdGet(id,full);const G=GRD[id]&&GRD[id].g;
  const D0=full[0][0],D1=Math.max(full[full.length-1][0],D0+1),zb=BZ.id===id?BZ:(BZ={id,a:0,b:1}),t0=D0+zb.a*(D1-D0),t1=D0+zb.b*(D1-D0);BARO.D0=D0;BARO.D1=D1;BARO.t0=t0;BARO.t1=t1;queueMicrotask(()=>{bShow(BHOV);const b=BARO,c=$('baro');if(b&&!b.re&&c&&c.clientHeight>=40&&Math.abs(c.height-c.clientHeight*(devicePixelRatio||1))>2){baro(b.a[0],b.a[1],b.a[2]);BARO.re=1}});const A=p.map(q=>q[3]),mx=Math.max(...A),mi=A.indexOf(mx),gv=G?G.map(x=>x[1]):[],lo=Math.floor(Math.min(...A,...gv)/1000)*1000,hi=Math.max(lo+1000,Math.ceil((Math.max(...full.map(q=>q[3]))+100)/1000)*1000);
  const X=t=>(t-t0)/(t1-t0)*W,Y=a=>H-(a-lo)/(hi-lo)*H;
- g.strokeStyle='rgba(19,36,46,.15)';g.lineWidth=1;g.fillStyle='#5d6d74';g.font='10px Overpass';for(let v=lo+1000;v<hi;v+=1000){g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.fillText(v/1000+'k',3,Y(v)-2)}
+ g.strokeStyle='rgba(19,36,46,.15)';g.lineWidth=1;g.fillStyle='#5d6d74';g.font='10px Overpass';for(let st_=H/(hi-lo)*1000<13?2000:1000,v=Math.floor(lo/st_)*st_+st_;v<hi;v+=st_){g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.fillText(v/1000+'k',3,Y(v)-2)}
  g.beginPath();g.moveTo(X(p[0][0]),H);for(const q of p)g.lineTo(X(q[0]),Y(q[3]));g.lineTo(X(p[p.length-1][0]),H);g.fillStyle='rgba(11,114,133,.15)';g.fill();
  if(G){const ga=G[0],gb=G[G.length-1];g.beginPath();g.moveTo(Math.min(0,X(ga[0])),H);g.lineTo(Math.min(0,X(ga[0])),Y(ga[1]));for(const x of G)g.lineTo(X(x[0]),Y(x[1]));g.lineTo(Math.max(W,X(gb[0])),Y(gb[1]));g.lineTo(Math.max(W,X(gb[0])),H);g.fillStyle='rgba(138,106,74,.55)';g.fill()}
  // the track: solid where OGN had it, dotted across gaps, dashed in colour where another source filled in
  g.lineWidth=1.7;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],s=b[4]||a[4]||0;g.strokeStyle=s&&BSRC[s]?BSRC[s][1]:'#0b7285';g.setLineDash(s&&BSRC[s]?[5,3]:b[0]-a[0]>180e3?[2,4]:[]);g.beginPath();g.moveTo(X(a[0]),Y(a[3]));g.lineTo(X(b[0]),Y(b[3]));g.stroke()}g.setLineDash([]);
- // a label per filled stretch, just above the ground
- let run=null;const runs=[];for(let i=1;i<p.length;i++){const s=p[i][4]||p[i-1][4]||0;if(s&&BSRC[s]){if(run&&run.s===s&&run.j===i-1)run.j=i;else runs.push(run={s,i:i-1,j:i})}}
- for(const r_ of runs){const xa=X(p[r_.i][0]),xb=X(p[r_.j][0]);g.fillStyle=BSRC[r_.s][1]+'1a';g.fillRect(xa,0,Math.max(1,xb-xa),H);if(xb-xa>=W*.07){const ta=p[r_.i][0],tb=p[r_.j][0],gm=G?Math.max(lo,...G.filter(x=>x[0]>=ta&&x[0]<=tb).map(x=>x[1])):lo;lab.innerHTML+=`<b style="left:${((xa+xb)/2/W*100).toFixed(1)}%;top:${(Y(gm)/H*100).toFixed(1)}%;color:${BSRC[r_.s][1]};border-color:${BSRC[r_.s][1]}">${BSRC[r_.s][0]}</b>`}}
  if(cx&&cx>=t0&&cx<=t1){g.strokeStyle='#3d8bf0';g.lineWidth=1.5;g.beginPath();g.moveTo(X(cx),0);g.lineTo(X(cx),H);g.stroke()}
  g.fillStyle='#13242e';g.beginPath();g.arc(X(p[mi][0]),Y(mx),2.6,0,7);g.fill();
  // floating barogram: label the highest point, and the lowest height above ground between take-off and landing
@@ -2081,7 +2115,6 @@ function baro(p,cx,id){const cv=$('baro');if(!cv)return;BARO={a:[p,cx,id],k:BARO
    if(i0>=0&&i1>i0){let li=-1;const ok=i=>ag[i]>-30&&!(i>0&&i<p.length-1&&p[i-1][3]-p[i][3]>150&&p[i+1][3]-p[i][3]>150);for(let i=i0;i<=i1;i++)if(ok(i)&&(li<0||ag[i]<ag[li]))li=i;const q=p[li],x=X(q[0]);if(li>=0&&x>=0&&x<=W){const yg=Y(gAt(q[0])),y=Y(q[3]);
     g.strokeStyle='#c2410c';g.lineWidth=1.2;g.setLineDash([2,2]);g.beginPath();g.moveTo(x,y);g.lineTo(x,yg);g.stroke();g.setLineDash([]);g.fillStyle='#c2410c';g.beginPath();g.arc(x,y,2.6,0,7);g.fill();
     tag(x,y,'▼ '+Math.round(ag[li]).toLocaleString()+' m AGL','#c2410c',true)}}}}
- {const bl=$('blan'),S=id===SEL?BSL:[];if(bl){const h=S.length*LANE;bl.width=W*r;bl.height=h*r;const q=bl.getContext('2d');q.scale(r,r);lanes(q,S,p,X,0,W,0)}}
  $('b0').textContent=fmt(t0);$('b1').textContent=fmt(t1);bzUI();$('bm').textContent=`Max ${Math.round(mx).toLocaleString()} m at ${fmt(p[mi][0])}${G?'':' · loading ground…'}`}
 // smooth track lines, as on the classic site: a Catmull-Rom curve through the fixes (positions come every few seconds, so a circle was a triangle);
 // not across reception gaps of more than 2 minutes. Input [[t,la,lo],…] (plus an optional last [lo,la]), output [lo,la] points.
@@ -2091,7 +2124,7 @@ function smoTrack(p,tail){const q=p.map(x=>[x[2],x[1],x[0]]);if(tail)q.push([tai
   for(let k=1;k<=S;k++){const t=k/S,t2=t*t,t3=t2*t;out.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}return out}
 function dayShow(p,tail){const s=map.getSource('day');if(s)s.setData({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(p,tail)},properties:{}})}
 // live: the selected glider's day track grows with every fix that arrives, so it stays joined to the glider
-function dayGrow(o){if(SIM.on||!DAY||!DAY.length||DAYID!==o.id)return;const L=DAY[DAY.length-1][0],h=LH[o.id]||[];let n=0;const tv=LIVEI?Date.now()-LAG:o.t+500;for(const q of h)if(q[0]>L+500&&q[0]<=tv){DAY.push(q);n++}const k=o.lo+','+o.la;if(n||dayGrow.k!==k){dayGrow.k=k;dayShow(DAY,[o.lo,o.la])}}
+function dayGrow(o){if(SIM.on||!DAY||!DAY.length||DAYID!==o.id)return;const L=DAY[DAY.length-1][0],h=trkAll(o,null,Date.now());let n=0;const tv=LIVEI?Date.now()-LAG:o.t+500;for(const q of h)if(q[0]>L+500&&q[0]<=tv){DAY.push(q);n++}const k=o.lo+','+o.la;if(n||dayGrow.k!==k){dayGrow.k=k;dayShow(DAY,[o.lo,o.la])}}
 function dayDrop(){DAY=null;DAYID=null;const s=map.getSource('day');if(s)s.setData({type:'FeatureCollection',features:[]})}
 
 // ---------- replay: the whole day's tracks from the Glidar server, clouds / rain / lightning of that moment ----------
@@ -2454,12 +2487,19 @@ function railBody(G,sg,tgl){const g=G.find(x=>x[0]===RK),on=RI[RK][1],ch=(k,v,t,
 // the card sits beside its icon (above it when the rail lies flat), always fully on screen
 function flyPlace(){const L=$('lp'),b=document.querySelector(`#rail [data-r="${RK}"]`);if(L.hidden||!b)return;const r=$('rail').getBoundingClientRect(),q=b.getBoundingClientRect(),row=$('tr').classList.contains('rrow');
  L.style.setProperty('--fr',Math.round(innerWidth-(row?r.right:r.left)+(row?0:10))+'px');L.style.maxHeight=(row?r.top-20:innerHeight-20)+'px';const h=L.offsetHeight;L.style.setProperty('--ft',Math.round(Math.max(10,row?r.top-10-h:Math.min(innerHeight-h-10,q.top+q.height/2-h/2)))+'px')}
-// room for the rail: above the buttons, else beside them, else lying flat, else hidden
-function railPlace(){if(!RAIL)return;const t=$('tr'),e=$('rail'),n=e.children.length,H=2+[...e.children].reduce((a,x)=>a+(x.tagName==='HR'?5:44),0),p=$('rp'),top=p&&!p.hidden&&p.getBoundingClientRect().right>innerWidth-120?p.getBoundingClientRect().bottom+8:10,r=t.getBoundingClientRect();
- const m=r.top-8-H>=top?'':r.bottom-H>=top?'rside':innerWidth-64-H>=(PHONE()?10:80)?'rrow':'no';t.classList.toggle('rside',m==='rside');t.classList.toggle('rrow',m==='rrow');e.hidden=m==='no';flyPlace()}
+// the layer bar stays folded behind the layers button (blay): it opens on hover, or on a click or tap, which keeps it open until the next
+// click on the button or anywhere else. It stands beside the round buttons, or lies flat where there is no height for it
+// the glider card in the top right corner moves left of the round buttons when it would cover them
+function splPlace(){const c=$('card');if(c.hidden||!c.classList.contains('split'))return;const b=c.getBoundingClientRect().bottom+8;let x=innerWidth;
+ for(const e of $('tr').children){if(e.hidden||e.id==='rail')continue;const r=e.getBoundingClientRect();if(r.width&&r.top<b)x=Math.min(x,r.left)}
+ c.style.right=x<innerWidth?Math.round(innerWidth-x+8)+'px':''}
+let ROPEN=false,RPIN=false;function railPlace(){if(!RAIL)return;const t=$('tr'),e=$('rail'),H=2+[...e.children].reduce((a,x)=>a+(x.tagName==='HR'?5:44),0),r=t.getBoundingClientRect(),m=r.bottom-H>=10?'rside':'rrow';
+ t.classList.toggle('rside',m==='rside');t.classList.toggle('rrow',m==='rrow');t.classList.toggle('ropen',ROPEN);e.hidden=!ROPEN;$('blay').setAttribute('aria-expanded',ROPEN);flyPlace();splPlace()}
+function railShow(v,pin){clearTimeout(RTM);RPIN=v&&!!pin;if(!v&&!$('lp').hidden)menu('lp',false);if(v&&!ROPEN)for(const k in MENUS)if(k!=='tlp'&&k!=='lp')menu(k,false);ROPEN=v;railPlace();railDraw()}
 function railOpen(k){clearTimeout(RTM);if(!$('lp').hidden&&RK===k)return;if(RK!==k)RHELP=false;RK=k;const L=$('lp');if(L.hidden)menu('lp',true);else{L.style.animation='none';lpRows();vpRender()}flyPlace()}
-if(RAIL){$('rail').hidden=false;$('rail').innerHTML=RKS.map(k=>!k?'<hr>':`<button data-r="${k}" class="${k==='map'?'mp':'ic'}" aria-label="${RI[k][0]}"${RI[k][2]?` style="--c:${RI[k][2]}"`:''}><i>${RI[k][3]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RI[k][3]}</svg>`:''}</i></button>`).join('');
- const L=$('lp'),shut=()=>{clearTimeout(RTM);if(!L.hidden){menu('lp',false);railDraw()}},later=e=>{if(e.pointerType!=='mouse')return;clearTimeout(RTM);RTM=setTimeout(shut,280)};
+if(RAIL){$('rail').innerHTML=RKS.map(k=>!k?'<hr>':`<button data-r="${k}" class="${k==='map'?'mp':'ic'}" aria-label="${RI[k][0]}"${RI[k][2]?` style="--c:${RI[k][2]}"`:''}><i>${RI[k][3]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RI[k][3]}</svg>`:''}</i></button>`).join('');
+ const L=$('lp'),shut=()=>{clearTimeout(RTM);if(!L.hidden){menu('lp',false);railDraw()}},later=e=>{if(e.pointerType!=='mouse')return;clearTimeout(RTM);RTM=setTimeout(()=>RPIN?shut():railShow(false),500)},Bl=$('blay');
+ Bl.onclick=()=>railShow(!(ROPEN&&RPIN),true);Bl.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||e.buttons)return;clearTimeout(RTM);if(!ROPEN)RTM=setTimeout(()=>railShow(true),110)});Bl.addEventListener('pointerleave',later);$('rail').addEventListener('pointerenter',()=>clearTimeout(RTM));
  for(const b of document.querySelectorAll('#rail button')){const k=b.dataset.r,on=RI[k][1];
   b.onpointerenter=e=>{if(e.pointerType!=='mouse'||e.buttons)return;clearTimeout(RTM);RTM=setTimeout(()=>railOpen(k),L.hidden?110:60)};
   b.onclick=()=>{const op=!L.hidden&&RK===k;if(!on){if(op&&!matchMedia('(hover:hover)').matches)shut();else railOpen(k);return}
@@ -2467,12 +2507,12 @@ if(RAIL){$('rail').hidden=false;$('rail').innerHTML=RKS.map(k=>!k?'<hr>':`<butto
  $('rail').addEventListener('pointerleave',later);L.addEventListener('pointerleave',later);L.addEventListener('pointerenter',()=>clearTimeout(RTM));
  // choosing an option of a layer that is off switches it on
  $('rows').addEventListener('click',e=>{if(e.target.closest('button')&&(MAINS[RK]||RK==='gl')&&!RI[RK][1]()){railSet(RK,true);lpRows()}});
- document.addEventListener('pointerdown',e=>{if(!L.hidden&&!e.composedPath().some(x=>x===L||x===$('rail')))shut()},true);
- addEventListener('keydown',e=>{if(e.key==='Escape'&&!L.hidden){shut();e.stopImmediatePropagation()}},true);
+ document.addEventListener('pointerdown',e=>{if(ROPEN&&!e.composedPath().some(x=>x===L||x===$('rail')||x===Bl))railShow(false)},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&ROPEN){railShow(false);e.stopImmediatePropagation()}},true);
  // choices saved from the old menu can hold two at once: keep the first
  {const a=Object.keys(MAINS).filter(k=>MAINS[k][0]());if(a.length>1){if(a[0]!=='heat')HEAT=false;WIND=false}if(WIND&&WXK.some(x=>LY[x])){sv('wxwind',Object.fromEntries(WXK.map(x=>[x,LY[x]])));for(const x of WXK)LY[x]=false}}
  addEventListener('resize',()=>railPlace());new ResizeObserver(()=>railPlace()).observe($('rp'));setTimeout(railPlace);railDraw()}
-function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain'){rainSync();wxVis();if(D3ON())d3Draw(true)}else if(k==='ltng'){LTT='-';ltngSync(true);wxVis()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');map.setLayoutProperty('trk','visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
+function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain'){rainSync();wxVis();if(D3ON())d3Draw(true)}else if(k==='ltng'){LTT='-';ltngSync(true);wxVis()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');for(const l of ['trk','trkw'])map.setLayoutProperty(l,'visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
 // ---------- View menu: the background, as pictures ----------
 const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.',
  sat:'Live '+SATNM+' picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.',plain:'A plain background, so gliders, tracks and weather stand out.'};
@@ -2488,7 +2528,7 @@ function menu(id,v){for(const k in MENUS)if(k!==id||!v){if(k==='tlp'&&id!=='tlp'
  if(v&&PHONE()&&id!=='tlp'&&!$('card').hidden){$('card').hidden=true;MCARD=true}
  if(!v&&MCARD&&!['lp','mm'].some(k=>!$(k).hidden)){MCARD=false;if(SEL&&$('card').hidden&&!$('card').dataset.k)card(SEL)}
  if(v){$(id).hidden=false;$(MENUS[id]).setAttribute('aria-expanded',true);if(id==='lp'){lpRows();vpRender()}else if(id==='mm')mmRender();else if(id==='ap')apRender()}}
-$('blay').onclick=()=>menu('lp',$('lp').hidden);$('lpx').onclick=()=>menu('lp',false);
+if(!RAIL)$('blay').onclick=()=>menu('lp',$('lp').hidden);$('lpx').onclick=()=>menu('lp',false);
 $('bmenu').onclick=()=>menu('mm',$('mm').hidden);
 map.on('click',()=>{if(!$('mm').hidden)menu('mm',false)});
 // another area opens at its own home view, live: the view (#v=) and glider (g=) of a link belong to the old area
@@ -2568,7 +2608,7 @@ $('btl').onclick=()=>tlOpen($('tlp').hidden);
 const BIG=()=>matchMedia('(min-width:900px) and (pointer:fine)').matches;
 // phone-sized screen: the glider card and the traffic list are sheets across the bottom; drag the bar on top to set the height
 const PHONE=()=>matchMedia('(max-width:700px)').matches;
-const cardDefH=()=>Math.max(224,$('tr').offsetHeight+54);
+const cardDefH=()=>Math.max(200,$('tr').offsetHeight-54);
 function sheetDrag(el,key){let drag=false;el.addEventListener('touchstart',e=>{if(!PHONE())return;const r=el.getBoundingClientRect(),t=e.touches[0];if(t&&t.clientY-r.top<=28&&!e.target.closest('button,a,input,select')){drag=true;e.preventDefault()}},{passive:false});el.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});el.addEventListener('touchend',()=>{drag=false});
  el.addEventListener('pointerdown',e=>{if(!PHONE()||e.button>0)return;const r=el.getBoundingClientRect();if(e.clientY-r.top>28||e.target.closest('button,a,input,select'))return;e.preventDefault();el.setPointerCapture(e.pointerId); const y0=e.clientY,h0=r.height;let my=0;const mv=ev=>{my=Math.max(my,Math.abs(ev.clientY-y0));el.style.height=Math.round(Math.max(key==='card'?64:150,Math.min(innerHeight-120,h0+(y0-ev.clientY))))+'px'},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);if(key==='card'&&my<6){const d=cardDefH();el.style.height=(h0>130?64:d)+'px'}sv('sh_'+key,parseInt(el.style.height)||0);};
  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
@@ -2611,6 +2651,7 @@ map.on('load',()=>{try{map.boxZoom.disable()}catch(e){}/* Shift+click picks glid
  for(const l of ['saft','safe','safd','safm'])map.moveLayer(l,'day');
  mapLayers();
  map.addSource('trk',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+ map.addLayer({id:'trkw',type:'line',source:'trk',filter:['==',['get','s'],3],paint:{'line-color':'#fff','line-width':4.6,'line-opacity':0},layout:{'line-join':'round','line-cap':'round'}});
  map.addLayer({id:'trk',type:'line',source:'trk',paint:{'line-color':['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,'#e03140','#1d3fa6'],'line-width':['match',['get','s'],1,2.6,2,2,3,2.4,1.6],'line-opacity':.8},layout:{'line-join':'round','line-cap':'round'}});
  map.addSource('pick',{type:'geojson',data:{type:'FeatureCollection',features:[]}});map.addLayer({id:'pick',type:'circle',source:'pick',paint:{'circle-radius':17,'circle-color':'rgba(11,114,133,.12)','circle-stroke-color':'#0b7285','circle-stroke-width':2}});
  for(const [k,c] of [[0,'#f3d046'],[1,'#f6a019'],[2,'#ee5a24'],[3,'#c81d25']]){const s=56,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');g.beginPath();g.arc(s/2,s/2,s/2-3,0,7);g.fillStyle=c;g.globalAlpha=.9;g.fill();g.globalAlpha=1;g.lineWidth=3;g.strokeStyle='#fff';g.stroke();map.addImage('th'+k,g.getImageData(0,0,s,s),{pixelRatio:2})}
@@ -2700,7 +2741,7 @@ let TS;const TOUR=[
  {el:'bgps',h:'Your position',p:'Take Glidar along in flight: it shows where you are among the live thermals and the other gliders, which fields you can still reach (green, amber, red) and the glide range, with terrain and wind (MC 1.5, 200 m reserve).',img:'range'},
  {el:'btl',h:'Traffic',p:'Everyone flying in the area, nearest first, with free distance and speed. Filter by home airfield, and give your friends a ♥ to find them quickly.'},
  {el:'bmeas',h:'Measure',p:'Tap points to measure a distance or a task. Points snap to fields and gliders, and a triangle gets an FAI check.'},
- RAIL?{el:'rail',h:'Layers',p:'Tap a layer to switch it on; its options open right beside it. At the top the map itself with airspace, fields and roads, then thermals, heatmap or wind (one at a time), then weather, gliders and distances.'}:{el:'blay',h:'Map',p:'Choose the view (relief, live satellite, photo, plain) and the layers: weather, wind, live thermals, airspace, fields, distance and range, heatmap.'},
+ RAIL?{el:'blay',h:'Layers',p:'This button opens the layers. Tap a layer to switch it on; its options open right beside it. At the top the map itself with airspace, fields and roads, then thermals, heatmap or wind (one at a time), then weather, gliders and distances.'}:{el:'blay',h:'Map',p:'Choose the view (relief, live satellite, photo, plain) and the layers: weather, wind, live thermals, airspace, fields, distance and range, heatmap.'},
  {el:'sb',h:'Status bar',p:'How fresh each source is: OGN, the Glidar server, clouds. Tap it for the details.'}];
 TS=TOUR;const TIMG={'3dv':1.68,gliders:1.7,thermals:1.7,netto:1.7,heat:1.7,clouds:1.7,range:1.6,card:1.18};
 let TOURN=-1;
@@ -2766,7 +2807,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225194845';let TERR=0,LIVET=0;
+const BUILD='20261225201642';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
