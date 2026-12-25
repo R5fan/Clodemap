@@ -36,6 +36,7 @@ var I18X=[
 ['Each type of glider sinks at a known rate at a given speed. Sinking less than that means the air is rising, sinking more means it is going down. Only straight flight counts, not circling. Where nobody flew, the map stays clear.','Elk type zweefvliegtuig daalt bij een bepaalde snelheid op een bekende manier. Daalt het minder, dan stijgt de lucht, daalt het meer, dan zakt de lucht. Alleen rechte vlucht telt, cirkelen niet. Waar niemand vloog, blijft de kaart doorzichtig.','Jeder Segelflugzeugtyp sinkt bei einer bestimmten Geschwindigkeit in bekanntem Maß. Sinkt er weniger, steigt die Luft, sinkt er mehr, geht sie abwärts. Nur Geradeausflug zählt, Kreisen nicht. Wo niemand flog, bleibt die Karte durchsichtig.','Chaque type de planeur chute à un taux connu pour une vitesse donnée. S’il chute moins, l’air monte, s’il chute plus, l’air descend. Seul le vol droit compte, pas les spirales. Là où personne n’a volé, la carte reste transparente.'],
 ['How it works','Hoe het werkt','So funktioniert es','Comment ça marche'],
 ['Look','Weergave','Darstellung','Aspect'],
+['In a straight line','In rechte vlucht','Im Geradeausflug','En vol droit'],
 ['last hour','laatste uur','letzte Stunde','dernière heure'],
 ['air sinking','lucht daalt','Luft sinkt','l’air descend'],
 ['air rising','lucht stijgt','Luft steigt','l’air monte'],

@@ -1991,7 +1991,7 @@ const NTHOW='Each type of glider sinks at a known rate at a given speed. Sinking
 const NTBAR={smooth:'<div class="ntl ntls"><i></i><span><b>−1.6</b><b>0</b><b>+1</b><b>+2.2 m/s</b></span></div>',hex:'<div class="ntl ntlh"><i></i><span><b>sink</b><b>+0.5</b><b>+2</b><b>+4 m/s</b></span></div>',field:'<div class="ntl"><i></i><span><b>−2</b><b>0</b><b>+2</b><b>+4 m/s</b></span></div>'};
 // the legend on the map, bottom left, while this layer is on (a glider's card covers that corner, so it steps aside)
 function ntLeg(on){const e=$('ntlg');e.hidden=!on;if(!on||e.dataset.k===NTSTY)return;e.dataset.k=NTSTY;
- e.innerHTML=`<button class="nth" aria-expanded="${NTLO}" title="How it works"><b>Lift and sink</b><small>last hour</small><i>?</i></button>${NTBAR[NTSTY]}<div class="ntw"><small>air sinking</small><small>air rising</small></div><p${NTLO?'':' hidden'}>${NTHOW}</p>`;
+ e.innerHTML=`<button class="nth" aria-expanded="${NTLO}" title="How it works"><b>Lift and sink</b><i>?</i></button><div class="ntw nts1"><small>In a straight line</small><small>last hour</small></div>${NTBAR[NTSTY]}<div class="ntw"><small>air sinking</small><small>air rising</small></div><p${NTLO?'':' hidden'}>${NTHOW}</p>`;
  const b=e.querySelector('.nth');b.onclick=()=>{NTLO=!NTLO;b.setAttribute('aria-expanded',NTLO);e.querySelector('p').hidden=!NTLO}}
 function lthOpts(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=>`<button data-${k}="${x}" aria-pressed="${v==x}">${t}</button>`).join('')}</div>`;
  return `<div class="subp"><div class="subr"><small>Show</small>${sg('ntm',LTNM,[['c','Thermals'],['n','Lift and sink'],['b','Both']])}</div>`+
@@ -2508,7 +2508,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225150912';let TERR=0,LIVET=0;
+const BUILD='20261225160621';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
