@@ -686,7 +686,10 @@ let LEADC=null;function lab3Layout(){const D3o=window.D3;if(!D3o||!D3o.on||!D3o.
  if(!LEADC){LEADC=document.createElement('canvas');LEADC.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:1';map.getCanvasContainer().appendChild(LEADC)}
  const W=map.getCanvas().clientWidth,H=map.getCanvas().clientHeight,dpr=devicePixelRatio||1;if(LEADC.width!==Math.round(W*dpr)||LEADC.height!==Math.round(H*dpr)){LEADC.width=Math.round(W*dpr);LEADC.height=Math.round(H*dpr);LEADC.style.width=W+'px';LEADC.style.height=H+'px'}
  const g=LEADC.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!l||!vp)return false;
- const it=l.props.data.map(d=>{const q=vp.project(d.p);return{d,x:q[0],y:q[1],w:d.t.length*6.6+10,h:17,pr:d.o.id===SEL?0:FAV.has(d.o.id)?1:2}}).filter(o=>o.x>-60&&o.y>-30&&o.x<W+60&&o.y<H+30).sort((a,b)=>a.pr-b.pr);
+ if(P3X.has('Labels'))return false;
+ // gliders behind the camera or beyond the far plane (depth outside 0..1) project to nonsense screen points: their leader
+ // lines were the loose dark lines floating in the sky
+ const it=l.props.data.map(d=>{const q=vp.project(d.p);return{d,x:q[0],y:q[1],z:q[2],w:d.t.length*6.6+10,h:17,pr:d.o.id===SEL?0:FAV.has(d.o.id)?1:2}}).filter(o=>o.z>0&&o.z<1&&o.x>-60&&o.y>-30&&o.x<W+60&&o.y<H+30).sort((a,b)=>a.pr-b.pr);
  const B=[],free=(x0,y0,x1,y1)=>{for(const b of B)if(x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1])return false;for(const o of it)if(o.x>x0-4&&o.x<x1+4&&o.y>y0-4&&o.y<y1+4)return false;return true};
  for(const o of it){const cands=[[12,-12],[12,10],[-12-o.w,-12],[-12-o.w,10],[-o.w/2,-30],[-o.w/2,28]];for(const k of [1.9,2.9,4])for(const a of [-60,-30,0,30,60,120,150,180,210,240])cands.push([Math.cos(a*Math.PI/180)*26*k-(Math.cos(a*Math.PI/180)<0?o.w:0),Math.sin(a*Math.PI/180)*20*k]);
   let got=null;for(const c of cands){const x0=o.x+c[0],y0=o.y+c[1]-o.h/2;if(free(x0,y0,x0+o.w,y0+o.h)){got=c;break}}if(!got)got=[12,-12];
@@ -2424,7 +2427,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225104513';let TERR=0,LIVET=0;
+const BUILD='20261225110209';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
