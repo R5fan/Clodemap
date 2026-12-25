@@ -1,6 +1,11 @@
 // Text that only the WebGL version has: [English, Dutch, German, French], and patterns for text with numbers.
 // The DOM is translated node by node (see i18n.js), so each entry is one whole piece of text as it appears on screen.
 var I18X=[
+['New: try the 3D view','Nieuw: probeer de 3D-weergave','Neu: probier die 3D-Ansicht','Nouveau : essayez la vue 3D'],
+['Fly along in 3D: the gliders with their 3D tracks, real-time clouds at the actual cloud base, the thermals, and the sun where it really is. Tap the 3D button to switch any time.','Vlieg mee in 3D: de zweefvliegtuigen met hun sporen in 3D, realtime wolken op de echte wolkenbasis, de thermiek, en de zon waar ze echt staat. Tik op de 3D-knop om op elk moment te wisselen.','Flieg mit in 3D: die Segelflugzeuge mit ihren Spuren in 3D, Wolken in Echtzeit an der tatsächlichen Wolkenbasis, die Thermik und die Sonne dort, wo sie wirklich steht. Tippe jederzeit auf die 3D-Taste, um umzuschalten.','Volez en 3D : les planeurs avec leurs traces en 3D, les nuages en temps réel à la vraie base, les thermiques, et le soleil là où il est vraiment. Touchez le bouton 3D pour basculer à tout moment.'],
+['Still being developed, and it needs a reasonably quick device.','Nog in ontwikkeling, en een redelijk snel toestel is nodig.','Noch in Entwicklung, und es braucht ein einigermaßen schnelles Gerät.','Encore en développement, et il faut un appareil assez rapide.'],
+['Not now','Nu niet','Jetzt nicht','Pas maintenant'],
+['Try 3D','3D proberen','3D ausprobieren','Essayer la 3D'],
 ['live','live','live','en direct'],
 ['Live pictures from the airfield cameras, small, right here; tap one for the big view.','Live beelden van de camera’s op het vliegveld, klein, meteen hier; tik er een aan voor het grote beeld.','Live-Bilder der Flugplatzkameras, klein, direkt hier; tippe auf eins für die große Ansicht.','Images en direct des caméras du terrain, en petit, ici même ; touchez-en une pour la grande vue.'],
 ['Open the big view','Groot beeld openen','Große Ansicht öffnen','Ouvrir la grande vue'],

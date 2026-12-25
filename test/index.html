@@ -2353,20 +2353,23 @@ function tour(n){const d0=$('tourd'),b0=$('tourb');if(n<0||n>=TS.length){tourEnd
  const d=d0||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourd'})),b=b0||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tourb'}));
  d.onclick=()=>tour(TOURN+1);let sp=$('tours');if(el){if(!sp)sp=document.body.appendChild(Object.assign(document.createElement('div'),{id:'tours'}));const r=el.getBoundingClientRect(),pd=5;Object.assign(sp.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+2*pd+'px',height:r.height+2*pd+'px'});d.className=''}else{if(sp)sp.remove();d.className='free'}
  b.setAttribute('role','dialog');b.setAttribute('aria-label',t.h);
- b.innerHTML=`<button class="tx" aria-label="Close">×</button>${t.img?`<img src="img/tour_${t.img}.jpg" alt="" style="--ar:${TIMG[t.img]}">`:''}<h3>${t.h}</h3><p>${t.p}</p>${t.p2?`<p style="color:var(--mute)">${t.p2}</p>`:''}<div class="tn"><span>${n+1} / ${TS.length}</span>${n?'<button class="tbk">Back</button>':''}<button class="tgo">${n===TS.length-1?'Done':'Next'}</button></div>`;
- b.querySelector('.tx').onclick=tourEnd;b.querySelector('.tgo').onclick=()=>tour(n+1);if(n)b.querySelector('.tbk').onclick=()=>tour(n-1);
+ b.innerHTML=`<button class="tx" aria-label="Close">×</button>${t.img?`<img src="img/tour_${t.img}.jpg" alt="" style="--ar:${TIMG[t.img]}">`:''}<h3>${t.h}</h3><p>${t.p}</p>${t.p2?`<p style="color:var(--mute)">${t.p2}</p>`:''}<div class="tn">${t.act?`<span></span><button class="tbk">${t.act[0]}</button><button class="tgo">${t.act[1]}</button>`:`<span>${n+1} / ${TS.length}</span>${n?'<button class="tbk">Back</button>':''}<button class="tgo">${n===TS.length-1?'Done':'Next'}</button>`}</div>`;
+ b.querySelector('.tx').onclick=tourEnd;if(t.act){b.querySelector('.tbk').onclick=tourEnd;b.querySelector('.tgo').onclick=()=>{tourEnd();t.go()}}else{b.querySelector('.tgo').onclick=()=>tour(n+1);if(n)b.querySelector('.tbk').onclick=()=>tour(n-1)}
  // place the bubble beside the button (on a phone the CSS puts it at the bottom)
  b.style.left=b.style.top=b.style.right=b.style.bottom='';b.classList.toggle('up',!!(el&&PHONE()&&el.getBoundingClientRect().top>innerHeight*.45));const W=innerWidth,H=innerHeight,bw=b.offsetWidth,bh=b.offsetHeight;
  if(el&&!PHONE()){const r=el.getBoundingClientRect();let x=r.left>W/2?r.left-bw-16:r.right+16,y=Math.min(Math.max(10,r.top+r.height/2-bh/2),H-bh-40);if(t.el==='sb'){x=Math.min(W-bw-10,Math.max(10,r.left+20));y=r.top-bh-16}b.style.left=x+'px';b.style.top=y+'px'}
  else if(!PHONE()){b.style.left=(W-bw)/2+'px';b.style.top=Math.max(10,(H-bh)/2)+'px'}
  b.querySelector('.tgo').focus({preventScroll:true})}
-function tourEnd(){TOURN=-1;for(const id of['tourd','tourb','tours'])$(id)&&$(id).remove();if(TS===TOUR)sv('tour',1);TS=TOUR}
+function tourEnd(){TOURN=-1;for(const id of['tourd','tourb','tours'])$(id)&&$(id).remove();if(TS===TOUR){sv('tour',1);sv('ann3d',1)}TS=TOUR}
 // at night (sun more than 10° below the horizon) nobody is flying: once a night per area, say so and point at Replay
 function nightHint(){try{if(SIM.on||TOURN>=0||$('langdlg')||$('touro'))return;const sp=sunAzEl(Date.now(),C.home[0],C.home[1]);if(sp[1]>-10)return;
  const {now,list}=cur();if(list.some(o=>isGl(o)&&now-o.t<300e3&&(o.sp||0)>40))return;
  const k='gl_night_'+SITE,day=new Date(Date.now()-12*3600e3).toISOString().slice(0,10);if(localStorage.getItem(k)===day)return;localStorage.setItem(k,day);
  TS=[{el:'brp',h:'Gliding is over for today',p:'It is night in '+C.name+' now and nobody is flying. Tap Replay to watch today’s flying again, with the clouds and weather of that moment.'}];tour(0)}catch(e){}}
-setTimeout(nightHint,6000);setInterval(nightHint,600e3);
+// announcement for people who have been here before (newcomers get the tour): the new 3D view, once per browser
+function ann3d(){try{if(!st('tour',0)||st('ann3d',0)||SIM.on||TOURN>=0||$('langdlg')||$('touro')||(window.D3&&D3.on)||$('b3d').hidden)return;sv('ann3d',1);
+ TS=[{el:'b3d',h:'New: try the 3D view',p:'Fly along in 3D: the gliders with their 3D tracks, real-time clouds at the actual cloud base, the thermals, and the sun where it really is. Tap the 3D button to switch any time.',p2:'Still being developed, and it needs a reasonably quick device.',img:'3d',act:['Not now','Try 3D'],go:()=>$('b3d').click()}];tour(0)}catch(e){}}
+setTimeout(ann3d,7000);setTimeout(nightHint,6000);setInterval(nightHint,600e3);
 addEventListener('keydown',e=>{if(TOURN<0)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')tour(TOURN+1);else if(e.key==='ArrowLeft'&&TOURN>0)tour(TOURN-1);else return;e.preventDefault();e.stopPropagation()},true);
 addEventListener('resize',()=>{if(TOURN>=0)tour(TOURN)});
 // first visit: offer it once, not over a shared glider link
@@ -2385,7 +2388,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225095024';let TERR=0,LIVET=0;
+const BUILD='20261225095521';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
