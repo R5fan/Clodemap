@@ -1,6 +1,7 @@
 // Text that only the WebGL version has: [English, Dutch, German, French], and patterns for text with numbers.
 // The DOM is translated node by node (see i18n.js), so each entry is one whole piece of text as it appears on screen.
 var I18X=[
+['work in progress','in opbouw','im Aufbau','en construction'],
 ['Track colours in 3D','Spoorkleuren in 3D','Spurfarben in 3D','Couleurs des traces en 3D'],
 ['Climb','Stijgen','Steigen','Montée'],
 ['experimental','experimenteel','experimentell','expérimental'],
@@ -331,6 +332,7 @@ var I18X=[
 ['with the forecast wind','met de voorspelde wind','mit dem vorhergesagten Wind','avec le vent prévu'],
 ];
 var I18P=[
+[/^Work in progress: not everything works for (.+) yet$/,'In opbouw: voor $1 werkt nog niet alles','Im Aufbau: für $1 funktioniert noch nicht alles','En construction : tout ne fonctionne pas encore pour $1'],
 [/^(\d+) on the ground$/,'$1 op de grond','$1 am Boden','$1 au sol'],
 [/^(\d+) lost$/,'$1 verloren','$1 verloren','$1 perdus'],
 [/^Netto, measured: each hexagon is about 3 km of air the gliders flew through in the last hour, coloured by how much it went up after their own sink is taken out\. Paler means fewer gliders measured it; grey hatching is sinking air\. Empty where nobody flew\.(?: \d+ gliders)?$/,'Netto, gemeten: elke zeshoek is ongeveer 3 km lucht waar de toestellen het laatste uur door vlogen, gekleurd naar hoeveel ze steeg zonder hun eigen dalen. Bleker betekent dat minder toestellen het maten; grijze arcering is dalende lucht. Leeg waar niemand vloog.','Netto, gemessen: Jedes Sechseck ist etwa 3 km Luft, durch die die Flugzeuge in der letzten Stunde flogen, gefärbt danach, wie stark sie ohne ihr Eigensinken stieg. Blasser heißt, weniger Flugzeuge haben gemessen; graue Schraffur ist sinkende Luft. Leer, wo niemand flog.','Netto, mesuré : chaque hexagone représente environ 3 km d’air traversé par les planeurs dans la dernière heure, coloré selon sa montée une fois leur propre chute retirée. Plus pâle : moins de planeurs l’ont mesuré ; hachures grises : air descendant. Vide là où personne n’a volé.'],

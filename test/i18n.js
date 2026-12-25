@@ -717,11 +717,11 @@ function setLang(l){try{localStorage.setItem('lang',l)}catch(e){}if(l!==LANG)loc
 function ask(){var seen=null;try{seen=localStorage.getItem('lang')}catch(e){}if(seen||window.I18OFF)return;
  var nav=(navigator.language||'en').slice(0,2).toLowerCase(),pl=LANGS[nav]?nav:'en',S=window.GL_SITES||null,ps=window.GL_SITE||null,d=document.createElement('div');d.id='langdlg';d.setAttribute('data-notr','');d.setAttribute('role','dialog');d.setAttribute('aria-label','Language');
  d.innerHTML='<div class="lgbox"><b style="display:flex;align-items:center;gap:10px"><img src="/icon.svg" width="36" height="36" alt="" style="border-radius:9px">glidar</b><p>Choose your language · Kies je taal · Sprache wählen · Choisissez la langue</p><div class="lgrow">'+Object.keys(LANGS).map(function(k){return '<button data-lang="'+k+'"'+(k===pl?' class="pre"':'')+'>'+LANGS[k]+'</button>'}).join('')+'</div>'+
-  (S?'<p>Where do you fly? · Waar vlieg je? · Wo fliegst du? · Où volez-vous ?</p><div class="lgrow">'+Object.keys(S).map(function(k){return '<button data-site="'+k+'"'+(k===ps?' class="pre"':'')+'>'+S[k].name+'</button>'}).join('')+'</div>':'')+
+  (S?'<p>Where do you fly? · Waar vlieg je? · Wo fliegst du? · Où volez-vous ?</p><div class="lgrow">'+Object.keys(S).map(function(k){return '<button data-site="'+k+'"'+(k===ps?' class="pre"':'')+'>'+S[k].name+(S[k].wip?'<small class="wip">work in progress</small>':'')+'</button>'}).join('')+'</div><p class="lgwip"'+(S[ps]&&S[ps].wip?'':' hidden')+'>Work in progress: not everything works here yet · In opbouw: nog niet alles werkt hier · Im Aufbau: hier funktioniert noch nicht alles · En construction : tout ne fonctionne pas encore ici</p>':'')+
   '<button class="lggo">OK</button></div>';
  document.body.appendChild(d);
  d.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(){pl=b.dataset.lang;d.querySelectorAll('[data-lang]').forEach(function(x){x.className=x===b?'pre':''})}});
- d.querySelectorAll('[data-site]').forEach(function(b){b.onclick=function(){ps=b.dataset.site;d.querySelectorAll('[data-site]').forEach(function(x){x.className=x===b?'pre':''})}});
+ d.querySelectorAll('[data-site]').forEach(function(b){b.onclick=function(){ps=b.dataset.site;d.querySelectorAll('[data-site]').forEach(function(x){x.className=x===b?'pre':''});var w=d.querySelector('.lgwip');if(w)w.hidden=!(S[ps]&&S[ps].wip)}});
  d.querySelector('.lggo').onclick=function(){try{localStorage.setItem('lang',pl);if(ps)localStorage.setItem('site',ps)}catch(e){}
   if(S&&ps&&ps!==window.GL_SITE){var u=new URL(location.href);u.searchParams.set('site',ps);location.replace(u)}else setLang(pl)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){start();ask()});else{start();ask()}
