@@ -1,6 +1,11 @@
 // Text that only the WebGL version has: [English, Dutch, German, French], and patterns for text with numbers.
 // The DOM is translated node by node (see i18n.js), so each entry is one whole piece of text as it appears on screen.
 var I18X=[
+["What's new",'Wat is er nieuw','Was ist neu','Nouveautés'],
+['The latest additions to Glidar','De nieuwste toevoegingen aan Glidar','Die neuesten Ergänzungen in Glidar','Les derniers ajouts à Glidar'],
+['New in Glidar','Nieuw in Glidar','Neu in Glidar','Nouveau dans Glidar'],
+['Test site only','Alleen op de testsite','Nur auf der Testseite','Site de test uniquement'],
+['Show all','Alles tonen','Alle anzeigen','Tout afficher'],
 ['Glider sectors open','Zweefvliegsectoren open','Segelflugsektoren offen','Secteurs planeurs ouverts'],
 ['Layers','Lagen','Ebenen','Calques'],
 ['Map layers','Kaartlagen','Kartenebenen','Calques de la carte'],
