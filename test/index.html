@@ -513,15 +513,28 @@ async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.no
 // for ADS-B (no type) OGN's device database is asked (types.json, built by tools/actypes.py)
 let OTHER=st('other',false);const NGT=new Map();fetch('types.json').then(r=>r.json()).then(j=>{for(const k in j)for(const d of j[k])NGT.set(d,+k);glDraw()}).catch(()=>{});
 const isGl=o=>o.ty===1&&!(o.dev&&NGT.has(o.dev));const acOk=o=>(OTHER||isGl(o)||o.id===SEL)&&!(GW!=null&&o.id===OWN&&o.id!==SEL);
+// position along a glider's track at time t, on a smooth curve through the reports (Catmull-Rom) rather than straight lines
+// between them, so circling looks like circles; fixes [t,lat,lon,alt]. Past the last report: carries on for up to 6 s.
+function crv(a0,a,b,b1,f){const f2=f*f,f3=f2*f;return .5*((2*a)+(-a0+b)*f+(2*a0-5*a+4*b-b1)*f2+(-a0+3*a-3*b+b1)*f3)}
+function posAt(v,t){if(!v||v.length<2)return null;const n=v.length,i=bis(v,t);if(i<=0)return v[0];
+ if(i>=n){const a=v[n-2],b=v[n-1];if(b[0]-a[0]>30e3||b[0]===a[0])return b;const f=Math.min(6e3,t-b[0])/(b[0]-a[0]);return [t,b[1]+(b[1]-a[1])*f,b[2]+(b[2]-a[2])*f,b[3]+(b[3]-a[3])*f]}
+ const a=v[i-1],b=v[i],f=(t-a[0])/(b[0]-a[0]);if(b[0]-a[0]>60e3)return [t,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];
+ const p0=i>1&&a[0]-v[i-2][0]<60e3?v[i-2]:a,p3=i<n-1&&v[i+1][0]-b[0]<60e3?v[i+1]:b;return [t,crv(p0[1],a[1],b[1],p3[1],f),crv(p0[2],a[2],b[2],p3[2],f),a[3]+(b[3]-a[3])*f]}
+// the moment the map shows: replay time, or live (smoothed) a little in the past
+function trkC(v,t,la,lo,d){const q=posAt(v,t-700);if(!q)return d;const dx=(lo-q[2])*Math.cos(la*Math.PI/180),dy=la-q[1];return Math.hypot(dx,dy)*111.2>.002?(Math.atan2(dx,dy)*180/Math.PI+360)%360:d}
+function dispT(now){return SIM.on?SIM.t:LIVEI?now-LAG:now}
+// a track up to time t1, filled in along the curve every ~1.5 s between reports, ending exactly where the glider is at t1
+function trackTo(v,t0,t1){const out=[];if(!v||!v.length)return out;t1=Math.min(t1,v[v.length-1][0]);/* never past the last report: no straight guessed line */let i=Math.max(0,bis(v,t0)-1);
+ for(;i<v.length&&v[i][0]<=t1;i++){const a=v[i];if(a[0]>=t0)out.push(a);const b=v[i+1];if(b&&b[0]-a[0]<60e3){const m=Math.min(8,Math.floor((b[0]-a[0])/1500));for(let k=1;k<m;k++){const t=a[0]+(b[0]-a[0])*k/m;if(t>=t0&&t<t1){const q=posAt(v,t);if(q)out.push(q)}}}}
+ const e=posAt(v,t1);if(e&&(!out.length||out[out.length-1][0]<t1))out.push([t1,e[1],e[2],e[3]]);return out}
 function cur(){if(SIM.on){const s_=simState();s_.list=s_.list.filter(acOk);return s_}const now=Date.now(),L=[...LD.values()].filter(acOk);if(!LIVEI)return {now,list:L,trk:id=>LH[id]};
  // live, smoothed: everything is shown LAG ms in the past (about one live update plus the usual delay of a report), so there
  // is nearly always a later report to move towards and the gliders move steadily instead of standing still and jumping.
  // Past the last report it carries on along its last heading and speed for a few seconds; its 10-minute track is cut there too.
  {const dt=Math.min(1000,now-(LAGN||now));LAGN=now;LAG+=Math.max(-dt*.2,Math.min(dt*.2,LAGTG-LAG))}// the delay changes gently (20% of real time), never as a jump
- const T=now-LAG,list=L.map(o=>{const v=LH[o.id];if(!v||v.length<2||now-o.t>60e3)return o;const n=v.length,i=bis(v,T);let a,b,f;
-  if(i<=0)return o;if(i<n){a=v[i-1];b=v[i];if(b[0]-a[0]>60e3)return o;f=(T-a[0])/(b[0]-a[0])}else{a=v[n-2];b=v[n-1];if(b[0]-a[0]>30e3||b[0]===a[0])return o;f=1+Math.min(6e3,T-b[0])/(b[0]-a[0])}
-  const la=a[1]+(b[1]-a[1])*f,lo=a[2]+(b[2]-a[2])*f,dx=(b[2]-a[2])*Math.cos(la*Math.PI/180),dy=b[1]-a[1],tr=Math.hypot(dx,dy)*111.2>.01?(Math.atan2(dx,dy)*180/Math.PI+360)%360:o.trk;
-  return {...o,la,lo,alt:a[3]+(b[3]-a[3])*f,trk:tr}});
+ const T=now-LAG,list=L.map(o=>{const v=LH[o.id];if(!v||v.length<2||now-o.t>60e3||bis(v,T)<=0)return o;const q=posAt(v,T),q2=posAt(v,T-700);if(!q)return o;
+  const dx=(q[2]-q2[2])*Math.cos(q[1]*Math.PI/180),dy=q[1]-q2[1],tr=Math.hypot(dx,dy)*111.2>.002?(Math.atan2(dx,dy)*180/Math.PI+360)%360:o.trk;
+  return {...o,la:q[1],lo:q[2],alt:q[3],trk:tr}});
  return {now,list,trk:id=>{const v=LH[id];return v?v.slice(0,bis(v,T)):v}}}
 // how far behind to show live traffic: from how late reports arrive and how often updates come (worked out as they come in)
 let LAG=6000,LAGTG=6000,LAGN=0;const LAGD=[],LAGP=[];let LAGT=0;// before the first estimate: a safe 10 s
@@ -619,10 +632,8 @@ function wplAf(on){try{if(!map.getLayer('wpl'))return;if(wplAf.f===undefined)wpl
 // cut off and replaced by the tail. In replay this follows the gliding model every frame.
 // The long ribbon is cut when the scene is built (rebuilding long paths every frame made 3D crawl); only a short last piece
 // from there to the tail follows the glider every frame (r.t, its own small layer)
-function ribTail(rib,GM,full){const m=new Map(GM.map(d=>[d.o.id,d]));for(const r of rib){const g=m.get(r.id);if(!g){if(full){r.p=r.p0;r.c=r.c0}r.t=null;continue}
- const k=111320*Math.cos(g.p[1]*Math.PI/180),a=g.hd*Math.PI/180,L=13.6*g.sc/* the tail plus a glider's length of space */,tail=[g.p[0]-Math.sin(a)*L/k,g.p[1]-Math.cos(a)*L/111320,g.p[2]+.25*g.sc];
- if(full){let n=r.p0.length;while(n>1){const q=r.p0[n-1];if(Math.hypot((q[0]-g.p[0])*k,(q[1]-g.p[1])*111320)>L*1.15)break;n--}r.p=r.p0.slice(0,n);r.c=r.c0.slice(0,n)}
- const e=r.p[r.p.length-1],cl=r.c[r.c.length-1];r.t=e?{p:[e,tail],c:[cl,cl],w:r.w}:null}}
+function ribTail(rib,GM,full){const tD=dispT(Date.now());for(const r of rib){if(full){r.p=r.p0;r.c=r.c0}r.t=null;if(!r.src||!r.p.length)continue;const t1=tD-r.gap;if(t1<=r.te+200)continue;
+ const P=trackTo(r.src,r.te,t1).map(x=>[x[2],x[1],(x[3]||0)*EXG]);if(P.length<2)continue;P[0]=r.p[r.p.length-1];const cl=r.c[r.c.length-1];r.t={p:P,c:P.map(()=>cl),w:r.w}}}
 // replay: heading and bank follow the glider's actual motion between frames, smoothed, so the model does not jump
 // between the headings of successive fixes (that showed as flicker). The state survives the scene being rebuilt.
 // the glider's hidden faces (wing undersides seen from above) are not drawn: far away the thin wing's top and bottom are too
@@ -721,7 +732,11 @@ function d3Shadow(){return;const k=LY.clouds&&SATOK&&CT&&VIEW!=='sat'?CT:null;if
  map.addSource('sh3',{type:'raster',minzoom:4,tiles:[`shadb://${SRV}/api/sat/tile?s=merc&mode=clouds&z={z}&x={x}&y={y}&t=${encodeURIComponent(CT)}`],tileSize:512,maxzoom:10});map.addLayer({id:'sh3',type:'raster',source:'sh3',metadata:k,paint:{'raster-opacity':.9,'raster-fade-duration':0}},firstOver())}
 // in 3D the map's round markers (airfields, outlanding fields, ...) lie flat on the ground, in perspective
 function d3Flat(on){for(const l of map.getStyle().layers)if(l.type==='circle')try{map.setPaintProperty(l.id,'circle-pitch-alignment',on?'map':'viewport')}catch(e){}}
-function d3Terrain(){d3Flat(true);try{if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:12,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG})}catch(e){setTimeout(()=>{if(window.D3&&D3.on)d3Terrain()},400);return}
+// 3D relief was very slow in Edge on a fast PC: browsers other than Chrome and Brave get coarser terrain (fewer, lighter tiles;
+// Namibia is flat enough that it hardly shows)
+const TCOARSE=(()=>{try{if(navigator.brave)return false;const b=(navigator.userAgentData&&navigator.userAgentData.brands||[]).map(x=>x.brand).join('|');if(/Google Chrome/.test(b))return false;
+ if(b)return true;return !(/Chrome\//.test(navigator.userAgent)&&!/Edg\/|OPR\/|SamsungBrowser/.test(navigator.userAgent))}catch(e){return true}})();
+function d3Terrain(){d3Flat(true);try{if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:TCOARSE?9:12,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG})}catch(e){setTimeout(()=>{if(window.D3&&D3.on)d3Terrain()},400);return}
  for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_')&&!(VIEW==='sat'))map.setLayoutProperty(l.id,'visibility','none')}
 // starting or stopping 3D must not fail half-way (it left the button on but the view flat and empty): errors are shown, and the
 // terrain is retried once the map style has finished loading
@@ -1065,7 +1080,8 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   // glider its whole day; where gliders crowd (more than 4 within 3 km, e.g. over an airfield) others get at most 4 minutes
   const fav=FAV.has(o.id),sel=o.id===SEL,crowd=G.reduce((n,q)=>n+(Math.abs(q.la-o.la)<.027&&Math.abs(q.lo-o.lo)<.03?1:0),0)>5,
    mins=sel?1e4:fav||PICK.has(o.id)?30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?DAY:mins?tail30(o,now,mins):null;
-  if(h&&h.length>1){const tv=SIM.on||!LIVEI?now+1e3:now-LAG,q=h.filter(x=>x[3]!=null&&x[0]<=tv);/* smoothed live: nothing newer than the moment shown, or the ribbon runs ahead of the glider */q.push([now,o.la,o.lo,o.alt]);const base=sel?[61,139,240]:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,now,cam,sel));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:sel?2.4:fav?2.1:1.6})}}
+  if(h&&h.length>1){const src=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p):LH[o.id],dsc=1.5*Math.max(10,Math.min(170,Math.pow(mDist([o.lo,o.la,Z(o.alt)],cam),.72)/30)),gap=Math.min(12e3,13.6*dsc/Math.max(8,(o.sp||60)/3.6)*1000),tD=dispT(Date.now()),te=tD-gap,
+   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const base=sel?[61,139,240]:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,now,cam,sel));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:sel?2.4:fav?2.1:1.6,te,gap,src})}}}
   drops.push({o,st:now-o.t>120e3,s:[o.lo,o.la,gz(o.lo,o.la)],t:[o.lo,o.la,Z(o.alt)],sel})}
  // gliders: a simple model, much bigger than life so it can be seen, and bigger still further away (but less than in proportion)
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
@@ -1869,10 +1885,10 @@ async function simLoad(){if(!DBG&&SIM.day<-1)SIM.day=-1;const mid=siteMid()+SIM.
   if(SIM.list.length){msgOk('sim');if(SIM.yest)note('Nothing flown yet today, showing yesterday',4000,'i');else note('')}else note(SIM.day<0&&!DBG?'No tracks yesterday in the last 24 hours (OGN only allows the last 24 hours)':'No tracks that day',5000,'sim');SIM.yest=0;rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000,'sim')}}
 function simState(){const t=SIM.t,list=[],tr={};
  for(const g of SIM.list){const p=g.p,i=bis(p,t);if(i===0)continue;const a=p[i-1];if(t-a[0]>300e3)continue;const b=p[i];let la=a[1],lo=a[2],al=a[3],tt=a[0];
-  if(b&&b[0]-a[0]<120e3){const f=(t-a[0])/(b[0]-a[0]);la+=(b[1]-a[1])*f;lo+=(b[2]-a[2])*f;al+=(b[3]-a[3])*f;tt=t}
+  if(b&&b[0]-a[0]<120e3){const c=posAt(p,t);la=c[1];lo=c[2];al=c[3];tt=t}
   const n=b&&b[0]-a[0]<120e3?b:a,q=b&&b[0]-a[0]<120e3?a:(p[i-2]||a),dx=(n[2]-q[2])*Math.cos(la*Math.PI/180),dy=n[1]-q[1],dt=Math.max(1,(n[0]-q[0])/1000);
   const k=bis(p,t-20e3),o_=p[Math.max(0,k-1)],vz=t-o_[0]>3e3&&t-o_[0]<90e3?(al-o_[3])/((t-o_[0])/1000):0;
-  list.push({id:g.id,dev:g.dev,cn:g.cn,reg:g.reg,m:g.m,ty:g.ty,la,lo,alt:al,t:tt,trk:(Math.atan2(dx,dy)*180/Math.PI+360)%360,sp:Math.hypot(dx,dy)*111.2/dt*3600,vz});
+  list.push({id:g.id,dev:g.dev,cn:g.cn,reg:g.reg,m:g.m,ty:g.ty,la,lo,alt:al,t:tt,trk:trkC(p,t,la,lo,(Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:Math.hypot(dx,dy)*111.2/dt*3600,vz});
   tr[g.id]=p.slice(bis(p,t-10*60e3),i)}
  return {now:t,list,trk:id=>tr[id]}}
 // the pictures of that moment: Meteosat every 10 minutes, lightning every 5 (15 at speed), rain every 15
@@ -2396,7 +2412,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225101838';let TERR=0,LIVET=0;
+const BUILD='20261225102412';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
