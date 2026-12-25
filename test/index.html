@@ -223,18 +223,21 @@ body.sim #brp{display:none}#bfs[hidden]{display:none}
 a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;flex:none}a.mbtn{display:inline-flex;align-items:center;text-decoration:none}
 #sgp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:min(460px,calc(100vw - 24px));background:var(--land);color:var(--ink);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.25);padding:8px 12px;font:600 13px Overpass,sans-serif}#sgp[hidden]{display:none}#sgp b{color:#1a73e8}#sgp label{display:flex;align-items:center;gap:6px;flex:1;min-width:220px}#sgp input{flex:1}#sgp button{border:0;border-radius:9px;background:var(--ink);color:var(--land);font:700 13px Overpass,sans-serif;min-height:32px;padding:0 12px;cursor:pointer;margin-left:auto}
 /* the slim layer rail (test-only for now): one icon per layer above the round buttons, its options in a small card beside it */
-body.rail .btn{border-radius:23px}body.rail #blay{order:-1}body.rail:not(.rfold) #blay{display:none}#tr.ropen{z-index:12}#tr.ropen #blay{background:var(--ink);color:var(--land)}
-#rail{position:absolute;right:0;bottom:calc(100% + 8px);width:46px;border-radius:23px;background:var(--land);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center}#rail[hidden]{display:none}
-#tr.rside #rail{right:54px;bottom:0}#tr.ropen #rail{animation:flyin .14s ease-out}#tr.rrow #rail{right:54px;bottom:0;width:auto;height:46px;flex-direction:row}#tr.rside #r3d #b3t{right:108px}
-#rail hr{border:0;margin:2px 0;width:28px;height:1px;background:var(--line);flex:none}#tr.rrow #rail hr{margin:0 2px;width:1px;height:28px}
+body.rail .btn{border-radius:23px}body.rail:not(.rfold) #blay{display:none}#tlay{position:fixed;left:10px;top:calc(64px + var(--sat));width:46px;z-index:5}#tlay.ropen{z-index:12}#tlay.ropen #blay{background:var(--ink);color:var(--land)}
+#rail{position:absolute;left:0;top:0;width:46px;border-radius:23px;background:var(--land);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center}#rail[hidden]{display:none}
+body.rfold #rail{top:54px}#tlay.ropen #rail{animation:flyin .14s ease-out}#tlay.rrow #rail{width:auto;height:46px;flex-direction:row}body.rfold #tlay.rrow #rail{left:54px;top:0}
+/* the bar stands under the menu: what used to open in that corner moves to the right of it */
+body.rail #gpsi{left:64px;max-width:min(520px,calc(100vw - 134px))}body.rail.hasfs:not(.sim) #gpsi{left:118px;max-width:calc(100vw - 188px)}
+@media(min-width:701px){body.rail #card:not(.split):not(.fp),body.rail #ntlg{left:66px}body.rail #mm,body.rail #camp{left:64px;top:calc(64px + var(--rpx,0px) + var(--sat))}}
+#rail hr{border:0;margin:2px 0;width:28px;height:1px;background:var(--line);flex:none}#tlay.rrow #rail hr{margin:0 2px;width:1px;height:28px}
 #rail button{width:44px;height:44px;flex:none;border:0;padding:0;background:none;border-radius:22px;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
 #rail button:focus-visible{outline:3px solid #1a73e8;outline-offset:-1px}
 #rail i{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;background-size:cover;background-position:center;transition:transform .16s,box-shadow .16s,background-color .16s}#rail button:hover i{transform:scale(1.07)}
 #rail .mp{color:var(--ink)}
 #rail .ic[aria-pressed=true]{color:#fff}#rail .ic[aria-pressed=true] i{background-color:var(--c)}#rail .off i{opacity:.45}#rail svg{width:21px;height:21px}
 #rail button.op::after{content:"";position:absolute;width:0;height:0}
-body.rail #lp{left:auto!important;right:var(--fr,66px)!important;top:var(--ft,60px)!important;bottom:auto!important;width:max-content!important;min-width:212px;max-width:min(316px,calc(100vw - var(--fr,66px) - 10px));max-height:calc(100dvh - 20px);padding:0 14px 12px;border-radius:20px;display:flex;flex-direction:column;transform-origin:right center;animation:flyin .16s ease-out!important}
-body.rail #lp[hidden]{display:none}@keyframes flyin{from{opacity:0;transform:translateX(10px) scale(.97)}}@media (prefers-reduced-motion:reduce){body.rail #lp{animation:none!important}#rail i{transition:none}}
+body.rail #lp{right:auto!important;left:var(--fl,66px)!important;top:var(--ft,60px)!important;bottom:auto!important;width:max-content!important;min-width:212px;max-width:min(316px,calc(100vw - var(--fl,66px) - 10px));max-height:calc(100dvh - 20px);padding:0 14px 12px;border-radius:20px;display:flex;flex-direction:column;transform-origin:left center;animation:flyin .16s ease-out!important}
+body.rail #lp[hidden]{display:none}@keyframes flyin{from{opacity:0;transform:translateX(-10px) scale(.97)}}@media (prefers-reduced-motion:reduce){body.rail #lp{animation:none!important}#rail i{transition:none}}
 body.rail .lph{padding:7px 0 3px;margin:0;gap:8px}body.rail .lph b{flex:1;font-size:15.5px}body.rail .lph .rq{min-width:34px;min-height:34px;font:800 14px Overpass,sans-serif;color:var(--mute);border-radius:17px}body.rail .lph .rq[aria-pressed=true]{background:var(--acc);color:#fff}[data-theme=dark] body.rail .rq[aria-pressed=true]{color:#0c2a31}
 body.rail .lph .tg,body.rail .lph .tg:hover{background:#c9d0d3}body.rail .lph .tg{min-width:0;min-height:0;width:42px;height:26px;border-radius:13px}body.rail .lph .tg::after{width:20px;height:20px}body.rail .lph .tg[aria-pressed=true],body.rail .lph .tg[aria-pressed=true]:hover{background:var(--acc)}body.rail .lph .tg[aria-pressed=true]::after{left:19px}
 body.rail #lp .lpt,body.rail #lp:not(.rmap) .vcards,body.rail #lp:not(.rmap) .vthm,body.rail #lp .vdesc{display:none}body.rail #lp.rmap.rhelp .vdesc{display:block}
@@ -261,8 +264,10 @@ body:not(.rail) .seg.scr button::before,body:not(.rail) .seg.scr button::after{c
  <button class="btn" id="bcam" aria-label="Webcams" title="Webcams" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><circle cx="12" cy="10" r="2" fill="currentColor"/><path d="M12 16v3M7.5 20h9"/></svg></button>
  <button class="btn" id="bshot" aria-label="Screenshot for Claude" title="Screenshot to the clipboard (with build, time and view) — or press Shift+S" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
  <button class="btn" id="bfs" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div id="tlay">
+ <button class="btn" id="blay" aria-label="Map: view and layers" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+ <nav id="rail" aria-label="Map layers" hidden></nav></div>
 <div id="tr">
- <nav id="rail" aria-label="Map layers" hidden></nav>
  <div id="r3d"><span id="b3t" hidden role="group" aria-label="Tilt">
  <button id="b3u" aria-label="Tilt towards the horizon" title="Tilt towards the horizon (hold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M8 12l4-5 4 5"/></svg></button>
  <button id="b3w" aria-label="Tilt towards looking down" title="Look more down (hold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M8 12l4 5 4-5"/></svg></button>
@@ -270,7 +275,6 @@ body:not(.rail) .seg.scr button::before,body:not(.rail) .seg.scr button::after{c
  <button class="btn" id="bgps" aria-label="My position" aria-pressed="false" title="Show my position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
  <button class="btn" id="btl" aria-label="Traffic list" aria-expanded="false" title="Traffic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg><i id="tln"></i></button>
  <button class="btn" id="bmeas" aria-label="Measure distances" aria-pressed="false" title="Measure distances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></button>
- <button class="btn" id="blay" aria-label="Map: view and layers" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
 </div>
 <div class="panel" id="lp" hidden role="dialog" aria-label="Map"><div class="lph"><b>Map</b><button id="lpx" aria-label="Close">×</button></div><div class="lpt">View</div><div class="vcards" id="views"></div><p class="vdesc" id="vdesc"></p><div class="vthm"><span>Theme</span><div class="seg sub" id="thm"></div></div><div class="lpt">Layers</div><div id="rows"></div></div>
 <div id="ntlg" hidden></div><div id="gpsi" hidden></div><div id="sgp" hidden></div><div id="msr" hidden></div><div class="panel" id="mm" hidden></div><div class="panel" id="ap" hidden></div>
@@ -689,9 +693,9 @@ let FVG=null;const favHW=(a,b)=>{const g=FVG||(FVG=document.createElement('canva
 // favourites out of view: a gold arrow at the screen edge pointing to each, with its distance; tap to go there
 function favEdge(){let box=$('fved');if(!box){box=document.createElement('div');box.id='fved';document.body.appendChild(box)}
  const cv=map.getCanvas(),R0=cv.getBoundingClientRect(),W=R0.width,H=R0.height,c=map.getCenter(),out=[];if(!FAV.size){box.innerHTML='';return}
- const {now,list}=cur(),cx=W/2,cy=H/2,mt=70,AB=e=>{const q=e&&!e.hidden&&e.getBoundingClientRect();return q&&q.width?q:null},TR=$('tr'),RA=AB($('rail')),row=TR.classList.contains('rrow'),
-  // the menu can stand beside the buttons (two columns) or lie in a row under the map; a glider sheet over the full width takes the bottom
-  RL=Math.min(TR.getBoundingClientRect().left,RA&&!row?RA.left:1e9)-R0.left-14,CR=AB($('card')),TL=$('tl').getBoundingClientRect(),mb=$('sb')?$('sb').offsetHeight+60:70,yb=Math.max(mt+30,Math.min(H-mb,RA&&row?RA.top-R0.top-20:1e9,CR&&CR.width>W*.8?CR.top-R0.top-22:1e9)),ay=Math.min(cy,(mt+yb)/2),V=window.D3&&D3.on?(()=>{const p=camPos(),b=map.getBearing()*Math.PI/180,t=map.getPitch()*Math.PI/180,fv=(map.getVerticalFieldOfView?map.getVerticalFieldOfView():36.87)*Math.PI/180;
+ const {now,list}=cur(),cx=W/2,cy=H/2,mt=70,AB=e=>{const q=e&&!e.hidden&&e.getBoundingClientRect();return q&&q.width?q:null},TR=$('tr'),RA=AB($('rail')),
+  // a glider sheet over the full width takes the bottom
+  RL=TR.getBoundingClientRect().left-R0.left-14,CR=AB($('card')),TL=$('tl').getBoundingClientRect(),mb=$('sb')?$('sb').offsetHeight+60:70,yb=Math.max(mt+30,Math.min(H-mb,CR&&CR.width>W*.8?CR.top-R0.top-22:1e9)),ay=Math.min(cy,(mt+yb)/2),V=window.D3&&D3.on?(()=>{const p=camPos(),b=map.getBearing()*Math.PI/180,t=map.getPitch()*Math.PI/180,fv=(map.getVerticalFieldOfView?map.getVerticalFieldOfView():36.87)*Math.PI/180;
   return{p,k:111320*Math.cos(p[1]*Math.PI/180),sb:Math.sin(b),cb:Math.cos(b),sp:Math.sin(t),cp:Math.cos(t),f:cy/Math.tan(fv/2)}})():null;
  for(const o of list){if(!FAV.has(o.id)||o.id===SEL&&!$('card').hidden)continue;if(!SIM.on&&now-o.t>LOSTMS)continue;/* lost: no arrow */let dx,dy;
   if(V){// 3D: where the glider itself shows (at its height, not the ground below it) as seen from the camera; behind the camera the same sums say which way to turn
@@ -704,8 +708,8 @@ function favEdge(){let box=$('fved');if(!box){box=document.createElement('div');
   const km=hv([0,c.lat,c.lng],[0,o.la,o.lo]),kt=(km<10?km.toFixed(1):Math.round(km))+' km',hw=favHW(nm(o),kt),x0=Math.max(60,hw+10),x1=RL-hw,tx=TL.right-R0.left+8+hw,ty=TL.bottom-R0.top+20;
   const ax=Math.min(cx,(x0+x1)/2),sx=dx>0?(x1-ax)/dx:(x0-ax)/dx,sy=dy>0?(yb-ay)/dy:(mt-ay)/dy,k=Math.min(Math.abs(sx),Math.abs(sy)),a=Math.atan2(dy,dx)*180/Math.PI;let x=ax+dx*k,y=ay+dy*k;
   if(x<tx&&y<ty){if(tx-x<ty-y)x=tx;else y=ty}
-  // clear of the glider card too: to the nearest free side of it
-  if(CR&&CR.width<=W*.8){const l=CR.left-R0.left-8-hw,r=CR.right-R0.left+8+hw,t=CR.top-R0.top-20,b=CR.bottom-R0.top+20;if(x>l&&x<r&&y>t&&y<b){const q=[[l,y],[r,y],[x,t],[x,b]].filter(p=>p[0]>=x0&&p[0]<=x1&&p[1]>=mt&&p[1]<=yb).sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y))[0];if(q)[x,y]=q}}
+  // clear of the layer bar, its button and the glider card too: to the nearest free side
+  for(const C of [RA,AB($('blay')),CR&&CR.width<=W*.8?CR:null]){if(!C)continue;const l=C.left-R0.left-8-hw,r=C.right-R0.left+8+hw,t=C.top-R0.top-20,b=C.bottom-R0.top+20;if(x>l&&x<r&&y>t&&y<b){const q=[[l,y],[r,y],[x,t],[x,b]].filter(p=>p[0]>=x0&&p[0]<=x1&&p[1]>=mt&&p[1]<=yb).sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y))[0];if(q)[x,y]=q}}
   out.push(`<button class="fve" data-id="${esc(o.id)}" style="left:${Math.round(R0.left+x)}px;top:${Math.round(R0.top+y)}px" aria-label="${esc(nm(o))}, ${Math.round(km)} km: show"><i style="transform:rotate(${Math.round(a)}deg)">➜</i><b>${esc(nm(o))}</b><small>${kt}</small></button>`)}
  const html=out.join('');if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html;for(const b of box.querySelectorAll('.fve'))b.onclick=()=>{const o=cur().list.find(x=>x.id===b.dataset.id);if(o)map.easeTo({center:[o.lo,o.la],duration:700})}}}
 // the sheet opened or closed, or the menu changed shape: move the arrows at once
@@ -2498,19 +2502,21 @@ function railBody(G,sg,tgl){const g=G.find(x=>x[0]===RK),on=RI[RK][1],ch=(k,v,t,
  const cv=$('rows').querySelector('[data-rcov]');if(cv)cv.onclick=()=>{COVON=!COVON;sv('cov',COVON);covShow();lpRows()};
  railDraw();flyPlace()}
 // the card sits beside its icon (above it when the rail lies flat), always fully on screen
-function flyPlace(){const L=$('lp'),b=document.querySelector(`#rail [data-r="${RK}"]`);if(L.hidden||!b)return;const r=$('rail').getBoundingClientRect(),q=b.getBoundingClientRect(),row=$('tr').classList.contains('rrow');
- L.style.setProperty('--fr',Math.round(innerWidth-(row?r.right:r.left)+(row?0:10))+'px');L.style.maxHeight=(row?r.top-20:innerHeight-20)+'px';const h=L.offsetHeight;L.style.setProperty('--ft',Math.round(Math.max(10,row?r.top-10-h:Math.min(innerHeight-h-10,q.top+q.height/2-h/2)))+'px')}
-// wide screens: the layer bar always stands open, above the round buttons, else beside them, else lying flat.
-// narrow windows and phones (also held sideways): it stays folded behind the layers button (blay) and opens on hover, or on a click
-// or tap, which keeps it open until the next click on the button or anywhere else; then it stands beside the round buttons, or lies flat
+function flyPlace(){const L=$('lp'),b=document.querySelector(`#rail [data-r="${RK}"]`);if(L.hidden||!b)return;const r=$('rail').getBoundingClientRect(),q=b.getBoundingClientRect(),row=$('tlay').classList.contains('rrow');
+ L.style.setProperty('--fl',Math.round(row?Math.max(10,Math.min(r.left,innerWidth-326)):r.right+10)+'px');L.style.maxHeight=(row?innerHeight-r.bottom-20:innerHeight-20)+'px';const h=L.offsetHeight;L.style.setProperty('--ft',Math.round(row?r.bottom+10:Math.max(10,Math.min(innerHeight-h-10,q.top+q.height/2-h/2)))+'px')}
+// the layer bar stands at the top left, below the menu and webcam buttons; it lies flat where there is no height for it.
+// Narrow windows and phones (also held sideways): it stays folded behind the layers button (blay) and opens on hover, or on a click
+// or tap, which keeps it open until the next click on the button or anywhere else
 const RFOLD=()=>matchMedia('(max-width:700px),(max-height:480px)').matches;
 // the glider card in the top right corner moves left of the round buttons when it would cover them
 function splPlace(){const c=$('card');if(c.hidden||!c.classList.contains('split'))return;const b=c.getBoundingClientRect().bottom+8;let x=innerWidth;
- for(const e of $('tr').children){if(e.hidden||e.id==='rail'&&RFOLD())continue;const r=e.getBoundingClientRect();if(r.width&&r.top<b)x=Math.min(x,r.left)}
+ for(const e of $('tr').children){if(e.hidden)continue;const r=e.getBoundingClientRect();if(r.width&&r.top<b)x=Math.min(x,r.left)}
  c.style.right=x<innerWidth?Math.round(innerWidth-x+8)+'px':''}
-let ROPEN=false,RPIN=false;function railPlace(){if(!RAIL)return;const t=$('tr'),e=$('rail'),fold=RFOLD();document.body.classList.toggle('rfold',fold);if(!fold)ROPEN=RPIN=false;
- const H=2+[...e.children].reduce((a,x)=>a+(x.tagName==='HR'?5:44),0),r=t.getBoundingClientRect(),p=$('rp'),top=!fold&&p&&!p.hidden&&p.getBoundingClientRect().right>innerWidth-120?p.getBoundingClientRect().bottom+8:10,m=!fold&&r.top-8-H>=top?'':r.bottom-H>=top?'rside':'rrow';
- t.classList.toggle('rside',m==='rside');t.classList.toggle('rrow',m==='rrow');t.classList.toggle('ropen',ROPEN);e.hidden=fold&&!ROPEN;$('blay').setAttribute('aria-expanded',ROPEN);flyPlace();splPlace()}
+let ROPEN=false,RPIN=false;function railPlace(){if(!RAIL)return;const t=$('tlay'),e=$('rail'),fold=RFOLD();document.body.classList.toggle('rfold',fold);if(!fold)ROPEN=RPIN=false;
+ // below the lowest button in the first column of the corner
+ let y=0;for(const b of $('tl').querySelectorAll('.btn')){const r=b.getBoundingClientRect();if(r.height&&r.left<30)y=Math.max(y,r.bottom)}if(y)t.style.top=Math.round(y+8)+'px';
+ const H=2+[...e.children].reduce((a,x)=>a+(x.tagName==='HR'?5:44),0),sb=$('sb')?$('sb').offsetHeight:30,flat=y+8+(fold?54:0)+H>innerHeight-sb-6&&(fold?64:10)+H<=innerWidth-6;
+ t.classList.toggle('rrow',flat);t.classList.toggle('ropen',ROPEN);e.hidden=fold&&!ROPEN;$('blay').setAttribute('aria-expanded',ROPEN);flyPlace();splPlace()}
 function railShow(v,pin){clearTimeout(RTM);RPIN=v&&!!pin;if(!v&&!$('lp').hidden)menu('lp',false);if(v&&!ROPEN)for(const k in MENUS)if(k!=='tlp'&&k!=='lp')menu(k,false);ROPEN=v;railPlace();railDraw()}
 function railOpen(k){clearTimeout(RTM);if(!$('lp').hidden&&RK===k)return;if(RK!==k)RHELP=false;RK=k;const L=$('lp');if(L.hidden)menu('lp',true);else{L.style.animation='none';lpRows();vpRender()}flyPlace()}
 if(RAIL){$('rail').innerHTML=RKS.map(k=>!k?'<hr>':`<button data-r="${k}" class="${k==='map'?'mp':'ic'}" aria-label="${RI[k][0]}"${RI[k][2]?` style="--c:${RI[k][2]}"`:''}><i>${RI[k][3]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RI[k][3]}</svg>`:''}</i></button>`).join('');
@@ -2527,7 +2533,7 @@ if(RAIL){$('rail').innerHTML=RKS.map(k=>!k?'<hr>':`<button data-r="${k}" class="
  addEventListener('keydown',e=>{if(e.key==='Escape'&&(ROPEN||!L.hidden)){if(RFOLD())railShow(false);else shut();e.stopImmediatePropagation()}},true);
  // choices saved from the old menu can hold two at once: keep the first
  {const a=Object.keys(MAINS).filter(k=>MAINS[k][0]());if(a.length>1){if(a[0]!=='heat')HEAT=false;WIND=false}if(WIND&&WXK.some(x=>LY[x])){sv('wxwind',Object.fromEntries(WXK.map(x=>[x,LY[x]])));for(const x of WXK)LY[x]=false}}
- addEventListener('resize',()=>railPlace());new ResizeObserver(()=>railPlace()).observe($('rp'));setTimeout(railPlace);railDraw()}
+ addEventListener('resize',()=>railPlace());{const ro=new ResizeObserver(()=>railPlace());ro.observe($('rp'));ro.observe($('tl'))}setTimeout(railPlace);railDraw()}
 function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain'){rainSync();wxVis();if(D3ON())d3Draw(true)}else if(k==='ltng'){LTT='-';ltngSync(true);wxVis()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');for(const l of ['trk','trkw'])map.setLayoutProperty(l,'visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
 // ---------- View menu: the background, as pictures ----------
 const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.',
@@ -2824,7 +2830,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225202918';let TERR=0,LIVET=0;
+const BUILD='20261225203324';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
