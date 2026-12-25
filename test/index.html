@@ -1099,7 +1099,7 @@ async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=
    // cloud is that edge, not a gap between cumulus, so the 'compact blob' test is not used there
    const emp=(dx,dy)=>{for(let a1=4;a1<=12;a1+=2)for(let b1=-8;b1<=8;b1+=2){const ii=i+dx*a1+dy*b1,jj=j+dy*a1+dx*b1;if(ii<0||ii>=W_||jj<0||jj>=W_)return true;if(o0[(jj*W_+ii)*4+3]>=10)return false}return true};
    const edge=emp(1,0)||emp(-1,0)||emp(0,1)||emp(0,-1);
-   const fr=edge?1:nc_/Math.max(1,nn),cu=Math.max(0,Math.min(1,Math.max((v-(nc_?sc_/nc_:v)+.01)/.05,fr<.5&&v>.76?1:fr<.7&&v>.8?.6:0)));const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h);pf.push({lo:lon(x+(i+(rn-.5)*2.6)/W_),la:lat(y+(j+((rn*7)%1-.5)*2.6)/W_),a,v,rn,cu,cx:Math.floor((x*W_+i)/14),cy:Math.floor((y*W_+j)/14)})}}
+   const fr=edge?1:nc_/Math.max(1,nn),cu=Math.max(0,Math.min(1,Math.max((v-(nc_?sc_/nc_:v)+.01)/.05,fr<.5&&v>.76?1:fr<.7&&v>.8?.6:0)));const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h);pf.push({lo:lon(x+(i+(rn-.5)*2.6)/W_),la:lat(y+(j+((rn*7)%1-.5)*2.6)/W_),a,v,rn,cu,fr,cx:Math.floor((x*W_+i)/14),cy:Math.floor((y*W_+j)/14)})}}
  CTL.set(k,{img:cv.transferToImageBitmap(),b:[lon(x),lat(y+1),lon(x+1),lat(y)],pf});d3Draw(true);d2Draw()}catch(e){CTL.delete(k)}}
 // a 3x3 block of zoom-7 cloud tiles (about 900 km across) around the view, kept while the picture is the same
 function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),T=[];
@@ -1125,7 +1125,9 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
    // visibly shrink as you zoom in; nearby clouds get a few more, smaller puffs instead
    // continuous, not in steps: within 50 km every puff stays exactly as it is; beyond, a cloud fades out of the set only when
    // its own share is crossed, so moving the camera changes a few far clouds at a time instead of whole bands
-   if(dk>700)continue;far=dk<=50?1:Math.pow(dk/50,.55);if(far>1&&q.rn<1-1/(far*far))continue}
+   // the distance counts the camera's height too: straight from above everything used to count as near, so big clouds became
+   // thousands of tiny cells. For scattered cumulus the height counts less than for closed cloud, or small ones would disappear.
+   if(dk>700)continue;const fd=d=>d<=50?1:Math.pow(d/50,.55),wd=Math.min(1,Math.max(0,((q.fr==null?1:q.fr)-.35)/.35));far=fd(dk);far+=(fd(Math.hypot(dk,Math.max(0,cp[2]-zb)/1000))-far)*(.35+.65*wd);if(far>1&&q.rn<1-1/(far*far))continue}
   let st_=0;const gx=Math.floor(q.lo*5),gy=Math.floor(q.la*5);for(let a=-1;a<=1;a++)for(let b_=-1;b_<=1;b_++){const cell=SG.get((gx+a)+'|'+(gy+b_));if(cell)for(const b of cell){const dd=Math.hypot((b.lo-q.lo)*k_,b.la-q.la)*111;
    if(b.k!=null){if(dd<18)st_=Math.max(st_,(1-dd/18)*(.5+.5*b.k))}else if(dd<9)st_=Math.max(st_,(1-dd/9)*.7*b.v)}}
   if(d2&&!(q.cu>=.5||st_>.2))continue;
@@ -2668,7 +2670,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225172803';let TERR=0,LIVET=0;
+const BUILD='20261225174213';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
