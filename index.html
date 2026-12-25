@@ -224,8 +224,8 @@ a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;fl
 #sgp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:min(460px,calc(100vw - 24px));background:var(--land);color:var(--ink);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.25);padding:8px 12px;font:600 13px Overpass,sans-serif}#sgp[hidden]{display:none}#sgp b{color:#1a73e8}#sgp label{display:flex;align-items:center;gap:6px;flex:1;min-width:220px}#sgp input{flex:1}#sgp button{border:0;border-radius:9px;background:var(--ink);color:var(--land);font:700 13px Overpass,sans-serif;min-height:32px;padding:0 12px;cursor:pointer;margin-left:auto}
 /* the slim layer rail (test-only for now): one icon per layer above the round buttons, its options in a small card beside it */
 body.rail .btn{border-radius:23px}body.rail #blay{order:-1}body.rail:not(.rfold) #blay{display:none}#tr.ropen{z-index:12}#tr.ropen #blay{background:var(--ink);color:var(--land)}
-#rail{position:absolute;right:54px;bottom:0;width:46px;animation:flyin .14s ease-out;border-radius:23px;background:var(--land);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center}#rail[hidden]{display:none}
-#tr.rrow #rail{right:54px;bottom:0;width:auto;height:46px;flex-direction:row}#tr.rside #r3d #b3t{right:108px}
+#rail{position:absolute;right:0;bottom:calc(100% + 8px);width:46px;border-radius:23px;background:var(--land);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center}#rail[hidden]{display:none}
+#tr.rside #rail{right:54px;bottom:0}#tr.ropen #rail{animation:flyin .14s ease-out}#tr.rrow #rail{right:54px;bottom:0;width:auto;height:46px;flex-direction:row}#tr.rside #r3d #b3t{right:108px}
 #rail hr{border:0;margin:2px 0;width:28px;height:1px;background:var(--line);flex:none}#tr.rrow #rail hr{margin:0 2px;width:1px;height:28px}
 #rail button{width:44px;height:44px;flex:none;border:0;padding:0;background:none;border-radius:22px;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
 #rail button:focus-visible{outline:3px solid #1a73e8;outline-offset:-1px}
@@ -2810,7 +2810,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225202425';let TERR=0,LIVET=0;
+const BUILD='20261225202918';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
