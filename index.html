@@ -1191,7 +1191,7 @@ thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);GLF=F;map
 // The same checks as on the main site, on today's tracks (or the replay day): airspace and the outlanding list come from the
 // site's data file (km grid around the site's home), ground height from the Mapterhorn terrain tiles
 const SAFREF={veronica:{f:'../sites/veronica.json',h:[-23.4334,18.2714],dec:-12.5},benelux:{f:'../sites/benelux.json',h:[51.4,4.9]},alps:{f:'../sites/alps.json',h:[43.7378,5.7847]}};
-let SAF=st('saf',false),SREF=null,SAFD=null,SAFEV=[],SAFT=0,SAFB=0,SAFK='';
+const SAFOK=/\/test\//.test(location.pathname);let SAF=SAFOK&&st('saf',false),SREF=null,SAFD=null,SAFEV=[],SAFT=0,SAFB=0,SAFK='';
 const SF={agl:400,ld:30,arr:50,asv:150,ash:.3,asdur:30e3,lodur:20e3,afr:5},GND0=C.home[0]<0?1345:40;
 const safCol=k=>k==='no'?'#c62828':k==='call'?'#2a5fc8':'#e8892a';
 function sP(la,lo){const h=(SAFREF[SITE]||{h:C.home}).h;return[(lo-h[1])*Math.cos(h[0]*Math.PI/180)*111.2,-(la-h[0])*111.2]}
@@ -2162,7 +2162,7 @@ function lpRows(){const sg=(k,v,opts)=>`<div class="seg sub">${opts.map(([x,t])=
   ['gl',LY.gliders,'Gliders',LY.gliders?'Live from OGN · '+{off:'no tracks','10':'last 10 min of track',all:'whole-day tracks'}[LTRK]:'Off',()=>`<div class="subp">
     <div class="subr"><small>Tracks</small>${sg('trk',LTRK,[['off','Off'],['10','10 min'],['all','Whole day']])}</div>
     <div class="subr"><small>Track colours in 3D</small>${sg('d3c',D3C,[['climb','Climb'],['height','Height'],['solid','Plain']])}</div>
-    ${SAFREF[SITE]?tgl('saf',SAF,'Safety <span class="beta">BETA</span>','Gliders that entered airspace or were low with no field in reach: their whole track, with a mark where it happened'):`<div class="subr"><span>Safety <span class="beta">BETA</span><small>Needs airspace and an outlanding list, not available for ${esc(C.name)} yet</small></span></div>`}
+    ${!SAFOK?'':SAFREF[SITE]?tgl('saf',SAF,'Safety <span class="beta">BETA</span>','Gliders that entered airspace or were low with no field in reach: their whole track, with a mark where it happened'):`<div class="subr"><span>Safety <span class="beta">BETA</span><small>Needs airspace and an outlanding list, not available for ${esc(C.name)} yet</small></span></div>`}
     ${tgl('livei',LIVEI,'Smooth live movement','Gliders glide between their position reports, shown a few seconds behind')}
     ${tgl('other',OTHER,'Other aircraft','Tow planes, motor planes, helicopters and drones. Off: gliders only')}
     <div class="subr"><span>Lost gliders<small>When OGN stops hearing a glider, its last position stays on the map for a while${LOST==='0'?'':' (always in the traffic list)'}</small></span></div>${sg('lost',LOST,[['0','Remove'],['30','30 min'],['180','3 h']])}</div>`],
@@ -2456,7 +2456,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261225134611';let TERR=0,LIVET=0;
+const BUILD='20261225135353';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
