@@ -914,6 +914,10 @@ let STARS=null;function skyLayers(){const D3o=window.D3;if(!D3o||!D3o.on)return[
   L.push(new deck.IconLayer({id:'moon3',data:ic.filter(x=>x.i==='moon'),getIcon:()=>({url:mimg.toDataURL(),id:'m'+MOONC.k,width:64,height:64}),getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'pixels',billboard:true,getColor:d=>[255,255,255,d.a],parameters:{depthTest:false,depthWriteEnabled:false,depthMask:false}}))}
  dayLight(sel,mo,night);return L}
 // sky colours and the brightness of the whole 3D view follow the sun; at night the moon (by its phase) lights things a little
+// the light on the 3D gliders: the real sun, a weaker light from the sky above, and a little from the ground; without this deck.gl
+// lights them from fixed points low in the north and south, whatever the hour. Same sun as the shadows on the ground.
+function sunLight(az,el){const k=Math.round(az)+'|'+Math.round(el);if(sunLight.k===k)return sunLight.fx;sunLight.k=k;const r=Math.PI/180,e=Math.max(el,3)*r,a=az*r,s=Math.max(0,Math.min(1,(el+3)/9)),L=(i,d,c)=>new deck.DirectionalLight({intensity:i,direction:d,color:c||[255,255,255]});
+ return sunLight.fx=[new deck.LightingEffect({ambient:new deck.AmbientLight({color:[255,255,255],intensity:1.08}),sun:L(.5*s,[-Math.sin(a)*Math.cos(e),-Math.cos(a)*Math.cos(e),-Math.sin(e)],[255,250,240]),sky:L(.28+.2*(1-s),[0,0,-1]),ground:L(.12,[0,0,1])})]}
 function dayLight(sel,mo,night){const dk=Math.round(sel*5)+'|'+Math.round(mo.el)+'|'+Math.round(mo.f*20);if(dayLight.k===dk)return;dayLight.k=dk;const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f)),hex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join(''),day={s:[110,165,225],h:[205,225,245]},dusk={s:[95,125,185],h:[245,165,105]},nt={s:[6,10,28],h:[24,34,62]};
  let sky,hor;if(sel>12){sky=day.s;hor=day.h}else if(sel>-2){const f=(12-sel)/14;sky=mix(day.s,dusk.s,f);hor=mix(day.h,dusk.h,f)}else{const f=Math.min(1,(-2-sel)/10);sky=mix(dusk.s,nt.s,f);hor=mix(dusk.h,nt.h,f)}
  try{map.setSky({'sky-color':hex(sky),'horizon-color':hex(hor),'fog-color':hex(mix(hor,[255,255,255],.25)),'sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':.75,'atmosphere-blend':0})}catch(e){}
@@ -994,8 +998,14 @@ function cResort(){try{D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}const BB=cLaye
  for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd);
  D3.S[i]=D3.S[i].clone({data:BB.slice()});const m0=cLayers.m&&cLayers.m[0];if(m0){const j=m0.L.findIndex(l=>l.id==='cpf3');if(j>=0)m0.L[j]=D3.S[i]}d3Anim()}
 map.on('move',()=>{if(window.D3&&D3.on&&D3.S){const n=performance.now();if(n-(cResort.t||0)>140){cResort.t=n;cResort()}else if(!cResort.q){cResort.q=setTimeout(()=>{cResort.q=0;cResort.t=performance.now();cResort()},150)}}});
-map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.mq)return;D3.mq=1;requestAnimationFrame(()=>{D3.mq=0;if(!D3.S||!D3.cd)return;const f=Math.pow(mDist([map.getCenter().lng,map.getCenter().lat,0],camPos())/D3.cd,.72);
- D3.S=D3.S.map(l=>l&&/^(gm3|gsh3)/.test(l.id)?l.clone({sizeScale:f}):veilF(l));d3Anim()})});
+map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.mq)return;D3.mq=1;requestAnimationFrame(()=>{D3.mq=0;if(!D3.S||!D3.GM)return;const cam=camPos(),q=D3.sq=(D3.sq||0)+1;for(const d of D3.GM)gmFit(d,cam);
+ D3.S=D3.S.map(l=>l&&/^(gm3|gsh3)/.test(l.id)?l.clone({updateTriggers:{...l.props.updateTriggers,getScale:q,getSize:q,getPosition:q}}):veilF(l));d3Anim()})});
+// how big a glider is drawn, from its own distance to the camera. Worked out the same way on every frame of a camera move and at every
+// redraw: a shared factor for all gliders in between made them jump. The model is drawn far bigger than life; low down, a banked wing
+// would dip into the ground and flicker in and out of the terrain, so the size is held to what fits between the glider and the ground;
+// on the ground the (level) model is lifted just enough not to sink into the terrain
+function gmFit(d,cam){const p=d.p,sc0=GSZ*1.5*Math.max(10,Math.min(170,Math.pow(mDist([p[0],p[1],d.z],cam),.72)/30)),gnd=d.agl<45*EXG;
+ d.sc=gnd?sc0:Math.min(sc0,Math.max(sc0*.15,d.agl/((d.gt.half+.4)*Math.sin(d.rl*Math.PI/180)+.7)));d.lift=gnd?Math.max(0,.7*sc0-d.agl):0;p[2]=d.z+d.lift;return d}
 // the sun, moon and stars follow the camera every frame (they jumped when only updated a few times a second)
 map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.skq)return;D3.skq=1;requestAnimationFrame(()=>{D3.skq=0;try{D3.SKY=skyLayers();D3.FR=frameLayers();lab3Layout();d3Anim()}catch(e){d3Err('frame',e)}})});
 // ---- a sphere for the thermal and rain balloons (the gliders themselves are in lib/gliders3d.js) ----
@@ -1073,9 +1083,9 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;P3T.a0=performance.now();const t
  const cb=D3.cb||3000;(D3.rn||[]).forEach((r,i)=>{const span=Math.max(300,cb-GND0),ph=((i*0.6180339887)%1+tt*.22)%1;RB.push({p:[r.lo,r.la,(cb-ph*span)*EXG],v:r.v,a:Math.sin(ph*Math.PI)})});
  // the selected glider stays white but glows: a soft pink halo that gently pulses
  // replay: gliders glide smoothly between their fixes, updated every frame (not only when the scene is rebuilt)
- if(((SIM.on&&SIM.play)||(!SIM.on&&LIVEI))&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o]));for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.p=[o.lo,o.la,(o.alt||0)*EXG+(d.lift||0)];hdSmooth(d,o);d.st=st.now-o.t>LOSTMS;d.wv=wvOn(o,st.now)}}
+ if(((SIM.on&&SIM.play)||(!SIM.on&&LIVEI))&&D3.GM&&D3.GM.length){const st=cur(),m=new Map(st.list.map(o=>[o.id,o])),cam=camPos();for(const d of D3.GM){const o=m.get(d.o.id);if(o){d.z=(o.alt||0)*EXG;d.p=[o.lo,o.la,d.z];gmFit(d,cam);hdSmooth(d,o);d.st=st.now-o.t>LOSTMS;d.wv=wvOn(o,st.now)}}
   if(D3.RIB)ribTail(D3.RIB,D3.GM,false);
-  D3.S=D3.S.map(l=>{if(!l)return l;if(l.id==='rb3tw')return l.clone({data:D3.RIB.filter(r=>r.t&&r.e).map(r=>r.t)});if(/^(rb3t|rb3th)$/.test(l.id))return l.clone({data:D3.RIB.filter(r=>r.t).map(r=>r.t)});if(/^(gm3|gp3$|gsh3$)/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt}});
+  D3.S=D3.S.map(l=>{if(!l)return l;if(l.id==='rb3tw')return l.clone({data:D3.RIB.filter(r=>r.t&&r.e).map(r=>r.t)});if(/^(rb3t|rb3th)$/.test(l.id))return l.clone({data:D3.RIB.filter(r=>r.t).map(r=>r.t)});if(/^(gm3|gp3$|gsh3$)/.test(l.id))return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt,getOrientation:tt,getScale:tt,getSize:tt}});
    if(l.id==='lb3'){for(const d of l.props.data){const o=m.get(d.o.id);if(o)d.p=[o.lo,o.la,(o.alt||0)*EXG]}return l.clone({updateTriggers:{...(l.props.updateTriggers||{}),getPosition:tt}})}
    if(l.id==='dr3'){for(const d of l.props.data){const o=d.o&&m.get(d.o.id);if(o){d.s=[o.lo,o.la,d.s[2]];d.t=[o.lo,o.la,(o.alt||0)*EXG]}}return l.clone({updateTriggers:{getSourcePosition:tt,getTargetPosition:tt}})}return l});
   {const dr=D3.S.find(l=>l&&l.id==='dr3');if(dr)D3.S=D3.S.map(l=>l&&l.id==='drt3'?tickLayer(dr.props.data):l&&l.id==='drt3t'?tickText(dr.props.data):l)}}
@@ -1094,7 +1104,7 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;P3T.a0=performance.now();const t
   parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getSize:tt,getPixelOffset:tt,getColor:tt}})]:[]),...(SG.length?[new deck.IconLayer({id:'gsel3',data:SG,iconAtlas:glowAtlas(),iconMapping:{g:{x:0,y:0,width:128,height:128,mask:true}},getIcon:()=>'g',getPosition:d=>d.p,getSize:(72+16*Math.sin(tt*2.6))*GSZ,sizeUnits:'pixels',billboard:true,getColor:[110,116,124,210],parameters:{depthTest:false,depthCompare:'always'}})]:[]),
   new deck.ScatterplotLayer({id:'thdust3',data:PT,getPosition:d=>d.p,getRadius:d=>d.s,radiusUnits:'pixels',billboard:true,getFillColor:d=>[...d.c,Math.round(200*d.a)],parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getFillColor:tt}}),
   new deck.SimpleMeshLayer({id:'rn3',data:RB,mesh:SMESH,getPosition:d=>d.p,getScale:d=>[170,170,420],getColor:d=>[70,130,230,Math.round(150*d.a*(.4+.6*d.v))],material:false,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getPosition:tt,getColor:tt}})];
- let LL=[...(D3.SKY||[]),...D3.S.slice(0,3),...A,...D3.S.slice(3),...(D3.FR||[])];if(P3X.size)LL=LL.filter(l=>!l||!P3X.has(P3G[l.id.split('-')[0]]));D3.ov.setProps({layers:LL});P3T.js=performance.now()-P3T.a0}
+ let LL=[...(D3.SKY||[]),...D3.S.slice(0,3),...A,...D3.S.slice(3),...(D3.FR||[])];if(P3X.size)LL=LL.filter(l=>!l||!P3X.has(P3G[l.id.split('-')[0]]));D3.ov.setProps({layers:LL,effects:sunLight(...(D3.SUNA||[0,60]))});P3T.js=performance.now()-P3T.a0}
 // clouds in 3D: today's satellite cloud picture floating at cloud base. Cloud base comes from the gliders: the tops of the last hour's climbs
 // (with cumulus they top out just under the clouds), else a guess. The picture's ground shadows are taken out, and three faint copies stacked 250 m apart give the clouds some body.
 // cloud base through the whole day from the track server (steady in replay, corrected by later climbs); the old guess from
@@ -1325,17 +1335,10 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
    hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const ph=VIEW==='photo',fp=ph&&fav&&!sel,base=sel?[61,139,240]:fp?FAVP:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,SIM.on?now:trkEnd(o,h,now),cam,sel,fp));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:fp?2.6:sel?2.4:fav?2.1:1.6,k:fp?.9:ph?.7:fav||sel?.55:.34,e:fp||ph&&sel?1:0,te,gap,src})}}}
   drops.push({o,st:now-o.t>LOSTMS,s:[o.lo,o.la,gz(o.lo,o.la)],t:[o.lo,o.la,Z(o.alt)],sel})}
  // gliders: a simple model, much bigger than life so it can be seen, and bigger still further away (but less than in proportion)
- D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
  // glider shadows: the model squashed flat on the ground, shifted away from the sun by height/tan(sun elevation)
- const SUN=sunAzEl(now,map.getCenter().lat,map.getCenter().lng),shOn=SUN[1]>4,tl=shOn?1/Math.tan(SUN[1]*Math.PI/180):0,sax=-Math.sin(SUN[0]*Math.PI/180),say=-Math.cos(SUN[0]*Math.PI/180);D3.SUNV=[sax,say,tl,shOn];
- const GM=D3.GM=G.map(o=>{const gt=GL3D.of(glType(o)),p=[o.lo,o.la,Z(o.alt)],d=mDist(p,cam),cd=DEMOT.length&&o.id.startsWith('demo-')?30/28:circDir(trk(o.id),now);let h=HDS.get(o.id);if(h&&performance.now()-h.t>2000){HDS.delete(o.id);h=null}
-  // the model is drawn far bigger than life; low down, a banked wing would dip into the ground and flicker in and out of the
-  // terrain, so the size is held to what fits between the glider and the ground
-  const sc0=GSZ*1.5*Math.max(10,Math.min(170,Math.pow(d,.72)/30)),agl=Math.max(0,p[2]-gz(o.lo,o.la)),rl=Math.max(Math.abs(h?h.roll:0),Math.abs(cd*28)),
-   gnd=agl<45*EXG,sc=gnd?sc0:Math.min(sc0,Math.max(sc0*.15,agl/((gt.half+.4)*Math.sin(rl*Math.PI/180)+.7))),lift=gnd?Math.max(0,.7*sc0-agl):0;
-  // on the ground the (level) model is lifted just enough not to sink into the terrain
-  p[2]+=lift;
-  return{o,p,sc,gt,lift,hd:h?h.hd:o.trk||0,roll:h?h.roll:cd*28,rt:cd*28,st:now-o.t>LOSTMS,wv:wvOn(o,now)}});
+ const SUN=sunAzEl(now,map.getCenter().lat,map.getCenter().lng),shOn=SUN[1]>4,tl=shOn?1/Math.tan(SUN[1]*Math.PI/180):0,sax=-Math.sin(SUN[0]*Math.PI/180),say=-Math.cos(SUN[0]*Math.PI/180);D3.SUNV=[sax,say,tl,shOn];D3.SUNA=SUN;
+ const GM=D3.GM=G.map(o=>{const gt=GL3D.of(glType(o)),p=[o.lo,o.la,Z(o.alt)],cd=DEMOT.length&&o.id.startsWith('demo-')?30/28:circDir(trk(o.id),now);let h=HDS.get(o.id);if(h&&performance.now()-h.t>2000){HDS.delete(o.id);h=null}
+  return gmFit({o,p,z:p[2],gt,agl:Math.max(0,p[2]-gz(o.lo,o.la)),rl:Math.max(Math.abs(h?h.roll:0),Math.abs(cd*28)),hd:h?h.hd:o.trk||0,roll:h?h.roll:cd*28,rt:cd*28,st:now-o.t>LOSTMS,wv:wvOn(o,now)},cam)});
  D3.RIB=rib;ribTail(rib,GM,true);
  for(const d of GM){if(!shOn){d.sh=0;continue}const g0=gz(d.p[0],d.p[1]),L=Math.min(25000,Math.max(0,d.p[2]-g0)*tl),k=111320*Math.cos(d.p[1]*Math.PI/180);d.sdx=sax*L/k;d.sdy=say*L/111320;const gs=(()=>{try{return map.queryTerrainElevation([d.p[0]+d.sdx,d.p[1]+d.sdy])}catch(e){return null}})();d.gz=(gs||0)+Math.max(6,mDist(d.p,cam)*.0015)*EXG;const agl=Math.max(0,d.p[2]-(d.lift||0)-g0)/EXG;d.sh=agl>40&&gs!=null&&g0>0?1:0;/* no shadow where the ground is not loaded yet (they floated as dark dashes) */d.sb=agl<600?0:agl<1500?1:agl<2800?2:3;d.sa=[85,70,58,48][d.sb]}
  // thermals: bubbles rising from the ground to the top of the climb (much faster than real), leaning with the measured drift
@@ -2883,7 +2886,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261226171207';let TERR=0,LIVET=0;
+const BUILD='20261226172219';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});

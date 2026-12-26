@@ -2,7 +2,7 @@
 // Metres, nose along +y, right wing +x, up +z, wing root at the origin. The outlines are measured
 // from the makers' three-view drawings. One mesh per type with its colours in it, so a type is one draw call.
 (()=>{
-const WHITE=[.965,.97,.98],FLAP=[.885,.9,.925],RED=[.83,.13,.16],CREAM=[.95,.91,.76],DARK=[.13,.14,.16],METAL=[.8,.82,.85];
+const WHITE=[.965,.97,.98],FLAP=[.885,.9,.925],RED=[.83,.13,.16],CREAM=[.95,.91,.76],DARK=[.13,.14,.16],METAL=[.8,.82,.85],BLUE=[.11,.44,.84];
 const lerp=(a,b,t)=>a+(b-a)*t;
 // value at x from a table of [x,…values], along a smooth curve that never overshoots the table (monotone cubic)
 function curve(T,x,k){let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const a=T[i],b=T[i+1],h=b[0]-a[0],t=Math.max(0,Math.min(1,(x-a[0])/h)),d=(b[k]-a[k])/h,
@@ -16,16 +16,18 @@ function grid(M,R,col){const P=[],n=R[0].length,F=[],key=p=>Math.round(p[0]*2e3)
  for(let i=0;i<R.length-1;i++)for(let j=0;j<n-1;j++){const cl=col(i,j),a=R[i][j],b=R[i][j+1],d=R[i+1][j+1],e=R[i+1][j];tri(a,b,d,cl);tri(a,d,e,cl)}
  const s=vol<0?-1:1,V=new Map();for(const[a,b,d,cl]of F){const id=[a,b,d].map(p=>{const k=key(p),C=typeof cl==='function'?cl(p):cl,kk=k+'|'+C;let v=V.get(kk);if(v==null){const N=NM.get(k),l=Math.hypot(...N)*s||1;v=M.P.length/3;M.P.push(...p);M.N.push(N[0]/l,N[1]/l,N[2]/l);M.C.push(...C);V.set(kk,v)}return v});M.I.push(...(s>0?id:[id[0],id[2],id[1]]))}}
 // wing, fin or tailplane through stations {p: leading edge, c: chord, n: direction of the upper side, t: thickness / chord}
-const UP=[[1,.05],[.78,.32],[.5,.78],[.25,1],[.08,.68],[.015,.3]],UPL=[[1,.05],[.78,.32],[.35,1],[.03,.42]];
-function foil(M,S,col,cam,lo){const U=lo?UPL:UP,L=[...U.map(([x,z])=>[x,z*(1+cam)]),[0,0],...U.slice().reverse().map(([x,z])=>[x,-z*(1-cam)])],nu=U.length;
- const row=(s,k=1)=>L.map(([x,z])=>{const h=z*s.t*s.c*.5*k;return[s.p[0]+s.n[0]*h,s.p[1]-x*s.c,s.p[2]+s.n[2]*h]});
- grid(M,[row(S[0],0),...S.map(s=>row(s)),row(S[S.length-1],0)],(i,j)=>col(Math.max(0,Math.min(S.length-2,i-1)),j===0||j===L.length-2,j))}
+const UP=[[1,.05],[.78,.32],[.5,.78],[.25,1],[.08,.68],[.015,.3]],UPL=[[1,.05],[.78,.32],[.35,1],[.03,.42]],UPS=[[0,0],...UP.slice().reverse()];
+// u: a station's own points along the chord (1 = trailing edge), so that painted stripes can follow them
+function foil(M,S,col,cam,lo){const sec=U=>[...U.map(([x,z])=>[x,z*(1+cam)]),[0,0],...U.slice().reverse().map(([x,z])=>[x,-z*(1-cam)])],L=sec(lo?UPL:UP);
+ const row=(s,k=1)=>(s.u?sec(s.u.map(x=>[x,curve(UPS,x,1)])):L).map(([x,z])=>{const h=z*s.t*s.c*.5*k;return[s.p[0]+s.n[0]*h,s.p[1]-x*s.c,s.p[2]+s.n[2]*h]});
+ grid(M,[row(S[0],0),...S.map(s=>row(s)),row(S[S.length-1],0)],(i,j)=>col(Math.max(0,Math.min(S.length-2,i-1)),j===0||j===(S[0].u?S[0].u.length*2+1:L.length)-2,j))}
 
 // The types, measured from the makers' three-view drawings, in metres. d = behind the nose, z = above the nose tip.
 // S: side view [d, top, bottom]. W: half width [d, w]. C: lower edge of the canopy [d, z], from its front to its rear end on the fuselage top
 // (z 9 = the top itself). F: canopy frames at d. w: wing [x, leading edge d, trailing edge d, z above the root], straight between the points,
 // so corners stay corners; wl: the winglet, the same. zr: height of the wing root. fin: [front d, rear d, z], root and top (fz: root height)
 // pod: the spindles at the wing tips [x, from d, to d, half width, half height]
+// livery: 'blanik' = the blue stripes of the L-13
 // hs: tailplane [half span, leading edge, trailing edge, the same two at the tip], hd: how far its tips turn down
 const W2=[[0,0],[.26,.15],[.52,.21],[.79,.27],[1.05,.3],[1.31,.32],[1.57,.335],[1.83,.35],[2.36,.36],[2.62,.36],[2.88,.35],[3.14,.33],[3.9,.26],[5.2,.17],[6.5,.12],[7.9,.09],[9,.03]],
  W1=[[0,0],[.2,.11],[.41,.165],[.61,.21],[.82,.245],[1.02,.27],[1.22,.295],[1.43,.31],[2.04,.31],[2.4,.28],[2.9,.21],[3.5,.16],[4.9,.11],[5.9,.075],[7.2,.02]],
@@ -147,7 +149,7 @@ const G={
   C:[[.6,9],[.7,.33],[2.4,.48],[2.65,.6],[2.75,9]],
   w:[[.36,2.2,3.75,0],[4.2,1.92,3,.33],[7.72,1.63,2.27,.62],[8,1.74,2.2,.64]],wl:[],
   fin:[[6.93,8.15,.6],[7.1,7.5,1.79]],fz:.55,hs:[1.48,6.39,7.39,6.58,7.12],hz:.68,wh:[[2.6,.2]]},
- blanik:{span:16.2,len:8.36,zr:.55,W:[[0,0],[.05,.09],[.12,.14],[.32,.225],[.55,.265],[.88,.3],[1.5,.32],[2.4,.33],[3.1,.32],[4.2,.245],[5.9,.18],[7.4,.11],[8.36,.03]],wing:METAL,body:METAL,flap:[.7,.72,.75],
+ blanik:{span:16.2,len:8.36,zr:.55,livery:'blanik',acc:BLUE,nose:.2,W:[[0,0],[.05,.09],[.12,.14],[.32,.225],[.55,.265],[.88,.3],[1.5,.32],[2.4,.33],[3.1,.32],[4.2,.245],[5.9,.18],[7.4,.11],[8.36,.03]],wing:METAL,body:METAL,flap:[.7,.72,.75],
   S:[[0,0,0],[.05,.14,-.1],[.12,.22,-.15],[.32,.355,-.23],[.55,.47,-.26],[.88,.6,-.285],[1.5,.74,-.31],[2.05,.795,-.32],[2.4,.8,-.315],[3.2,.77,-.24],[4.2,.71,-.14],[5.9,.6,.005],[7,.54,.1],[7.5,.51,.13],[8,.45,.17],[8.36,.36,.28]],
   C:[[.32,9],[.35,.27],[2.27,.435],[2.31,9]],F:[.9,1.52],
   w:[[.36,2.36,3.98,0],[8.04,1.95,2.7,.38]],wl:[],pod:[8.05,1.8,2.91,.05,.075],
@@ -157,33 +159,40 @@ const G={
 // the canopy's lower edge with its corners rounded off
 const rim=(C,lo)=>lo?C:C.flatMap((c,i)=>{const a=C[i-1],b=C[i+1];if(!a||!b)return[c];const cut=q=>{const l=Math.hypot(q[0]-c[0],q[1]-c[1]),f=Math.min(.35,.12/l);return[lerp(c[0],q[0],f),lerp(c[1],q[1],f)]},p=cut(a),n=cut(b);return[p,[(p[0]+n[0]+2*c[0])/4,(p[1]+n[1]+2*c[1])/4],n]});
 
-function build(g,lo){const M={P:[],N:[],C:[],I:[]},acc=g.acc||RED,wingC=g.wing||WHITE,body=g.body||WHITE,flap=g.flap||FLAP,yN=g.w[0][1],zr=g.zr,frames=g.F||[],S=g.S.slice(),W=g.W,L=S[S.length-1][0],
+// the L-13's side stripes run between fixed heights: the angles round the fuselage at d where they start and end, from the canopy's edge a down to the keel
+function blanikRing(d,a,sill,top,bot,zc){const u=d>2.31?[.51-.05*Math.max(0,d-4.56)/2.54,.465-.04*Math.max(0,d-4.56)/2.54]:[lerp(sill,.13,.33),lerp(sill,.13,.67)],Z=[...u,.13,.05,-.03,-.07,-.105],n=Z.length,A=[a];
+ Z.forEach((z,i)=>{const q=(z-zc)/(z>zc?top-zc:zc-bot);A.push(Math.min(Math.PI-.02*(n-i),Math.max(A[i]+.02,Math.acos(Math.max(-1,Math.min(1,q))))))});const e=A[n];A.splice(1,0,(a+A[1])/2);A.push(lerp(e,Math.PI,.33),lerp(e,Math.PI,.67),Math.PI);return[...A,...A.slice(0,-1).reverse().map(x=>2*Math.PI-x)]}
+const blanikStripe=(m,k)=>m<4.5?k===4||k===5||k===7:m<4.57?k>=2&&k<=7:m<7.1&&k===2;
+function build(g,lo){const M={P:[],N:[],C:[],I:[]},liv=!lo&&g.livery==='blanik',acc=g.acc||RED,wingC=g.wing||WHITE,body=g.body||WHITE,flap=g.flap||FLAP,yN=g.w[0][1],zr=g.zr,frames=g.F||[],S=g.S.slice(),W=g.W,L=S[S.length-1][0],
   end=g.w[g.w.length-1][0],FLEX=.0042,zf=x=>FLEX*x*x;
  // ---- fuselage, with the canopy cut out along its real edge ----
  S.splice(1,0,[S[1][0]*.25,S[1][1]*.52,S[1][2]*.52]);const wAt=d=>d<=0?0:d<.05?curve(W,.05,1)*Math.sqrt(d/.05):curve(W,d,1),top=d=>curve(S,d,1),bot=d=>curve(S,d,2),C=rim(g.C.map(c=>[c[0],c[1]===9?top(c[0]):c[1]]),lo),c1=C[0][0],c2=C[C.length-1][0];
  const sill=d=>{let i=0;while(i<C.length-2&&d>C[i+1][0])i++;const a=C[i],b=C[i+1];return Math.min(top(d),lerp(a[1],b[1],(d-a[0])/(b[0]-a[0])))};
  const nd=lo?5:15,Dc=C.map(c=>c[0]);for(let i=1;i<nd;i++)Dc.push(c1+(c2-c1)*i/nd);if(!lo)for(const k of[0,C.length-2])for(const f of[.12,.35,.65])Dc.push(k?lerp(c2,C[k][0],f):lerp(c1,C[1][0],f));
  const keep=new Set(C.map(c=>c[0]));let D=Dc.sort((a,b)=>a-b).filter((d,i,A)=>(keep.has(d)||!C.some(c=>Math.abs(c[0]-d)<.025)&&(i===0||d-A[i-1]>.012))&&!frames.some(f=>Math.abs(f-d)<.07));for(const f of frames)D.push(f-.035,f+.035);
- for(const s of lo?S.filter((s,i)=>i%3===0||i===S.length-1):S)if(s[0]<c1-.03||s[0]>c2+.05)D.push(s[0]);D.sort((a,b)=>a-b);
- const nC=lo?4:8,nB=lo?8:14,R=D.map(d=>{const t=top(d),b=bot(d),w=wAt(d),zc=b+(t-b)*.46,open=d<=c1||d>=c2;let a=0;if(!open){const z=sill(d),q=z>=zc?(z-zc)/(t-zc||1):(z-zc)/(zc-b||1);a=Math.acos(Math.max(-1,Math.min(1,q)))}
-  const pt=q=>[w*Math.sin(q),yN-d,zc-zr+(Math.cos(q)>0?t-zc:zc-b)*Math.cos(q)],r=[];for(let j=0;j<=nC;j++)r.push(pt(-a+2*a*j/nC));for(let j=1;j<=nB;j++)r.push(pt(a+(2*Math.PI-2*a)*j/nB));return r});
+ for(const s of lo?S.filter((s,i)=>i%3===0||i===S.length-1):S)if(s[0]<c1-.03||s[0]>c2+.05)D.push(s[0]);if(liv)D.push(4.5,4.57,7.1);D.sort((a,b)=>a-b);
+ const nC=lo?4:8,nB=liv?22:lo?8:14,R=D.map(d=>{const t=top(d),b=bot(d),w=wAt(d),zc=b+(t-b)*.46,open=d<=c1||d>=c2;let a=0;if(!open){const z=sill(d),q=z>=zc?(z-zc)/(t-zc||1):(z-zc)/(zc-b||1);a=Math.acos(Math.max(-1,Math.min(1,q)))}
+  const pt=q=>[w*Math.sin(q),yN-d,zc-zr+(Math.cos(q)>0?t-zc:zc-b)*Math.cos(q)],r=[];for(let j=0;j<=nC;j++)r.push(pt(-a+2*a*j/nC));const ra=liv?blanikRing(d,a,open?t:sill(d),t,b,zc):null;for(let j=1;j<=nB;j++)r.push(pt(ra?ra[j]:a+(2*Math.PI-2*a)*j/nB));return r});
  const glassC=p=>{const d=yN-p[1],z=p[2]+zr,s=sill(d),q=Math.max(0,Math.min(1,(z-s)/(Math.max(.15,top(d)-s)))),k=q*q*.7;return[lerp(.09,.46,k),lerp(.15,.62,k),lerp(.24,.77,k)]};
- grid(M,R,(i,j)=>{const m=(D[i]+D[i+1])/2;if(j<nC&&m>c1&&m<c2&&!frames.some(f=>Math.abs(f-m)<.03))return glassC;return m<(g.nose||.14)?acc:body});
+ grid(M,R,(i,j)=>{const m=(D[i]+D[i+1])/2;if(j<nC&&m>c1&&m<c2&&!frames.some(f=>Math.abs(f-m)<.03))return glassC;return m<(g.nose||.14)||liv&&j>=nC&&blanikStripe(m,Math.min(j-nC,nB-1-j+nC))?acc:body});
  // ---- wing and winglets, one piece from tip to tip, bent up a little as in flight ----
  const T=[...g.w,...g.wl],nw=g.w.length,st=[{x:0,le:g.w[0][1],te:g.w[0][2],z:g.w[0][3]}];
- for(let i=0;i<T.length;i++){const a=T[i],p=T[i-1],n=!lo&&p&&i<nw&&a[0]-p[0]>1.6?2:1;for(let k=1;k<=n;k++){const f=k/n,x=p?lerp(p[0],a[0],f):a[0];st.push({x,le:p?lerp(p[1],a[1],f):a[1],te:p?lerp(p[2],a[2],f):a[2],z:(i<nw?curve(g.w.length>1?g.w:T,x,3):a[3])+zf(Math.min(x,end)),wl:i>=nw})}}
+ for(let i=0;i<T.length;i++){const a=T[i],p=T[i-1],n=!lo&&p&&i<nw&&a[0]-p[0]>1.6?2:1;for(const f of liv&&n>1?[.53,.538,1]:n>1?[.5,1]:[1]){const x=p?lerp(p[0],a[0],f):a[0];st.push({x,le:p?lerp(p[1],a[1],f):a[1],te:p?lerp(p[2],a[2],f):a[2],z:(i<nw?curve(g.w.length>1?g.w:T,x,3):a[3])+zf(Math.min(x,end)),wl:i>=nw})}}
  const seg=(a,b)=>{const l=Math.hypot(b.x-a.x,b.z-a.z)||1;return[-(b.z-a.z)/l,(b.x-a.x)/l]},ST=st.map((s,i)=>{const p=i?seg(st[i-1],s):[0,1],q=i<st.length-1?seg(s,st[i+1]):p,nx=i?p[0]+q[0]:0,nz=i?p[1]+q[1]:1,l=Math.hypot(nx,nz)||1;
-  return{p:[s.x,yN-s.le,s.z],c:s.te-s.le,n:[nx/l,0,nz/l],t:s.wl?.09:lerp(.15,.125,s.x/end),wl:s.wl,x:s.x}});
+  return{p:[s.x,yN-s.le,s.z],c:s.te-s.le,u:liv?[1,.84,.735,.64,.53,.415,.32,.22,.08,.015]:null,n:[nx/l,0,nz/l],t:s.wl?.09:lerp(.15,.125,s.x/end),wl:s.wl,x:s.x}});
  const mir=s=>({...s,p:[-s.p[0],s.p[1],s.p[2]],n:[-s.n[0],0,s.n[2]]}),WW=[...ST.slice(1).reverse().map(mir),...ST],tip=g.wl.length?null:g.w[nw-2][0]>end-.5?g.w[nw-2][0]-.02:end-.5;
- foil(M,WW,(i,te)=>{const a=WW[i],b=WW[i+1];if(a.wl||b.wl||tip!=null&&Math.min(a.x,b.x)>=tip)return acc;return te?flap:wingC},.3,lo);
+ foil(M,WW,(i,te,j)=>{const a=WW[i],b=WW[i+1];if(liv&&(Math.abs(a.x-b.x)<.1&&a.x>1?j>=2&&j<=5:Math.max(a.x,b.x)<4.5?j===5:j===2))return acc;if(a.wl||b.wl||tip!=null&&Math.min(a.x,b.x)>=tip)return acc;return te?flap:wingC},.3,lo);
  // ---- fin and tailplane ----
  const[fa,fb]=g.fin,z0=(g.fz!=null?g.fz:top(fa[0])-.06)-zr,z1=fb[2]-zr,low=g.fz!=null,n=[1,0,0],fr=(f,z)=>({p:[0,yN-lerp(fa[0],fb[0],f),z],c:lerp(fa[1],fb[1],f)-lerp(fa[0],fb[0],f),n,t:.1});
  // the fin's foot runs down to the underside of the boom at the rear
  const foot={p:[0,yN-fa[0]-.12,bot(Math.min(L,fa[1]))-zr+.02],c:fa[1]-fa[0]-.12,n,t:.04};
- foil(M,[foot,fr(0,z0),fr(.5,(z0+z1)/2),fr(1,z1)],(i,te)=>te?(low?acc:flap):low?body:WHITE,0,lo);
+ if(liv){const fu=f=>{const q=Math.max(0,Math.min(1,(f-.2)/.68)),a=lerp(.12,.6,q),b=a+lerp(.15,.05,q);return[1,(1+b)/2,b,a,a*.4,.015]},V=[0,.1,.2,.88,1].map(f=>({...fr(f,lerp(z0,z1,f)),u:fu(f)}));
+  foil(M,[{...foot,u:fu(0)},...V],(i,te,j)=>{const k=j>5?12-1-j:j;return i===2&&k<=2||i===3&&k===2?acc:body},0,lo)}
+ else foil(M,[foot,fr(0,z0),fr(.5,(z0+z1)/2),fr(1,z1)],(i,te)=>te?(low?acc:flap):low?body:WHITE,0,lo);
  const h=g.hs,zs=(g.hz!=null?g.hz-zr:z1+.01),hw=low?wingC:WHITE,up=[0,0,1],hq=(f,dz)=>({p:[h[0]*f,yN-lerp(h[1],h[3],f),zs-dz],c:lerp(h[2],h[4],f)-lerp(h[1],h[3],f),n:up,t:.1}),e=hq(1,g.hd||0),Q=[hq(0,0),hq(.55,0),hq(.92,(g.hd||0)*.2),{...e,p:[e.p[0],e.p[1]-e.c*.3,e.p[2]],c:e.c*.62}];
- foil(M,[...Q.slice(1).reverse().map(mir),...Q],(i,te)=>te?flap:hw,0,lo);
- if(g.pod){const[x,a,b,rw,rh]=g.pod,z=curve(g.w,x,3)+zf(x),m=lo?4:8;for(const s of[-1,1])grid(M,[0,.12,.35,.7,1].map(f=>{const q=[0,.65,1,.6,0][[0,.12,.35,.7,1].indexOf(f)],r=[];for(let j=0;j<=m;j++){const t=j/m*2*Math.PI;r.push([s*x+rw*q*Math.sin(t),yN-lerp(a,b,f),z+rh*q*Math.cos(t)])}return r}),()=>acc)}
+ if(liv)for(const q of Q)q.u=[1,.78,.51,.44,.25,.08,.015];
+ foil(M,[...Q.slice(1).reverse().map(mir),...Q],(i,te,j)=>liv&&j===2?acc:te?flap:hw,0,lo);
+ if(g.pod){const[x,a,b,rw,rh]=g.pod,z=curve(g.w,x,3)+zf(x),m=lo?4:8;for(const s of[-1,1])grid(M,[0,.12,.35,.7,1].map(f=>{const q=[0,.65,1,.6,0][[0,.12,.35,.7,1].indexOf(f)],r=[];for(let j=0;j<=m;j++){const t=j/m*2*Math.PI;r.push([s*x+rw*q*Math.sin(t),yN-lerp(a,b,f),z+rh*q*Math.cos(t)])}return r}),(i,j)=>liv&&Math.cos((j+.5)/m*2*Math.PI)<0?body:acc)}
  // fixed wheels, half in the fuselage
  if(!lo)for(const[d,r]of g.wh||[]){const z=bot(d)-zr+r*.35,R2=[];for(let i=0;i<=4;i++){const a=i/4*Math.PI,q=[];for(let j=0;j<=10;j++){const b=j/10*2*Math.PI,k=r*Math.sin(a)**.4;q.push([.06*Math.cos(a),yN-d+k*Math.cos(b),z+k*Math.sin(b)])}R2.push(q)}grid(M,R2,()=>DARK)}
  return{attributes:{POSITION:{value:new Float32Array(M.P),size:3},NORMAL:{value:new Float32Array(M.N),size:3},COLOR_0:{value:new Float32Array(M.C),size:3}},indices:new Uint32Array(M.I)}}
