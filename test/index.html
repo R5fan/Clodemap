@@ -881,12 +881,28 @@ let LEADC=null;function lab3Layout(){const D3o=window.D3;if(!D3o||!D3o.on||!D3o.
  D3o.S=D3o.S.map(x=>x&&x.id==='lb3'?x.clone({updateTriggers:{...(x.props.updateTriggers||{}),getPixelOffset:performance.now()}}):x);return true}
 // in 3D the view centres on the glider itself, up at its height, not on the ground below it: the map's centre point is lifted
 // smoothly to the glider's altitude (and lowered back to the ground when 3D is switched off)
+<<<<<<< Updated upstream
 function camElevTo(z,dur){try{map.setCenterClampedToGround(false)}catch(e){return}const z0=map.getCenterElevation?map.getCenterElevation():0,t0=performance.now();camElevTo.id=(camElevTo.id||0)+1;const id=camElevTo.id;
  const step=()=>{if(id!==camElevTo.id)return;const f=Math.min(1,(performance.now()-t0)/dur),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;try{map.setCenterElevation(z0+(z-z0)*e)}catch(x){return}if(f<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 // the line to the ground changes shade every 1000 m (above sea level): dark and grey bands (blue and light blue for the selected glider).
 // one piece per band, end to end: grey bands over a full dark line lay at the same depth and the two flickered through each other
 function dropLayer(drops){const T=[];for(const d of drops){const g=d.s[2]/EXG,a=d.t[2]/EXG;for(let k=Math.floor(g/1000);k*1000<a;k++){const z0=Math.max(g,k*1000),z1=Math.min(a,(k+1)*1000);if(z1>z0)T.push({s:[d.t[0],d.t[1],z0*EXG],t:[d.t[0],d.t[1],z1*EXG],sel:d.sel,st:d.st,li:k%2!==0})}}
  return new deck.LineLayer({id:'dr3',data:T,getSourcePosition:x=>x.s,getTargetPosition:x=>x.t,getColor:x=>x.li?x.sel?[160,196,246,x.st?100:240]:[150,155,160,x.st?60:200]:x.sel?[61,139,240,x.st?100:230]:[30,40,48,x.st?60:190],getWidth:1.8,parameters:{depthCompare:'less-equal'}})}
+=======
+// 3D: glide once to a glider, so that it ends in the middle of the part the card leaves free, at its own height. Place and height move in one
+// step per frame: setCenterElevation stops a running easeTo, so the two apart only changed the height. A touch, drag or scroll ends it.
+function cam3dTo(o,dur){try{map.setCenterClampedToGround(false)}catch(e){return}const a=map.getCenter(),z0=map.getCenterElevation(),z=(o.alt||0)*EXG,t0=performance.now(),id=camStop();
+ const step=()=>{if(id!==camStop.id||!D3||!D3.on)return;const f=Math.min(1,(performance.now()-t0)/dur),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+  try{const t=map.transform.clone(),cp=t.centerPoint,[ox,oy]=cardOff(),up=Math.tan(Math.max(0,78-t.pitch)*Math.PI/180)*t.cameraToCenterDistance; // not above the horizon
+   t.setElevation(z);t.setCenter(new maplibregl.LngLat(o.lo,o.la));if(ox||oy)t.setLocationAtPoint(new maplibregl.LngLat(o.lo,o.la),new maplibregl.Point(cp.x+ox,cp.y+Math.max(oy,-up)));
+   const b=t.center;map.jumpTo({center:[a.lng+(b.lng-a.lng)*e,a.lat+(b.lat-a.lat)*e],elevation:z0+(z-z0)*e})}catch(x){return}if(f<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function camStop(){return camStop.id=(camStop.id||0)+1}
+for(const ev of['pointerdown','touchstart','wheel'])map.getCanvasContainer().addEventListener(ev,camStop,{passive:true,capture:true});
+// the line to the ground changes shade every 1000 m (above sea level): dark and grey bands (blue and light blue for the selected glider)
+function tickLayer(drops){const T=[];for(const d of drops){const g=d.s[2]/EXG,a=d.t[2]/EXG;for(let k=Math.floor(g/1000);k*1000<a;k++){if(k%2===0)continue;const z0=Math.max(g,k*1000),z1=Math.min(a,(k+1)*1000);if(z1>z0)T.push({s:[d.t[0],d.t[1],z0*EXG],t:[d.t[0],d.t[1],z1*EXG],sel:d.sel,st:d.st})}}
+ return new deck.LineLayer({id:'drt3',data:T,getSourcePosition:x=>x.s,getTargetPosition:x=>x.t,getColor:x=>x.sel?[160,196,246,x.st?100:240]:[150,155,160,x.st?60:200],getWidth:1.8,parameters:{depthCompare:'less-equal'}})}
+function tickText(){return new deck.TextLayer({id:'drt3t',data:[]})}
+>>>>>>> Stashed changes
 // shadow sprites: the glider seen from above, blurred more the higher it flies (4 steps)
 const SHMAP={};let SHA=null;function shadowAtlas(){if(SHA)return SHA;const S=128,c=document.createElement('canvas');c.width=S*4;c.height=S;const g=c.getContext('2d');
  for(let k=0;k<4;k++){const t=document.createElement('canvas');t.width=t.height=S;const h=t.getContext('2d'),u=S/20,cx=S/2,cy=S/2;h.fillStyle='#fff';h.translate(cx,cy);
@@ -947,7 +963,7 @@ async function v3d0(on){const b=$('b3d');
   // how to move around in 3D: shown the first three times
   {const n=+(localStorage.getItem('gl_3dhint')||0);if(n<3){localStorage.setItem('gl_3dhint',n+1);const touch=matchMedia('(pointer:coarse)').matches;
    note(touch?I18.tr('3D view: two fingers turn the view; hold the ▲ ▼ buttons to tilt (or slide two fingers up or down). Tap a glider to follow it.'):I18.tr('3D view: right-drag or Ctrl+drag to turn, middle mouse button to tilt, or hold the ▲ ▼ buttons. Click a glider to follow it.'),9000)}}}
- else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();camElevTo.id=(camElevTo.id||0)+1;try{map.setCenterElevation(0);map.setCenterClampedToGround(true)}catch(e){}if(LEADC)LEADC.getContext("2d").clearRect(0,0,LEADC.width,LEADC.height);d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}try{vpRender()}catch(e){}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();wplAf(1);map.easeTo({pitch:0,duration:700});setTimeout(()=>{try{d2Draw()}catch(e){}},900);rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
+ else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();camStop();try{map.setCenterElevation(0);map.setCenterClampedToGround(true)}catch(e){}if(LEADC)LEADC.getContext("2d").clearRect(0,0,LEADC.width,LEADC.height);d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}try{vpRender()}catch(e){}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();wplAf(1);map.easeTo({pitch:0,duration:700});setTimeout(()=>{try{d2Draw()}catch(e){}},900);rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
  b.setAttribute('aria-pressed',!!(D3&&D3.on));if(!(D3&&D3.on))setTimeout(d2Draw,300);$('b3t').hidden=!(D3&&D3.on)}
 let D3T=0;
 // test site: screenshot of the map (3D included) with a strip saying build, time and view, saved as a PNG to attach in chat
@@ -1999,7 +2015,7 @@ let CXH=0;function cxSheet(v){CXP=v;const c=$('card');if(!v&&CXH){if(c.style.hei
 function cxGrow(){const c=$('card'),m=c.querySelector('.cmore');if(!CXP||!m||!c.style.height)return;const h=parseInt(c.style.height),n=Math.min(innerHeight-130,h+m.offsetHeight+4);CXH=Math.max(0,n-h);c.style.height=n+'px';
  // a taller sheet also gets its graph buttons back: once more, by what then still sticks out
  setTimeout(()=>{const d=c.scrollHeight-c.clientHeight;if(!CXP||!CXH||d<=0)return;const a=parseInt(c.style.height),b=Math.min(innerHeight-130,a+d);CXH+=b-a;c.style.height=b+'px'},120)}
-async function card(id,refresh){if(!refresh&&!SPLIT())cxSheet(false);if(refresh&&$('card').hidden)return;if(!refresh&&D3&&D3.on){D3.fol=null;setTimeout(()=>{d3Draw(true);const o=cur().list.find(x=>x.id===id);if(o){map.easeTo({center:[o.lo,o.la],duration:700,essential:true});camElevTo((o.alt||0)*EXG,700)}},50)}SEL=id;if(!refresh){BHOV=null;bDot(null);$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;if(!refresh&&o)setTimeout(()=>cardReveal(o),450);
+async function card(id,refresh){if(!refresh&&!SPLIT())cxSheet(false);if(refresh&&$('card').hidden)return;if(!refresh&&D3&&D3.on){D3.fol=null;setTimeout(()=>{d3Draw(true);const o=cur().list.find(x=>x.id===id);if(o)cam3dTo(o,700)},50)}SEL=id;if(!refresh){BHOV=null;bDot(null);$('card').dataset.k='';LTSEL=null;glDraw()}const {now,list}=cur(),o=list.find(x=>x.id===id),c=$('card');if(!o&&!(SIM.on&&SIM.by[id])){if(!SIM.on){c.hidden=true;fdShow(null)}return}c.hidden=false;if(!refresh&&o)setTimeout(()=>cardReveal(o),450);
  const g=SIM.on?SIM.by[id]:null,mdl=(o&&o.m)||(g&&g.m)||(o&&o.dev&&DDB.d&&DDB.d[o.dev]!=null?DDB.m[DDB.d[o.dev]]:'');
  if(SIM.on){if(DAYID!==id){DAYID=id;DAY=g?g.p:null;if(DAY)dayShow(DAY)}}
  else if(!refresh||DAYID!==id){DAYID=id;DAY=null;if(o&&o.dev){fetch(`${SRV}/api/track/${o.dev}?from=${siteMid()}&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{const r=j.ac&&j.ac[o.dev];if(r&&SEL===id){DAY=r.p;dayShow(DAY);card(id,1)}}).catch(()=>{})}}
@@ -2885,7 +2901,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261226174318';let TERR=0,LIVET=0;
+const BUILD='20261226174849';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
