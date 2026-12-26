@@ -1494,7 +1494,10 @@ setInterval(()=>{if(!SAF||document.hidden)return;if(SIM.on){if(SAFK!=='r'+SIM.mi
 // Airspace and fields come from the site's data file (Namibia, Benelux), on the site's km grid; roads, towns and borders
 // from OpenFreeMap (OpenStreetMap), so they exist everywhere
 let SD=null,SDP=null;
-function siteD(){if(SDP)return SDP;const f=SAFREF[SITE];SDP=f?fetch(f.f).then(r=>r.json()).then(j=>{SD=j;return j}).catch(()=>{SDP=null;return null}):Promise.resolve(null);return SDP}
+// streckenflug.at's outlanding list and photos (test/sf/) load on /test/ only: Bert's personal use, until they agree to a public map
+const SFON=/\/test\//.test(location.pathname);
+async function sfAdd(j){if(SFON&&SITE==='veronica'&&j.ref)try{const x=await fetch('sf/veronica.json').then(r=>r.json());j.ref.ol=[...x.ol,...(j.ref.ol||[])]}catch(e){}return j}
+function siteD(){if(SDP)return SDP;const f=SAFREF[SITE];SDP=f?fetch(f.f).then(r=>r.json()).then(sfAdd).then(j=>{SD=j;return j}).catch(()=>{SDP=null;return null}):Promise.resolve(null);return SDP}
 const unP=(x,y)=>{const h=(SAFREF[SITE]||{h:C.home}).h;return[h[0]-y/111.2,h[1]+x/(Math.cos(h[0]*Math.PI/180)*111.2)]},LL=(x,y)=>{const q=unP(x,y);return[+q[1].toFixed(5),+q[0].toFixed(5)]};
 let ASLIM=st('aslim','0');let MAPL=Object.assign({as:true,af:true,ol:true,roads:true,bord:true,rings:false},st('mapl',{})),ASM=st('asm','glider');
 const fc=f=>({type:'FeatureCollection',features:f}),ring=p=>{const r=[];for(let i=0;i<p.length;i+=2)r.push(LL(p[i],p[i+1]));if(r.length&&(r[0][0]!==r[r.length-1][0]||r[0][1]!==r[r.length-1][1]))r.push(r[0]);return r};
@@ -1534,7 +1537,7 @@ function wpCard(i){const w=WPL[i];if(!w)return;const o=w.o,kind=w.kind,c=$('card
   <div class="sub">${typ}${o.cau?' · <b style="color:#b3261e">caution</b>':''} · ${dist<.5?'your home field':`${dist<10?dist.toFixed(1):Math.round(dist)} km ${['N','NE','E','SE','S','SW','W','NW'][Math.round(brg/45)%8]} of ${esc(homeF().n)}`}</div>
   ${kind==='pan'?`<p class="safp" style="background:#fff4df;border-radius:8px;padding:6px 8px"><b>Not a checked outlanding field.</b> From OpenStreetMap, about ${(o.len||0).toLocaleString()} km long, more than 15 km from any known field. Surface, wetness, bushes and fences are unknown: look at it well before you commit.</p>`:''}
   <table class="wpt">${row('Runway',run)}${row('Surface',esc(o.s||''))}${row('Elevation',el)}${row('Radio',o.fq?esc(o.fq)+' MHz':'')}${row('Rating',o.c?'Category '+esc(o.c)+(o.yr?' · checked '+o.yr:''):'')}${row('Notes',esc(o.nt||''))}${row('Position',la.toFixed(4)+', '+lo.toFixed(4))}</table>
-  ${o.ph&&o.ph.length?`<div class="wph">${o.ph.map(p=>{const u='../sites/pics/'+SITE+'/'+encodeURIComponent(p);return `<a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="Aerial photo of ${esc(o.n)}"></a>`}).join('')}</div><p class="safw">Photo: ${SFLINK('streckenflug.at')}</p>`:''}
+  ${o.ph&&o.ph.length?`<div class="wph">${o.ph.map(p=>{const u='sf/pics/'+encodeURIComponent(p);return `<a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="Aerial photo of ${esc(o.n)}"></a>`}).join('')}</div><p class="safw">Photo: ${SFLINK('streckenflug.at')}</p>`:''}
   ${(()=>{const r=reach(o);if(!r)return GW==null?'<p class="safw">Turn on My position to see if you can reach it.</p>':'';const W=r.W,ws=W?Math.hypot(W.u,W.v)*3.6:0,wd=W?(Math.atan2(-W.u,-W.v)*180/Math.PI+360)%360:0;return `<p class="rch ${r.arr>=RSAFE?'ok':r.arr>=0?'tight':'no'}"><b>${r.arr>=0?'Reachable':'Not reachable'}</b> · ${r.arr>=0?'arrive '+Math.round(r.arr).toLocaleString()+' m above the field':Math.round(-r.arr).toLocaleString()+' m short'}<small>${esc(r.pl.name)} · MC ${RMC} · ${W?'wind '+Math.round(ws)+' km/h from '+['N','NE','E','SE','S','SW','W','NW'][Math.round(wd/45)%8]:(RAIL?NOWND:'no wind (switch on the Wind layer to include it)')} · glide 1:${Math.round(r.ld)} at ${Math.round(r.V*3.6)} km/h · ${(r.d/1000).toFixed(1)} km · terrain not checked</small></p>`})()}
   ${kind!=='pan'?`<div class="safb"><button id="wphome">${Math.abs(homeF().la-la)<2e-3&&Math.abs(homeF().lo-lo)<2e-3?'✓ Your home field':'Make this my home field'}</button></div>`:''}
   <p class="safw">Source: ${/^streckenflug\.at/.test(o.src||'')?SFLINK(esc(o.src)):esc(o.src||(kind==='af'?'OpenAIP':'XCSoar map (2022)'))}. Check before you rely on it. <a href="https://www.google.com/maps/@${la.toFixed(5)},${lo.toFixed(5)},900m/data=!3m1!1e3" target="_blank" rel="noopener">Satellite view</a></p>`;
@@ -2605,7 +2608,7 @@ function aboutOpen(){if($('abd'))return;const d=document.createElement('div');d.
  <li>Map: ${L('https://openfreemap.org','OpenFreeMap')}, ${L('https://openmaptiles.org','OpenMapTiles')}, © ${L('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')}. Elevation and relief: ${L('https://mapterhorn.com','Mapterhorn')}. Photo map: Sentinel-2 cloudless by ${L('https://s2maps.eu','EOX')} (contains modified Copernicus Sentinel data).</li>
  <li>Clouds and lightning: Meteosat and the MTG Lightning Imager © ${L('https://www.eumetsat.int','EUMETSAT')}; Himawari-9 (JMA) and GOES-East (NOAA) via ${L('https://earthdata.nasa.gov/gibs','NASA GIBS')}. Rain: ${L('https://www.rainviewer.com','RainViewer')} and EUMETSAT ${L('https://hsaf.meteoam.it','H SAF')}.</li>
  <li>Wind and cloud base forecast: ${L('https://open-meteo.com','Open-Meteo')} (CC BY 4.0)${C.convek?`; thermal forecast for this area: ${L('https://convek.dev','Convek')}`:''}.</li>
- <li>Airspace and airfields: ${L('https://www.openaip.net','OpenAIP')} (CC BY-NC 4.0). Outlanding fields in Namibia: ${SFLINK('streckenflug.at')} (list and aerial photos) and the XCSoar map data (2022).</li>
+ <li>Airspace and airfields: ${L('https://www.openaip.net','OpenAIP')} (CC BY-NC 4.0). Outlanding fields in Namibia: ${SFON?SFLINK('streckenflug.at')+' (list and aerial photos) and ':''}the XCSoar map data (2022).</li>
  <li>Webcams belong to their owners; each one links to its source.</li>
  <li>Built with ${L('https://maplibre.org','MapLibre')} and ${L('https://deck.gl','deck.gl')}. Font: Overpass (SIL Open Font License).</li></ul>
  <h3>Privacy</h3><ul>
@@ -2868,7 +2871,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261226155945';let TERR=0,LIVET=0;
+const BUILD='20261226160319';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
