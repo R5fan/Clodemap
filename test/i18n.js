@@ -227,6 +227,7 @@ var X=[
 ['Track your glider with your phone','Volg je zweefvliegtuig met je telefoon','Segelflugzeug mit dem Handy verfolgen','Suivre votre planeur avec votre téléphone'],
 ['North-east','Noordoost','Nordost','Nord-est'],
 ['South-west','Zuidwest','Südwest','Sud-ouest'],
+['Live video','Livevideo','Livevideo','Vidéo en direct'],
 ['Live video ↗','Livevideo ↗','Livevideo ↗','Vidéo en direct ↗'],
 ['Airfield, looking north','Vliegveld, kijkt naar het noorden','Flugplatz, Blick nach Norden','Aérodrome, vers le nord'],
 ['Airfield, looking south','Vliegveld, kijkt naar het zuiden','Flugplatz, Blick nach Süden','Aérodrome, vers le sud'],
