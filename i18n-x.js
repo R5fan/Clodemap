@@ -1,6 +1,8 @@
 // Text that only the WebGL version has: [English, Dutch, German, French], and patterns for text with numbers.
 // The DOM is translated node by node (see i18n.js), so each entry is one whole piece of text as it appears on screen.
 var I18X=[
+['Track width','Breedte van de sporen','Breite der Spuren','Largeur des traces'],
+['Glider size','Grootte zweefvliegtuigen','Größe der Segelflugzeuge','Taille des planeurs'],
 ["What's new",'Wat is er nieuw','Was ist neu','Nouveautés'],
 ['The latest additions to Glidar','De nieuwste toevoegingen aan Glidar','Die neuesten Ergänzungen in Glidar','Les derniers ajouts à Glidar'],
 ['New in Glidar','Nieuw in Glidar','Neu in Glidar','Nouveau dans Glidar'],
@@ -153,6 +155,8 @@ var I18X=[
 ['Incomplete: the control zone and TMA around Santiago are missing. Use the official chart.','Onvolledig: de controlezone en TMA rond Santiago ontbreken. Gebruik de officiële kaart.','Unvollständig: Kontrollzone und TMA um Santiago fehlen. Nutze die offizielle Karte.','Incomplet : la zone de contrôle et la TMA autour de Santiago manquent. Utilisez la carte officielle.'],
 ['No rain or thunderstorm data for this area yet.','Nog geen regen- of onweersgegevens voor dit gebied.','Noch keine Regen- oder Gewitterdaten für dieses Gebiet.','Pas encore de données de pluie ou d’orage pour cette zone.'],
 ['Chile','Chili','Chile','Chili'],
+['Southern Ontario','Zuid-Ontario','Süd-Ontario','Sud de l’Ontario'],
+['Not drawn: class E, and class B over Canada from 12,500 ft up. Use the official chart.','Niet getekend: klasse E, en klasse B boven Canada vanaf 12.500 ft. Gebruik de officiële kaart.','Nicht eingezeichnet: Klasse E sowie Klasse B über Kanada ab 12.500 ft. Nutze die offizielle Karte.','Non dessinées : la classe E, et la classe B au-dessus du Canada à partir de 12 500 ft. Utilisez la carte officielle.'],
 ['New Zealand','Nieuw-Zeeland','Neuseeland','Nouvelle-Zélande'],
 ['Alps','Alpen','Alpen','Alpes'],
 // ---- buttons, bars

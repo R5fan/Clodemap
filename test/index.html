@@ -743,7 +743,7 @@ function pkFit(d,sc0){const k=d.pk,o=d.o,sc=PKSC*k.f.k;let [lo,la]=pkLL(k),e=Mat
 // live smoothing (Map › Gliders): on by default
 let LIVEI=st('livei',true);
 // glider size (Gliders menu): one factor for the 2D symbols and the 3D models; labels, rings and tap targets keep pace when it grows
-const GSZOK=v=>Number.isFinite(+v)&&+v?Math.max(.5,Math.min(2.5,+v)):1;let GSZ=GSZOK(st('gsz2',1)),GSZD=false,GSZQ=0;const GSZK=()=>Math.max(1,GSZ),GSZ3=()=>GSZ*1.5,GSZK3=()=>Math.max(1,GSZ3());// 100 % in 3D is what the slider first called 150 % (choices from before that, under gsz, are dropped)
+const GSZOK=v=>Number.isFinite(+v)&&+v?Math.max(.5,Math.min(2.5,+v)):1;let GSZ=GSZOK(st('gsz3',1)),GSZD=false,GSZQ=0;const GSZK=()=>Math.max(1,GSZ),GSZ3=()=>GSZ*1.125,GSZK3=()=>Math.max(1,GSZ3());// 1.125: the 100 % Bert chose for 3D. Kept as gsz3: when that size changed, everyone started at 100 % again
 const glSize=()=>{const S=['interpolate',['linear'],['zoom']];for(let z=6;z<=20;z++){const e=Math.min(1,(z-6)/5);S.push(z,['case',['>',['get','ps'],0],['*',['get','ps'],2**z],['==',['get','fv'],1],(.78+.3*e)*GSZ,(.58+.24*e)*GSZ])}return S};
 function gszSet(v){GSZ=GSZOK(v);if(GSZQ)return;GSZQ=requestAnimationFrame(()=>{GSZQ=0;if(map.getLayer('gl'))map.setLayoutProperty('gl','icon-size',glSize());if(map.getLayer('glwv'))map.setLayoutProperty('glwv','icon-offset',[0,-5*GSZ]);
  if(map.getLayer('pick'))map.setPaintProperty('pick','circle-radius',17*GSZK());if(window.D3&&D3.on)d3Draw(true);else try{labLay()}catch(e){}})}
@@ -2588,7 +2588,7 @@ function lpRows(){if(GSZD)return;/* not while a slider is being dragged: that wo
  for(const b of document.querySelectorAll('#rows [data-asm]'))b.onclick=()=>{ASM=b.dataset.asm;sv('asm',ASM);asDraw();lpRows()};
  for(const b of document.querySelectorAll('#rows [data-d3c]'))b.onclick=()=>{D3C=b.dataset.d3c;sv('d3c',D3C);if(window.D3&&D3.on)d3Draw(true);lpRows()};
  for(const b of document.querySelectorAll('#rows [data-trk]'))b.onclick=()=>{LTRK=b.dataset.trk;sv('trk',LTRK);dayFetch();glDraw();lpRows()};
- for(const b of document.querySelectorAll('#rows [data-sl]')){const up=()=>{GSZD=false};b.oninput=()=>{b.nextElementSibling.textContent=b.value+'%';if(b.dataset.sl==='twz'){twzSet(b.value/100);sv('twz',TWZ)}else{gszSet(b.value/100);sv('gsz2',GSZ)}};
+ for(const b of document.querySelectorAll('#rows [data-sl]')){const up=()=>{GSZD=false};b.oninput=()=>{b.nextElementSibling.textContent=b.value+'%';if(b.dataset.sl==='twz'){twzSet(b.value/100);sv('twz',TWZ)}else{gszSet(b.value/100);sv('gsz3',GSZ)}};
   b.onpointerdown=e=>{GSZD=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up}
  for(const b of document.querySelectorAll('#rows [data-lost]'))b.onclick=()=>{LOST=b.dataset.lost;sv('lost',LOST);KEEPT=0;glDraw();lpRows();tlRender()}}
 function rowsRender(){if(RAIL)railDraw();if(!$('lp').hidden){lpRows();vpRender()}}
@@ -2961,7 +2961,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261226185545';let TERR=0,LIVET=0;
+const BUILD='20261226190139';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
