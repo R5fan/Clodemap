@@ -1862,7 +1862,9 @@ let CAMT=null;
 // the ways a camera can be shown: i = picture, y = YouTube live stream and w = Windy webcam, each in its own player, l = link only
 const camImg=c=>c.i+(c.i.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/60000),
  camYt=c=>`<iframe title="${esc(c.n)}" src="https://www.youtube.com/embed/${c.y}?mute=1&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`,
- camWin=c=>`<iframe title="${esc(c.n)}" src="https://webcams.windy.com/webcams/public/embed/player/${c.w}/day"></iframe>`;
+ camWin=c=>`<iframe title="${esc(c.n)}" src="https://webcams.windy.com/webcams/public/embed/player/${c.w}/live"></iframe>`,
+ // Windy's "live" player shows only the newest picture ("day" plays the last 24 h from the start) and doesn't renew it: load it again every 10 minutes
+ camWinNew=el=>{if(Math.floor(Date.now()/60000)%10===0)el.querySelectorAll('iframe[src*="webcams.windy.com"]').forEach(f=>{f.src=f.src})};
 // webcam button: small previews of every camera in a pop-up (refreshed each minute while open); tap one for the big view
 let CAMPT=null;function camPop(on,intro){let p=$('camp');if(on===undefined)on=!p||p.hidden;if(!on){if(p){p.hidden=true;p.querySelectorAll('iframe').forEach(x=>x.remove())}clearInterval(CAMPT);CAMPT=null;$('bcam').setAttribute('aria-expanded','false');$('campd')&&$('campd').remove();$('bcam').classList.remove('annhi');$('tl').style.zIndex='';return}
  const FS=C.cams||[];if(!FS.length)return;if(!p){p=document.createElement('div');p.id='camp';p.setAttribute('role','dialog');document.body.appendChild(p)}
@@ -1870,7 +1872,7 @@ let CAMPT=null;function camPop(on,intro){let p=$('camp');if(on===undefined)on=!p
  if(intro){const d=document.body.appendChild(Object.assign(document.createElement('div'),{id:'campd'}));d.onclick=()=>camPop(false);$('bcam').classList.add('annhi');$('tl').style.zIndex=9}
  p.hidden=false;$('bcam').setAttribute('aria-expanded','true');p.querySelector('.cph button').onclick=()=>camPop(false);p.querySelector('.cpa').onclick=()=>{camPop(false);camOpen(0)};
  for(const fg of p.querySelectorAll('figure'))fg.onclick=()=>{const c=FS[+fg.dataset.f].c[+fg.dataset.c];if(c.l){window.open(c.l,'_blank','noopener');return}camPop(false);camOpen(+fg.dataset.f)};
- clearInterval(CAMPT);CAMPT=setInterval(()=>{if(p.hidden)return;p.querySelectorAll('figure').forEach(fg=>{const c=FS[+fg.dataset.f].c[+fg.dataset.c],im=fg.querySelector('img');if(!im)return;const n=new Image();n.onload=()=>{im.src=n.src;fg.classList.remove('cpx')};n.src=camImg(c)})},60e3)}
+ clearInterval(CAMPT);CAMPT=setInterval(()=>{if(p.hidden)return;camWinNew(p);p.querySelectorAll('figure').forEach(fg=>{const c=FS[+fg.dataset.f].c[+fg.dataset.c],im=fg.querySelector('img');if(!im)return;const n=new Image();n.onload=()=>{im.src=n.src;fg.classList.remove('cpx')};n.src=camImg(c)})},60e3)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camp')&&!$('camp').hidden)camPop(false)});
 function camOpen(fi){const FS=C.cams||[];if(!FS.length)return;let f=Math.min(fi||0,FS.length-1);let v=$('camv');if(!v){v=document.createElement('div');v.id='camv';v.setAttribute('role','dialog');document.body.appendChild(v)}
  const close=()=>{v.hidden=true;v.querySelectorAll('iframe').forEach(x=>x.remove());clearInterval(CAMT);CAMT=null;document.removeEventListener('keydown',key)},key=e=>{if(e.key==='Escape')close()},
@@ -1878,7 +1880,7 @@ function camOpen(fi){const FS=C.cams||[];if(!FS.length)return;let f=Math.min(fi|
    `<div class="caml">${F.c.map(c=>`<figure class="cami"><div class="camw">${c.w?camWin(c):c.y?camYt(c):c.l?`<a class="camst" href="${c.l}" target="_blank" rel="noopener">Live video ↗</a>`:`<img alt="${esc(F.f+' · '+c.n)}" loading="lazy"><div class="camst">Loading…</div>`}</div><figcaption><b>${esc(c.n)}</b>${c.v?`<a href="${c.v}" target="_blank" rel="noopener">Timelapse, last 24 h</a>`:''}</figcaption></figure>`).join('')}</div><div class="camf">${F.c.some(c=>c.i)?'Reloaded every minute · ':''}<a href="${F.url}" target="_blank" rel="noopener">${esc(F.src)}</a></div>`;
    v.querySelectorAll('.cami').forEach((fg,j)=>{const im=fg.querySelector('img');if(!im)return;const st_=im.nextElementSibling;im.onload=()=>{st_.hidden=true};im.onerror=()=>{st_.hidden=false;st_.textContent='Camera not reachable right now'};im.src=camImg(F.c[j]);im.onclick=()=>window.open(F.c[j].i,'_blank','noopener')});
    v.querySelector('.camx').onclick=close;for(const b of v.querySelectorAll('[data-f]'))b.onclick=()=>{f=+b.dataset.f;show()};
-   clearInterval(CAMT);CAMT=setInterval(()=>{if(v.hidden||document.hidden)return;v.querySelectorAll('.cami').forEach((fg,j)=>{const im=fg.querySelector('img');if(!im)return;const n=new Image();n.onload=()=>{im.src=n.src};n.src=camImg(F.c[j])})},60000)};
+   clearInterval(CAMT);CAMT=setInterval(()=>{if(v.hidden||document.hidden)return;camWinNew(v);v.querySelectorAll('.cami').forEach((fg,j)=>{const im=fg.querySelector('img');if(!im)return;const n=new Image();n.onload=()=>{im.src=n.src};n.src=camImg(F.c[j])})},60000)};
  v.hidden=false;document.addEventListener('keydown',key);show()}
 // webcam marker: a little webcam (round lens on a stand) on a dark badge, so it is not mistaken for the screenshot camera
 function camIcon(){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d');g.fillStyle='#13242e';g.strokeStyle='#fff';g.lineWidth=2.4;g.beginPath();g.roundRect(8,7,32,34,8);g.fill();g.stroke();
@@ -2895,7 +2897,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261226175030';let TERR=0,LIVET=0;
+const BUILD='20261226175108';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
