@@ -229,7 +229,6 @@ var X=[
 ['South-west','Zuidwest','Südwest','Sud-ouest'],
 ['Live video ↗','Livevideo ↗','Livevideo ↗','Vidéo en direct ↗'],
 ['Airfield, looking north','Vliegveld, kijkt naar het noorden','Flugplatz, Blick nach Norden','Aérodrome, vers le nord'],
-['Airfield, looking north-east','Vliegveld, kijkt naar het noordoosten','Flugplatz, Blick nach Nordosten','Aérodrome, vers le nord-est'],
 ['Airfield, looking south','Vliegveld, kijkt naar het zuiden','Flugplatz, Blick nach Süden','Aérodrome, vers le sud'],
 ['Eagle Copters heliport','Helihaven Eagle Copters','Heliport Eagle Copters','Héliport Eagle Copters'],
 ['Pool terrace','Zwembadterras','Poolterrasse','Terrasse de la piscine'],
