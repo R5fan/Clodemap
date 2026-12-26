@@ -2,7 +2,7 @@
 // Metres, nose along +y, right wing +x, up +z, wing root at the origin. The outlines are measured
 // from the makers' three-view drawings. One mesh per type with its colours in it, so a type is one draw call.
 (()=>{
-const WHITE=[.965,.97,.98],FLAP=[.885,.9,.925],RED=[.83,.13,.16],CREAM=[.95,.91,.76],DARK=[.13,.14,.16];
+const WHITE=[.965,.97,.98],FLAP=[.885,.9,.925],RED=[.83,.13,.16],CREAM=[.95,.91,.76],DARK=[.13,.14,.16],METAL=[.8,.82,.85];
 const lerp=(a,b,t)=>a+(b-a)*t;
 // value at x from a table of [x,…values], along a smooth curve that never overshoots the table (monotone cubic)
 function curve(T,x,k){let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const a=T[i],b=T[i+1],h=b[0]-a[0],t=Math.max(0,Math.min(1,(x-a[0])/h)),d=(b[k]-a[k])/h,
@@ -25,6 +25,7 @@ function foil(M,S,col,cam,lo){const U=lo?UPL:UP,L=[...U.map(([x,z])=>[x,z*(1+cam
 // S: side view [d, top, bottom]. W: half width [d, w]. C: lower edge of the canopy [d, z], from its front to its rear end on the fuselage top
 // (z 9 = the top itself). F: canopy frames at d. w: wing [x, leading edge d, trailing edge d, z above the root], straight between the points,
 // so corners stay corners; wl: the winglet, the same. zr: height of the wing root. fin: [front d, rear d, z], root and top (fz: root height)
+// pod: the spindles at the wing tips [x, from d, to d, half width, half height]
 // hs: tailplane [half span, leading edge, trailing edge, the same two at the tip], hd: how far its tips turn down
 const W2=[[0,0],[.26,.15],[.52,.21],[.79,.27],[1.05,.3],[1.31,.32],[1.57,.335],[1.83,.35],[2.36,.36],[2.62,.36],[2.88,.35],[3.14,.33],[3.9,.26],[5.2,.17],[6.5,.12],[7.9,.09],[9,.03]],
  W1=[[0,0],[.2,.11],[.41,.165],[.61,.21],[.82,.245],[1.02,.27],[1.22,.295],[1.43,.31],[2.04,.31],[2.4,.28],[2.9,.21],[3.5,.16],[4.9,.11],[5.9,.075],[7.2,.02]],
@@ -114,7 +115,12 @@ const G={
   S:[[0,0,0],[.05,.13,-.07],[.1,.2,-.1],[.3,.32,-.19],[.6,.42,-.27],[.9,.65,-.32],[1.28,.8,-.34],[1.65,.87,-.34],[2,.9,-.33],[2.5,.885,-.29],[3.2,.835,-.17],[4,.8,0],[5.2,.76,.16],[6.4,.71,.27],[7.4,.66,.35]],
   C:[[.6,9],[.7,.33],[2.4,.48],[2.65,.6],[2.75,9]],
   w:[[.36,2.2,3.75,0],[4.2,1.92,3,.33],[7.72,1.63,2.27,.62],[8,1.74,2.2,.64]],wl:[],
-  fin:[[6.93,8.15,.6],[7.1,7.5,1.79]],fz:.55,hs:[1.48,6.39,7.39,6.58,7.12],hz:.68,wh:[[2.6,.2]]}
+  fin:[[6.93,8.15,.6],[7.1,7.5,1.79]],fz:.55,hs:[1.48,6.39,7.39,6.58,7.12],hz:.68,wh:[[2.6,.2]]},
+ blanik:{span:16.2,len:8.36,zr:.55,W:[[0,0],[.05,.09],[.12,.14],[.32,.225],[.55,.265],[.88,.3],[1.5,.32],[2.4,.33],[3.1,.32],[4.2,.245],[5.9,.18],[7.4,.11],[8.36,.03]],wing:METAL,body:METAL,flap:[.7,.72,.75],
+  S:[[0,0,0],[.05,.14,-.1],[.12,.22,-.15],[.32,.355,-.23],[.55,.47,-.26],[.88,.6,-.285],[1.5,.74,-.31],[2.05,.795,-.32],[2.4,.8,-.315],[3.2,.77,-.24],[4.2,.71,-.14],[5.9,.6,.005],[7,.54,.1],[7.5,.51,.13],[8,.45,.17],[8.36,.36,.28]],
+  C:[[.32,9],[.35,.27],[2.27,.435],[2.31,9]],F:[.9,1.52],
+  w:[[.36,2.36,3.98,0],[8.04,1.95,2.7,.38]],wl:[],pod:[8.05,1.8,2.91,.05,.075],
+  fin:[[6.99,8.23],[7.24,7.98,2.1]],fz:.5,hs:[1.73,7.39,8.35,7.6,8.2],hz:.52,wh:[[2.4,.18]]}
 };
 
 // the canopy's lower edge with its corners rounded off
@@ -146,6 +152,7 @@ function build(g,lo){const M={P:[],N:[],C:[],I:[]},acc=g.acc||RED,wingC=g.wing||
  foil(M,[foot,fr(0,z0),fr(.5,(z0+z1)/2),fr(1,z1)],(i,te)=>te?(low?acc:flap):low?body:WHITE,0,lo);
  const h=g.hs,zs=(g.hz!=null?g.hz-zr:z1+.01),hw=low?wingC:WHITE,up=[0,0,1],hq=(f,dz)=>({p:[h[0]*f,yN-lerp(h[1],h[3],f),zs-dz],c:lerp(h[2],h[4],f)-lerp(h[1],h[3],f),n:up,t:.1}),e=hq(1,g.hd||0),Q=[hq(0,0),hq(.55,0),hq(.92,(g.hd||0)*.2),{...e,p:[e.p[0],e.p[1]-e.c*.3,e.p[2]],c:e.c*.62}];
  foil(M,[...Q.slice(1).reverse().map(mir),...Q],(i,te)=>te?flap:hw,0,lo);
+ if(g.pod){const[x,a,b,rw,rh]=g.pod,z=curve(g.w,x,3)+zf(x),m=lo?4:8;for(const s of[-1,1])grid(M,[0,.12,.35,.7,1].map(f=>{const q=[0,.65,1,.6,0][[0,.12,.35,.7,1].indexOf(f)],r=[];for(let j=0;j<=m;j++){const t=j/m*2*Math.PI;r.push([s*x+rw*q*Math.sin(t),yN-lerp(a,b,f),z+rh*q*Math.cos(t)])}return r}),()=>acc)}
  // fixed wheels, half in the fuselage
  if(!lo)for(const[d,r]of g.wh||[]){const z=bot(d)-zr+r*.35,R2=[];for(let i=0;i<=4;i++){const a=i/4*Math.PI,q=[];for(let j=0;j<=10;j++){const b=j/10*2*Math.PI,k=r*Math.sin(a)**.4;q.push([.06*Math.cos(a),yN-d+k*Math.cos(b),z+k*Math.sin(b)])}R2.push(q)}grid(M,R2,()=>DARK)}
  return{attributes:{POSITION:{value:new Float32Array(M.P),size:3},NORMAL:{value:new Float32Array(M.N),size:3},COLOR_0:{value:new Float32Array(M.C),size:3}},indices:new Uint32Array(M.I)}}
@@ -156,12 +163,12 @@ const MAP=[
  [/DG[- ]?(1000|1001|500|505)/i,'dg1000'],[/ASK?[- ]?21/i,'ask21'],[/twin ?(astir|ii)|G[- ]?103/i,'ask21',17.5,8.18],[/perkoz|SZD[- ]?54/i,'ask21',17.5,8.4],[/puchacz|SZD[- ]?50/i,'ask21',16.7,8.4],[/PW[- ]?6/i,'ask21',16,7.85],[/marianne/i,'ask21',18.5,9],[/alliance|SF[- ]?34/i,'ask21',15.8,7.5],[/IS[- ]?28|calif/i,'ask21',17,8.45],
  [/ASH?[- ]?(25|30)/i,'ash25',25.6],[/EB ?2[89]/i,'ash25',28.3,9],[/nimbus[- ]?[34] ?D/i,'ash25',26,8.6],[/nimbus[- ]?[34]/i,'ash25',26,7.8],[/quintus|concordia/i,'ash25',23,7.8],[/ASW[- ]?22/i,'ash25',25,8.1],[/stemme/i,'ash25',23,8.42],
  [/JS[- ]?3.*15/i,'js3',15],[/JS[- ]?3|JS[- ]?2|rapture/i,'js3'],[/JS[- ]?5|rey/i,'js1',24,7.8],[/JS[- ]?1.*21|JS[- ]?1 ?C$/i,'js1',21],[/JS[- ]?[14]|revelation|rengeti/i,'js1'],
- [/ventus[- ]?3/i,'ventus3'],[/ventus[- ]?2/i,'discus2',18,6.8],[/discus[- ]?2/i,'discus2'],[/discus/i,'discus'],[/ventus/i,'std',16.6,6.6],
+ [/ventus[- ]?3/i,'ventus3'],[/ventus[- ]?2 ?[ab]/i,'discus2',15,6.55],[/ventus[- ]?2/i,'discus2',18,6.8],[/discus[- ]?2/i,'discus2'],[/discus/i,'discus'],[/ventus/i,'std',16.6,6.6],
  [/LS[- ]?8.*18/i,'ls8',18],[/LS[- ]?8/i,'ls8'],[/LS[- ]?10|LS[- ]?6.*18/i,'asg29',18,6.75],
  [/304 ?[ECM]?S\b|shark/i,'asg29',18,6.79],[/AS[GHW]?[- ]?(26|29|31|33|34|28.*18)/i,'asg29'],[/DG[- ]?80|antares|LAK[- ]?(17|19)/i,'asg29',18,6.8],[/ASW[- ]?2[78]/i,'asg29',15,6.55],
- [/ASK[- ]?13|K[- ]?13\b|K(a|A)?[- ]?[27]\b|bergfalke|bocian|SZD[- ]?9|rh.nlerche/i,'ask13'],[/blanik|L[- ]?13|L[- ]?23|SGS ?2|2-33/i,'ask13',16.2,8.4],[/K(a|A)?[- ]?[68]\b|K(a|A)?[- ]?6|spatz|zugvogel|skylark|1-26|oldtimer|swallow|gobe/i,'ka8'],
+ [/ASK[- ]?13|K[- ]?13\b|\bK(a|A)?[- ]?[27]\b|bergfalke|bocian|SZD[- ]?9|rh.nlerche/i,'ask13'],[/blan[ií]k|\bL[- ]?(13|23)|vivat/i,'blanik'],[/SGS ?2|2-33/i,'ask13',15.5,7.9],[/K(a|A)?[- ]?[68]\b|K(a|A)?[- ]?6|spatz|zugvogel|skylark|1-26|oldtimer|swallow|gobe/i,'ka8'],
  [/kestrel|LAK[- ]?12|^nimbus|jantar ?2|SZD[- ]?42|ASW[- ]?(12|17)/i,'asg29',20,7],[/PW[- ]?5/i,'std',13.4,6.2],[/.?LAK|silent|apis|DG[- ]?400|ASW[- ]?20.*L/i,'std',16.6,6.8],
- [/LS[- ]?\d|ASW|ASK|DG[- ]?\d|astir|cirrus|libelle|pegase|SZD|jantar|junior|hornet|mosquito|PIK|pilatus ?B4|B4\b|VSO|orlik|phoebus|glasfl|304|mini ?nimbus|H[- ]?\d|pirat|cobra|salto|vega|fox|acro|elfe|SHK|marabu|club/i,'std']];
+ [/LS[- ]?\d|ASW|ASK|DG[- ]?\d|astir|cirrus|libelle|pegase|SZD|jantar|junior|hornet|mosquito|PIK|pilatus ?B4|B4\b|VSO|orlik|phoebus|glasfl|304|mini ?nimbus|H[- ]?\d|pirat|cobra|salto|vega|\bfox|acro|elfe|SHK|marabu|club/i,'std']];
 const CACHE=new Map(),MESH={};
 window.GL3D={types:G,
  // the model for a type name: m = mesh key, kx / ky = how much wider / longer than the model, half = half span in metres
