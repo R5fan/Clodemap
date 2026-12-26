@@ -352,8 +352,11 @@ const map=new maplibregl.Map({container:'map',fadeDuration:0,center:[C.home[1],C
   sources:{
    dem:{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:12,encoding:'terrarium',attribution:'Elevation <a href="https://mapterhorn.com">Mapterhorn</a>'},
    omt:{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'},
-   photo:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:15,attribution:'Sentinel-2 cloudless 2023 by <a href="https://s2maps.eu">EOX</a> (Copernicus Sentinel data)'}},
+   photo:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:15,attribution:'Sentinel-2 cloudless 2023 by <a href="https://s2maps.eu">EOX</a> (Copernicus Sentinel data)'},
+   // the same photo, coarse only: a few tiles that stay loaded and lie under the sharp ones, so a sharp tile still on its way shows blurred ground and not the sand-coloured background (flickered while panning or turning in 3D)
+   photo0:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:7}},
   layers:[{id:'bg',type:'background',paint:{'background-color':C.bg}},
+   {id:'photo0',type:'raster',source:'photo0',layout:{visibility:'none'},paint:{'raster-fade-duration':0}},
    {id:'photo',type:'raster',source:'photo',layout:{visibility:'none'}},
    {id:'shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.55,'hillshade-shadow-color':'#5a4630','hillshade-highlight-color':'#fffaf0','hillshade-illumination-direction':315}},
    {id:'water',type:'fill',source:'omt','source-layer':'water',filter:['!=',['get','intermittent'],1],paint:{'fill-color':'#9cc3dd','fill-antialias':true}},
@@ -366,7 +369,7 @@ window.map=map;
 const VIEWS=[['relief','Relief'],['photo','Hi-res photo'],['sat','Live Sat'],['plain','Plain']];
 // on a photo background (hi-res photo, live satellite) the favourites' tracks are lime with a white edge
 function trkTheme(dark){if(!map.getLayer('trk'))return;map.setPaintProperty('trk','line-color',['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,dark?'#a4d44c':'#e03140','#1d3fa6']);map.setPaintProperty('trk','line-opacity',dark?1:.8);map.setPaintProperty('trk','line-width',['match',['get','s'],1,2.6,2,2,3,dark?2.6:2.4,1.6]);map.setPaintProperty('trkw','line-opacity',dark?.45:0)}
-function viewApply(){if(!READY)return;map.setLayoutProperty('photo','visibility',VIEW==='photo'?'visible':'none');for(const l of ['water','waterx','river','rwy','twy'])if(map.getLayer(l))map.setLayoutProperty(l,'visibility',VIEW==='relief'||VIEW==='plain'?'visible':'none');
+function viewApply(){if(!READY)return;for(const l of ['photo0','photo'])map.setLayoutProperty(l,'visibility',VIEW==='photo'?'visible':'none');for(const l of ['water','waterx','river','rwy','twy'])if(map.getLayer(l))map.setLayoutProperty(l,'visibility',VIEW==='relief'||VIEW==='plain'?'visible':'none');
  map.setLayoutProperty('shade','visibility',VIEW==='relief'||VIEW==='plain'&&false?'visible':'none');
  map.setPaintProperty('bg','background-color',VIEW==='plain'?'#e7e3d6':C.bg);themeApply();satSync();if(map.getLayer('roads'))mapSync();
  for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.dataset.v===VIEW)}
@@ -399,7 +402,7 @@ function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))m
 // order from the bottom: cloud pictures, rain, lightning, netto map, tracks, thermals, gliders
 // the lowest layer (in the map's actual order) of those that must stay above: weather in its fixed order, then everything else
 const WXO=['rain_a','ltng','netto'];
-function below(skip){const order=map.getLayersOrder();return order.find(id=>!/^(bg|photo|shade|water|waterx|river|heat|cov|sat_\d+)$/.test(id)&&!skip.includes(id))}
+function below(skip){const order=map.getLayersOrder();return order.find(id=>!/^(bg|photo0?|shade|water|waterx|river|heat|cov|sat_\d+)$/.test(id)&&!skip.includes(id))}
 const firstOver=()=>below([]);
 
 // ---------- rain: radar in Europe (RainViewer), satellite estimate elsewhere (EUMETSAT) ----------
@@ -2895,7 +2898,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261226182553';let TERR=0,LIVET=0;
+const BUILD='20261226182556';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
