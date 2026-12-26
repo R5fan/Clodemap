@@ -204,8 +204,23 @@ const MAP=[
  [/kestrel|LAK[- ]?12|^nimbus|jantar ?2|SZD[- ]?42|ASW[- ]?(12|17)/i,'asg29',20,7],[/speed[- ]?astir/i,'std'],[/mistral/i,'astir',15,6.7],[/astir|G[- ]?102/i,'astir'],[/junior|SZD[- ]?51/i,'astir',15,6.69],[/\bL[- ]?33/i,'astir',14.12,6.62],[/ASK[- ]?23/i,'astir',15,7.05],[/PW[- ]?5/i,'astir',13.4,6.2],[/.?LAK|silent|apis|ASW[- ]?20.*L/i,'std',16.6,6.8],
  [/LS[- ]?\d|ASW|ASK|DG[- ]?\d|cirrus|libelle|pegase|SZD|jantar|hornet|mosquito|PIK|pilatus ?B4|B4\b|VSO|orlik|phoebus|glasfl|304|mini ?nimbus|H[- ]?\d|pirat|cobra|salto|vega|\bfox|acro|elfe|SHK|marabu|club/i,'std']];
 const CACHE=new Map(),MESH={};
+const TOPS=new Map();
 window.GL3D={types:G,
  // the model for a type name: m = mesh key, kx / ky = how much wider / longer than the model, half = half span in metres
  of(name){name=name||'';let r=CACHE.get(name);if(r)return r;const h=name&&MAP.find(x=>x[0].test(name)),k=h?h[1]:'asg29',g=G[k],s=h&&h[2]||g.span,l=h&&h[3]||g.len;r={m:k,kx:s/g.span,ky:l/g.len,half:s/2,known:!!h};CACHE.set(name,r);return r},
+ // the same model seen from above, for the 2D map: {id, r: half its width, d: outline, c: canopy} as SVG paths, nose up.
+ // An 18 m glider is 25 units wide, others by the square root of their span, so types differ but stay readable.
+ // Wing, tail and fuselage are drawn wider than real, or they would vanish at map size.
+ top(name){const o=this.of(name),id=o.m+'_'+Math.round(o.half*20)+'_'+Math.round(o.ky*100);let t=TOPS.get(id);if(t)return t;
+  const g=G[o.m],r=12.6*Math.sqrt(o.half/9),u=r/o.half,n=v=>+v.toFixed(2),r0=g.w[0],d0=(r0[1]+r0[2])/2,X=x=>x*o.kx*u,Y=d=>(d-d0)*o.ky*u-1.4,
+   shape=(A,B)=>'M'+[...A.map(([x,y])=>[-x,y]).reverse(),...A,...B.slice().reverse(),...B.map(([x,y])=>[-x,y])].map(([x,y])=>n(x)+' '+n(y)).join('L')+'Z',
+   fat=(y,m,k)=>m+(y-m)*k,W=g.w.concat(g.wl||[]).map(q=>[q[0]/(g.span/2)*r,Y(q[1]),Y(q[2])]).filter((q,i,a)=>!i||q[0]>a[i-1][0]),m=Y(d0),
+   h=g.hs,hl=[Y(h[1]),Y(h[2])],hm=(hl[0]+hl[1])/2,hx=X(h[0]),BW=1.7,w=d=>{let i=0;while(i<g.W.length-2&&d>g.W[i+1][0])i++;const a=g.W[i],b=g.W[i+1];return Math.max(.42,X(a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0]))*BW)},
+   D=g.W.map(q=>q[0]).filter(d=>d>0),side=D.map(d=>[d===D[D.length-1]?.42:w(d),Y(d)]);
+  const c0=g.C[0][0],c1=g.C[g.C.length-1][0],cs=[0,.12,.3,.5,.7,.88,1].map((f,i)=>[(i===0||i===6?.2:i===1||i===5?.46:.6)*w(c0+(c1-c0)*f),Y(c0+(c1-c0)*f)]);
+  const ring=A=>'M'+[...A,...A.slice().reverse().map(([x,y])=>[-x,y])].map(([x,y])=>n(x)+' '+n(y)).join('L')+'Z';
+  t={id,r,d:shape(W.map(q=>[q[0],fat(q[1],m,1.75)]),W.map(q=>[q[0],Math.max(fat(q[2],m,1.75),fat(q[1],m,1.75)+.7)]))+ring([[0,Y(0)],...side])
+   +shape([[0,fat(hl[0],hm,1.6)],[hx,fat(Y(h[3]),hm,1.6)]],[[0,fat(hl[1],hm,1.6)],[hx,fat(Y(h[4]),hm,1.6)]]),c:ring(cs)};
+  TOPS.set(id,t);return t},
  mesh(k,lo){const id=k+(lo?'-':'');return MESH[id]||(MESH[id]=build(G[k],lo))}};
 })();

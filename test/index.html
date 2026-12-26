@@ -610,6 +610,7 @@ function fresher(now){for(const o of LD.values()){if(o.via)continue;const h=LH[o
 // everything a live update goes through, whether it came from OGN or (when OGN can't be reached) from the Glidar server
 // test site with ?demo=types: one made-up glider of every 3D model, flying two rings over Bitterwasser (never saved, never sent anywhere)
 const DEMOT=/\/test\//.test(location.pathname)&&Q.get('demo')==='types'?['Arcus','Twin Shark','Duo Discus','ASG 32','DG-1000','ASK 21','ASK 13','ASH 25','JS3','JS1','Ventus 3','ASG 29','Discus','Discus 2','LS8','LS4','Ka 8','Blanik','Antares','Shark','Astir','Twin Astir','DG-800','DG-300']:[];
+const DEMOH=DEMOT.length&&Q.get('hour')?+Q.get('hour'):NaN; // ?hour=14 with the demo: the sun of that hour (site time), whatever the time is
 function demoGl(now){const la0=-23.8647,lo0=17.9967,sp=27,at=(i,t)=>{const inn=i%2,n=inn?DEMOT.length>>1:Math.ceil(DEMOT.length/2),R=inn?1700:3200,a=2*Math.PI*(i>>1)/n+(t/1000%(2*Math.PI*R/sp))*sp/R;
   return[t,la0+R*Math.cos(a)/111320,lo0+R*Math.sin(a)/(111320*Math.cos(la0*Math.PI/180)),(inn?1720:1560)+i*4,((a*180/Math.PI+90)%360+360)%360]};
  return DEMOT.map((m,i)=>{const id='demo-'+i,q=at(i,now);if(!LD.has(id))hMerge(id,Array.from({length:40},(_,k)=>at(i,now-(40-k)*5e3).slice(0,4)));
@@ -762,7 +763,7 @@ let LDAY=0,BOPEN=st('bopen',false);const SPLIT=()=>!PHONE()&&innerWidth>=900;
 window.D3=null;const EXG=1.5,L3=['gl','glwv','gllab','glfavl','glsel','glld','trk','trkw','day','lth','lthtx','lthc','lthx','fd','fdp'];
 // one load only: two calls before the first finished added the script twice, and a second copy of deck.gl breaks every layer
 function d3Load(){if(window.deck&&window.GL3D)return Promise.resolve();const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
- return d3Load.p||(d3Load.p=Promise.all([window.deck||js('lib/deck.min.js'),window.GL3D||js('lib/gliders3d.js?v='+BUILD)]).catch(e=>{d3Load.p=null;throw e}))}
+ return d3Load.p||(d3Load.p=Promise.all([window.deck||js('lib/deck.min.js'),window.GL3D||gl3Load()]).catch(e=>{d3Load.p=null;throw e}))}
 maplibregl.addProtocol('shadb',async(pr,ac)=>{const u=pr.url.replace(/^shadb:\/\//,''),m=u.match(/z=(\d+)&x=(\d+)&y=(\d+)/),z=+m[1],x=+m[2],y=+m[3],cv=new OffscreenCanvas(512,512),g=cv.getContext('2d');
  // the server has no tiles below zoom 6: far away (tilted view) build the tile from its zoom-6 pieces
  if(z>=6){const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error(r.status);g.drawImage(await createImageBitmap(await r.blob()),0,0,512,512)}
@@ -777,7 +778,7 @@ maplibregl.addProtocol('shadb',async(pr,ac)=>{const u=pr.url.replace(/^shadb:\/\
  g.clearRect(0,0,512,512);g.filter=`blur(${Math.max(1,Math.min(6,1500/pxm)).toFixed(1)}px)`;g.drawImage(mk,sx,sy);g.filter='none';
  return{data:await(await cv.convertToBlob({type:'image/png'})).arrayBuffer()}});
 // the sun's direction (azimuth from north, elevation, degrees) at a time and place
-function sunAzEl(t,la,lo){const n=(t-Date.UTC(2000,0,1,12))/864e5,r=Math.PI/180,L=(280.46+.9856474*n)%360,g=((357.528+.9856003*n)%360)*r,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,ep=23.439*r,
+function sunAzEl(t,la,lo){if(DEMOH>=0)t=siteMid()+DEMOH*36e5;const n=(t-Date.UTC(2000,0,1,12))/864e5,r=Math.PI/180,L=(280.46+.9856474*n)%360,g=((357.528+.9856003*n)%360)*r,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,ep=23.439*r,
  dec=Math.asin(Math.sin(ep)*Math.sin(lam)),ra=Math.atan2(Math.cos(ep)*Math.sin(lam),Math.cos(lam)),gm=(280.46061837+360.98564736629*n)%360,H=(gm+lo)*r-ra,p=la*r,
  el=Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H)),az=Math.atan2(-Math.sin(H),Math.tan(dec)*Math.cos(p)-Math.sin(p)*Math.cos(H));return[(az/r+360)%360,el/r]}
 // ---- day and night in 3D: sky colours, the sun, the moon with its phase, stars, and darker light at night (moonlit when the moon is up) ----
@@ -1327,7 +1328,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
  D3.cd=mDist([map.getCenter().lng,map.getCenter().lat,0],camPos());
  // glider shadows: the model squashed flat on the ground, shifted away from the sun by height/tan(sun elevation)
  const SUN=sunAzEl(now,map.getCenter().lat,map.getCenter().lng),shOn=SUN[1]>4,tl=shOn?1/Math.tan(SUN[1]*Math.PI/180):0,sax=-Math.sin(SUN[0]*Math.PI/180),say=-Math.cos(SUN[0]*Math.PI/180);D3.SUNV=[sax,say,tl,shOn];
- const GM=D3.GM=G.map(o=>{const gt=GL3D.of(glType(o)),p=[o.lo,o.la,Z(o.alt)],d=mDist(p,cam),cd=circDir(trk(o.id),now);let h=HDS.get(o.id);if(h&&performance.now()-h.t>2000){HDS.delete(o.id);h=null}
+ const GM=D3.GM=G.map(o=>{const gt=GL3D.of(glType(o)),p=[o.lo,o.la,Z(o.alt)],d=mDist(p,cam),cd=DEMOT.length&&o.id.startsWith('demo-')?30/28:circDir(trk(o.id),now);let h=HDS.get(o.id);if(h&&performance.now()-h.t>2000){HDS.delete(o.id);h=null}
   // the model is drawn far bigger than life; low down, a banked wing would dip into the ground and flicker in and out of the
   // terrain, so the size is held to what fits between the glider and the ground
   const sc0=GSZ*1.5*Math.max(10,Math.min(170,Math.pow(d,.72)/30)),agl=Math.max(0,p[2]-gz(o.lo,o.la)),rl=Math.max(Math.abs(h?h.roll:0),Math.abs(cd*28)),
@@ -1384,7 +1385,7 @@ let GLF=[],GLFN=0;setInterval(()=>{if(SIM.on||!LIVEI||document.hidden||(window.D
 // smoothed live: a track never goes past the moment the glider is shown at
 function liveCut(a,now){return a&&!SIM.on&&LIVEI&&Array.isArray(a)?a.filter(x=>x[0]<=now-LAG):a}
 function glDraw(){LDAY=0;if(D3&&D3.on)setTimeout(d3Draw,0);try{origin()}catch(e){}if(FAV.size)favFetch();if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;lostFetch();const {now,list,trk}=cur(),F=[],T=[],PK=[];
- for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?liveCut(PTRK[o.id]=tJoin(PTRK[o.id],trkAll(o,null,now)),now):null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>LOSTMS,wv=wvOn(o,now)?1:0;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?'g_sel':isGl(o)?(gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),wv,ag:wv&&o.id!==SEL?ageM(o,now):'',s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
+ for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id))continue;if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?liveCut(PTRK[o.id]=tJoin(PTRK[o.id],trkAll(o,null,now)),now):null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>LOSTMS,wv=wvOn(o,now)?1:0;F.push({type:'Feature',geometry:{type:'Point',coordinates:[o.lo,o.la]},properties:{id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?glImg(o,'g_sel'):isGl(o)?glImg(o,gone?'g_old':'g'):(gone?'p_old':'p'),r:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),wv,ag:wv&&o.id!==SEL?ageM(o,now):'',s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
   if(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'&&isGl(o)){const ft=liveCut(favTail(o,now),now);if(ft.length>1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(ft,[o.lo,o.la])},properties:{s:3}})}
   const h=liveCut(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'&&dayTrk(o,now)||(SIM.on?trk(o.id):trkLast(o,trkAll(o,null,now),now,10)),now);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:FAV.has(o.id)?3:0}})}
 thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);GLF=F;map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
@@ -2407,7 +2408,7 @@ function tlRender(){const b=$('tlp');if(b.hidden)return;flownLoad();origin();con
  const av=r=>SIM.on?r.sa:r.km>=5&&r.du>=900?Math.round(r.km/(r.du/3600)):null,key=r=>TLS==='km'?(r.km||0):TLS==='spd'?(av(r)||0):0;
  L.sort((a,b)=>TLS==='near'?(b.f-a.f)||a.d-b.d:(key(b)-key(a))||a.d-b.d);
  const fly=L.filter(r=>!gone(r.o)&&!onGround(r.o)),gnd=L.filter(r=>!gone(r.o)&&onGround(r.o)),lost=L.filter(r=>gone(r.o));
- const ic=o=>`<svg viewBox="-14 -14 28 28" aria-hidden="true"><g transform="rotate(${Math.round(o.trk||0)})"><path d="${GLD_}" fill="${o.id===SEL?'#3d8bf0':isGl(o)?'#1d3fa6':'#2f3b45'}" stroke="#16191d" stroke-width=".9" stroke-linejoin="round"/></g></svg>`;
+ const ic=o=>`<svg viewBox="-14 -14 28 28" aria-hidden="true"><g transform="rotate(${Math.round(o.trk||0)})"><path d="${window.GL3D&&isGl(o)?GL3D.top(glType(o)).d:GLD_}" fill="${o.id===SEL?'#3d8bf0':isGl(o)?'#1d3fa6':'#2f3b45'}" stroke="#16191d" stroke-width=".9" stroke-linejoin="round"/></g></svg>`;
  const row=r=>{const o=r.o,og=onGround(o)?atF(o)||ogF(o,day):ogF(o,day),ty=mdl(o),a=av(r),ag=Math.round((now-o.t)/60e3),pk=PICK.has(o.id);
   const l2=gone(o)?`<span class="tlost">lost ${ag<60?ag+' min':Math.floor(ag/60)+' h'} ago</span> · last ${Math.round(o.alt).toLocaleString()} m`:onGround(o)?'On the ground'+(og?' · '+esc(og.n):''):aged(o,now)?`${wvOn(o,now)?`<span class="tsat">${WVI} <span>${ag} min ago</span></span>`:`<span>${ag} min ago</span>`} <span>· last ${Math.round(o.alt).toLocaleString()} m</span>`:`${Math.round(o.alt).toLocaleString()} m · <span class="${o.vz>=.5?'tup':o.vz<=-.5?'tdn':''}">${o.vz>=0?'+':''}${o.vz.toFixed(1)} m/s</span>`;
   return `<li class="${o.id===SEL?'sel':''}${gone(o)?' gone':''}${pk?' pk':''}" data-id="${esc(o.id)}"><button class="tcb" aria-pressed="${pk}" aria-label="${pk?'Unselect':'Select'} ${esc(nm(o))}">${pk?'✓':''}</button><span class="tic">${ic(o)}</span><span class="tnm"><span class="t1"><b>${esc(nm(o))}</b><small>${esc([pilotN(o)||(o.reg&&o.reg!==o.cn?o.reg:''),ty].filter(Boolean).join(' · '))}</small><button class="tst" aria-pressed="${r.f}" aria-label="${r.f?'Remove from favourites':'Add to favourites'}">${r.f?'♥':'♡'}</button></span><span class="t2">${og&&og.c?`<i class="ogd" style="background:${og.c}"></i>`:''}${l2}</span></span><span class="tk">${r.km>=1?`<b>${Math.round(r.km)}</b><small>km</small>`:''}</span><span class="tk tv">${a?`<b>${a}</b><small>km/h</small>`:''}</span></li>`};
@@ -2700,8 +2701,14 @@ new ResizeObserver(()=>document.body.style.setProperty('--rpx',($('rp').hidden?0
 
 // ---------- start ----------
 let READY=false;
+// 2D glider symbols: the 3D model of the type seen from above (lib/gliders3d.js); the plain GLD shape until that file is in
+function gl3Load(){return gl3Load.p||(gl3Load.p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/gliders3d.js?v='+BUILD;s.onload=ok;s.onerror=e=>{gl3Load.p=null;no(e)};document.head.appendChild(s)}))}
+const GLC={g:['#1d3fa6',1],g_old:['#8792a0',1],g_sel:['#3d8bf0',1.15]};
+function glImg(o,k){if(!window.GL3D||!GLC[k])return k;const t=GL3D.top(glType(o)),id=k+':'+t.id;if(map.hasImage(id))return id;
+ const [col,f]=GLC[k],q=4.6*f,s=2*Math.ceil((t.r+1.4)*q),c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');g.translate(s/2,s/2);g.scale(q,q);const p=new Path2D(t.d);
+ g.lineJoin='round';g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.6;g.stroke(p);g.fillStyle=col;g.fill(p);g.fillStyle='#a9c8ff';g.fill(new Path2D(t.c));map.addImage(id,g.getImageData(0,0,s,s),{pixelRatio:2.8});return id}
 map.on('load',()=>{try{map.boxZoom.disable()}catch(e){}/* Shift+click picks gliders; MapLibre's Shift-drag zoom box swallowed those clicks */setTimeout(()=>viewApplyHash(),2500);setTimeout(v3dBack,1000);READY=true;setTimeout(grWarm,4000);{let gw=0;map.on('moveend',()=>{clearTimeout(gw);gw=setTimeout(grWarm,1500)})}
- const I=[['g',GLD,'#1d3fa6',1],['g_old',GLD,'#8792a0',1],['g_sel',GLD,'#3d8bf0',1.15],['p',PLN,'#2f3b45',.9],['p_old',PLN,'#9aa3ab',.9]];for(const [n,p,c,r] of I)map.addImage(n,icon(p,c,r),{pixelRatio:1.4});
+ const I=[['g',GLD,'#1d3fa6',1],['g_old',GLD,'#8792a0',1],['g_sel',GLD,'#3d8bf0',1.15],['p',PLN,'#2f3b45',.9],['p_old',PLN,'#9aa3ab',.9]];for(const [n,p,c,r] of I)map.addImage(n,icon(p,c,r),{pixelRatio:1.4});gl3Load().then(()=>glDraw()).catch(()=>{});
  map.addSource('day',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  map.addLayer({id:'day',type:'line',source:'day',paint:{'line-color':'#3d8bf0','line-width':2.2,'line-opacity':.85},layout:{'line-join':'round','line-cap':'round'}});
  {const c=document.createElement('canvas'),S=56;c.width=c.height=S;const g=c.getContext('2d');g.scale(S/24,S/24);g.shadowColor='rgba(255,230,80,.95)';g.shadowBlur=3;const pth=new Path2D('M13.5 2 5 13.5h5.5L9 22l9.5-12.5H13z');g.fillStyle='#ffe14a';g.fill(pth);g.shadowBlur=0;g.lineWidth=1.4;g.lineJoin='round';g.strokeStyle='#5a2a00';g.stroke(pth);map.addImage('bolt',g.getImageData(0,0,S,S),{pixelRatio:2})}
@@ -2876,7 +2883,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261226170405';let TERR=0,LIVET=0;
+const BUILD='20261226170458';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
