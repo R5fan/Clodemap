@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Glidar track test</title>
+<base href="../"><link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>body{margin:0;padding:10px;font:14px/1.35 system-ui,sans-serif;background:#fbfaf3;color:#13242e}h1{font-size:18px;margin:0 0 4px}#sum{font-weight:700;margin:6px 0}#g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.c{border:2px solid #ccc;border-radius:6px;overflow:hidden;background:#fff}.c.ok{border-color:#2f9e44}.c.no{border-color:#e03140}.c b,.c span{display:block;padding:1px 6px;font-size:12px}.c img{display:block;width:100%}
+#w{position:fixed;left:-2000px;top:0;width:320px;height:150px}#info{font-size:11px;word-break:break-word;color:#495057;margin:0 0 6px}</style></head><body>
+<h1>Glidar track test</h1><div>Every box should show a zigzag line. Please send a screenshot when it says which ones work.</div><div id="sum">Testing…</div><div id="info"></div><div id="g"></div><div id="w"></div>
+<script src="lib/maplibre-gl.js"></script><script src="lib/deck.min.js"></script><script>
+// which way of drawing the 3D tracks works on this phone? Draws the same track with the site's own layer and with parts of it swapped,
+// inside MapLibre exactly as on the site, and counts the coloured pixels
+const P=[];for(let i=0;i<14;i++)P.push([-70.6+i*.004,-33.4+(i%2?.006:-.006),600+i*60]);
+const errs=[],D=[{p:P,c:P.map(()=>[220,30,60,255])}],base={data:D,getPath:d=>d.p,getColor:d=>d.c,getWidth:1.6,widthScale:3.5,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}};
+const std=s=>s.replace(/^(\s*)uniform (\w+Uniforms \{)/gm,'$1layout(std140) uniform $2'),X=deck.PathLayer;
+const variant=(name,f)=>{const C=class extends X{getShaders(){const s=super.getShaders();return f.sh?f.sh(s):s}
+  initializeState(){super.initializeState();if(f.types){const m=this.getAttributeManager();m.remove(['instanceTypes']);m.addInstanced({instanceTypes:{size:1,type:'float32',noAlloc:true,update:a=>{const t=this.state.pathTesselator;a.startIndices=t.vertexStarts;a.value=Float32Array.from(t.get('segmentTypes'))}}})}}};C.layerName=name;return C};
+const shStd=s=>({...s,modules:s.modules.map(m=>m.name==='path'?{...m,vs:std(m.vs),fs:std(m.fs)}:m)});
+// fragment part without discards
+const shFs=s=>({...s,fs:s.fs.replace(/if \(vPathPosition\.y < 0\.0[\s\S]*?\n\}\nfragColor/,'fragColor')});
+// vertex part: a plain quad per piece, no joints
+const shVs=s=>({...s,vs:s.vs.replace(/vec3 getLineJoinOffset\([\s\S]*?\nvoid clipLine/,`vec3 getLineJoinOffset(vec3 prevPoint, vec3 currPoint, vec3 nextPoint, vec2 width) {
+vec2 d = (positions.x > 0.5 ? currPoint.xy - prevPoint.xy : nextPoint.xy - currPoint.xy) / width;
+vec2 n = d / max(length(d), 1e-6);
+vJointType = 0.0; vPathLength = 1.0; vCornerOffset = vec2(0.0); vMiterLength = 0.0; vPathPosition = vec2(0.0, 0.5);
+return vec3(vec2(-n.y, n.x) * positions.y * width * step(instanceTypes, 3.5), 0.0);
+}
+void clipLine`)});
+const T=[
+ ['1 as on the site',o=>new X({...base,...o})],
+ ['2 flat, not billboard',o=>new X({...base,billboard:false,...o})],
+ ['3 square ends',o=>new X({...base,jointRounded:false,capRounded:false,...o})],
+ ['4 width in metres',o=>new X({...base,widthUnits:'meters',getWidth:60,...o})],
+ ['5 fixed memory layout',o=>new(variant('V5',{sh:shStd}))({...base,...o})],
+ ['6 types as floats',o=>new(variant('V6',{types:1}))({...base,...o})],
+ ['7 no pixel cut-outs',o=>new(variant('V7',{sh:shFs}))({...base,...o})],
+ ['8 simple corners',o=>new(variant('V8',{sh:shVs}))({...base,...o})],
+ ['9 all of 5 to 8',o=>new(variant('V9',{sh:s=>shStd(shFs(shVs(s))),types:1}))({...base,...o})],
+ ['10 loose lines',o=>new deck.LineLayer({data:P.slice(1).map((b,i)=>[P[i],b]),getSourcePosition:d=>d[0],getTargetPosition:d=>d[1],getColor:[220,30,60],getWidth:5.6,widthUnits:'pixels',parameters:base.parameters,...o})]];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const map=new maplibregl.Map({container:'w',interactive:false,attributionControl:false,canvasContextAttributes:{preserveDrawingBuffer:true,antialias:false},center:[-70.574,-33.4],zoom:11.2,pitch:45,maxPitch:85,fadeDuration:0,style:{version:8,sources:{},layers:[{id:'b',type:'background',paint:{'background-color':'#ffffff'}}]}});
+ map.on('error',e=>errs.push('map: '+(e.error&&e.error.message)));await new Promise(r=>map.once('load',r));const gl=map.painter.context.gl,q=n=>gl.getParameter(gl[n]);
+ const ov=new deck.MapboxOverlay({interleaved:true,layers:[],onError:e=>errs.push(cur+': '+String(e&&e.message||e).slice(0,300))});map.addControl(ov);let cur='',res=[];
+ const c2=document.createElement('canvas');for(let i=0;i<T.length;i++){const[n,f]=T[i];cur=n;let px=0,url='';try{ov.setProps({layers:[f({id:'t'+i})]});for(let k=0;k<12&&(k<3||px<50);k++){map.triggerRepaint();await wait(150);
+   const cv=map.getCanvas();c2.width=cv.width;c2.height=cv.height;const g=c2.getContext('2d',{willReadFrequently:true});g.drawImage(cv,0,0);const a=g.getImageData(0,0,c2.width,c2.height).data;px=0;for(let j=0;j<a.length;j+=4)if(a[j]>150&&a[j+1]<160)px++}url=c2.toDataURL('image/jpeg',.8)}catch(e){errs.push(n+': '+e.message)}
+  let ge=0,x;while((x=gl.getError())&&ge<9){ge++;errs.push(n+': GL '+x)}
+  const ok=px>=50;res.push(ok);const d=document.createElement('div');d.className='c '+(ok?'ok':'no');d.innerHTML=`<b>${n}</b><img alt="" src="${url}"><span>${ok?'works':'NOTHING'} · ${px}</span>`;document.getElementById('g').append(d)}
+ const di=gl.getExtension('WEBGL_debug_renderer_info');document.getElementById('sum').textContent='Works: '+(res.map((r,i)=>r?i+1:0).filter(Boolean).join(', ')||'none')+' · Fails: '+(res.map((r,i)=>r?0:i+1).filter(Boolean).join(', ')||'none');
+ document.getElementById('info').textContent=[di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):q('RENDERER'),q('VERSION'),'attributes '+q('MAX_VERTEX_ATTRIBS'),'varyings '+q('MAX_VARYING_VECTORS'),'dpr '+devicePixelRatio,navigator.userAgent,...errs].join(' | ');document.title='done';
+})().catch(e=>{document.getElementById('sum').textContent='Error: '+e.message});
+</script></body></html>
