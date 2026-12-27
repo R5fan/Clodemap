@@ -305,7 +305,13 @@ let SRVB=(()=>{try{return localStorage.getItem('trkbak:'+SRV)||''}catch(e){retur
   if(alt&&n<SRVDN)return toBk();const fail=()=>{const t=Date.now();if(t-SRVF1<60e3)SRVDN=t+120e3;SRVF1=t};
   return f0(u,o).then(r=>{if(alt&&[502,503,504,520,521,522,523,524,530].includes(r.status)){if(r.status!==503)fail();return toBk()}return ok(r,false)},e=>{if(alt&&!(o&&o.signal&&o.signal.aborted)){fail();return toBk()}throw e})}}
 
-const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,rings:true,cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'Airfield',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'East',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Lodge',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'}]},{f:'Bitterwasser',la:-23.8647,lo:17.9967,src:'bitterwasser.com',url:'https://webcam.bitterwasser.com/',c:[{n:'Hangar, looking north',i:'https://webcam.bitterwasser.com/snapshot/Hangar_North.jpeg'},{n:'Hangar, looking west',i:'https://webcam.bitterwasser.com/snapshot/Hangar_West.jpeg'},{n:'Hangar, looking east',i:'https://webcam.bitterwasser.com/snapshot/Hangar_East.jpeg'},{n:'Palm Alley',i:'https://webcam.bitterwasser.com/snapshot/Palmalley.jpeg'}]},{f:'Kiripotib',la:-23.3284,lo:17.9464,src:'kiripotib-soaring.com',url:'https://kiripotib-soaring.com/service/webcams/',c:[{n:'Airfield, looking east',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera1.jpg'},{n:'Airfield, looking west',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera2.jpg'}]}],bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek',fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#2f9e44',el:1345},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#a78bfa'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2b3fbf'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#e8590c'}]},
+// Veronica: its two runways (numbers, ends as [lon, lat]; from OpenStreetMap) and its parking places on the outside of where they meet:
+// metres east and north of spo (where the runways meet), and the way the nose points. Worked out from where the gliders stood before take-off,
+// 5 to 27 Dec 2026: 18 places, and nearly every glider (own: FLARM id -> place) has its own
+const VERO={rw:[["01/19",[18.268943,-23.43428],[18.270294,-23.419584]],["08/26",[18.268943,-23.43428],[18.28774,-23.42872]]],
+ spo:[-251,-98],sp:[[-17,144,95],[-20,121,95],[-24,89,95],[-24,66,95],[-33,27,85],[-61,17,75],[-71,1,60],[-56,-27,35],[-32,-34,10],[-6,-27,350],[18,-20,341],[65,-17,341],[91,-8,341],[121,1,341],[149,10,341],[175,16,341],[203,23,341],[229,39,341]],
+ own:{"D00DDD":0,"3E6700":1,"D00438":2,"DDE9C4":3,"D02D15":5,"D00FF5":6,"4B5171":6,"49B0F5":7,"49B0F0":8,"D0105D":8,"D0265D":9,"3ED6C5":10,"3E7545":11,"49B132":12,"3EC699":14,"3E6122":15,"49B0AC":16,"49B0E1":17}};
+const SITES={veronica:{name:'Namibia',home:[-23.4334,18.2714],z:8.3,rings:true,cams:[{f:'Veronica',la:-23.4334,lo:18.2714,src:'veronica-flying.de',url:'https://www.veronica-flying.de/webcam/',c:[{n:'Airfield',i:'https://veronica.neuenahr-info.de/webcam1.jpg',v:'https://veronica.neuenahr-info.de/webcam1.mp4'},{n:'East',i:'https://veronica.neuenahr-info.de/webcam2.jpg',v:'https://veronica.neuenahr-info.de/webcam2.mp4'},{n:'South-west',i:'https://veronica.neuenahr-info.de/webcam4.jpg',v:'https://veronica.neuenahr-info.de/webcam4.mp4'},{n:'Lodge',i:'https://veronica.neuenahr-info.de/webcam3.jpg',v:'https://veronica.neuenahr-info.de/webcam3.mp4'}]},{f:'Bitterwasser',la:-23.8647,lo:17.9967,src:'bitterwasser.com',url:'https://webcam.bitterwasser.com/',c:[{n:'Hangar, looking north',i:'https://webcam.bitterwasser.com/snapshot/Hangar_North.jpeg'},{n:'Hangar, looking west',i:'https://webcam.bitterwasser.com/snapshot/Hangar_West.jpeg'},{n:'Hangar, looking east',i:'https://webcam.bitterwasser.com/snapshot/Hangar_East.jpeg'},{n:'Palm Alley',i:'https://webcam.bitterwasser.com/snapshot/Palmalley.jpeg'}]},{f:'Kiripotib',la:-23.3284,lo:17.9464,src:'kiripotib-soaring.com',url:'https://kiripotib-soaring.com/service/webcams/',c:[{n:'Airfield, looking east',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera1.jpg'},{n:'Airfield, looking west',i:'https://kiripotib-soaring.com/webcams/KiripotibCamera2.jpg'}]}],bg:'#ecdcb8',rain:'sat',tz:'Africa/Windhoek',fields:[{n:'Veronica',la:-23.4334,lo:18.2714,c:'#2f9e44',el:1345,...VERO},{n:'Bitterwasser',la:-23.8642,lo:17.997,c:'#a78bfa'},{n:'Kiripotib',la:-23.3285,lo:17.9467,c:'#2b3fbf'},{n:'Pokweni',la:-23.6498,lo:17.7306,c:'#e8590c'}]},
  benelux:{name:'Benelux',wip:true,home:[51.4,4.9],convek:true,z:7.4,bg:'#dfe6cf',rain:'radar',tz:'Europe/Brussels'},
  // the whole Alpine arc, Nice to Vienna, opening at Vinon-sur-Verdon
  alps:{name:'Alps',wip:true,home:[43.7378,5.7847],rings:true,z:7.2,bg:'#dfe6cf',rain:'radar',tz:'Europe/Paris',fields:[{n:'Vinon',la:43.7378,lo:5.7847,c:'#2f9e44',el:275,rd:21}]},
@@ -722,8 +728,14 @@ function lagUpd(now){if(LAGT){LAGP.push(now-LAGT);if(LAGP.length>12)LAGP.shift()
 // the zoom or the glider size slider, so from far away they are too small to see. A place is kept until the glider rolls for take-off. PARK: glider id -> {f: airfield, c: column (-1.5 to 1.5), r: row}
 const PARK=new Map(),PKCOL=[-.5,.5,-1.5,1.5],PKSC=6;const PKFLY=new Set();let PKF=null,PKT=0,PKSIM=null;
 function pkFields(){if(PKF)return PKF;if(SAFREF[SITE]&&!SD){if(Date.now()-PKT>30e3){PKT=Date.now();siteD()}return[]}const R=(SD&&SD.ref)||{},L=(R.afi||[]).map(a=>{const q=unP(a.x,a.y);return{la:q[0],lo:q[1],el:a.el,rd:a.rd!=null?a.rd+((SAFREF[SITE]||{}).dec||0):null}});if(!R.afi)for(const a of R.af||[]){const q=unP(a[1],a[2]);L.push({la:q[0],lo:q[1]})}
- for(const f of C.fields||[]){const a=L.find(a=>hv([0,a.la,a.lo],[0,f.la,f.lo])<2);if(a){a.la=f.la;a.lo=f.lo;if(a.el==null)a.el=f.el;if(a.rd==null)a.rd=f.rd}else L.push({la:f.la,lo:f.lo,el:f.el,rd:f.rd})}
+ for(const f of C.fields||[]){const a=L.find(a=>hv([0,a.la,a.lo],[0,f.la,f.lo])<2);if(a){a.la=f.la;a.lo=f.lo;if(a.el==null)a.el=f.el;if(a.rd==null)a.rd=f.rd}else L.push({la:f.la,lo:f.lo,el:f.el,rd:f.rd,sp:f.sp,spo:f.spo,own:f.own})}
  return PKF=L}
+// an airfield with known parking places (sp): the glider's own, else the nearest free one that is nobody's own, else any free one, else the
+// line goes on past the last place
+// they are drawn 2.6 times further apart than they are (23 to 47 m), outwards from the origin spo, because at true scale the gliders would be specks
+const PKSP=2.6,pkS=f=>f.sp?PKSP*1.3:PKSC*f.k,pkAt=(f,i)=>{const n=f.sp.length,q=f.sp[Math.min(i,n-1)],e=Math.max(0,i-n+1);return[f.spo[0]+(q[0]+e*27)*PKSP,f.spo[1]+(q[1]+e*9)*PKSP,q[2]]};
+function pkSpot(o,f){const w=f.own&&f.own[o.dev];if(w!=null&&!f.s[w])return w;const own=new Set(Object.values(f.own||{})),x=(o.lo-f.lo)*111320*Math.cos(f.la*Math.PI/180),y=(o.la-f.la)*111320;
+ for(const any of [0,1]){let b=-1,bd=1e9;f.sp.forEach((q,i)=>{if(f.s[i]||!any&&own.has(i))return;const d=Math.hypot(q[0]+f.spo[0]-x,q[1]+f.spo[1]-y);if(d<bd){bd=d;b=i}});if(b>=0)return b}let i=f.sp.length;while(f.s[i])i++;return i}
 // runway direction not in the list: the way this glider rolled out or crossed the threshold (the last stretch at 40 km/h or more, under 40 m)
 function pkRoll(o,f,now){const p=(SIM.on?(SIM.by[o.id]||{}).p:LH[o.id])||[];for(let i=bis(p,now)-1,n=0;i>0&&n<40;i--,n++){const a=p[i-1],b=p[i],dt=(b[0]-a[0])/1e3,x=(b[2]-a[2])*Math.cos(b[1]*Math.PI/180)*111320,y=(b[1]-a[1])*111320,d=Math.hypot(x,y);
   if(dt>0&&dt<20&&d/dt>11)return b[3]!=null&&b[3]-f.el<40&&hv([0,b[1],b[2]],[0,f.la,f.lo])<1.8?(Math.atan2(x,y)*180/Math.PI+360)%180:null}return null}
@@ -733,20 +745,21 @@ function parkUpd(list,now){if(PKSIM!==SIM.on){PKSIM=SIM.on;PARK.clear();PKFLY.cl
   if(!f){let bd=1.8;for(const a of F){if(Math.abs(a.la-o.la)>.02)continue;const d=hv([0,o.la,o.lo],[0,a.la,a.lo]);if(d<bd){bd=d;f=a}}}else if(hv([0,o.la,o.lo],[0,f.la,f.lo])>2.5)continue;
   if(!f)continue;if(f.el==null){if(!f.eq){f.eq=1;elev(f.la,f.lo).then(v=>{if(v!=null)f.el=v;else setTimeout(()=>{f.eq=0},6e4)}).catch(()=>{})}continue}
   if(o.alt-f.el>(pk?200:120))continue;seen.add(o.id);if(pk)continue;
-  if(!f.s)f.s=[];if(f.rd==null&&(f.rd=pkRoll(o,f,now))!=null)for(const k of PARK.values())if(k.f===f)k.hd=(f.rd+(f.side>0?270:90))%360;if(f.side==null){// the side of the runway where the first one stands
+  if(!f.s)f.s=[];if(f.sp){const i=pkSpot(o,f);f.s[i]=o.id;PARK.set(o.id,{f,i,hd:pkAt(f,i)[2],t0:PKFLY.delete(o.id)?performance.now():-1e4});continue}
+  if(f.rd==null&&(f.rd=pkRoll(o,f,now))!=null)for(const k of PARK.values())if(k.f===f)k.hd=(f.rd+(f.side>0?270:90))%360;if(f.side==null){// the side of the runway where the first one stands
    const h=(f.rd??90)*Math.PI/180;f.side=(o.lo-f.lo)*Math.cos(f.la*Math.PI/180)*Math.cos(h)-(o.la-f.la)*Math.sin(h)>=0?1:-1}
   let i=f.s.findIndex(x=>!x);if(i<0)i=f.s.length;f.s[i]=o.id;PARK.set(o.id,{f,c:PKCOL[i%4],r:i>>2,hd:((f.rd??90)+(f.side>0?270:90))%360,t0:PKFLY.delete(o.id)?performance.now():-1e4})}
  for(const [id,k] of PARK)if(!seen.has(id)){const i=k.f.s?k.f.s.indexOf(id):-1;if(i>=0)k.f.s[i]=null;PARK.delete(id)}
  // more than five at one airfield: all of them smaller still, so the rows stay close to the runway (12: 59 %, 20: 44 %)
  const N=new Map();for(const k of PARK.values())N.set(k.f,(N.get(k.f)||0)+1);for(const [f,n] of N)f.k=n>5?Math.max(.35,Math.pow(5/n,.6)):1}
 // where a parked glider stands: [lon, lat]
-function pkLL(k){const f=k.f,sc=PKSC*f.k,h=k.hd*Math.PI/180,x=k.c*20*sc,y=-(40+11*sc+k.r*15*sc);return[f.lo+(x*Math.cos(h)+y*Math.sin(h))/(111320*Math.cos(f.la*Math.PI/180)),f.la+(y*Math.cos(h)-x*Math.sin(h))/111320]}
+function pkLL(k){const f=k.f;if(f.sp){const q=pkAt(f,k.i);return[f.lo+q[0]/(111320*Math.cos(f.la*Math.PI/180)),f.la+q[1]/111320]}const sc=PKSC*f.k,h=k.hd*Math.PI/180,x=k.c*20*sc,y=-(40+11*sc+k.r*15*sc);return[f.lo+(x*Math.cos(h)+y*Math.sin(h))/(111320*Math.cos(f.la*Math.PI/180)),f.la+(y*Math.cos(h)-x*Math.sin(h))/111320]}
 // 2D: the symbol's size at zoom 0 that makes it as wide as the 3D model (18 m times its scale; the symbol is 41.4 px wide); it doubles with every zoom step
-const pk2D=k=>PKSC*k.f.k*18/41.4*512/(40075016.7*Math.cos(k.f.la*Math.PI/180));
+const pk2D=k=>pkS(k.f)*18/41.4*512/(40075016.7*Math.cos(k.f.la*Math.PI/180));
 // names of parked gliders: from this zoom on in 2D, and within this distance (m) of the camera in 3D; later for a crowd, whose gliders are smaller
-const pkLabZ=k=>12-2.5*Math.log2(k.f.k),pkLabD=k=>15000*Math.pow(k.f.k,1.5);
+const pkLabZ=k=>k.f.sp?13+(k.f.k<1?1:0):12-2.5*Math.log2(k.f.k),pkLabD=k=>k.f.sp?12000*k.f.k:15000*Math.pow(k.f.k,1.5);
 // 3D: a glider that has just landed rolls to its place and shrinks in a few seconds
-function pkFit(d,sc0){const k=d.pk,o=d.o,sc=PKSC*k.f.k;let [lo,la]=pkLL(k),e=Math.min(1,(performance.now()-k.t0)/3000);e=e*e*(3-2*e);if(e<1){lo=o.lo+(lo-o.lo)*e;la=o.la+(la-o.la)*e}
+function pkFit(d,sc0){const k=d.pk,o=d.o,sc=pkS(k.f);let [lo,la]=pkLL(k),e=Math.min(1,(performance.now()-k.t0)/3000);e=e*e*(3-2*e);if(e<1){lo=o.lo+(lo-o.lo)*e;la=o.la+(la-o.la)*e}
  d.sc=sc0+(sc-sc0)*e;d.hd=((o.trk||0)+(((k.hd-(o.trk||0)+540)%360)-180)*e+360)%360;d.roll=0;
  let g=null;try{g=map.queryTerrainElevation([lo,la])}catch(x){}if(!g)g=k.f.el*EXG;/* 0 while the terrain is still loading */d.z=g;d.lift=.7*d.sc;d.p=[lo,la,g+d.lift];return d}
 // live smoothing (Map › Gliders): on by default
@@ -1651,21 +1664,24 @@ function asDraw(){const s_=map.getSource('as');if(!s_)return;const A=(SD&&SD.ref
  else for(const z of A){const col=z.gld?'#2e8b3a':/^(R|P|Q|D)$/.test(z.c)?'#c8323c':'#2a5fc8';F.push({type:'Feature',geometry:{type:'Polygon',coordinates:[ring(z.p)]},properties:{f:col,fo:z.gld?0:.06,lc:col,w:z.gld?1.6:1.3,d:z.gld?'l':'s',n:z.n}})}
  s_.setData(fc(F));map.getSource('asl').setData(fc(Lb))}
 // airfields (blue), outlanding fields (green by rating, brown road strips), salt pans from OpenStreetMap (purple, unverified)
-function wpData(){const R=(SD&&SD.ref)||{},F=[],W=[];WPL.length=0;
+// runway numbers (07, 25) as painted on a runway: at the end where you touch down, to be read when landing in that direction
+function rwyNo(o){if(o.rn)return o.rn;const d=Math.round(o.rd/10)%36||36,b=(d+18)%36||36,p=n=>String(n).padStart(2,'0');return p(Math.min(d,b))+'/'+p(Math.max(d,b))}
+function wpData(){const R=(SD&&SD.ref)||{},F=[],W=[],N=[];const ends=(t,A,B)=>{const h=Math.atan2((B[0]-A[0])*Math.cos(A[1]*Math.PI/180),B[1]-A[1])*180/Math.PI;t.split('/').forEach((t,i)=>N.push({type:'Feature',geometry:{type:'Point',coordinates:i?B:A},properties:{t,h:i?h+180:h}}))};WPL.length=0;
  const add=(o,kind,col)=>{const i=WPL.push({o,kind})-1;F.push({type:'Feature',geometry:{type:'Point',coordinates:LL(o.x,o.y)},properties:{i,kind,c:col,n:o.lb||o.n,r:''}});
-  if(o.rd!=null&&o.rl){const a=(o.rd+((SAFREF[SITE]||{}).dec||0))*Math.PI/180,h=o.rl/2000,dx=Math.sin(a)*h,dy=-Math.cos(a)*h;W.push({type:'Feature',geometry:{type:'LineString',coordinates:[LL(o.x-dx,o.y-dy),LL(o.x+dx,o.y+dy)]},properties:{c:col,kind}})}};
+  if(o.rw){for(const [t,A,B] of o.rw){W.push({type:'Feature',geometry:{type:'LineString',coordinates:[A,B]},properties:{c:col,kind}});ends(t,A,B)}}
+  else if(o.rd!=null&&o.rl){const a=(o.rd+((SAFREF[SITE]||{}).dec||0))*Math.PI/180,h=o.rl/2000,dx=Math.sin(a)*h,dy=-Math.cos(a)*h;W.push({type:'Feature',geometry:{type:'LineString',coordinates:[LL(o.x-dx,o.y-dy),LL(o.x+dx,o.y+dy)]},properties:{c:col,kind}});if(kind==='af')ends(rwyNo(o),LL(o.x-dx,o.y-dy),LL(o.x+dx,o.y+dy))}};
  if(MAPL.af){if(R.afi)for(const a of R.afi)add(a,'af','#0b57d0');else for(const f of R.af||[])add({n:f[0]+(f[4]?' '+f[4]:''),x:f[1],y:f[2],fq:f[4]},'af','#0b57d0');
   // the site's own fields (Veronica is a private strip, not in the airfield list) unless the list already has them
-  for(const f of C.fields||[]){const q=sP(f.la,f.lo);if(!WPL.some(w=>w.kind==='af'&&Math.hypot(w.o.x-q[0],w.o.y-q[1])<1.5))add({n:f.n,x:q[0],y:q[1],el:f.el},'af','#0b57d0')}}
+  for(const f of C.fields||[]){const q=sP(f.la,f.lo);if(!WPL.some(w=>w.kind==='af'&&Math.hypot(w.o.x-q[0],w.o.y-q[1])<1.5))add({n:f.n,x:q[0],y:q[1],el:f.el,rw:f.rw},'af','#0b57d0')}}
  if(MAPL.ol){for(const o of R.ol||[])add(o,'ol',o.k==='road'?'#9a6b2f':o.k==='pan'?'#7d8fa3':o.c==='A'?'#1e7b34':o.c==='B'?'#5aa043':'#8a9a5b');for(const o of R.pan||[])add(o,'pan','#7a4fc4')}
- map.getSource('wp').setData(fc(F));map.getSource('wpr').setData(fc(W));RCH=0;if(ME)reachUpd()}
+ map.getSource('wp').setData(fc(F));map.getSource('wpr').setData(fc(W));map.getSource('wpn').setData(fc(N));RCH=0;if(ME)reachUpd()}
 const WPL=[];
 // credit for the outlanding list and its photos: link to the Streckenflug landout database (it has no public link per field)
 const SFLINK=t=>`<a href="https://landout.streckenflug.at/index.php?inc=map" target="_blank" rel="noopener">${t}</a>`;
 function wpCard(i){const w=WPL[i];if(!w)return;const o=w.o,kind=w.kind,c=$('card'),[la,lo]=unP(o.x,o.y),hf=homeF(),h=[hf.la,hf.lo],dist=hv([0,h[0],h[1]],[0,la,lo]),brg=(Math.atan2((lo-h[1])*Math.cos(h[0]*Math.PI/180),la-h[0])*180/Math.PI+360)%360,
-  row=(k,v)=>v?`<tr><th>${k}</th><td>${v}</td></tr>`:'',rwy=d=>{const a=Math.round(d/10)%36||36,b=(a+18)%36||36,p=n=>String(n).padStart(2,'0');return p(Math.min(a,b))+'/'+p(Math.max(a,b))};
+  row=(k,v)=>v?`<tr><th>${k}</th><td>${v}</td></tr>`:'';
  const typ=kind==='pan'?'Salt pan (unverified)':kind==='af'?'Airfield':o.k==='road'?'Road strip':o.k==='pan'?'Salt pan':o.k==='field'?'Field':'Farm strip',
-  run=o.rl?(o.rd!=null?rwy(o.rd)+' · ':'')+Math.round(o.rl).toLocaleString()+' m'+(o.w?' × '+o.w+' m':''):'',el=o.el!=null?Math.round(o.el).toLocaleString()+' m ('+Math.round(o.el*3.281).toLocaleString()+' ft)':'';
+  run=o.rw?o.rw.map(([t,A,B])=>t+' · '+(Math.round(hv([0,A[1],A[0]],[0,B[1],B[0]])*100)*10).toLocaleString()+' m').join('<br>'):o.rl?(o.rd!=null?rwyNo(o).split('/').sort().join('/')+' · ':'')+Math.round(o.rl).toLocaleString()+' m'+(o.w?' × '+o.w+' m':''):'',el=o.el!=null?Math.round(o.el).toLocaleString()+' m ('+Math.round(o.el*3.281).toLocaleString()+' ft)':'';
  SEL=null;dayDrop();fdShow(null);glDraw();c.dataset.k='wp';c.hidden=false;
  c.innerHTML=`<div class="hd"><i class="thdot" style="background:${kind==='af'?'#0b57d0':kind==='pan'?'#7a4fc4':'#1e7b34'}"></i><b>${esc(o.n)}</b><button id="cx" aria-label="Close">×</button></div>
   <div class="sub">${typ}${o.cau?' · <b style="color:#b3261e">caution</b>':''} · ${dist<.5?'your home field':`${dist<10?dist.toFixed(1):Math.round(dist)} km ${['N','NE','E','SE','S','SW','W','NW'][Math.round(brg/45)%8]} of ${esc(homeF().n)}`}</div>
@@ -1772,8 +1788,9 @@ function mapLayers(){const before='saft';
  map.addLayer({id:'rings',type:'line',source:'rings',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#13242e','line-opacity':.8,'line-width':1.5,'line-dasharray':[4,3]}},before);
  map.addLayer({id:'ringl',type:'symbol',source:'rings',filter:['==',['geometry-type'],'Point'],layout:{'text-field':['get','t'],'text-font':['NotoSansBold'],'text-size':12,'text-allow-overlap':true},paint:{'text-color':'#13242e','text-halo-color':'#fff','text-halo-width':2}},before);
  // fields: runway lines, dots, names (names of outlanding fields only when zoomed in)
- map.addSource('wp',{type:'geojson',data:fc([])});map.addSource('wpr',{type:'geojson',data:fc([])});
+ map.addSource('wp',{type:'geojson',data:fc([])});map.addSource('wpr',{type:'geojson',data:fc([])});map.addSource('wpn',{type:'geojson',data:fc([])});
  map.addLayer({id:'wpr',type:'line',source:'wpr',minzoom:9,paint:{'line-color':['get','c'],'line-width':3,'line-opacity':.9},layout:{'line-cap':'round'}},before);
+ map.addLayer({id:'wpn',type:'symbol',source:'wpn',minzoom:12.5,layout:{'text-field':['get','t'],'text-font':['NotoSansBold'],'text-size':['interpolate',['linear'],['zoom'],12.5,9,15,16,18,34],'text-rotate':['get','h'],'text-rotation-alignment':'map','text-pitch-alignment':'map','text-anchor':'bottom','text-offset':[0,-.9],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#0b57d0','text-halo-color':'#fff','text-halo-width':1.6}},before);
  map.addLayer({id:'wp',type:'circle',source:'wp',filter:['any',['==',['get','kind'],'af'],['all',['==',['get','kind'],'ol'],['>=',['zoom'],7]],['>=',['zoom'],8.5]],paint:{'circle-radius':['interpolate',['linear'],['zoom'],6,['match',['get','kind'],'af',4,2.5],11,['match',['get','kind'],'af',6,5]],'circle-color':['match',['get','kind'],'pan','#fff',['get','c']],
   'circle-stroke-color':['match',['get','r'],'ok','#1f9d3a','tight','#e8a200','no','#c92a2a',['match',['get','kind'],'pan',['get','c'],'#fff']],'circle-stroke-width':['match',['get','r'],'',['match',['get','kind'],'ol',1.5,2],3.5]}},before);
  map.addLayer({id:'wpl',type:'symbol',source:'wp',filter:['any',['all',['==',['get','kind'],'af'],['>=',['zoom'],7.5]],['>=',['zoom'],9.5]],layout:{'text-field':['get','n'],'text-font':['NotoSansBold'],'text-size':11,'text-anchor':'left','text-offset':[.8,-.4],'text-optional':true},
@@ -3055,7 +3072,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261227154546';let TERR=0,LIVET=0;
+const BUILD='20261227171650';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
