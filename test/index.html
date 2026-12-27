@@ -1097,7 +1097,7 @@ let PFB=null;function puffPack(BB){const n=BB.length,F={n,p:new Float64Array(n*3
 function puffData(cp){const F=PFB,{n,p,s,c,sk,tn,sr,k,d,ord}=F,O=F.o,T=puffPack.T,N=puffPack.N,kx=111320*Math.cos(cp[1]*Math.PI/180);
  // distances in 65,536 steps, then a counting sort (same order every time for puffs equally far, so nothing flickers)
  let lo=1/0,hi=0;for(let i=0;i<n;i++){const x=(p[i*3]-cp[0])*kx,y=(p[i*3+1]-cp[1])*111320,z=p[i*3+2]-cp[2],v=Math.sqrt(x*x+y*y+z*z);d[i]=v;if(v<lo)lo=v;if(v>hi)hi=v}
- const q=65535/Math.max(1,hi-lo),C=new Uint32Array(65537);for(let i=0;i<n;i++)C[(k[i]=(hi-d[i])*q)+1]++;for(let i=1;i<65537;i++)C[i]+=C[i-1];for(let i=0;i<n;i++)ord[C[k[i]]++]=i;
+ const q=65535/Math.max(1,hi-lo),C=new Uint32Array(65537);for(let i=0;i<n;i++){k[i]=(hi-d[i])*q;C[k[i]+1]++}for(let i=1;i<65537;i++)C[i]+=C[i-1];for(let i=0;i<n;i++)ord[C[k[i]]++]=i;
  // which lit picture each puff shows, as numbers
  const L=cSunIcon(),I={};for(let i=0;i<n;i++){const j=ord[i];let ic=F.ic[j];if(sk[j]>=0){const g=L(sk[j],tn[j],sr[j]);ic=I[g]??(I[g]=N.get(g))}const t=T[ic];
   O.p[i*3]=p[j*3];O.p[i*3+1]=p[j*3+1];O.p[i*3+2]=p[j*3+2];O.s[i]=s[j];O.c[i*4]=c[j*4];O.c[i*4+1]=c[j*4+1];O.c[i*4+2]=c[j*4+2];O.c[i*4+3]=c[j*4+3];O.o[i*2]=t[0];O.o[i*2+1]=t[1];O.f[i*4]=t[2];O.f[i*4+1]=t[3];O.f[i*4+2]=t[4];O.f[i*4+3]=t[5];O.m[i]=t[6]}
