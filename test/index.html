@@ -1017,7 +1017,18 @@ function d3Flat(on){for(const l of map.getStyle().layers)if(l.type==='circle')tr
 const CHROMEISH=(()=>{try{if(navigator.brave)return true;const b=(navigator.userAgentData&&navigator.userAgentData.brands||[]).map(x=>x.brand).join('|');if(b)return /Google Chrome/.test(b);
  return /Chrome\//.test(navigator.userAgent)&&!/Edg\/|OPR\/|SamsungBrowser|Firefox/.test(navigator.userAgent)}catch(e){return false}})();
 function brWarn3d(){if(CHROMEISH)return;try{if(sessionStorage.getItem('gl_br3d'))return;sessionStorage.setItem('gl_br3d','1')}catch(e){}setTimeout(()=>note('3D works best in Chrome or Brave; other browsers are largely untested',8000,'i'),1500)}
-function d3Terrain(){d3Flat(true);try{if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:9,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG})}catch(e){setTimeout(()=>{if(window.D3&&D3.on)d3Terrain()},400);return}
+// With relief on, MapLibre paints the flat layers (areas, lines, pictures) into one picture per ground tile and keeps those pictures between
+// frames. But every symbol or circle layer in between starts another set of pictures, also when it holds nothing, and it can keep only 30:
+// with ten sets every one was painted again on every frame. So in 3D: layers without data are skipped, and the flat layers are drawn first,
+// as one set, with symbols and circles on top. The style itself is not changed, and 2D is drawn as before.
+let T3E=new Set(),T3K='';const T3FLAT={background:1,fill:1,line:1,raster:1,hillshade:1,'color-relief':1};
+function t3Fast(){const p=map.painter;if(!p||p.t3||!map.style)return;p.t3=1;const l0=Object.values(map.style._layers)[0];let pr=l0&&Object.getPrototypeOf(l0);while(pr&&!Object.prototype.hasOwnProperty.call(pr,'isHidden'))pr=Object.getPrototypeOf(pr);
+ if(pr&&!pr.t3){pr.t3=1;const h0=pr.isHidden;pr.isHidden=function(...a){return this.source&&T3E.has(this.source)||h0.apply(this,a)}}
+ const r0=p.render;p.render=function(style,o){const E=new Set(),on=!!map.terrain;
+  if(on)for(const id in style.sourceCaches){const q=style.sourceCaches[id].getSource(),d=q&&q.type==='geojson'&&q._data;if(d&&Array.isArray(d.features)&&!d.features.length)E.add(id)}
+  const k=on+[...E].join();if(k!==T3K){T3K=k;T3E=E;if(on&&map.terrain.sourceCache)map.terrain.sourceCache.freeRtt();map._update(true)}
+  if(!on)return r0.call(this,style,o);const ord=style._order,fl=id=>T3FLAT[style._layers[id].type];style._order=[...ord.filter(fl),...ord.filter(id=>!fl(id))];try{return r0.call(this,style,o)}finally{style._order=ord}}}
+function d3Terrain(){d3Flat(true);try{t3Fast()}catch(e){console.error('t3',e)}try{if(!map.getSource('dem3'))map.addSource('dem3',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,maxzoom:9,encoding:'terrarium'});map.setTerrain({source:'dem3',exaggeration:EXG})}catch(e){setTimeout(()=>{if(window.D3&&D3.on)d3Terrain()},400);return}
  for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_')&&!(VIEW==='sat'))map.setLayoutProperty(l.id,'visibility','none')}
 // starting or stopping 3D must not fail half-way (it left the button on but the view flat and empty): errors are shown, and the
 // terrain is retried once the map style has finished loading
@@ -1078,9 +1089,15 @@ function cSunIcons(BB){const c=map.getCenter(),sp=sunAzEl(Date.parse(CT)||(SIM.o
 // the thin high veil (cirrus) is there for the view from afar: it fades as the camera comes closer, full from 110 km, gone at 40 km
 function veilO(){const km=1.5*map.getCanvas().clientHeight*40075.0167*Math.cos(map.getCenter().lat*Math.PI/180)/(512*2**map.getZoom()),t=Math.max(0,Math.min(1,Math.log(km/40)/Math.log(110/40)));return t*t*(3-2*t)}
 const veilF=l=>{if(!l||l.id!=='cvl3')return l;/* deck.gl draws opacity^(1/2.2): without the 2.2 the last step went from 17 % to nothing */const o=Math.pow(Math.round(veilO()*100)/100,2.2);return l.props.opacity===o?l:l.clone({opacity:o,visible:o>0})};
+// the puffs as ready-made number arrays: letting deck.gl ask every puff for its values again took 25 ms or more at every re-sort, several
+// times a second while turning. The arrays are reused; a new wrapper tells deck.gl to send them to the graphics card again
+let PFB=null;function puffData(BB,col=true){const n=BB.length;if(!PFB||PFB.n<n){const m=Math.ceil(n*1.2);PFB={n:m,p:new Float64Array(m*3),s:new Float32Array(m),o:new Float32Array(m*2),f:new Float32Array(m*4),m:new Uint8Array(m),c:new Uint8Array(m*4)}}
+ const{p,s,o,f,m,c}=PFB;for(let i=0,i2=0,i3=0,i4=0;i<n;i++,i2+=2,i3+=3,i4+=4){const d=BB[i],q=PUFFMAP[d.ic];p[i3]=d.p[0];p[i3+1]=d.p[1];p[i3+2]=d.p[2];s[i]=d.s;o[i2]=q.width/2-(q.anchorX??q.width/2);o[i2+1]=q.height/2-(q.anchorY??q.height/2);
+  f[i4]=q.x;f[i4+1]=q.y;f[i4+2]=q.width;f[i4+3]=q.height;m[i]=q.mask?1:0;c[i4]=d.c[0];c[i4+1]=d.c[1];c[i4+2]=d.c[2];c[i4+3]=d.a}
+ const A={instancePositions:{value:p.subarray(0,n*3)},instanceSizes:{value:s.subarray(0,n)},instanceOffsets:{value:o.subarray(0,n*2)},instanceIconFrames:{value:f.subarray(0,n*4)},instanceColorModes:{value:m.subarray(0,n)}};if(col)A.instanceColors={value:c.subarray(0,n*4)};return{length:n,attributes:A}}
 function cResort(){try{D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}const BB=cLayers.bb;if(!BB||!BB.length||!D3.S)return;const i=D3.S.findIndex(l=>l&&l.id==='cpf3');if(i<0)return;const cp=camPos(),kx=111320*Math.cos(cp[1]*Math.PI/180);cSunIcons(BB);
  for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1)}BB.sort((a,b)=>b.dd-a.dd);
- D3.S[i]=D3.S[i].clone({data:BB.slice()});const m0=cLayers.m&&cLayers.m[0];if(m0){const j=m0.L.findIndex(l=>l.id==='cpf3');if(j>=0)m0.L[j]=D3.S[i]}d3Anim()}
+ D3.S[i]=D3.S[i].clone({data:puffData(BB)});const m0=cLayers.m&&cLayers.m[0];if(m0){const j=m0.L.findIndex(l=>l.id==='cpf3');if(j>=0)m0.L[j]=D3.S[i]}d3Anim()}
 map.on('move',()=>{if(window.D3&&D3.on&&D3.S){const n=performance.now();if(n-(cResort.t||0)>140){cResort.t=n;cResort()}else if(!cResort.q){cResort.q=setTimeout(()=>{cResort.q=0;cResort.t=performance.now();cResort()},150)}}});
 map.on('move',()=>{if(!window.D3||!D3.on||!D3.S||D3.mq)return;D3.mq=1;requestAnimationFrame(()=>{D3.mq=0;if(!D3.S||!D3.GM)return;const cam=camPos(),q=D3.sq=(D3.sq||0)+1;for(const d of D3.GM)gmFit(d,cam);for(const l of D3.S)if(l&&l.id==='lb3')for(const d of l.props.data)if(d.gm.pk)d.p=d.gm.p;
  D3.S=D3.S.map(l=>l&&/^(gm3|gsh3|gp3|lb3)/.test(l.id)?l.clone({updateTriggers:{...l.props.updateTriggers,getScale:q,getSize:q,getPosition:q}}):veilF(l));d3Anim()})});
@@ -1200,8 +1217,13 @@ function d3Anim0(){if(!D3||!D3.on||!D3.S)return;P3T.a0=performance.now();const t
 function puffThin(BB,cap){const N=BB.length;if(N<=cap)return;const D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=Math.pow(Math.max(1,BB[i].dc),-.6);
  let a=0,b=40;for(let k=0;k<22;k++){const m=(a+b)/2,e=Math.exp(m);let t=0;for(let i=0;i<N;i++)t+=Math.min(1,e*D[i]);if(t>cap)b=m;else a=m}const lo=Math.exp(a);
  let j=0;for(let i=0;i<N;i++){const d=BB[i],q=Math.min(1,lo*D[i]),h=Math.sin(d.p[0]*9127.1+d.p[1]*7311.7+d.p[2]*.37)*43758.5453;const hf=h-Math.floor(h);if(hf>=q)continue;if(q<1){d.a=Math.round(d.a*Math.min(1,(q-hf)/(q*.12)));d.s*=Math.min(2.6,Math.pow(q,-.45))}BB[j++]=d}BB.length=j}
-const CLCAP={n:42000};setInterval(()=>{if(!window.D3||!D3.on||document.hidden||typeof FPS!=='number'||!FPS)return;const o=CLCAP.n;
- if(FPS<24)CLCAP.n=Math.max(6000,Math.round(o*.65));else if(FPS>40)CLCAP.n=Math.min(42000,Math.round(o*1.25));if(CLCAP.n!==o){cLayers.m={};d3Draw(true)}},4000);
+// how smooth it runs is measured only while the view moves (standing still it is always smooth), and the number is changed only once
+// the view is at rest: a rebuild takes a quarter of a second or more
+const MV3={l:0,n:0,t:0};map.on('move',()=>{const n=performance.now(),d=n-MV3.l;if(d<3)return;if(d<250){MV3.n++;MV3.t+=d}MV3.l=n});
+// also true for the middle mouse button and the tilt buttons, which MapLibre does not count as moving
+const moving3=()=>map.isMoving()||performance.now()-MV3.l<400;
+const CLCAP={n:42000};setInterval(()=>{if(!window.D3||!D3.on||document.hidden||MV3.t<1500||moving3())return;const o=CLCAP.n,fps=MV3.n*1000/MV3.t;MV3.n=MV3.t=0;
+ if(fps<24)CLCAP.n=Math.max(6000,Math.round(o*.65));else if(fps>45)CLCAP.n=Math.min(42000,Math.round(o*1.25));if(CLCAP.n!==o){cLayers.m={};d3Draw(true)}},4000);
 let CBT={k:'',d:null,t:0};function cbLoad(){const from=SIM.on?SIM.mid:siteMid(),k=SITE+'|'+from,n=Date.now();if(CBT.k===k&&(SIM.on||n-CBT.t<300e3))return;if(CBT.k!==k){CBT.c=[];CBT.f=[];CBT.ff=[]}CBT.k=k;CBT.t=n;
  fetch(`${SRV}/api/cloudbase?near=${C.home[0]},${C.home[1]}&from=${from}&to=${from+864e5}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.cb&&j.cb.length&&CBT.k===k){CBT.d=j.cb;CBT.c=j.cells||[];CBT.f=j.fc||[];CBT.ff=j.ff||[];CBT.m=j.fcm||400;if(window.D3&&D3.on)d3Draw(true)}}).catch(()=>{})}
 function cBaseSrv(now){const d=CBT.d;if(!d||!d.length||now<d[0][0]-36e5||now>d[d.length-1][0]+36e5)return null;let i=0;while(i<d.length-1&&d[i+1][0]<=now)i++;const a=d[i],b=d[Math.min(d.length-1,i+1)];return b[0]>a[0]?a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(now-a[0])/(b[0]-a[0]))):a[1]}
@@ -1309,11 +1331,11 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
  for(const k of [...CTL.keys()])if(!k.startsWith(CT+'|')&&(all||!near_(k)))CTL.delete(k);
  // rebuilding tens of thousands of puffs every frame made 3D crawl (7 fps): reuse the last result until the camera moves
  // noticeably, a tile or the storm data changes, or 2 s pass in replay
- {const cp0=d2?null:camPos(),Z=map.getZoom(),key=[d2?1:0,T.map(t=>t.id||(t.id=++cLayers.n)).join(','),Math.round(c.lng*40),Math.round(c.lat*40),Math.round(Z*4),
-   d2?'':Math.round(cp0[2]/300)+'/'+Math.round(map.getBearing()/10)+'/'+Math.round(map.getPitch()/8),STORM.size+'/'+Math.floor((SIM.on?SIM.t:Date.now())/3e5),(typeof RNC!=='undefined'?RNC.length:0),LY.rain?1:0,Math.round(cBase()/100),Math.floor(Date.now()/(SIM.on?2000:20000))].join('|'),m=cLayers.m||(cLayers.m={});
+ {const Z=map.getZoom(),key=[d2?1:0,T.map(t=>t.id||(t.id=++cLayers.n)).join(','),Math.round(c.lng*40),Math.round(c.lat*40),Math.round(Z*4),
+   /* not the turn or tilt: they change only the order of the puffs, which cResort sees to */STORM.size+'/'+Math.floor((SIM.on?SIM.t:Date.now())/3e5),(typeof RNC!=='undefined'?RNC.length:0),LY.rain?1:0,Math.round(cBase()/100),Math.floor(Date.now()/(SIM.on?2000:60000))].join('|'),m=cLayers.m||(cLayers.m={});
   if(m[d2?1:0]&&m[d2?1:0].k===key)return m[d2?1:0].L;
   // while the view moves, keep the clouds as they are unless it has gone a long way; they are brought up to date when it stops
-  const w=[c.lng,c.lat,Z,T.length,CT,LY.rain];if(!d2){const o=m[0]&&m[0].w;if(o&&map.isMoving()&&Math.hypot(w[0]-o[0],w[1]-o[1])<.25*2**Math.max(0,9-Z)&&Math.abs(w[2]-o[2])<.5&&w[3]===o[3]&&w[4]===o[4]&&w[5]===o[5])return m[0].L}cLayers.w=w;cLayers.key=key}
+  const w=[c.lng,c.lat,Z,T.length,CT,LY.rain];if(!d2){const o=m[0]&&m[0].w;if(o&&moving3()&&Math.hypot(w[0]-o[0],w[1]-o[1])<.25*2**Math.max(0,9-Z)&&Math.abs(w[2]-o[2])<.5&&w[3]===o[3]&&w[4]===o[4]&&w[5]===o[5])return m[0].L}cLayers.w=w;cLayers.key=key}
  const SBOLT=(LY.ltng||!d2)?stormNow():[],SRAIN=(map.getSource('rain_a')&&typeof RNC!=='undefined'?RNC:[]),SG=new Map(),OCC=new Set(),CUG=new Set(),AN=[],zb=d2?0:cBase()*EXG,L=[],PF=[],BF=[],SB=[],hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)},k_=Math.cos(c.lat*Math.PI/180);
  // lightning and rain in 0.2° cells, so each puff only looks at what is near it (checking all of them per puff froze replay)
  for(const b of [...SBOLT.map(b=>({lo:b.lo,la:b.la,k:b.k||0})),...SRAIN]){const kk=Math.floor(b.lo*5)+'|'+Math.floor(b.la*5);(SG.get(kk)||SG.set(kk,[]).get(kk)).push(b)}
@@ -1385,11 +1407,11 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.
   L.unshift(new deck.IconLayer({id:'csh3',data:SH,extensions:[...tiltExt(),...liftExt()],getTilt:d=>d.n,getLift:d=>d.up,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',billboard:false,getColor:d=>[20,22,28,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}))}}
  // the flat-bottomed base sprites showed as loose grey bars under the clouds from most angles: the base is now a darker, wider puff low in each cloud
  for(const b of SB){const lv=+b.ic[1]>>1;b.s*=.8;b.c=[255,255,255];b.ic='f'+(lv*2+(Math.floor(Math.abs(b.p[0]*977+b.p[1]*331))%2));b.lift=0}const BB=SB.concat(PF);for(const d of PF)if(d.ic&&d.ic[0]==='p'){d.sk=+d.ic[1];{const h=Math.sin(d.p[0]*7127.3+d.p[1]*5311.9)*43758.5453;d.sr=h-Math.floor(h)}d.tn=(d.c[0]+d.c[1]+d.c[2])/3<222?1:0}cSunIcons(BB);{const kx=111320*k_,ca=Math.cos(cp[1]);for(const d of BB){const dx=(d.p[0]-cp[0])*kx,dy=(d.p[1]-cp[1])*111320,dz=d.p[2]-cp[2];d.dd=(dx*dx+dy*dy+dz*dz)*(d.lift?1.003:1);const ex=(d.p[0]-c.lng)*kx,ey=(d.p[1]-c.lat)*111320;d.dc=ex*ex+ey*ey+CKM*CKM*1e6}BB.sort((a,b)=>b.dd-a.dd);puffThin(BB,CLCAP.n)}
- cLayers.bb=BB;if(BB.length)L.push(new deck.IconLayer({id:'cpf3',data:BB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
+ cLayers.bb=BB;if(BB.length)L.push(new deck.IconLayer({id:'cpf3',data:puffData(BB),iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:d=>[...d.c,d.a],alphaCutoff:.02,parameters:{depthWriteEnabled:false,depthMask:false}}));
   // invisible copy of the cumulus that only marks their solid middles in the depth buffer: the faint see-through ribbon drawn
   // after the clouds is then hidden behind cumulus, but not behind the thin cirrus veil
-  if(!d2)L.push(new deck.IconLayer({id:'cpf3z',data:BB,iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
+  if(!d2)L.push(new deck.IconLayer({id:'cpf3z',data:puffData(BB,false),iconAtlas:puffAtlas(),iconMapping:PUFFMAP,getIcon:d=>d.ic,getPosition:d=>d.p,getSize:d=>d.s,sizeUnits:'meters',sizeMinPixels:2,billboard:true,
   getColor:[255,255,255,255],alphaCutoff:.5,parameters:{depthWriteEnabled:true,depthMask:true,blend:true,blendColorOperation:'add',blendColorSrcFactor:'zero',blendColorDstFactor:'one',blendAlphaOperation:'add',blendAlphaSrcFactor:'zero',blendAlphaDstFactor:'one'}}));
  return (cLayers.m[d2?1:0]={k:cLayers.key,w:cLayers.w,L}).L}
 // 2D or 3D is remembered for the next visit (gl_v3d). A view link (#v=) opens the way it was shared and does not change what is
