@@ -1208,6 +1208,27 @@ const TR3={};let TR3B=0,TR3T=0;
 async function d3Fetch(){if(SIM.on||TR3B||Date.now()-TR3T<90e3)return;const now=Date.now(),ids=[...LD.values()].filter(o=>isGl(o)&&now-o.t<15*60e3&&/^[0-9A-F]{6}$/.test(o.dev)).map(o=>o.dev).slice(0,80);if(!ids.length)return;TR3B=1;TR3T=now;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-31*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)TR3[o.id]=r?r.p:[]}d3Draw(true)}catch(e){}TR3B=0}
 function tail30(o,now,m=30){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else p=trkAll(o,TR3[o.id]||(FTL[o.id]&&FTL[o.id].p)||[],now);return m>=1e4?p:trkLast(o,p,now,m)}
+// 3D tracks on Android: deck.gl's own way of working out a path's corners draws nothing on some phones when the ribbon faces the camera
+// (seen on Bert's, Dec 2026; test/ribbontest.html shows which ways work). There a simpler one is used: neighbouring pieces meet on the line
+// halfway between their directions, without round ends. Everywhere else deck.gl's PathLayer as it is
+let RBC=null;function ribLayer(o){if(!RBC){RBC=deck.PathLayer;if(/Android/i.test(navigator.userAgent)){class RibbonLayer extends deck.PathLayer{getShaders(){const s=super.getShaders();return{...s,vs:s.vs.replace(/vec3 getLineJoinOffset\([\s\S]*?\nvoid clipLine/,()=>RBVS)}}}
+ RibbonLayer.layerName='RibbonLayer';RBC=RibbonLayer}}return new RBC(o)}
+const RBVS=`vec3 getLineJoinOffset(vec3 prevPoint, vec3 currPoint, vec3 nextPoint, vec2 width) {
+vec2 a = (currPoint.xy - prevPoint.xy) / width;
+vec2 b = (nextPoint.xy - currPoint.xy) / width;
+a /= max(length(a), 1e-6);
+b /= max(length(b), 1e-6);
+float e = step(0.5, positions.x);
+vec2 d = mix(b, a, e);
+float cap = 1.0 - step(0.5, abs(instanceTypes - 3.0)) * step(0.5, abs(instanceTypes - 1.0 - e));
+vec2 m = d + mix(a, b, e) * (1.0 - cap);
+float l = length(m);
+m = mix(d, m / max(l, 1e-6), step(0.3, l));
+float k = min(1.0 / max(dot(m, d), 0.1), 1.8);
+vJointType = 0.0; vPathLength = 1.0; vCornerOffset = vec2(0.0); vMiterLength = 0.0; vPathPosition = vec2(0.0, 0.5);
+return vec3(vec2(-m.y, m.x) * k * positions.y * width * step(instanceTypes, 3.5), 0.0);
+}
+void clipLine`;
 // ribbon colours: by height, by climb, or one colour
 let D3C=st('d3c','climb');const RAMP=[[0,[49,54,149]],[.25,[69,117,180]],[.45,[116,173,209]],[.6,[254,224,144]],[.78,[244,109,67]],[1,[165,0,38]]];
 const ramp=f=>{f=Math.max(0,Math.min(1,f));for(let i=1;i<RAMP.length;i++)if(f<=RAMP[i][0]){const [a,ca]=RAMP[i-1],[b,cb]=RAMP[i],k=(f-a)/(b-a||1);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}return RAMP[RAMP.length-1][1]};
@@ -1558,10 +1579,10 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
  const CLD=cLayers().map(veilF),RSH=LY.rain?rainSheets(RN,cb,cam):[];D3.S=[
   new deck.PolygonLayer({id:'as3',data:AS,extruded:true,wireframe:true,getPolygon:d=>d.p,getElevation:d=>d.e,getFillColor:d=>[...d.c,22],getLineColor:d=>[...d.c,100],material:false,pickable:false,parameters:{depthWriteEnabled:false,depthMask:false}}),
   // ribbons: smoothed, see-through, a constant width on screen, with a soft wide glow around a narrower core (a feathered edge)
-  new deck.PathLayer({id:'rb3h',data:rib,getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
-  new deck.PathLayer({id:'rb3',data:rib,getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
-  new deck.PathLayer({id:'rb3th',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
-  new deck.PathLayer({id:'rb3t',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
+  ribLayer({id:'rb3h',data:rib,getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  ribLayer({id:'rb3',data:rib,getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  ribLayer({id:'rb3th',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*.1)]),getWidth:d=>d.w*2.3,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
+  ribLayer({id:'rb3t',data:rib.filter(r=>r.t).map(r=>r.t),getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*d.k)]),getWidth:d=>d.w,widthUnits:'pixels',billboard:true,capRounded:true,parameters:{depthWriteEnabled:false,depthMask:false}}),
   dropLayer(D3.DR=drops),
   new deck.IconLayer({id:'gsh3',data:GM.filter(d=>d.sh),iconAtlas:shadowAtlas(),iconMapping:SHMAP,getIcon:d=>'s'+d.sb,getPosition:d=>[d.p[0]+d.sdx,d.p[1]+d.sdy,d.gz],getAngle:d=>-d.hd,getSize:d=>d.sc*20*d.gt.half/9,sizeUnits:'meters',sizeScale:1,billboard:false,getColor:d=>[10,14,20,d.st?Math.round(d.sa*.4):d.sa],parameters:{depthWriteEnabled:false,depthMask:false}}),
   // every type its own model (lib/gliders3d.js), with its colours in the mesh; types without one get a sister type, stretched to size
@@ -1571,7 +1592,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   ...GMT.map(([k,data])=>new deck.SimpleMeshLayer({id:'gm3-'+k,data,mesh:GL3D.mesh(k,GLO),...GMP,getColor:d=>[255,255,255,d.st&&!d.pk?95:255]/* quiet but parked: solid, only the name is dimmed */,material:{ambient:.5,diffuse:.6,shininess:60,specularColor:[50,52,56]},parameters:{cullMode:GCULL},updateTriggers:{getColor:Math.round(now/5e3)}})),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
   ...RSH,...CLD,
-  new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*Math.min(.6,d.k))]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
+  ribLayer({id:'rb3g',data:rib,getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*Math.min(.6,d.k))]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
   ...(CLD.length||RSH.length?GMT:[]).map(([k,data])=>new deck.SimpleMeshLayer({id:'gm3g-'+k,data,mesh:GL3D.mesh(k,GLO),...GMP,opacity:.3,getColor:[250,250,250],material:{ambient:.6,diffuse:.6,shininess:20},parameters:{cullMode:GCULL,depthTest:true,depthCompare:'less-equal',depthWriteEnabled:false,depthMask:false}})),
   // airfields: a flagpole with a flag in the field's colour and the name, always visible (the site's own fields bigger)
   ...(()=>{const AF=WPL.filter(w=>w.kind==='af').map(w=>{const ll=LL(w.o.x,w.o.y),own=(C.fields||[]).find(f=>Math.hypot(f.lo-ll[0],f.la-ll[1])<.02),g0=gz(ll[0],ll[1]),col=own&&own.c?own.c:'#0b57d0';
@@ -3144,7 +3165,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261227213745';let TERR=0,LIVET=0;
+const BUILD='20261227232926';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});

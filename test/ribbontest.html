@@ -23,6 +23,23 @@ vJointType = 0.0; vPathLength = 1.0; vCornerOffset = vec2(0.0); vMiterLength = 0
 return vec3(vec2(-n.y, n.x) * positions.y * width * step(instanceTypes, 3.5), 0.0);
 }
 void clipLine`)});
+const RBVS=`vec3 getLineJoinOffset(vec3 prevPoint, vec3 currPoint, vec3 nextPoint, vec2 width) {
+vec2 a = (currPoint.xy - prevPoint.xy) / width;
+vec2 b = (nextPoint.xy - currPoint.xy) / width;
+a /= max(length(a), 1e-6);
+b /= max(length(b), 1e-6);
+float e = step(0.5, positions.x);
+vec2 d = mix(b, a, e);
+float cap = 1.0 - step(0.5, abs(instanceTypes - 3.0)) * step(0.5, abs(instanceTypes - 1.0 - e));
+vec2 m = d + mix(a, b, e) * (1.0 - cap);
+float l = length(m);
+m = mix(d, m / max(l, 1e-6), step(0.3, l));
+float k = min(1.0 / max(dot(m, d), 0.1), 1.8);
+vJointType = 0.0; vPathLength = 1.0; vCornerOffset = vec2(0.0); vMiterLength = 0.0; vPathPosition = vec2(0.0, 0.5);
+return vec3(vec2(-m.y, m.x) * k * positions.y * width * step(instanceTypes, 3.5), 0.0);
+}
+void clipLine`;
+const shNew=s=>({...s,vs:s.vs.replace(/vec3 getLineJoinOffset\([\s\S]*?\nvoid clipLine/,()=>RBVS)});
 const T=[
  ['1 as on the site',o=>new X({...base,...o})],
  ['2 flat, not billboard',o=>new X({...base,billboard:false,...o})],
@@ -33,7 +50,8 @@ const T=[
  ['7 no pixel cut-outs',o=>new(variant('V7',{sh:shFs}))({...base,...o})],
  ['8 simple corners',o=>new(variant('V8',{sh:shVs}))({...base,...o})],
  ['9 all of 5 to 8',o=>new(variant('V9',{sh:s=>shStd(shFs(shVs(s))),types:1}))({...base,...o})],
- ['10 loose lines',o=>new deck.LineLayer({data:P.slice(1).map((b,i)=>[P[i],b]),getSourcePosition:d=>d[0],getTargetPosition:d=>d[1],getColor:[220,30,60],getWidth:5.6,widthUnits:'pixels',parameters:base.parameters,...o})]];
+ ['10 the new way',o=>new(variant('V11',{sh:shNew}))({...base,...o})],
+ ['11 loose lines',o=>new deck.LineLayer({data:P.slice(1).map((b,i)=>[P[i],b]),getSourcePosition:d=>d[0],getTargetPosition:d=>d[1],getColor:[220,30,60],getWidth:5.6,widthUnits:'pixels',parameters:base.parameters,...o})]];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const map=new maplibregl.Map({container:'w',interactive:false,attributionControl:false,canvasContextAttributes:{preserveDrawingBuffer:true,antialias:false},center:[-70.574,-33.4],zoom:11.2,pitch:45,maxPitch:85,fadeDuration:0,style:{version:8,sources:{},layers:[{id:'b',type:'background',paint:{'background-color':'#ffffff'}}]}});
  map.on('error',e=>errs.push('map: '+(e.error&&e.error.message)));await new Promise(r=>map.once('load',r));const gl=map.painter.context.gl,q=n=>gl.getParameter(gl[n]);
