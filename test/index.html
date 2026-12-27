@@ -1044,6 +1044,50 @@ function cam3dTo(o,dur){{const d=PARK.has(o.id)&&(D3.GM||[]).find(d=>d.o.id===o.
    const b=t.center;map.jumpTo({center:[a.lng+(b.lng-a.lng)*e,a.lat+(b.lat-a.lat)*e],elevation:z0+(z-z0)*e})}catch(x){return}if(f<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function camStop(){return camStop.id=(camStop.id||0)+1}
 for(const ev of['pointerdown','touchstart','wheel'])map.getCanvasContainer().addEventListener(ev,camStop,{passive:true,capture:true});
+// 3D: zooming flies the camera towards what is in the middle of the screen. MapLibre itself zooms towards the map's centre point, which often hangs
+// in the air (after centring on a glider that has flown on) or lies far away (a flat view), so scrolling got slower and slower and then stopped.
+// Here the point to fly to is looked up again at every scroll step: the selected glider if it is near the middle, else the ground there, at most
+// Z3FAR times the height above ground away. Heights are the drawn ones (x EXG).
+const Z3FAR=8,Z3MIN=50,Z3LOW=12,Z3MAX=21,C2M=l=>1/(40075016.7*Math.cos(l*Math.PI/180)),MC=maplibregl.MercatorCoordinate;
+function z3Cam(){const t=map._getTransformForUpdate(),a=t.getCameraLngLat(),m=MC.fromLngLat(a),p=t.pitch*Math.PI/180,b=t.bearing*Math.PI/180;
+ return{x:m.x,y:m.y,z:t.getCameraAltitude(),dx:Math.sin(p)*Math.sin(b),dy:-Math.sin(p)*Math.cos(b),dz:-Math.cos(p),k:C2M(a.lat)}}
+function z3Gnd(x,y){try{return map.queryTerrainElevation(new MC(x,y).toLngLat())||0}catch(e){return 0}}
+// the point to fly to, and d = how far it is along the view
+function z3Aim(c){const g=SEL&&(D3.GM||[]).find(d=>d.o.id===SEL);
+ if(g){const m=MC.fromLngLat([g.p[0],g.p[1]]),v=[(m.x-c.x)/c.k,(m.y-c.y)/c.k,g.p[2]-c.z],d=v[0]*c.dx+v[1]*c.dy+v[2]*c.dz,o=Math.sqrt(Math.max(0,v[0]**2+v[1]**2+v[2]**2-d*d)),[ox,oy]=cardOff();
+  if(d>0&&o<d*(ox||oy?.3:.15))return{x:m.x,y:m.y,z:g.p[2],d,g:1}}
+ const at=d=>[c.x+c.dx*d*c.k,c.y+c.dy*d*c.k,c.z+c.dz*d],over=d=>{const q=at(d);return q[2]-z3Gnd(q[0],q[1])},ce=map.getCenter(),h=Math.max(Z3LOW,c.z-(z3Gnd(c.x,c.y)||map.queryTerrainElevation(ce)||0)),far=h*Z3FAR;
+ let a=0,b=far,hit=0;for(let i=1;i<=48;i++){const d=far*i/48;if(over(d)<=0){b=d;hit=1;break}a=d}
+ if(hit)for(let i=0;i<12;i++){const d=(a+b)/2;if(over(d)<=0)b=d;else a=d}
+ const q=at(b);return{x:q[0],y:q[1],z:q[2],d:b,hit}}
+const z3Dist=z=>map.transform.cameraToCenterDistance/(512*2**z*C2M(map.getCenter().lat));
+// put the camera at c, with the map's centre point d metres ahead of it
+function z3Put(t,c,d){let k=c.k,x,y,ll;for(let i=0;i<3;i++){x=c.x+c.dx*d*k;y=c.y+c.dy*d*k;ll=new MC(x,y).toLngLat();k=C2M(ll.lat)}
+ t.setCenter(ll);t.setElevation(c.z+c.dz*d);t.setZoom(Math.log2(t.cameraToCenterDistance/(d*k)/512))}
+let Z3=null;
+function z3End(){const Z=Z3;if(!Z)return;Z3=null;map._moving=map._zooming=false;map.fire('zoomend');map.fire('moveend')}
+function z3Step(){const Z=Z3;if(!Z)return;const t=map._getTransformForUpdate();
+ if(Z.id!==camStop.id||!D3||!D3.on||map._easeId||Math.abs(t.pitch-Z.p)>.01||Math.abs(t.bearing-Z.b)>.01)return z3End();
+ const n=performance.now(),e=1-Math.exp(-Math.min(100,n-Z.t)/70),c=Z.c,G=Z.G;Z.t=n;c.x+=(G.x-c.x)*e;c.y+=(G.y-c.y)*e;c.z+=(G.z-c.z)*e;
+ const f=z3Gnd(c.x,c.y)+Z3LOW;if(c.z<f)c.z=f; // over a hill, not through it
+ const T=Z.T,d=Math.max(z3Dist(Z3MAX),(T.x-c.x)/c.k*c.dx+(T.y-c.y)/c.k*c.dy+(T.z-c.z)*c.dz);z3Put(t,c,d);map._applyUpdatedTransform(t);map.fire('move');map.fire('zoom');map.triggerRepaint();
+ if(Math.hypot((G.x-c.x)/c.k,(G.y-c.y)/c.k,Math.max(0,G.z-c.z))<d*.002)return z3End();requestAnimationFrame(z3Step)}
+map.getCanvasContainer().addEventListener('wheel',e=>{if(!D3||!D3.on||!map.getTerrain())return;e.preventDefault();if(!e.deltaY)return;
+ const px=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?400:1),r=Math.max(-.6,Math.min(.6,px*(e.ctrlKey&&Math.abs(px)<50?.01:.0025)*(e.shiftKey?.25:1)));
+ // the next step starts from where the last one is heading, so quick scrolling adds up
+ const old=Z3,c=old?old.c:z3Cam(),s=old?{...c,...old.G}:c,T=z3Aim(s),far=z3Dist(map.getMinZoom()+.5);let d=T.d*Math.exp(r);
+ if(r<0)d=Math.max(d,Math.min(T.d,Math.max(Z3MIN,z3Dist(Z3MAX))));else d=Math.min(d,Math.max(T.d,far));
+ const q=d/T.d,G={x:T.x+(s.x-T.x)*q,y:T.y+(s.y-T.y)*q,z:T.z+(s.z-T.z)*q},t=map._getTransformForUpdate();
+ G.z=Math.max(G.z,z3Gnd(G.x,G.y)+Z3LOW);
+ if(old){old.G=G;old.T=T;old.id=camStop.id;return}
+ map.stop();map.setCenterClampedToGround(false);Z3={c,G,T,id:camStop.id,p:t.pitch,b:t.bearing,t:performance.now()-16};
+ map._moving=map._zooming=true;map.fire('movestart');map.fire('zoomstart');z3Step()},{passive:false});
+// The centre point stays free after this (clamped to the ground, MapLibre moves the camera up and down while the terrain is loading). So before a drag,
+// turn or pinch, which MapLibre does itself, it is put back on what is in the middle; the picture stays the same.
+function z3Fix(low){if(!D3||!D3.on||Z3||map._easeId||map.isMoving()||!map.getTerrain()||!low&&map.getCenterClampedToGround())return;try{const t=map._getTransformForUpdate(),c=z3Cam(),f=z3Gnd(c.x,c.y)+Z3LOW,up=c.z<f;if(low&&!up)return;if(up){c.z=f;map.setCenterClampedToGround(false)}
+ const d=Math.max(z3Dist(Z3MAX),z3Aim(c).d);if(!up&&Math.abs(d/z3Dist(map.getZoom())-1)<.02)return;z3Put(t,c,d);map._applyUpdatedTransform(t);map.fire('move');map.fire('moveend');map.triggerRepaint()}catch(e){}}
+map.getCanvasContainer().addEventListener('pointerdown',e=>{if(e.isPrimary)z3Fix()},{passive:true,capture:true});
+map.on('idle',()=>z3Fix(1));setInterval(()=>z3Fix(1),1500); // terrain that loaded later may be higher than the camera
 // the line to the ground changes shade every 1000 m (above sea level): dark and grey bands (blue and light blue for the selected glider).
 // one piece per band, end to end: grey bands over a full dark line lay at the same depth and the two flickered through each other
 function dropLayer(drops){const T=[];for(const d of drops){const g=d.s[2]/EXG,a=d.t[2]/EXG;for(let k=Math.floor(g/1000);k*1000<a;k++){const z0=Math.max(g,k*1000),z1=Math.min(a,(k+1)*1000);if(z1>z0)T.push({s:[d.t[0],d.t[1],z0*EXG],t:[d.t[0],d.t[1],z1*EXG],sel:d.sel,st:d.st,li:k%2!==0})}}
@@ -1114,12 +1158,12 @@ async function v3d0(on){const b=$('b3d');
  if(on){try{await d3Load()}catch(e){msg('e','Could not load the 3D view');return}
   D3=D3||{fol:null};wplAf(0);brWarn3d();if(D2){try{map.removeControl(D2)}catch(e){}D2=null}if(!D3.on){d3NewOv();D3.on=1}
   try{map.setMaxPitch(89)}catch(e){map.setMaxPitch(85)}
-  // at low camera angles, zooming towards the point under the mouse bends the view (a near point drags the far-away map centre along); in 3D zoom towards the screen centre
-  map.scrollZoom.disable();map.scrollZoom.enable({around:'center'});try{map.touchZoomRotate.enableRotation();map.touchPitch.enable()}catch(e){}if(VIEW==='sat'){D3.vw='sat';VIEW='relief';viewApply()}try{vpRender()}catch(e){}d3Terrain();map.easeTo({pitch:62,duration:900});D3.fol=null;rainSync();LTT='-';ltngSync(true);wxVis();d3Draw(true);
+  // at low camera angles, zooming towards the point under the mouse bends the view (a near point drags the far-away map centre along); in 3D zoom towards the screen centre (z3Step)
+  map.scrollZoom.disable();map.setMaxZoom(Z3MAX);try{map.touchZoomRotate.enableRotation();map.touchPitch.enable()}catch(e){}if(VIEW==='sat'){D3.vw='sat';VIEW='relief';viewApply()}try{vpRender()}catch(e){}d3Terrain();map.easeTo({pitch:62,duration:900});D3.fol=null;rainSync();LTT='-';ltngSync(true);wxVis();d3Draw(true);
   // how to move around in 3D: shown the first three times
   {const n=+(localStorage.getItem('gl_3dhint')||0);if(n<3){localStorage.setItem('gl_3dhint',n+1);const touch=matchMedia('(pointer:coarse)').matches;
    note(touch?I18.tr('3D view: two fingers turn the view; hold the ▲ ▼ buttons to tilt (or slide two fingers up or down). Tap a glider to follow it.'):I18.tr('3D view: right-drag or Ctrl+drag to turn, middle mouse button to tilt, or hold the ▲ ▼ buttons. Click a glider to follow it.'),9000)}}}
- else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();camStop();try{map.setCenterElevation(0);map.setCenterClampedToGround(true)}catch(e){}if(LEADC)LEADC.getContext("2d").clearRect(0,0,LEADC.width,LEADC.height);d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}try{vpRender()}catch(e){}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();wplAf(1);map.easeTo({pitch:0,duration:700});setTimeout(()=>{try{d2Draw()}catch(e){}},900);rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on))map.setMaxPitch(0)},750)}
+ else if(D3&&D3.on){try{map.removeControl(D3.ov)}catch(e){}D3.ovOn=0;D3.on=0;dayOff();camStop();try{map.setCenterElevation(0);map.setCenterClampedToGround(true)}catch(e){}if(LEADC)LEADC.getContext("2d").clearRect(0,0,LEADC.width,LEADC.height);d3Flat(false);try{map.touchZoomRotate.disableRotation();map.setBearing(0)}catch(e){}if(D3.vw){VIEW=D3.vw;D3.vw=null;viewApply()}try{vpRender()}catch(e){}map.setTerrain(null);for(const id of L3)if(map.getLayer(id))map.setLayoutProperty(id,'visibility','visible');for(const l of map.getStyle().layers)if(l.id.startsWith('sat_'))map.setLayoutProperty(l.id,'visibility','visible');if(map.getLayer('sh3')){map.removeLayer('sh3');map.removeSource('sh3')}map.scrollZoom.disable();map.scrollZoom.enable();wplAf(1);map.easeTo({pitch:0,zoom:Math.min(17,map.getZoom()),duration:700});setTimeout(()=>{try{d2Draw()}catch(e){}},900);rainSync();ltngSync(true);wxVis();setTimeout(()=>{if(!(D3&&D3.on)){map.setMaxPitch(0);map.setMaxZoom(17)}},750)}
  b.setAttribute('aria-pressed',!!(D3&&D3.on));if(!(D3&&D3.on))setTimeout(d2Draw,300);$('b3t').hidden=!(D3&&D3.on)}
 let D3T=0;
 // test site: screenshot of the map (3D included) with a strip saying build, time and view, saved as a PNG to attach in chat
@@ -3165,7 +3209,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228000837';let TERR=0,LIVET=0;
+const BUILD='20261228003019';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
