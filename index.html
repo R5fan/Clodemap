@@ -578,7 +578,7 @@ function xObj(dev,v,now,via){const a=v.p,q=a[a.length-1],o=a.length>1?a[via==='i
 const XSRC={ads:1,ph:2,ir:3};
 function xMerge(out,now){for(const dev in XD){const v=XD[dev],q=v.p[v.p.length-1],i=out.findIndex(o=>(o.dev||o.id)===dev);let via;
   // ADS-B: only while recent and only where OGN has nothing recent for this glider
-  if(v.src==='adsb'){if(now-q[0]>90e3||(i>=0&&out[i].age<=60))continue;via='ads'}
+  if(v.src==='adsb'){if(ADN.has(dev)||now-q[0]>90e3||(i>=0&&out[i].age<=60))continue;via='ads'}
   // pilot's phone (Traccar Client): where OGN has nothing newer; phones send late when they regain reception
   else if(v.src==='phone'){if(now-q[0]>10800e3||(i>=0&&out[i].age*1000<=now-q[0]+30e3))continue;via='ph'}
   else if(v.src==='inreach'||v.src==='spot'||!v.src){/* FLARM is better, but not once it is over 2 minutes old and the tracker has something newer */if(now-q[0]>10800e3||(i>=0&&(out[i].age*1000<=AGEMS||out[i].age*1000<=now-q[0]+30e3)))continue;via='ir'}else continue;
@@ -683,6 +683,9 @@ async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.no
 // gliders only, unless "Other aircraft" is on: tow planes, motor planes, helicopters… OGN says the type for FLARM devices;
 // for ADS-B (no type) OGN's device database is asked (types.json, built by tools/actypes.py)
 let OTHER=st('other',false);const NGT=new Map();fetch('types.json').then(r=>r.json()).then(j=>{for(const k in j)for(const d of j[k])NGT.set(d,+k);glDraw()}).catch(()=>{});
+// IDs the device database gives to a glider that are really a jet's or airliner's transponder address (adsb-not.json, built by
+// tools/adsbnot.py): an ADS-B position with such an ID is that other aircraft, so it is left out; FLARM positions still show
+const ADN=new Set();fetch('../adsb-not.json').then(r=>r.json()).then(j=>{for(const d of j)ADN.add(d);for(const [id,o] of LD)if(o.via==='ads'&&ADN.has(o.dev))LD.delete(id);glDraw()}).catch(()=>{});
 const isGl=o=>o.ty===1&&!(o.dev&&NGT.has(o.dev));const acOk=o=>(OTHER||isGl(o)||o.id===SEL)&&!(GW!=null&&o.id===OWN&&o.id!==SEL);
 // position along a glider's track at time t, on a smooth curve through the reports (Catmull-Rom) rather than straight lines
 // between them, so circling looks like circles; fixes [t,lat,lon,alt]. Past the last report: carries on for up to 6 s.
@@ -2342,7 +2345,7 @@ function simBusy(){const n=new Map();for(const g of SIM.list){if(!isGl(g))contin
  let t=0,m=0;for(const [k,c] of n)if(c>m||c===m&&k*300e3<t){m=c;t=k*300e3}return t}
 async function simLoad(){if(!DBG&&SIM.day<-1)SIM.day=-1;const mid=siteMid()+SIM.day*864e5,d=4,c=C.home,cut=RCUT(),from=Math.max(mid,cut);SIM.mid=mid;note('Loading the day’s tracks…');
  try{const j=await(await fetch(`${SRV}/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${from}&to=${mid+864e5}&step=4&near=${c[0]},${c[1]}`,{cache:'no-store'})).json();
-  SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){if(p[0]<cut)continue;const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push(p[4]?[p[0],p[1],p[2],p[3],p[4]]:[p[0],p[1],p[2],p[3]])}
+  SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){if(p[0]<cut||p[4]===1&&ADN.has(dev))continue;const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push(p[4]?[p[0],p[1],p[2],p[3],p[4]]:[p[0],p[1],p[2],p[3]])}
    if(v.length<3)continue;const g={id:dev,dev,cn:r.c||'',reg:r.r||'',m:r.m||'',ty:r.y||1,p:v};SIM.list.push(g);SIM.by[dev]=g}
   const ts=SIM.list.filter(g=>g.ty===1).flatMap(g=>[g.p[0][0],g.p[g.p.length-1][0]]);SIM.lo=ts.length?Math.max(from,Math.min(...ts)-15*60e3):Math.max(from,mid+6*3600e3);SIM.hi=ts.length?Math.min(mid+864e5,Math.max(...ts)+5*60e3):mid+20*3600e3;
   if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(SIM.hi<SIM.lo)SIM.hi=SIM.lo;const busy=simBusy();if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=busy?Math.max(SIM.lo,Math.min(SIM.hi,busy)):SIM.lo+(SIM.hi-SIM.lo)*.4;const first=SIM.first;SIM.first=0;if(!busy&&SIM.day===0&&first){SIM.day=-1;SIM.t=0;SIM.yest=1;return simLoad()}
@@ -3040,7 +3043,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261227134231';let TERR=0,LIVET=0;
+const BUILD='20261227154022';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
