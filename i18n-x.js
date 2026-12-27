@@ -17,6 +17,7 @@ var I18X=[
 ['Outlanding','Buitenlanden','Außenlandung','Champs'],
 ['Borders','Grenzen','Grenzen','Frontières'],
 ['Roads and borders','Wegen en grenzen','Straßen und Grenzen','Routes et frontières'],
+['Airspace in the 3D view','Luchtruim in de 3D-weergave','Luftraum in der 3D-Ansicht','Espace aérien dans la vue 3D'],
 ['Airspace seen from','Luchtruim gezien vanaf','Luftraum gesehen ab','Espace aérien vu depuis'],
 ['Explain','Uitleg','Erklärung','Explication'],
 ['Hidden while Wind is on. Tap one to switch back.','Verborgen zolang Wind aan staat. Tik er een aan om terug te schakelen.','Ausgeblendet, solange Wind an ist. Tippe eins an, um zurückzuschalten.','Masqués tant que Vent est activé. Touchez-en un pour revenir.'],
