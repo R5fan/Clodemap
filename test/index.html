@@ -701,7 +701,7 @@ async function favFetch(){if(SIM.on||FTB||!FAV.size)return;const now=Date.now(),
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${now-11*60e3}&step=4&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)FTL[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}FTB=0}
 function favTail(o,now){let p;if(SIM.on){const g=SIM.by[o.id];p=g?g.p.slice(0,bis(g.p,now)):[]}else p=trkAll(o,(FTL[o.id]&&FTL[o.id].p)||[],now);
  return trkLast(o,p,now,10)}
-async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.now(),bb=map.getBounds(),ids=[...LD.values()].filter(o=>/^[0-9A-F]{6}$/.test(o.dev)&&o.ty===1&&bb.contains([o.lo,o.la])&&!(DAYT[o.id]&&now-DAYT[o.id].t<180e3)).map(o=>o.dev).slice(0,60);if(!ids.length)return;DAYB=1;
+async function dayFetch(){if(LTRK!=='all'||SIM.on||DAYB)return;const now=Date.now(),bb=map.getBounds(),ids=[...LD.values()].filter(o=>/^[0-9A-F]{6}$/.test(o.dev)&&o.ty===1&&(FAV.has(o.id)||bb.contains([o.lo,o.la]))&&!(DAYT[o.id]&&now-DAYT[o.id].t<180e3)).sort((a,b)=>FAV.has(b.id)-FAV.has(a.id)).map(o=>o.dev).slice(0,60);if(!ids.length)return;DAYB=1;
  try{const j=await(await fetch(`${SRV}/api/tracks?ids=${ids.join(',')}&from=${siteMid()}&step=10&near=${C.home[0]},${C.home[1]}`,{cache:'no-store'})).json();for(const d of ids){const o=[...LD.values()].find(x=>x.dev===d),r=j.ac&&j.ac[d];if(o)DAYT[o.id]={t:now,p:r?r.p:[]}}glDraw()}catch(e){}DAYB=0}
 // what to draw: live (OGN now) or the replay moment
 // gliders only, unless "Other aircraft" is on: tow planes, motor planes, helicopters… OGN says the type for FLARM devices;
@@ -1232,7 +1232,7 @@ void clipLine`;
 // ribbon colours: by height, by climb, or one colour
 let D3C=st('d3c','climb');const RAMP=[[0,[49,54,149]],[.25,[69,117,180]],[.45,[116,173,209]],[.6,[254,224,144]],[.78,[244,109,67]],[1,[165,0,38]]];
 const ramp=f=>{f=Math.max(0,Math.min(1,f));for(let i=1;i<RAMP.length;i++)if(f<=RAMP[i][0]){const [a,ca]=RAMP[i-1],[b,cb]=RAMP[i],k=(f-a)/(b-a||1);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}return RAMP[RAMP.length-1][1]};
-// older parts fade; the selected glider's whole day stays readable, but calm: many circles at full strength became one glaring patch
+// older parts fade; a whole day of the selected glider or a favourite (sel) stays readable, but calm: many circles at full strength became one glaring patch
 function ribCols(q,base,now,cam,sel){const n=q.length,out=new Array(n);for(let i=0;i<n;i++){const x=q[i];let c;
   if(D3C==='height')c=ramp((x[3]-GND0-300)/3500);else if(D3C==='climb'){const a=q[Math.max(0,i-3)],b=q[Math.min(n-1,i+3)],v=(b[3]-a[3])/Math.max(1,(b[0]-a[0])/1e3);c=v>=0?ramp(.5+Math.min(1,v/3.5)*.5):ramp(.5+Math.max(-1,v/3)*.5)}else c=base;
   const age=(now-x[0])/(30*60e3),d=mDist([x[2],x[1],x[3]*EXG],cam),fa=Math.max(sel?.35:.08,1-Math.max(0,age)),fd=Math.max(.3,Math.min(1,1-(d-60000)/150000));out[i]=[...c,Math.round(235*Math.pow(fa,.8)*fd)]}return out}
@@ -1551,12 +1551,12 @@ function d3Err(w,e){if(w==='render'&&D3&&D3.on&&!d3Err.fix&&!d3Err.did&&(d3Err.d
 function d3Draw(force){try{if(window.D3&&D3.on)D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}try{d3Draw0(force)}catch(e){d3Err('draw',e)}try{if(window.D3&&D3.on){D3.FR=frameLayers();lab3Layout();d3Anim()}}catch(e){d3Err('frame',e)}}
 function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!force&&n-D3T<800){/* paused replay: nothing else draws again, so do it a moment later (opening replay or moving the slider showed nothing until Play) */if(SIM.on&&!SIM.play&&!d3Draw0.q)d3Draw0.q=setTimeout(()=>{d3Draw0.q=0;d3Draw(true)},800-(n-D3T));return}D3T=n;const {now,list,trk}=cur(),Z=a=>(a||0)*EXG,gz=(lo,la)=>{try{return map.queryTerrainElevation([lo,la])||0}catch(e){return 0}};
  parkUpd(list,now);if(!SIM.on)d3Fetch();const cam=camPos(),G=list.filter(o=>isGl(o)&&(SIM.on||now-o.t<lostMin()*60e3||pkKept(o,now))),rib=[],drops=[];
- for(const o of G){// ribbon length follows the layer menu's track setting (off / 10 min / whole day); favourites keep 30 minutes and the selected
+ for(const o of G){// ribbon length follows the layer menu's track setting (off / 10 min / whole day); favourites get at least 30 minutes and the selected
   // glider its whole day; where gliders crowd (more than 4 within 3 km, e.g. over an airfield) others get at most 4 minutes
   const fav=FAV.has(o.id),sel=o.id===SEL,crowd=G.reduce((n,q)=>n+(Math.abs(q.la-o.la)<.027&&Math.abs(q.lo-o.lo)<.03?1:0),0)>5,
-   mins=sel?1e4:fav||PICK.has(o.id)?30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?(SIM.on?DAY:trkAll(o,DAY,now)):mins?tail30(o,now,mins):null;
+   mins=sel?1e4:fav||PICK.has(o.id)?LTRK==='all'?1e4:30:LTRK==='off'?0:Math.min(LTRK==='all'?1e4:10,crowd?4:1e4),h=sel&&DAY?(SIM.on?DAY:trkAll(o,DAY,now)):mins?mins>=1e4&&LTRK==='all'&&!SIM.on&&DAYT[o.id]?tJoin(dayTrk(o,now),TR3[o.id]):tail30(o,now,mins):null;
   if(h&&h.length>1){const src=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p):h,dsc=GSZ3()*1.5*Math.max(10,Math.min(170,Math.pow(mDist([o.lo,o.la,Z(o.alt)],cam),.72)/30)),gap=Math.min(12e3,13.6*dsc/Math.max(8,(o.sp||60)/3.6)*1000),tD=dispT(Date.now()),te=tD-gap,
-   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const ph=VIEW==='photo',base=sel?ph?[112,166,226]:[61,139,240]:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,SIM.on?now:trkEnd(o,h,now),cam,sel));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:sel?1.8:fav?2.1:1.6,k:sel?.55:ph?.7:fav?.55:.34,te,gap,src})}}}
+   hh_=h.filter(x=>x[3]!=null&&x[0]<te),q=hh_.length&&src?[...hh_.slice(0,-1),...trackTo(src,hh_[hh_.length-1][0],te)]:hh_;/* curved between reports, ending a glider's length (in time) behind the glider, never ahead of it */if(q.length>=2){const ph=VIEW==='photo',base=sel?ph?[112,166,226]:[61,139,240]:fav?[224,49,64]:[29,63,166];{const sm=chaikin(q.map(x=>[x[2],x[1],x[3]*EXG]),ribCols(q,base,SIM.on?now:trkEnd(o,h,now),cam,sel||LTRK==='all'&&(fav||PICK.has(o.id))));rib.push({id:o.id,p0:sm[0],c0:sm[1],p:sm[0],c:sm[1],w:sel?1.8:fav?2.1:1.6,k:sel?.55:ph?.7:fav?.55:.34,te,gap,src})}}}
   if(!PARK.has(o.id))drops.push({o,st:now-o.t>LOSTMS,s:[o.lo,o.la,gz(o.lo,o.la)],t:[o.lo,o.la,Z(o.alt)],sel})}
  // gliders: a simple model, much bigger than life so it can be seen, and bigger still further away (but less than in proportion)
  // glider shadows: the model squashed flat on the ground, shifted away from the sun by height/tan(sun elevation)
@@ -3165,7 +3165,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261227234407';let TERR=0,LIVET=0;
+const BUILD='20261228000837';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
