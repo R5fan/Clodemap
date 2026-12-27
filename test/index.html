@@ -1411,7 +1411,7 @@ function d3NewOv(){try{if(D3.ov&&D3.ovOn)map.removeControl(D3.ov)}catch(e){}try{
  D3.ov=new deck.MapboxOverlay({interleaved:true,layers:[],getTooltip:null,onError:e=>d3Err('render',e)});map.addControl(D3.ov);D3.ovOn=1;cLayers.m={};cLayers.bb=null;D3.S=null}
 function d3Err(w,e){if(w==='render'&&D3&&D3.on&&!d3Err.fix&&!d3Err.did&&(d3Err.did=1)&&/assertion/.test(String(e&&e.message))){d3Err.fix=setTimeout(()=>{d3Err.fix=0;try{d3NewOv();d3Draw(true)}catch(x){}},500)}console.error('3D',w,e);const m=String(e&&e.message||e).slice(0,140);if(d3Err.m!==m){d3Err.m=m;note('3D error ('+w+'): '+m+' · build '+BUILD,15000)}}
 function d3Draw(force){try{if(window.D3&&D3.on)D3.SKY=skyLayers()}catch(e){d3Err('sky',e)}try{d3Draw0(force)}catch(e){d3Err('draw',e)}try{if(window.D3&&D3.on){D3.FR=frameLayers();lab3Layout();d3Anim()}}catch(e){d3Err('frame',e)}}
-function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!force&&n-D3T<800)return;D3T=n;const {now,list,trk}=cur(),Z=a=>(a||0)*EXG,gz=(lo,la)=>{try{return map.queryTerrainElevation([lo,la])||0}catch(e){return 0}};
+function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!force&&n-D3T<800){/* paused replay: nothing else draws again, so do it a moment later (opening replay or moving the slider showed nothing until Play) */if(SIM.on&&!SIM.play&&!d3Draw0.q)d3Draw0.q=setTimeout(()=>{d3Draw0.q=0;d3Draw(true)},800-(n-D3T));return}D3T=n;const {now,list,trk}=cur(),Z=a=>(a||0)*EXG,gz=(lo,la)=>{try{return map.queryTerrainElevation([lo,la])||0}catch(e){return 0}};
  parkUpd(list,now);if(!SIM.on)d3Fetch();const cam=camPos(),G=list.filter(o=>isGl(o)&&(SIM.on||now-o.t<lostMin()*60e3)),rib=[],drops=[];
  for(const o of G){// ribbon length follows the layer menu's track setting (off / 10 min / whole day); favourites keep 30 minutes and the selected
   // glider its whole day; where gliders crowd (more than 4 within 3 km, e.g. over an airfield) others get at most 4 minutes
@@ -2300,12 +2300,17 @@ const SIM={on:false,day:0,t:0,play:false,sp:Math.max(1,+st('sp',60)),list:[],by:
 function bis(p,t){let a=0,b=p.length;while(a<b){const m=(a+b)>>1;if(p[m][0]<=t)a=m+1;else b=m}return a}   // first index with time > t
 // OGN rule: no positions older than 24 h. ?debug in the address lifts it (for testing)
 const DBG=(()=>{const q=new URLSearchParams(location.search);return q.has('debug')&&q.get('debug')!=='0'})(),RCUT=()=>DBG?0:Date.now()-864e5;
+// when gliders were flying that day: how many per 5 minutes (faster than 40 km/h). Replay opens at the busiest moment: somewhere in the day's
+// span of positions could be the middle of the night (trackers and FLARMs send on the ground too), with nothing on the map until Play
+function simBusy(){const n=new Map();for(const g of SIM.list){if(!isGl(g))continue;const p=g.p,s=new Set();for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dt=b[0]-a[0];if(dt>300e3&&!simEst(a,b))continue;
+  if(Math.hypot((b[1]-a[1])*111.2,(b[2]-a[2])*111.2*Math.cos(a[1]*Math.PI/180))/(dt/3.6e6)<40||dt<3e3)continue;for(let k=Math.ceil(a[0]/300e3);k*300e3<=b[0];k++)s.add(k)}for(const k of s)n.set(k,(n.get(k)||0)+1)}
+ let t=0,m=0;for(const [k,c] of n)if(c>m||c===m&&k*300e3<t){m=c;t=k*300e3}return t}
 async function simLoad(){if(!DBG&&SIM.day<-1)SIM.day=-1;const mid=siteMid()+SIM.day*864e5,d=4,c=C.home,cut=RCUT(),from=Math.max(mid,cut);SIM.mid=mid;note('Loading the day’s tracks…');
  try{const j=await(await fetch(`${SRV}/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${from}&to=${mid+864e5}&step=4&near=${c[0]},${c[1]}`,{cache:'no-store'})).json();
   SIM.list=[];SIM.by={};for(const [dev,r] of Object.entries(j.ac||{})){const v=[];for(const p of r.p){if(p[0]<cut)continue;const l=v[v.length-1];if(l){const dt=(p[0]-l[0])/3.6e6;if(dt<=0)continue;if(Math.hypot((p[1]-l[1])*111.2,(p[2]-l[2])*111.2*Math.cos(p[1]*Math.PI/180))/dt>350)continue}v.push(p[4]?[p[0],p[1],p[2],p[3],p[4]]:[p[0],p[1],p[2],p[3]])}
    if(v.length<3)continue;const g={id:dev,dev,cn:r.c||'',reg:r.r||'',m:r.m||'',ty:r.y||1,p:v};SIM.list.push(g);SIM.by[dev]=g}
   const ts=SIM.list.filter(g=>g.ty===1).flatMap(g=>[g.p[0][0],g.p[g.p.length-1][0]]);SIM.lo=ts.length?Math.max(from,Math.min(...ts)-15*60e3):Math.max(from,mid+6*3600e3);SIM.hi=ts.length?Math.min(mid+864e5,Math.max(...ts)+5*60e3):mid+20*3600e3;
-  if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(SIM.hi<SIM.lo)SIM.hi=SIM.lo;if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=SIM.lo+(SIM.hi-SIM.lo)*.4;const first=SIM.first;SIM.first=0;if(!SIM.list.length&&SIM.day===0&&first){SIM.day=-1;SIM.t=0;SIM.yest=1;return simLoad()}
+  if(SIM.day===0)SIM.hi=Math.min(SIM.hi,Date.now());if(SIM.hi<SIM.lo)SIM.hi=SIM.lo;const busy=simBusy();if(!(SIM.t>=SIM.lo&&SIM.t<=SIM.hi))SIM.t=busy?Math.max(SIM.lo,Math.min(SIM.hi,busy)):SIM.lo+(SIM.hi-SIM.lo)*.4;const first=SIM.first;SIM.first=0;if(!busy&&SIM.day===0&&first){SIM.day=-1;SIM.t=0;SIM.yest=1;return simLoad()}
   if(SIM.list.length){msgOk('sim');if(SIM.yest)note('Nothing flown yet today, showing yesterday',4000,'i');else note('')}else note(SIM.day<0&&!DBG?'No tracks yesterday in the last 24 hours (OGN only allows the last 24 hours)':'No tracks that day',5000,'sim');SIM.yest=0;rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000,'sim')}}
 // replay: a satellite tracker sends a fix every 10 minutes or so. Between two fixes of which at least one is a tracker's, the glider moves
 // along the straight line from one to the other (up to 45 minutes, as live); such a glider has via 'ir' and lf, the time of its last real fix
@@ -3000,7 +3005,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261227105836';let TERR=0,LIVET=0;
+const BUILD='20261227130957';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
