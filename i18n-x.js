@@ -317,6 +317,7 @@ var I18X=[
 ['height','hoogte','Höhe','hauteur'],
 ['average climb','gemiddelde stijging','mittleres Steigen','montée moyenne'],
 ['Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.','Positie van de transponder van het zweefvliegtuig (ADS-B), hoogte gecorrigeerd: FLARM heeft niets recents.','Position vom Transponder des Segelflugzeugs (ADS-B), Höhe korrigiert: FLARM hat nichts Aktuelles.','Position du transpondeur du planeur (ADS-B), hauteur corrigée : le FLARM n’a rien de récent.'],
+['Between two positions of the satellite tracker, which sends about every 10 minutes. The way in between is estimated as a straight line.','Tussen twee posities van de satelliettracker, die ongeveer elke 10 minuten zendt. De weg ertussen is geschat als een rechte lijn.','Zwischen zwei Positionen des Satellitentrackers, der etwa alle 10 Minuten sendet. Der Weg dazwischen ist als gerade Linie geschätzt.','Entre deux positions du traceur satellite, qui émet environ toutes les 10 minutes. Le trajet entre les deux est estimé en ligne droite.'],
 ['Glide range: up to','Glijbereik: tot','Gleitreichweite: bis','Portée de plané : jusqu’à'],
 // ---- field, airspace, thermal, hotspot, safety cards
 ['Make this my home field','Maak dit mijn thuisveld','Zum Heimatflugplatz machen','En faire mon terrain d’attache'],
