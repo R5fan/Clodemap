@@ -651,10 +651,10 @@ let LOST=st('lost','180'),KEEPT=0;const lostMin=()=>LOST==='0'?15:+LOST;
 // Landed gliders stay at their parking place for 4 hours after their last signal, with a dimmed name (unless lost gliders are set to Remove).
 // Those that went quiet before the page was opened come from the Glidar server, every 10 minutes
 const PKOFF=240,pkKept=(o,now)=>LOST!=='0'&&PARK.has(o.id)&&now-o.t<PKOFF*60e3;let PKOT=0;
-async function pkOffFetch(){const now=Date.now();if(SIM.on||LOST==='0'||now-PKOT<600e3)return;const F=pkFields();if(!F.length)return;PKOT=now;const c=C.home,d=4;
+async function pkOffFetch(){const now=Date.now();if(SIM.on||LOST==='0'||now-PKOT<600e3)return;if(!pkFields().length)return;PKOT=now;const c=C.home,d=4;
  try{const r=await fetch(`${SRV}/api/tracks?bbox=${c[0]-d},${c[1]-d*1.5},${c[0]+d},${c[1]+d*1.5}&from=${now-PKOFF*60e3}&step=600&near=${c[0]},${c[1]}`,{cache:'no-store'});if(!r.ok)throw 0;const ac=(await r.json()).ac||{},have=new Set([...LD.values()].map(o=>o.dev));let n=0;
   for(const [dev,v] of Object.entries(ac)){const q=v.p&&v.p[v.p.length-1];if(!q||v.y!==1||!v.r&&!v.c/* not in the device database: OGN shows those without their code, and may have it already */||have.has(dev)||now-q[0]<LOSTMS)continue;
-   let f=null,bd=1e9;for(const a of F){if(Math.abs(a.la-q[1])>.04)continue;const k=hv([0,q[1],q[2]],[0,a.la,a.lo]);if(k<bd&&k<(a.pr||1.8)){bd=k;f=a}}
+   const f=pkField(q[1],q[2]);
    if(!f||f.el!=null&&q[3]-f.el>120)continue;LD.set(dev,{id:dev,dev,la:q[1],lo:q[2],alt:q[3],t:q[0],age:Math.round((now-q[0])/1000),trk:0,sp:0,vz:0,ty:1,reg:v.r||'',cn:v.c||'',rx:''});n++}
   if(n)glDraw()}catch(e){PKOT=now-540e3}}
 function keepSave(now){if(now-KEEPT<30e3)return;KEEPT=now;sv('keep_'+SITE,[...LD.values()].filter(o=>now-o.t>120e3&&!o.via&&!o.demo).map(o=>({id:o.id,dev:o.dev,la:o.la,lo:o.lo,alt:o.alt,t:o.t,trk:o.trk,sp:o.sp,vz:0,ty:o.ty,reg:o.reg,cn:o.cn})))}
@@ -767,7 +767,7 @@ const PALMM=(()=>{const P=[],N=[],K=[],I=[],v=(p,n,c)=>{P.push(...p);N.push(...n
 // palms without looking at depth (the ground there is flat), so nothing flickers; one draw for all trunks and one for all crowns
 let PALMSH=null;function palmShadow(cam,gz){const V=D3.SUNV;if(!V||!V[3]||mDist([...PALMS[0].p,gz(...PALMS[0].p)],cam)>6000)return[];const[sx,sy,tl]=V,k=111320*Math.cos(PALMS[0].p[1]*Math.PI/180),o={parameters:{depthWriteEnabled:false,depthMask:false,depthTest:false,depthCompare:'always'}};
  if(!PALMSH){PALMSH=document.createElement('canvas');PALMSH.width=PALMSH.height=64;const g=PALMSH.getContext('2d');g.translate(32,32);g.lineCap='round';g.strokeStyle='#fff';g.lineWidth=5;for(let i=0;i<13;i++){g.save();g.rotate(i*2*Math.PI/13);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(14,-3,26,1);g.stroke();g.restore()}}
- const P=PALMS.map(d=>{const z=gz(...d.p),L=8*d.s*1.25*Math.min(tl,6);return{s:d.s,a:d.a,p:[...d.p,z],e:[d.p[0]+sx*L/k,d.p[1]+sy*L/111320,z]}});
+ const P=PALMS.map(d=>{const z=gz(...d.p),L=8*d.s*1.25*Math.min(tl,3);return{s:d.s,a:d.a,p:[...d.p,z],e:[d.p[0]+sx*L/k,d.p[1]+sy*L/111320,z]}});
  return[new deck.PathLayer({id:'palms3t',data:P,getPath:d=>[d.p,d.e],getWidth:d=>d.s*.6,widthUnits:'meters',getColor:[10,14,20,80],...o}),
   new deck.IconLayer({id:'palms3',data:P,iconAtlas:PALMSH,iconMapping:{p:{x:0,y:0,width:64,height:64,mask:true}},getIcon:()=>'p',getPosition:d=>d.e,getAngle:d=>d.a,getSize:d=>d.s*11.7,sizeUnits:'meters',billboard:false,getColor:[10,14,20,80],...o})]}
 // seen from above, for the 2D map
@@ -775,11 +775,14 @@ function palmImg(){const c=document.createElement('canvas'),S=64;c.width=c.heigh
 // runway direction not in the list: the way this glider rolled out or crossed the threshold (the last stretch at 40 km/h or more, under 40 m)
 function pkRoll(o,f,now){const p=(SIM.on?(SIM.by[o.id]||{}).p:LH[o.id])||[];for(let i=bis(p,now)-1,n=0;i>0&&n<40;i--,n++){const a=p[i-1],b=p[i],dt=(b[0]-a[0])/1e3,x=(b[2]-a[2])*Math.cos(b[1]*Math.PI/180)*111320,y=(b[1]-a[1])*111320,d=Math.hypot(x,y);
   if(dt>0&&dt<20&&d/dt>11)return b[3]!=null&&b[3]-f.el<40&&hv([0,b[1],b[2]],[0,f.la,f.lo])<1.8?(Math.atan2(x,y)*180/Math.PI+360)%180:null}return null}
-function parkUpd(list,now){if(PKSIM!==SIM.on){PKSIM=SIM.on;PARK.clear();PKFLY.clear();for(const f of PKF||[])f.s=null}const F=pkFields(),seen=new Set();
+// the airfield a glider on the ground at la, lo belongs to, and whether its height is known yet (asked for if not)
+function pkField(la,lo){let f=null,bd=1e9;for(const a of pkFields()){if(Math.abs(a.la-la)>.04)continue;const d=hv([0,la,lo],[0,a.la,a.lo]);if(d<bd&&d<(a.pr||1.8)){bd=d;f=a}}return f}
+function pkEl(f){if(f.el==null&&!f.eq){f.eq=1;elev(f.la,f.lo).then(v=>{if(v!=null)f.el=v;else setTimeout(()=>{f.eq=0},6e4)}).catch(()=>{})}return f.el!=null}
+function parkUpd(list,now){if(PKSIM!==SIM.on){PKSIM=SIM.on;PARK.clear();PKFLY.clear();for(const f of PKF||[])f.s=null}const seen=new Set();
  for(const o of list){if(!isGl(o))continue;const pk=PARK.get(o.id),lost=!SIM.on&&now-o.t>LOSTMS;let f=pk&&pk.f;
   if(!lost&&o.sp>=(pk?35:20)){PKFLY.add(o.id);continue}if(lost&&o.vz>1)continue;// lost low over the field counts as landed, unless it was climbing away
-  if(!f){let bd=1e9;for(const a of F){if(Math.abs(a.la-o.la)>.04)continue;const d=hv([0,o.la,o.lo],[0,a.la,a.lo]);if(d<bd&&d<(a.pr||1.8)){bd=d;f=a}}}else if(hv([0,o.la,o.lo],[0,f.la,f.lo])>(f.pr||1.8)+.7)continue;
-  if(!f)continue;if(f.el==null){if(!f.eq){f.eq=1;elev(f.la,f.lo).then(v=>{if(v!=null)f.el=v;else setTimeout(()=>{f.eq=0},6e4)}).catch(()=>{})}continue}
+  if(!f)f=pkField(o.la,o.lo);else if(hv([0,o.la,o.lo],[0,f.la,f.lo])>(f.pr||1.8)+.7)continue;
+  if(!f||!pkEl(f))continue;
   if(o.alt-f.el>(pk?200:120))continue;seen.add(o.id);if(pk)continue;
   if(!f.s)f.s=[];if(f.sp){const i=pkSpot(o,f);f.s[i]=o.id;PARK.set(o.id,{f,i,hd:pkAt(f,i)[2],t0:PKFLY.delete(o.id)?performance.now():-1e4});continue}
   if(f.rd==null&&(f.rd=pkRoll(o,f,now))!=null)for(const k of PARK.values())if(k.f===f)k.hd=(f.rd+(f.side>0?270:90))%360;if(f.side==null){// the side of the runway where the first one stands
@@ -1552,7 +1555,7 @@ function d3Draw0(force){if(!D3||!D3.on)return;const n=performance.now();if(!forc
   // every type its own model (lib/gliders3d.js), with its colours in the mesh; types without one get a sister type, stretched to size
   // the palm alley, only from nearby
   ...(PALMS.length&&mDist([...PALMS[0].p,0],cam)<25000?[...palmShadow(cam,gz),new deck.SimpleMeshLayer({id:'palm3',data:PALMS.map(d=>({...d,q:[...d.p,gz(d.p[0],d.p[1])]})),mesh:PALMM,getPosition:d=>d.q,getOrientation:d=>[0,d.a,0],getScale:d=>[d.s*1.25,d.s*1.25,d.s*1.25],sizeScale:1,getColor:[255,255,255],material:{ambient:.6,diffuse:.6,shininess:4,specularColor:[10,10,10]},parameters:{cullMode:'none'}})]:[]),
-  ...GMT.map(([k,data])=>new deck.SimpleMeshLayer({id:'gm3-'+k,data,mesh:GL3D.mesh(k,GLO),...GMP,getColor:d=>[255,255,255,d.st?95:255],material:{ambient:.5,diffuse:.6,shininess:60,specularColor:[50,52,56]},parameters:{cullMode:GCULL},updateTriggers:{getColor:Math.round(now/5e3)}})),
+  ...GMT.map(([k,data])=>new deck.SimpleMeshLayer({id:'gm3-'+k,data,mesh:GL3D.mesh(k,GLO),...GMP,getColor:d=>[255,255,255,d.st&&!d.pk?95:255]/* quiet but parked: solid, only the name is dimmed */,material:{ambient:.5,diffuse:.6,shininess:60,specularColor:[50,52,56]},parameters:{cullMode:GCULL},updateTriggers:{getColor:Math.round(now/5e3)}})),
   // clouds hide what is behind them, but only about half: the tracks and gliders are drawn again, faint, over the clouds; labels always on top
   ...RSH,...CLD,
   new deck.PathLayer({id:'rb3g',data:rib,getPath:d=>d.p,widthScale:TWZ,getColor:d=>d.c.map(c=>[c[0],c[1],c[2],Math.round((c[3]??255)*Math.min(.6,d.k))]),getWidth:d=>d.w*.8,widthUnits:'pixels',billboard:true,jointRounded:true,capRounded:true,opacity:.4,parameters:{depthTest:false,depthCompare:'always'},updateTriggers:{getColor:[D3C,Math.round(now/5e3)]}}),
@@ -1575,7 +1578,7 @@ let GLF=[],GLFN=0;setInterval(()=>{if(SIM.on||!LIVEI||document.hidden||(window.D
 // smoothed live: a track never goes past the moment the glider is shown at
 function liveCut(a,now){return a&&!SIM.on&&LIVEI&&Array.isArray(a)?a.filter(x=>x[0]<=now-LAG):a}
 function glDraw(){LDAY=0;if(D3&&D3.on)setTimeout(d3Draw,0);try{origin()}catch(e){}if(FAV.size)favFetch();if(SEL||RCTR!=='home')ringsDraw();const src=map.getSource('gl');if(!src)return;lostFetch();const {now,list,trk}=cur(),F=[],T=[],PK=[];parkUpd(list,now);
- for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id)&&!pkKept(o,now))continue;const pk=PARK.get(o.id);if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:pk?pkLL(pk):[o.lo,o.la]},properties:{id:o.id}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?liveCut(PTRK[o.id]=tJoin(PTRK[o.id],trkAll(o,null,now)),now):null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>LOSTMS,wv=!pk&&wvOn(o,now)?1:0;F.push({type:'Feature',geometry:{type:'Point',coordinates:pk?pkLL(pk):[o.lo,o.la]},properties:{gn:gone&&!SIM.on?1:0,ps:pk?pk2D(pk):0,id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?glImg(o,'g_sel'):isGl(o)?glImg(o,gone?'g_old':'g'):(gone?'p_old':'p'),r:pk?pk.hd:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),wv,ag:wv&&o.id!==SEL?ageM(o,now):'',s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
+ for(const o of list){if(PONLY&&PICK.size&&!PICK.has(o.id)&&o.id!==SEL)continue;if(!SIM.on&&now-o.t>Math.max(120e3,lostMin()*60e3)&&o.id!==SEL&&!PICK.has(o.id)&&!pkKept(o,now))continue;const pk=PARK.get(o.id);if(PICK.has(o.id)){PK.push({type:'Feature',geometry:{type:'Point',coordinates:pk?pkLL(pk):[o.lo,o.la]},properties:{id:o.id}});const d=SIM.on?(SIM.by[o.id]&&SIM.by[o.id].p.slice(0,bis(SIM.by[o.id].p,now))):(Array.isArray(PTRK[o.id])?liveCut(PTRK[o.id]=tJoin(PTRK[o.id],trkAll(o,null,now)),now):null);if(d&&d.length>1&&o.id!==SEL)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(d,[o.lo,o.la])},properties:{s:2}})}const gone=now-o.t>LOSTMS,wv=!pk&&wvOn(o,now)?1:0;F.push({type:'Feature',geometry:{type:'Point',coordinates:pk?pkLL(pk):[o.lo,o.la]},properties:{gn:gone?1:0,ps:pk?pk2D(pk):0,id:(o.id===SEL&&dayGrow(o),o.id),ic:o.id===SEL?glImg(o,'g_sel'):isGl(o)?glImg(o,gone&&!pk?'g_old':'g'):(gone?'p_old':'p'),r:pk?pk.hd:o.trk,l:nm(o)+(o.id===SEL?' · '+Math.round(o.alt).toLocaleString('en')+' m':''),wv,ag:wv&&o.id!==SEL?ageM(o,now):'',s:o.id===SEL?1:0,fv:FAV.has(o.id)?1:0,oc:((LDAY=LDAY||(SIM.on?SIM.mid:siteMid())),(ogF(o,LDAY)||{}).c||'')}});
   if(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'&&isGl(o)){const ft=liveCut(favTail(o,now),now);if(ft.length>1)T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(ft,[o.lo,o.la])},properties:{s:3}})}
   const h=liveCut(FAV.has(o.id)&&o.id!==SEL&&LTRK!=='all'?null:LTRK==='off'?null:LTRK==='all'&&dayTrk(o,now)||(SIM.on?trk(o.id):trkLast(o,trkAll(o,null,now),now,10)),now);if(h&&h.length>1&&isGl(o))T.push({type:'Feature',geometry:{type:'LineString',coordinates:smoTrack(h,[o.lo,o.la])},properties:{s:o.id===SEL?1:FAV.has(o.id)?3:0}})}
 thcUpd(); src.setData({type:'FeatureCollection',features:F});labLay(F);GLF=F;map.getSource('trk').setData({type:'FeatureCollection',features:T});const pk=map.getSource('pick');if(pk)pk.setData({type:'FeatureCollection',features:PK})}
@@ -2429,14 +2432,17 @@ async function simLoad(){if(!DBG&&SIM.day<-1)SIM.day=-1;const mid=siteMid()+SIM.
 // along the straight line from one to the other (up to 45 minutes, as live); such a glider has via 'ir' and lf, the time of its last real fix
 // Without a tracker the same goes for silences of 2 to 5 minutes (FLARM, transponder): lf, but no via. Gives 0 (no), 1 or 3 (tracker)
 const simEst=(a,b)=>{const d=b[0]-a[0];return d<120e3||d>45*60e3?0:a[4]===3||b[4]===3?3:d<=300e3?1:0};
+// replay: went quiet on the ground at an airfield (low, not climbing away): it stays parked there for 4 hours, as live. Remembered per silence (g.gq)
+function simPark(g,i,t){const a=g.p[i-1],q=g.p[i-2];if(LOST==='0'||g.ty!==1||t-a[0]>PKOFF*60e3)return false;if(g.gq&&g.gq[0]===i)return g.gq[1];const f=pkField(a[1],a[2]);if(!pkFields().length||f&&!pkEl(f))return false;
+ const v=!!f&&a[3]-f.el<=120&&!(q&&a[0]-q[0]<60e3&&(a[3]-q[3])/(a[0]-q[0])*1e3>1&&hv(q,a)/(a[0]-q[0])*3.6e6>40);g.gq=[i,v];return v}
 function simState(){const t=SIM.t,list=[],tr={};
- for(const g of SIM.list){const p=g.p,i=bis(p,t);if(i===0)continue;const a=p[i-1],b=p[i],est=b?simEst(a,b):0;if(t-a[0]>300e3&&!est)continue;let la=a[1],lo=a[2],al=a[3],tt=a[0];
+ for(const g of SIM.list){const p=g.p,i=bis(p,t);if(i===0)continue;const a=p[i-1],b=p[i],est=b?simEst(a,b):0;const pq=!est&&t-a[0]>Math.min(LOSTMS,3e5)&&!(b&&b[0]-a[0]<120e3)&&simPark(g,i,t);if(t-a[0]>300e3&&!est&&!pq)continue;let la=a[1],lo=a[2],al=a[3],tt=a[0];
   const br=est||b&&b[0]-a[0]<120e3;if(br){const c=posAt(p,t);la=c[1];lo=c[2];al=c[3];tt=t;
    // the straight line can cut through a mountain: in 3D never less than 60 m above the ground
    if(est&&D3ON()){let g=0;try{g=map.queryTerrainElevation([lo,la])/EXG||0}catch(e){}if(g)al=Math.max(al,Math.min(g+60,Math.max(a[3],b[3])+600))}}
   const n=br?b:a,q=br?a:(p[i-2]||a),dx=(n[2]-q[2])*Math.cos(la*Math.PI/180),dy=n[1]-q[1],dt=Math.max(1,(n[0]-q[0])/1000);
   const k=bis(p,t-20e3),o_=p[Math.max(0,k-1)],vz=t-o_[0]>3e3&&t-o_[0]<90e3?(al-o_[3])/((t-o_[0])/1000):0;
-  list.push({id:g.id,dev:g.dev,cn:g.cn,reg:g.reg,m:g.m,ty:g.ty,la,lo,alt:al,t:tt,trk:trkC(p,t,la,lo,(Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:Math.hypot(dx,dy)*111.2/dt*3600,vz,...(est===3?{via:'ir',lf:a[0]}:est?{lf:a[0]}:{})});
+  list.push({id:g.id,dev:g.dev,cn:g.cn,reg:g.reg,m:g.m,ty:g.ty,la,lo,alt:al,t:tt,trk:trkC(p,t,la,lo,(Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:pq?0:Math.hypot(dx,dy)*111.2/dt*3600,vz:pq?0:vz,...(est===3?{via:'ir',lf:a[0]}:est?{lf:a[0]}:{})});
   tr[g.id]=p.slice(bis(p,t-(p.slice(Math.max(0,i-3),i).some(q=>q[4]===3)?30:10)*60e3),i)}
  return {now:t,list,trk:id=>tr[id]}}
 // the pictures of that moment: Meteosat every 10 minutes, lightning every 5 (15 at speed), rain every 15
@@ -3123,7 +3129,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261227211440';let TERR=0,LIVET=0;
+const BUILD='20261227213149';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
