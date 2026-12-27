@@ -558,7 +558,7 @@ let XD={},XT=0;
 // waves when the glider has a satellite tracker (one linked to it on the server, whatever gave the last position)
 const LOSTMS=(C.lost||2)*60e3,AGEMS=120e3;let PTK={};
 const trkKind=o=>{const d=o&&o.dev;return(d&&PTK[d])||(d&&XD[d]&&XD[d].src==='phone'||o&&o.via==='ph'?'Traccar':o&&o.via==='ir'?(/spot/i.test(o.irm||'')?'SPOT':'Garmin'):'')};
-const aged=(o,now)=>now-o.t>AGEMS&&now-o.t<=LOSTMS,wvOn=(o,now)=>o.lf?now-o.lf>AGEMS:aged(o,now)&&/Garmin|SPOT/.test(trkKind(o)),ageM=(o,now)=>Math.round((now-(o.lf||o.t))/60e3)+' min';
+const aged=(o,now)=>now-o.t>AGEMS&&now-o.t<=LOSTMS,wvOn=(o,now)=>o.lf?o.via==='ir'&&now-o.lf>AGEMS:aged(o,now)&&/Garmin|SPOT/.test(trkKind(o)),ageM=(o,now)=>Math.round((now-(o.lf||o.t))/60e3)+' min';
 const WVI='<svg class="wvi" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.5 19a5 5 0 0 1 7 0M5 14.5a10 10 0 0 1 14 0M1.8 10a14.5 14.5 0 0 1 20.4 0"/></svg>';
 let PNM={},PTT={},PNT=0;const pilotN=o=>{const n=(o&&o.dev&&PNM[o.dev])||'';return n&&n!==String(o.reg||'').trim()&&n!==String(o.cn||'').trim()?n:''};
 function pnLoad(){if(Date.now()-PNT<(SEL&&PTK[(LD.get(SEL)||{}).dev]?60e3:300e3))return;PNT=Date.now();fetch(SRV+'/api/mapshare',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const m={},k={},lt={};for(const x of j.shares||[])if(x.dev){if(x.last_t)lt[x.dev]=Math.max(lt[x.dev]||0,x.last_t);k[x.dev]=/^spot:/.test(x.name)?'SPOT':'Garmin';if(x.label)m[x.dev]=String(x.label).replace(/\s+/g,' ').trim()}PNM=m;PTK=k;PTT=lt;if(SEL&&!SIM.on)card(SEL,1)}).catch(()=>{})}
@@ -2114,14 +2114,14 @@ async function card(id,refresh){if(!refresh&&!SPLIT())cxSheet(false);if(refresh&
  let AGL=null,NM='<b class="nov">–</b><small>climb</small>';// the climb is only known from a recent FLARM or transponder fix
  if(o&&!gone){const gz=seAt(o.la,o.lo,10)??seAt(o.la,o.lo,8);if(gz==null&&card.gp!==o.id+Math.round(o.la*50)+Math.round(o.lo*50)){card.gp=o.id+Math.round(o.la*50)+Math.round(o.lo*50);sePre([[o.la,o.lo]],8).then(()=>{if(SEL===id)card(id,1)}).catch(()=>{})}
   if(gz!=null)AGL=Math.max(0,Math.round(o.alt-gz)).toLocaleString();
-  if(!old&&o.via!=='ir'&&o.via!=='ph')NM=`<b class="gvz${o.vz>=1?' up':o.vz<=-1?' down':''}">${(o.vz>0?'+':'')+o.vz.toFixed(1)}<em>m/s</em></b><small>climb</small>`}
+  if(!old&&!o.lf&&o.via!=='ir'&&o.via!=='ph')NM=`<b class="gvz${o.vz>=1?' up':o.vz<=-1?' down':''}">${(o.vz>0?'+':'')+o.vz.toFixed(1)}<em>m/s</em></b><small>climb</small>`}
  else if(o)NM='<b class="glo">Lost</b><small></small>';
  const sub=[pilotN(o)?`<b class="pln" data-notr>${esc(pilotN(o))}</b>`:'',og?`<i class="ogd" style="background:${og.c}"></i>${esc(og.n)}`:'',o&&!gone&&!old?Math.round(o.sp)+' km/h':'',''].filter(Boolean).join(' · ');
  const mins=H&&H.length>1?Math.round((H[H.length-1][0]-H[0][0])/60e3):0,dur=mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min';
  const srcs=new Set();for(const q of H||[])if(q[4]&&BSRC[q[4]])srcs.add(q[4]);
  const CDB=`<button id="cdet" class="bzdet" aria-pressed="${CXP}" aria-label="${CXP?'Hide details':'Show details'}" title="${CXP?'Hide details':'Show details'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>`,CM=`  <div class="cmore"${CXP?'':' hidden'}>
   ${o&&sub?`<p class="cid">${sub}</p>`:''}
-  ${o&&o.lf?'<p>Between two positions of the satellite tracker, which sends about every 10 minutes. The way in between is estimated as a straight line.</p>':o&&o.via?`<p>${{ads:'Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.',ph:'Position from the pilot\'s phone (Traccar Client): OGN has nothing newer.',ir:`Position from ${esc(o.irm||'inReach')}, which sends about every 10 minutes.`}[o.via]}</p>`:''}
+  ${o&&o.lf?'<p>'+(o.via==='ir'?'Between two positions of the satellite tracker, which sends about every 10 minutes. The way in between is estimated as a straight line.':'Not heard for a few minutes here. The way between the two positions is estimated as a straight line.')+'</p>':o&&o.via?`<p>${{ads:'Position from the glider\'s transponder (ADS-B), height corrected: FLARM has nothing recent.',ph:'Position from the pilot\'s phone (Traccar Client): OGN has nothing newer.',ir:`Position from ${esc(o.irm||'inReach')}, which sends about every 10 minutes.`}[o.via]}</p>`:''}
   ${o&&GRNG&&GRC.info&&GRC.who===nm(o)?`<p>Glide range: up to <b>${GRC.info.km} km</b> with ${esc(GRC.info.pl)}, MC ${RMC}, staying ${GRES} m above the terrain${GRC.info.W?', with the forecast wind':` (${NOWND})`}. Teal outline on the map.</p>`:''}
   ${hasW?`<p>Estimated free distance by WeGlide rules: start, up to 5 turnpoints and finish. Dashed line on the map: start (green), turnpoints, finish (red). Based on today's track from your track server.</p>`:''}
   ${srcs.size?`<p class="bleg"><span><i style="border-top:2px solid #0b7285"></i>FLARM / OGN</span>${[...srcs].map(k=>`<span><i style="border-top:2px dashed ${BSRC[k][1]}"></i>${BSRC[k][2]}</span>`).join('')}</p>`:''}
@@ -2309,15 +2309,16 @@ async function simLoad(){if(!DBG&&SIM.day<-1)SIM.day=-1;const mid=siteMid()+SIM.
   if(SIM.list.length){msgOk('sim');if(SIM.yest)note('Nothing flown yet today, showing yesterday',4000,'i');else note('')}else note(SIM.day<0&&!DBG?'No tracks yesterday in the last 24 hours (OGN only allows the last 24 hours)':'No tracks that day',5000,'sim');SIM.yest=0;rpUI();simTick(true)}catch(e){note('Could not load the tracks',4000,'sim')}}
 // replay: a satellite tracker sends a fix every 10 minutes or so. Between two fixes of which at least one is a tracker's, the glider moves
 // along the straight line from one to the other (up to 45 minutes, as live); such a glider has via 'ir' and lf, the time of its last real fix
-const simEst=(a,b)=>{const d=b[0]-a[0];return d>=120e3&&d<=45*60e3&&(a[4]===3||b[4]===3)};
+// Without a tracker the same goes for silences of 2 to 5 minutes (FLARM, transponder): lf, but no via. Gives 0 (no), 1 or 3 (tracker)
+const simEst=(a,b)=>{const d=b[0]-a[0];return d<120e3||d>45*60e3?0:a[4]===3||b[4]===3?3:d<=300e3?1:0};
 function simState(){const t=SIM.t,list=[],tr={};
- for(const g of SIM.list){const p=g.p,i=bis(p,t);if(i===0)continue;const a=p[i-1],b=p[i],est=!!b&&simEst(a,b);if(t-a[0]>300e3&&!est)continue;let la=a[1],lo=a[2],al=a[3],tt=a[0];
+ for(const g of SIM.list){const p=g.p,i=bis(p,t);if(i===0)continue;const a=p[i-1],b=p[i],est=b?simEst(a,b):0;if(t-a[0]>300e3&&!est)continue;let la=a[1],lo=a[2],al=a[3],tt=a[0];
   const br=est||b&&b[0]-a[0]<120e3;if(br){const c=posAt(p,t);la=c[1];lo=c[2];al=c[3];tt=t;
    // the straight line can cut through a mountain: in 3D never less than 60 m above the ground
    if(est&&D3ON()){let g=0;try{g=map.queryTerrainElevation([lo,la])/EXG||0}catch(e){}if(g)al=Math.max(al,Math.min(g+60,Math.max(a[3],b[3])+600))}}
   const n=br?b:a,q=br?a:(p[i-2]||a),dx=(n[2]-q[2])*Math.cos(la*Math.PI/180),dy=n[1]-q[1],dt=Math.max(1,(n[0]-q[0])/1000);
   const k=bis(p,t-20e3),o_=p[Math.max(0,k-1)],vz=t-o_[0]>3e3&&t-o_[0]<90e3?(al-o_[3])/((t-o_[0])/1000):0;
-  list.push({id:g.id,dev:g.dev,cn:g.cn,reg:g.reg,m:g.m,ty:g.ty,la,lo,alt:al,t:tt,trk:trkC(p,t,la,lo,(Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:Math.hypot(dx,dy)*111.2/dt*3600,vz,...(est?{via:'ir',lf:a[0]}:{})});
+  list.push({id:g.id,dev:g.dev,cn:g.cn,reg:g.reg,m:g.m,ty:g.ty,la,lo,alt:al,t:tt,trk:trkC(p,t,la,lo,(Math.atan2(dx,dy)*180/Math.PI+360)%360),sp:Math.hypot(dx,dy)*111.2/dt*3600,vz,...(est===3?{via:'ir',lf:a[0]}:est?{lf:a[0]}:{})});
   tr[g.id]=p.slice(bis(p,t-(p.slice(Math.max(0,i-3),i).some(q=>q[4]===3)?30:10)*60e3),i)}
  return {now:t,list,trk:id=>tr[id]}}
 // the pictures of that moment: Meteosat every 10 minutes, lightning every 5 (15 at speed), rain every 15
@@ -2999,7 +3000,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261227100256';let TERR=0,LIVET=0;
+const BUILD='20261227105836';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
