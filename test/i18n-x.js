@@ -2,9 +2,9 @@
 // The DOM is translated node by node (see i18n.js), so each entry is one whole piece of text as it appears on screen.
 var I18X=[
 ['to','tot','bis','au'],
-["Satellite pictures, other days too ›", "Satellietbeelden, ook van andere dagen ›", "Satellitenbilder, auch von anderen Tagen ›", "Images satellite, d’autres jours aussi ›"],
+["Satellite pictures ›", "Satellietbeelden ›", "Satellitenbilder ›", "Images satellite ›"],
 ["Satellite pictures", "Satellietbeelden", "Satellitenbilder", "Images satellite"],
-["The satellite’s own pictures over a period you choose", "De beelden van de satelliet zelf, over een periode naar keuze", "Die Bilder des Satelliten selbst, über einen Zeitraum deiner Wahl", "Les images du satellite lui-même, sur la période de votre choix"],
+["The satellite pictures of today and yesterday as a film", "De satellietbeelden van vandaag en gisteren als film", "Die Satellitenbilder von heute und gestern als Film", "Les images satellite d’aujourd’hui et d’hier en film"],
 ["Satellite replay", "Satellietherhaling", "Satelliten-Wiedergabe", "Relecture satellite"],
 ["Could not load the satellite replay", "Kon de satellietherhaling niet laden", "Satelliten-Wiedergabe konnte nicht geladen werden", "Impossible de charger la relecture satellite"],
 ["3 days", "3 dagen", "3 Tage", "3 jours"],

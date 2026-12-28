@@ -2,7 +2,9 @@
 // period, on a map of its own that lies over the normal one. Loaded when first opened (satPlayOpen in index.html).
 // One picture per moment covers the whole view; a view moved outside it, or zoomed, loads the period again for the new view.
 'use strict';
-const SATPLAY=(()=>{
+// Bert, 28 Dec 2026: only what comes from the Glidar server, so colour, today and yesterday. true shows the rest again (3 and 7 days, a period of
+// your own, black and white, infrared), which comes from EUMETSAT and NASA
+const SATPLAY=(()=>{const ALLOPT=false;
 const EUM=(l)=>`https://view.eumetsat.int/geoserver/mtg_fd/${l}/ows?service=WMS&version=1.3.0&request=GetMap&layers=${l}&styles=&crs=EPSG:3857&format=image/jpeg`,
  GIB=l=>`https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=${l}&STYLES=&CRS=EPSG:3857&FORMAT=image/jpeg`;
 // kinds: [key, name, address, also at night, metres per pixel worth asking for]
@@ -25,12 +27,14 @@ function preset(p){PRE=p;LONG=0;const n={today:0,yest:1,d3:2,d7:6}[p];if(n==null
 // Colour for today and yesterday comes from the Glidar server when it keeps every picture of the period: it has them ready, EUMETSAT needs over
 // a second for each. Those copies are sharpened and brightened (track server, sat.py), and exist by daylight and for the area only
 let INFO=null,OWN=false;
-async function info(){try{const c=site.home,r=await fetch(`${SRV}/api/sat/info?la=${c[0]}&lo=${c[1]}`,{cache:'no-store',signal:AbortSignal.timeout(4000)}),j=await r.json();INFO=j&&j.ok&&j.area&&j.stored?j:null}catch(e){INFO=null}DAYOK.clear()}
-// does the server have (nearly) all pictures of this UTC day, from dawn to dusk? A missing one it would have to make first, which is slow and heavy
-const DAYOK=new Map();function dayOk(t){const d=Math.floor(t/864e5)*864e5;if(!DAYOK.has(d)){const c=site.home,n=INFO.stored[new Date(d).toISOString().slice(0,10).replace(/-/g,'')]||0;let w=0;for(let k=d;k<d+864e5&&k<=Date.parse(INFO.t);k+=T10)if(sunUp(k,c[0],c[1],-.1))w++;DAYOK.set(d,n>0&&n>=w*.95)}return DAYOK.get(d)}
-function ownable(){if(K!=='rgb'||!INFO)return false;const c=site.home,end=Date.parse(INFO.t);let n=0;for(let t=Math.ceil(FROM/T10)*T10;t<=Math.min(TO,end);t+=T10)if(sunUp(t,c[0],c[1])){n++;if(!dayOk(t))return false}if(!n)return false;
+async function info(){try{const c=site.home,r=await fetch(`${SRV}/api/sat/info?la=${c[0]}&lo=${c[1]}`,{cache:'no-store',signal:AbortSignal.timeout(4000)}),j=await r.json();INFO=j&&j.ok&&j.area&&j.stored?j:null}catch(e){INFO=null}DAYOK.clear();
+ // the server's pictures end at the edge of the area: keep the view about there
+ if(INFO&&!ALLOPT&&m){const a=INFO.area,y=(a[2]-a[0])*.1,x=(a[3]-a[1])*.1;m.setMaxBounds([[a[1]-x,a[0]-y],[a[3]+x,a[2]+y]])}}
+// does the server have (nearly) all pictures of this UTC day, from the start of the period on (it drops the oldest ones first)? A missing one it would have to make first, which is slow and heavy
+const DAYOK=new Map();function dayOk(t){const d=Math.floor(t/864e5)*864e5;if(!DAYOK.has(d)){const c=site.home,n=INFO.stored[new Date(d).toISOString().slice(0,10).replace(/-/g,'')]||0;let w=0;for(let k=Math.max(d,Math.ceil(FROM/T10)*T10);k<d+864e5&&k<=Date.parse(INFO.t);k+=T10)if(sunUp(k,c[0],c[1],-.1))w++;DAYOK.set(d,n>0&&n>=w*.95)}return DAYOK.get(d)}
+function ownable(){if(kind()!==S.k[0]||!INFO)return false;const c=site.home,end=Date.parse(INFO.t);let n=0;for(let t=Math.ceil(FROM/T10)*T10;t<=Math.min(TO,end);t+=T10)if(sunUp(t,c[0],c[1])){n++;if(!dayOk(t))return false}if(!n)return false;if(!ALLOPT)return true;
  const v=view(),a=INFO.area,w=Math.min(v[2],mx(a[3]))-Math.max(v[0],mx(a[1])),h=Math.min(v[3],my(a[2]))-Math.max(v[1],my(a[0]));return w>0&&h>0&&w*h>=.5*(v[2]-v[0])*(v[3]-v[1])}
-const ownZ=()=>Math.max(5,Math.min(7,Math.floor(m.getZoom()))),nights=()=>kind()[3]&&!OWN;
+const ownZ=()=>Math.max(5,Math.min(7,Math.floor(m.getZoom()-.3))),nights=()=>kind()[3]&&!OWN;
 // the Glidar tiles (512 pixels) that make up the picture, only where the area is
 function ownTiles(){const n=1<<BOX.z,q=2*R/n,a=INFO.area,x0=Math.max(BOX[0],mx(a[1])),x1=Math.min(BOX[2],mx(a[3])),y0=Math.max(BOX[1],my(a[0])),y1=Math.min(BOX[3],my(a[2])),L=[];
  for(let y=Math.floor((R-y1)/q);y<(R-y0)/q;y++)for(let x=Math.floor((x0+R)/q);x<(x1+R)/q;x++)L.push([x,y]);return L}
@@ -43,7 +47,7 @@ const pic=b=>b.p?ownPic(b):createImageBitmap(b);
 function moments(step){const night=nights(),L=[],c=site.home;for(let t=Math.ceil(FROM/T10)*T10;t<=(OWN?Math.min(TO,Date.parse(INFO.t)):TO);t+=T10)if(t%(step*60e3)===0&&(night||sunUp(t,c[0],c[1])))L.push(t);return L}
 const css=`#satp{position:fixed;inset:0;z-index:55;background:#0d1418}#satp[hidden]{display:none}#satpm{position:absolute;inset:0}
 #satpc{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));width:min(660px,calc(100vw - 16px));background:var(--land);color:var(--ink);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.35);padding:8px 10px;font:600 13px Overpass,sans-serif}
-#satpc .sr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#satpc .sr[hidden]{display:none}#satpc .sr+.sr{margin-top:7px}#satpc .grow{margin-left:auto}
+#satpc .sr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#satpc [hidden]{display:none!important}#satpc .sr+.sr{margin-top:7px}#satpc .grow{margin-left:auto}
 #satpt{font:800 19px Overpass,sans-serif;white-space:nowrap}#satpt small{font:700 13px Overpass,sans-serif;color:var(--mute);margin-right:6px}
 #satpc input[type=datetime-local]{border:1px solid var(--line);border-radius:9px;background:var(--land);color:var(--ink);font:700 13px Overpass,sans-serif;min-height:34px;padding:0 6px;flex:1;min-width:0}
 #satps{display:block;width:100%;accent-color:#b3261e;height:22px;margin:4px 0 0}#satpl{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:8px}#satpl i{display:block;height:100%;width:0;background:var(--acc)}
@@ -57,8 +61,8 @@ function build(){const st=document.createElement('style');st.textContent=css;doc
 <div class="sr"><div class="seg" id="satpr"></div><div class="seg grow" id="satpk"></div></div>
 <div class="sr" id="satpd" hidden><input type="datetime-local" id="satpa" step="600" aria-label="From"><span>to</span><input type="datetime-local" id="satpb" step="600" aria-label="To"></div>
 <div id="satpn" aria-live="polite"></div></div>`;document.body.appendChild(el);
- q('#satpr').innerHTML=[['today','Today'],['yest','Yesterday'],['d3','3 days'],['d7','7 days'],['own','Period']].map(([k,t])=>`<button data-p="${k}">${t}</button>`).join('');
- q('#satpk').innerHTML=S.k.map(k=>`<button data-k="${k[0]}">${k[1]}</button>`).join('');
+ q('#satpr').innerHTML=[['today','Today'],['yest','Yesterday'],['d3','3 days'],['d7','7 days'],['own','Period']].slice(0,ALLOPT?5:2).map(([k,t])=>`<button data-p="${k}">${t}</button>`).join('');
+ q('#satpk').hidden=!ALLOPT;q('#satpk').innerHTML=S.k.map(k=>`<button data-k="${k[0]}">${k[1]}</button>`).join('');
  q('#satpx').onclick=close;q('#satpp').onclick=()=>play(!PLAY);q('#satpf').onclick=()=>{const L=[2,4,8,15];FPS=L[(L.indexOf(FPS)+1)%L.length];sv('satfps',FPS);ui()};
  q('#satps').oninput=e=>{play(false);CUR=+e.target.value;want()};
  for(const b of el.querySelectorAll('[data-p]'))b.onclick=()=>{preset(b.dataset.p);CUR=0;start(true)};
@@ -82,7 +86,7 @@ function mkMap(){cv=document.createElement('canvas');cv.width=3;cv.height=2;/* n
 function view(){const b=m.getBounds();return[mx(b.getWest()),my(b.getSouth()),mx(b.getEast()),my(b.getNorth())]}
 const pxm=()=>OWN?2*R/512/(1<<ownZ()):kind()[4]/Math.cos(m.getCenter().lat*Math.PI/180);
 function fits(){const v=view(),B=BOX;if(v[0]<B[0]||v[1]<B[1]||v[2]>B[2]||v[3]>B[3])return false;return B.res<=pxm()*1.05||(B[2]-B[0])<(v[2]-v[0])*2}
-function start(run,keep){if(!m||!m.getSource('sat'))return;const job=++JOB;for(const f of F)if(f.ac)f.ac.abort();BAD=0;SHOWN=null;OWN=ownable();
+function start(run,keep){if(!m||!m.getSource('sat'))return;const job=++JOB;for(const f of F)if(f.ac)f.ac.abort();BAD=0;SHOWN=null;DAYOK.clear();OWN=ownable();
  for(const s of STEPS){STEP=s;if(moments(s).length<=MAXN)break}
  F=moments(STEP).map(t=>({t,s:0}));
  if(keep){let b=0;for(let i=1;i<F.length;i++)if(Math.abs(F[i].t-keep)<Math.abs(F[b].t-keep))b=i;CUR=b}CUR=Math.max(0,Math.min(CUR,F.length-1));
@@ -121,7 +125,7 @@ function prog(){const nt=nights(),n=F.length,d=F.filter(f=>f.s>1).length,none=F.
  note2(`${n-none} pictures, one every ${STEP} minutes`+(nt?'':', daylight only')+' · '+mb()+(OWN?' · sharpened copies from the Glidar server':'')+(LONG?' · 14 days at most':''))}
 function ui(){q('#satpf').textContent=FPS+'/s';for(const b of el.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===PRE);for(const b of el.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===kind()[0]);
  q('#satpd').hidden=PRE!=='own';for(const [i,t] of [['#satpa',FROM],['#satpb',TO]]){const e=q(i);e.min=loc(oldest());e.max=loc(newest());e.value=loc(t)}time()}
-function open(o){mainMap=o.map;site=o.site;tz=o.site.tz;S=SRC[site.goes?'goes':site.him?'him':'msg'];if(!el){build();K=st('satkind',S.k[0][0]);FPS=[2,4,8,15].includes(+st('satfps',8))?+st('satfps',8):8}el.hidden=false;document.body.classList.add('satp');preset('today');CUR=0;
+function open(o){mainMap=o.map;site=o.site;tz=o.site.tz;S=SRC[site.goes?'goes':site.him?'him':'msg'];if(!el){build();K=ALLOPT?st('satkind',S.k[0][0]):S.k[0][0];FPS=[2,4,8,15].includes(+st('satfps',8))?+st('satfps',8):8}el.hidden=false;document.body.classList.add('satp');preset('today');CUR=0;
  if(m)info().then(()=>start(true));else mkMap()}
 function close(){play(false);JOB++;for(const f of F)if(f.ac)f.ac.abort();for(const v of dec.values()){v.gone=1;if(v.i)v.i.close()}dec.clear();F=[];SHOWN=null;BOX=null;el.hidden=true;document.body.classList.remove('satp');
  // give the second map's memory back
