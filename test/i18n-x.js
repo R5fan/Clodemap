@@ -1,6 +1,22 @@
 // Text that only the WebGL version has: [English, Dutch, German, French], and patterns for text with numbers.
 // The DOM is translated node by node (see i18n.js), so each entry is one whole piece of text as it appears on screen.
 var I18X=[
+['to','tot','bis','au'],
+["Satellite pictures, other days too ›", "Satellietbeelden, ook van andere dagen ›", "Satellitenbilder, auch von anderen Tagen ›", "Images satellite, d’autres jours aussi ›"],
+["Satellite pictures", "Satellietbeelden", "Satellitenbilder", "Images satellite"],
+["The satellite’s own pictures over a period you choose", "De beelden van de satelliet zelf, over een periode naar keuze", "Die Bilder des Satelliten selbst, über einen Zeitraum deiner Wahl", "Les images du satellite lui-même, sur la période de votre choix"],
+["Satellite replay", "Satellietherhaling", "Satelliten-Wiedergabe", "Relecture satellite"],
+["Could not load the satellite replay", "Kon de satellietherhaling niet laden", "Satelliten-Wiedergabe konnte nicht geladen werden", "Impossible de charger la relecture satellite"],
+["3 days", "3 dagen", "3 Tage", "3 jours"],
+["7 days", "7 dagen", "7 Tage", "7 jours"],
+["Period", "Periode", "Zeitraum", "Période"],
+["Black and white", "Zwart-wit", "Schwarz-weiß", "Noir et blanc"],
+["Infrared", "Infrarood", "Infrarot", "Infrarouge"],
+["Pictures per second", "Beelden per seconde", "Bilder pro Sekunde", "Images par seconde"],
+["The end must be after the start.", "Het einde moet na het begin liggen.", "Das Ende muss nach dem Anfang liegen.", "La fin doit être après le début."],
+["No pictures in this period.", "Geen beelden in deze periode.", "Keine Bilder in diesem Zeitraum.", "Aucune image sur cette période."],
+["No daylight in this period. Infrared also works at night.", "Geen daglicht in deze periode. Infrarood werkt ook ’s nachts.", "Kein Tageslicht in diesem Zeitraum. Infrarot geht auch nachts.", "Pas de lumière du jour sur cette période. L’infrarouge marche aussi la nuit."],
+["The satellite service does not answer. Try again later.", "De satellietdienst antwoordt niet. Probeer het later opnieuw.", "Der Satellitendienst antwortet nicht. Versuche es später noch einmal.", "Le service satellite ne répond pas. Réessayez plus tard."],
 ['Track width','Breedte van de sporen','Breite der Spuren','Largeur des traces'],
 ['Glider size','Grootte zweefvliegtuigen','Größe der Segelflugzeuge','Taille des planeurs'],
 ["What's new",'Wat is er nieuw','Was ist neu','Nouveautés'],
@@ -506,4 +522,8 @@ var I18P=[
 [/^(.+) · closed unless opened$/,'$1 · gesloten tenzij geopend','$1 · geschlossen, außer wenn geöffnet','$1 · fermé sauf ouverture'],
 [/^last checked (.+)$/,'laatst gecontroleerd $1','zuletzt geprüft $1','vérifié le $1'],
 [/^(\d+) min$/,'$1 min','$1 Min.','$1 min'],
+[/^Loading (\d+) of (\d+) pictures$/,'Beeld $1 van $2 geladen','$1 von $2 Bildern geladen','$1 images chargées sur $2'],
+[/^(\d+) pictures, one every (\d+) minutes$/,'$1 beelden, een om de $2 minuten','$1 Bilder, eins alle $2 Minuten','$1 images, une toutes les $2 minutes'],
+[/^(\d+) pictures, one every (\d+) minutes, daylight only$/,'$1 beelden, een om de $2 minuten, alleen bij daglicht','$1 Bilder, eins alle $2 Minuten, nur bei Tageslicht','$1 images, une toutes les $2 minutes, de jour seulement'],
+[/^(\d+) pictures, one every (\d+) minutes(, daylight only)?\. A period can be 14 days at most\.$/,'$1 beelden, een om de $2 minuten. Een periode kan hoogstens 14 dagen zijn.','$1 Bilder, eins alle $2 Minuten. Ein Zeitraum kann höchstens 14 Tage lang sein.','$1 images, une toutes les $2 minutes. Une période peut durer 14 jours au plus.'],
 ];

@@ -133,7 +133,7 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:none;color:var(--ink);font:700 12.5px Overpass,sans-serif;padding:0 9px;min-height:34px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--land)}
 .rplive{margin-left:auto;border:0;border-radius:9px;background:#b3261e;color:#fff;font:800 13px Overpass,sans-serif;min-height:34px;padding:0 12px;cursor:pointer}
 #rpd{border:1px solid var(--line);border-radius:9px;background:var(--land);color:var(--ink);font:700 12.5px Overpass,sans-serif;min-height:34px;padding:0 6px}
-#rps{accent-color:#b3261e;margin:2px 0 0;height:22px}
+#rps{accent-color:#b3261e;margin:2px 0 0;height:22px}#rpsat{display:block;margin:0 0 0 auto;border:0;background:none;color:var(--acc);font:700 12.5px Overpass,sans-serif;min-height:30px;padding:0 2px;cursor:pointer}
 
 #card .thdot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .thg{display:flex;flex-direction:column;gap:2px;margin:6px 0}.thg button{border:0;background:#eef2ec;border-radius:8px;text-align:left;padding:6px 9px;font:700 13.5px Overpass,sans-serif;color:var(--ink);cursor:pointer}.thg small{color:var(--mute);font-weight:600}
@@ -291,6 +291,7 @@ body:not(.rail) .seg.scr button::before,body:not(.rail) .seg.scr button::after{c
 <div class="panel" id="rp" hidden>
  <div class="rph"><button class="rpb" id="rpp" aria-label="Play or pause"></button><b id="rpt">--:--</b><select id="rpday" aria-label="Day"></select><button class="rpsp" id="rpsp" aria-label="Speed">60×</button><button class="rplive" id="rpx">Live</button></div>
  <div class="rpr"><span id="rpl"></span><input type="range" id="rps" aria-label="Replay time"><span id="rph"></span></div>
+ <button id="rpsat">Satellite pictures, other days too ›</button>
 </div>
 <div id="note" hidden></div>
 <script>
@@ -3006,7 +3007,7 @@ function mmRender(){const sec=t=>`<div class="sec">${t}</div>`,row=(a,b,id)=>`<d
  $('mm').innerHTML=`<div class="mh"><img src="../icon.svg" alt=""><b>Glidar</b><button id="mmx" aria-label="Close">×</button></div>`+
   sec('Area')+`<div class="msites">${Object.entries(SITES).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===SITE}">${esc(v.name)}${v.wip?'<i class="wipt">work in progress</i>':''}</button>`).join('')}</div>`+
   (C.cams?lnk('mmcam','Webcams',C.cams.map(f=>esc(f.f)).join(' · '),'',CAM):'')+
-  sec('Replay')+lnk('mmrp',SIM.on?'Back to live':'Replay today',DBG?'Tracks, clouds and weather of any of the last 30 days':'Tracks, clouds and weather of today and the last 24 hours')+lnk('mmigc','Load an IGC file',IGC?'Loaded: '+esc(IGC.name):'Its track and barogram, only on this device')+
+  sec('Replay')+lnk('mmrp',SIM.on?'Back to live':'Replay today',DBG?'Tracks, clouds and weather of any of the last 30 days':'Tracks, clouds and weather of today and the last 24 hours')+lnk('mmsat','Satellite pictures','The satellite’s own pictures over a period you choose')+lnk('mmigc','Load an IGC file',IGC?'Loaded: '+esc(IGC.name):'Its track and barogram, only on this device')+
   sec('My glider')+row(`What I fly<small>For the reach colours on fields and the glide range (MC ${RMC})</small>`,`<select id="mmrgl" class="tsel"><option value="auto"${RGL==='auto'?' selected':''}>Auto: ${esc(rPolar().name)}</option>${POLARS.map(x=>`<option${RGL===x[1]?' selected':''}>${x[1]}</option>`).join('')}<option${RGL==='Generic (L/D 40)'?' selected':''}>Generic (L/D 40)</option></select>`)+
    (OWN?row(`Recognised in flight: <b>${esc(ownName())}</b><small>Hidden from the traffic while ⌖ shows your position${OWNM?'':' · found automatically'}</small>`,'<button class="mbtn" id="mmown">Forget</button>'):'')+
    row(`Share my position<small>Where OGN can\'t hear you: a satellite tracker or your phone</small>`,`<span class="mbtns"><button class="mbtn" id="mmms">inReach / SPOT</button><a class="mbtn" href="${SRV}/phone" target="_blank" rel="noopener">Phone</a></span>`)+
@@ -3019,7 +3020,7 @@ function mmRender(){const sec=t=>`<div class="sec">${t}</div>`,row=(a,b,id)=>`<d
   lnk('mmnews','What\'s new','The latest additions to Glidar')+lnk('mmtour','Take the tour','A one-minute look at what Glidar can do')+lnk('mmabout','About, sources and privacy','Where the data comes from · not for navigation')+
   `<div class="mver"><a href="mailto:info@glidar.org">info@glidar.org</a> · version ${ver} · <a href="/classic/">classic site</a></div>`;
  const m=$('mm');$('mmx').onclick=()=>menu('mm',false);for(const x of m.querySelectorAll('[data-s]'))x.onclick=()=>siteGo(x.dataset.s);
- if($('mmcam'))$('mmcam').onclick=()=>{menu('mm',false);if(C.cams.some(camOut))camPop(true);else camOpen(0)};$('mmrp').onclick=()=>{menu('mm',false);simOn(!SIM.on)};$('mmigc').onclick=igcLoad;for(const x of m.querySelectorAll('[data-lng]'))x.onclick=()=>I18.set(x.dataset.lng);$('mmnews').onclick=()=>{menu('mm',false);newsOpen()};$('mmtour').onclick=()=>{menu('mm',false);tour(0)};$('mmabout').onclick=()=>{menu('mm',false);aboutOpen()};if($('mmfs'))$('mmfs').onclick=()=>{menu('mm',false);fsToggle()};
+ if($('mmcam'))$('mmcam').onclick=()=>{menu('mm',false);if(C.cams.some(camOut))camPop(true);else camOpen(0)};$('mmrp').onclick=()=>{menu('mm',false);simOn(!SIM.on)};$('mmsat').onclick=()=>{menu('mm',false);satPlayOpen()};$('mmigc').onclick=igcLoad;for(const x of m.querySelectorAll('[data-lng]'))x.onclick=()=>I18.set(x.dataset.lng);$('mmnews').onclick=()=>{menu('mm',false);newsOpen()};$('mmtour').onclick=()=>{menu('mm',false);tour(0)};$('mmabout').onclick=()=>{menu('mm',false);aboutOpen()};if($('mmfs'))$('mmfs').onclick=()=>{menu('mm',false);fsToggle()};
  $('mmrgl').onchange=e=>{RGL=e.target.value;try{localStorage.setItem('rglider',RGL)}catch(_){}RCH=0;reachUpd();ringsDraw(true)};if($('mmown'))$('mmown').onclick=()=>{ownSet(null);mmRender()};$('mmms').onclick=msAdd;for(const x of m.querySelectorAll('[data-msr]'))x.onclick=()=>msRemove(x.dataset.msr);
  for(const x of m.querySelectorAll('[data-sg]'))x.onclick=()=>{sgSet(x.dataset.sg);mmRender()};
  $('mmhf').onchange=e=>{const o=homeList().L.find(x=>x.la+','+x.lo===e.target.value);if(!o)return;homeSet(o.area?null:{n:o.n,la:o.la,lo:o.lo});note(o.n+' is your home field now',3000,'i')};
@@ -3041,6 +3042,9 @@ function sgBar(){const b=$('sgp');if(!b)return;b.hidden=SIMG.mode!=='place';if(b
 map.on('click',e=>{if(SIMG.mode!=='place'||MS.on)return;SIMG.la=e.lngLat.lat;SIMG.lo=e.lngLat.lng;sgFeed()});
 setInterval(()=>{if(!$('mm').hidden&&!document.hidden&&!(document.activeElement&&$('mm').contains(document.activeElement)&&document.activeElement.tagName==='SELECT'))mmRender()},5000);
 function safToggle(){if(!$('card').hidden&&$('card').dataset.k==='safl')$('card').hidden=true;else safList()}
+// satellite replay: the satellite's own pictures over a chosen period, on a map of its own (lib/satplay.js)
+function satPlayOpen(){simPlay(false);const go=()=>SATPLAY.open({map,site:C});if(window.SATPLAYOK)return go();const s=document.createElement('script');s.src='lib/satplay.js?v='+BUILD;s.onload=()=>{window.SATPLAYOK=1;go()};s.onerror=()=>{s.remove();note('Could not load the satellite replay',4000,'w')};document.head.appendChild(s)}
+$('rpsat').onclick=satPlayOpen;
 $('brp').onclick=()=>simOn(!SIM.on);$('rpx').onclick=()=>simOn(false);$('rpp').onclick=()=>simPlay(!SIM.play);
 $('rpday').onchange=e=>{SIM.day=+e.target.value;SIM.t=0;simPlay(false);simLoad()};
 // any day the track server still has (30 days)
@@ -3264,7 +3268,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228094543';let TERR=0,LIVET=0;
+const BUILD='20261228105013';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
