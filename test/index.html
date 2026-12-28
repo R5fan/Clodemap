@@ -423,8 +423,10 @@ function satSync(){if(!READY)return;if(SIM.on&&SIM.t)return simSat();const mode=
   map.once('render',()=>requestAnimationFrame(()=>{if(map.getLayer(id))for(const l of have)drop(l.id)}));map.triggerRepaint()}else setTimeout(chk,200)};setTimeout(chk,300)}
 // ready = every tile on screen is there at the right zoom (raster tiles switch zoom at .5: 7.8 uses zoom 8 tiles) (or failed: outside the satellite area the server has none). MapLibre already draws a new layer from coarser tiles while the
 // sharp ones load, and counts the layer as loaded then: swapping at that moment showed blocky clouds for a moment
-function satFull(id){if(!map.isSourceLoaded(id))return false;try{const sc=map.style.sourceCaches[id],z=Math.min(Math.round(map.getZoom()),11),ids=sc.getRenderableIds();
- return ids.length>0&&ids.every(k=>{const t=sc.getTileByID(k);return t&&t.tileID.canonical.z===z&&(t.state==='loaded'||t.state==='errored')})}catch(e){return true}}
+// Only the tiles of that zoom count: next to a tile outside the satellite area MapLibre also loads coarser ones, and waiting for
+// those to go kept the old picture for 20 s, for ever in replay, as soon as the edge of the area came into view (zoomed out)
+function satFull(id){try{const z=Math.min(Math.round(map.getZoom()),11),L=Object.values(map.style.sourceCaches[id]._tiles).filter(t=>t.tileID.canonical.z===z);
+ return L.some(t=>t.state==='loaded')&&L.every(t=>t.state==='loaded'||t.state==='errored')}catch(e){return map.isSourceLoaded(id)}}
 function drop(id){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))map.removeSource(id)}
 // layers that sit above the background pictures: weather, then tracks and gliders
 // order from the bottom: cloud pictures, rain, lightning, netto map, tracks, thermals, gliders
@@ -3262,7 +3264,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228093941';let TERR=0,LIVET=0;
+const BUILD='20261228094543';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
