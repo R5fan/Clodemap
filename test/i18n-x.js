@@ -543,8 +543,8 @@ var I18P=[
 [/^(.+) · closed unless opened$/,'$1 · gesloten tenzij geopend','$1 · geschlossen, außer wenn geöffnet','$1 · fermé sauf ouverture'],
 [/^last checked (.+)$/,'laatst gecontroleerd $1','zuletzt geprüft $1','vérifié le $1'],
 [/^(\d+) min$/,'$1 min','$1 Min.','$1 min'],
-[/^Loading (\d+) of (\d+) pictures$/,'Beeld $1 van $2 geladen','$1 von $2 Bildern geladen','$1 images chargées sur $2'],
-[/^(\d+) pictures, one every (\d+) minutes$/,'$1 beelden, een om de $2 minuten','$1 Bilder, eins alle $2 Minuten','$1 images, une toutes les $2 minutes'],
-[/^(\d+) pictures, one every (\d+) minutes, daylight only$/,'$1 beelden, een om de $2 minuten, alleen bij daglicht','$1 Bilder, eins alle $2 Minuten, nur bei Tageslicht','$1 images, une toutes les $2 minutes, de jour seulement'],
-[/^(\d+) pictures, one every (\d+) minutes(, daylight only)?\. A period can be 14 days at most\.$/,'$1 beelden, een om de $2 minuten. Een periode kan hoogstens 14 dagen zijn.','$1 Bilder, eins alle $2 Minuten. Ein Zeitraum kann höchstens 14 Tage lang sein.','$1 images, une toutes les $2 minutes. Une période peut durer 14 jours au plus.'],
+[/^Loading (\d+) of (\d+) pictures · ([\d.]+) MB$/,'Beeld $1 van $2 geladen · $3 MB','$1 von $2 Bildern geladen · $3 MB','$1 images chargées sur $2 · $3 Mo'],
+[/^(\d+) pictures, one every (\d+) minutes · ([\d.]+) MB$/,'$1 beelden, een om de $2 minuten · $3 MB','$1 Bilder, eins alle $2 Minuten · $3 MB','$1 images, une toutes les $2 minutes · $3 Mo'],
+[/^(\d+) pictures, one every (\d+) minutes, daylight only · ([\d.]+) MB$/,'$1 beelden, een om de $2 minuten, alleen bij daglicht · $3 MB','$1 Bilder, eins alle $2 Minuten, nur bei Tageslicht · $3 MB','$1 images, une toutes les $2 minutes, de jour seulement · $3 Mo'],
+[/^(\d+) pictures, one every (\d+) minutes(?:, daylight only)? · ([\d.]+) MB · 14 days at most$/,'$1 beelden, een om de $2 minuten · $3 MB · hoogstens 14 dagen','$1 Bilder, eins alle $2 Minuten · $3 MB · höchstens 14 Tage','$1 images, une toutes les $2 minutes · $3 Mo · 14 jours au plus'],
 ];

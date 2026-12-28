@@ -68,15 +68,19 @@ function start(run,keep){if(!m||!m.getSource('sat'))return;const job=++JOB;for(c
  for(const s of STEPS){STEP=s;if(moments(s).length<=MAXN)break}
  F=moments(STEP).map(t=>({t,s:0}));
  if(keep){let b=0;for(let i=1;i<F.length;i++)if(Math.abs(F[i].t-keep)<Math.abs(F[b].t-keep))b=i;CUR=b}CUR=Math.max(0,Math.min(CUR,F.length-1));
- const v=view(),w=v[2]-v[0],h=v[3]-v[1],g=.15;BOX=[v[0]-w*g,Math.max(-R,v[1]-h*g),v[2]+w*g,Math.min(R,v[3]+h*g)].map(Math.round);
+ const v=view(),w=v[2]-v[0],h=v[3]-v[1],g=.15;// the same piece of map as before where it still fits: pictures already loaded for it can be used again
+ if(!BOX||!fits())BOX=[v[0]-w*g,Math.max(-R,v[1]-h*g),v[2]+w*g,Math.min(R,v[3]+h*g)].map(Math.round);
  const W=BOX[2]-BOX[0],H=BOX[3]-BOX[1],px=Math.min(1800,Math.round(el.clientWidth*(1+2*g)*Math.min(2,devicePixelRatio||1)));BOX.res=Math.max(pxm(),W/px,H/1800);BOX.w=Math.max(64,Math.round(W/BOX.res));BOX.h=Math.max(64,Math.round(H/BOX.res));if(BOX.w===BOX.h)BOX.w++;
- q('#satps').max=Math.max(0,F.length-1);play(!!run&&F.length>1);ui();if(!F.length)return;for(let i=0;i<6;i++)pump(job)}
+ q('#satps').max=Math.max(0,F.length-1);KEY=kind()[0]+BOX.join()+'|'+BOX.w+'|';for(const f of F){const b=GOT.get(KEY+f.t);if(b){f.b=b;f.s=2}else if(b===0)f.s=3}play(!!run&&F.length>1);ui();if(!F.length)return;for(let i=0;i<6;i++)pump(job)}
 // what to load next: the moment on screen, then every fourth, every second and at last all of them, so the whole period plays soon, first in
 // steps and finer as more come in (EUMETSAT gives about one picture a second)
 function next(){if(F[CUR]&&!F[CUR].s)return F[CUR];for(const [n,o] of [[4,0],[4,2],[2,1]])for(let i=o;i<F.length;i+=n)if(!F[i].s)return F[i];return null}
+// pictures loaded before (up to 80 MB), so another period, kind or a second look does not load them again
+const GOT=new Map();let KEY='',GOTB=0;function keep(f,b){if(!b&&Date.now()-f.t<3*36e5)return;GOT.set(KEY+f.t,b);GOTB+=b?b.size:0;for(const [k,v] of GOT){if(GOTB<=80e6)break;GOT.delete(k);GOTB-=v?v.size:0}}
+const mb=()=>(F.reduce((a,f)=>a+(f.b?f.b.size:0),0)/1e6).toFixed(1)+' MB';
 async function pump(job){for(;;){if(job!==JOB||el.hidden)return;const f=next();if(!f)return;f.s=1;f.ac=new AbortController();const to=setTimeout(()=>f.ac.abort(),45e3);
   try{const r=await fetch(`${kind()[2]}&BBOX=${BOX.join(',')}&WIDTH=${BOX.w}&HEIGHT=${BOX.h}&TIME=${new Date(f.t).toISOString().slice(0,19)}Z`,{signal:f.ac.signal});if(!r.ok||!/^image\//.test(r.headers.get('content-type')||''))throw 0;const b=await r.blob();if(job!==JOB)return;
-   const im=await createImageBitmap(b);if(blank(im)){f.s=3}else{f.b=b;f.s=2}im.close()}catch(e){if(job!==JOB)return;f.s=3;f.err=1;BAD++}
+   const im=await createImageBitmap(b);if(blank(im)){f.s=3;keep(f,0)}else{f.b=b;f.s=2;keep(f,b)}im.close()}catch(e){if(job!==JOB)return;f.s=3;f.err=1;BAD++}
   clearTimeout(to);f.ac=null;prog();if(F[CUR]===f||!SHOWN)want()}}
 // a moment without a picture comes back as one even colour
 const tc=document.createElement('canvas');tc.width=tc.height=16;const tx=tc.getContext('2d',{willReadFrequently:true});
@@ -94,8 +98,8 @@ function time(){const f=F[CUR];q('#satpt').innerHTML=f?`<small>${new Date(f.t).t
 function note2(t){q('#satpn').textContent=t}
 function prog(){const n=F.length,d=F.filter(f=>f.s>1).length,none=F.filter(f=>f.s===3).length;q('#satpl i').style.width=(n?d/n*100:0)+'%';
  if(!n)return note2(kind()[3]?'No pictures in this period.':'No daylight in this period. Infrared also works at night.');
- if(d<n)return note2(`Loading ${d} of ${n} pictures`);if(none===n)return note2(BAD===n?'The satellite service does not answer. Try again later.':'No pictures in this period.');
- note2(`${n-none} pictures, one every ${STEP} minutes`+(kind()[3]?'':', daylight only')+(LONG?'. A period can be 14 days at most.':''))}
+ if(d<n)return note2(`Loading ${d} of ${n} pictures · ${mb()}`);if(none===n)return note2(BAD===n?'The satellite service does not answer. Try again later.':'No pictures in this period.');
+ note2(`${n-none} pictures, one every ${STEP} minutes`+(kind()[3]?'':', daylight only')+' · '+mb()+(LONG?' · 14 days at most':''))}
 function ui(){q('#satpf').textContent=FPS+'/s';for(const b of el.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===PRE);for(const b of el.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===kind()[0]);
  q('#satpd').hidden=PRE!=='own';for(const [i,t] of [['#satpa',FROM],['#satpb',TO]]){const e=q(i);e.min=loc(oldest());e.max=loc(newest());e.value=loc(t)}time()}
 function open(o){mainMap=o.map;site=o.site;tz=o.site.tz;S=SRC[site.goes?'goes':site.him?'him':'msg'];if(!el){build();K=st('satkind',S.k[0][0]);FPS=[2,4,8,15].includes(+st('satfps',8))?+st('satfps',8):8}el.hidden=false;document.body.classList.add('satp');preset('today');CUR=0;
