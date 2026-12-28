@@ -378,19 +378,23 @@ let LTMAX=st('ltmax',30),LTFADE=st('ltfade',true),LTNM=st('ltnm','c'),NTSTY=st('
 function note(t,ms){const n=$('note');n.textContent=t;n.hidden=!t;clearTimeout(note.t);if(t&&ms)note.t=setTimeout(()=>n.hidden=true,ms)}
 
 // ---------- photo tiles (EOX) ----------
-// EOX's free server lets some requests hang for 2 to 20 seconds, anywhere in the world, while the rest take 0.05 to 0.3 s. A tile not in
-// after 1.2 s is asked for once more and the first answer counts; never more than 6 repeats at a time, to go easy on their server.
-// The repeat uses 'reload': a plain second request for the same address would wait in the browser cache for the hanging one.
-let EOXN=0;
-maplibregl.addProtocol('eox',(params,ac)=>new Promise((ok,no)=>{const u=params.url.replace('eox:','https:'),cs=[];let live=0,rep=0,fin=false,tm=0;
+// The Glidar server keeps the tiles of its areas (server 0.9.73 on) and is asked first: 503 = it is still fetching that one, 410 = not its area.
+// EOX itself is next. Its free server lets some requests hang for 2 to 20 seconds, anywhere in the world, while the rest take 0.05 to 0.3 s,
+// so a tile not in after 1.2 s is asked for at the next address as well and the first answer counts; the second request to EOX is limited
+// to 6 at a time, to go easy on their server. If both hang, the Glidar server is asked again: it keeps trying and mostly has it by then. The second one uses 'reload': a plain one would wait in the browser cache for the hanging one.
+let EOXN=0,PHBAD=0,PHOFF=0;
+maplibregl.addProtocol('eox',(params,ac)=>new Promise((ok,no)=>{const u=params.url.replace('eox:','https:'),m=u.match(/\/g\/(\d+)\/(\d+)\/(\d+)\.jpg/),cs=[];
+ let live=0,step=Date.now()<PHOFF?1:0,rep=false,fin=false,tm=0,late=0;// late = the Glidar server is fetching this tile
  const end=(f,v,c)=>{if(fin)return;fin=true;clearTimeout(tm);if(rep)EOXN--;for(const k of cs)if(k!==c)k.abort();f(v)};
- const go=cache=>{const c=new AbortController();cs.push(c);live++;
-  fetch(u,{cache,signal:c.signal}).then(async r=>{if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});const data=await r.arrayBuffer();end(ok,{data,cacheControl:r.headers.get('cache-control'),expires:r.headers.get('expires')},c)})
-   .catch(e=>{live--;if(fin)return;if(!rep&&!(e.status<500)&&again())return;if(!live)end(no,e)})};
- const again=()=>{if(rep||fin||EOXN>=6)return false;rep=1;EOXN++;clearTimeout(tm);go('reload');return true};
- const wait=()=>{if(!fin&&!rep&&!again())tm=setTimeout(wait,400)};
- ac.signal.addEventListener('abort',()=>end(no,new DOMException('Aborted','AbortError')));
- go('default');tm=setTimeout(wait,1200)}));
+ // steps: 0 Glidar server, 1 EOX, 2 EOX once more, 3 to 8 Glidar server again
+ const next=()=>{clearTimeout(tm);if(fin||step>(late?8:2))return false;if(step===2){if(EOXN>=6){tm=setTimeout(next,400);return true}rep=true;EOXN++}
+  const own=step===0||step>2,c=new AbortController();cs.push(c);live++;
+  fetch(own?`${SRV}/photo/${m[1]}/${m[3]}/${m[2]}.jpg`:u,{cache:step===2?'reload':'default',signal:c.signal})
+   .then(async r=>{if(own&&r.status!==404)PHBAD=0;if(own&&r.status===503)late=1;if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});const data=await r.arrayBuffer();end(ok,{data,cacheControl:r.headers.get('cache-control'),expires:r.headers.get('expires')},c)})
+   .catch(e=>{live--;if(fin)return;if(own&&(!e.status||e.status===404)&&++PHBAD>=6){PHBAD=0;PHOFF=Date.now()+120e3}// an older server, another area or no server: leave it alone for 2 minutes
+    if((own?step===1:step===2&&!(e.status<500))&&next())return;if(live)return;if(late&&step<9&&!(e.status<500)){clearTimeout(tm);tm=setTimeout(next,1200)}else end(no,e)});
+  step++;if(step<9)tm=setTimeout(next,1200);return true};
+ ac.signal.addEventListener('abort',()=>end(no,new DOMException('Aborted','AbortError')));next()}));
 
 // ---------- the map ----------
 const map=new maplibregl.Map({container:'map',fadeDuration:0,center:[C.home[1],C.home[0]],zoom:C.z,maxZoom:17,minZoom:3,dragRotate:true,pitchWithRotate:false,attributionControl:{compact:true},
@@ -3382,7 +3386,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228121025';let TERR=0,LIVET=0;
+const BUILD='20261228122221';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
