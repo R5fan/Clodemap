@@ -551,6 +551,7 @@ var I18P=[
 [/^(\d+) min$/,'$1 min','$1 Min.','$1 min'],
 [/^Loading (\d+) of (\d+) pictures · ([\d.]+) MB$/,'Beeld $1 van $2 geladen · $3 MB','$1 von $2 Bildern geladen · $3 MB','$1 images chargées sur $2 · $3 Mo'],
 [/^(\d+) pictures, one every (\d+) minutes · ([\d.]+) MB$/,'$1 beelden, een om de $2 minuten · $3 MB','$1 Bilder, eins alle $2 Minuten · $3 MB','$1 images, une toutes les $2 minutes · $3 Mo'],
+[/^(\d+) pictures, one every (\d+) minutes, daylight only · ([\d.]+) MB · sharpened copies from the Glidar server$/,'$1 beelden, een om de $2 minuten, alleen bij daglicht · $3 MB · verscherpte kopieën van de Glidar-server','$1 Bilder, eins alle $2 Minuten, nur bei Tageslicht · $3 MB · geschärfte Kopien vom Glidar-Server','$1 images, une toutes les $2 minutes, de jour seulement · $3 Mo · copies plus nettes du serveur Glidar'],
 [/^(\d+) pictures, one every (\d+) minutes, daylight only · ([\d.]+) MB$/,'$1 beelden, een om de $2 minuten, alleen bij daglicht · $3 MB','$1 Bilder, eins alle $2 Minuten, nur bei Tageslicht · $3 MB','$1 images, une toutes les $2 minutes, de jour seulement · $3 Mo'],
 [/^(\d+) pictures, one every (\d+) minutes(?:, daylight only)? · ([\d.]+) MB · 14 days at most$/,'$1 beelden, een om de $2 minuten · $3 MB · hoogstens 14 dagen','$1 Bilder, eins alle $2 Minuten · $3 MB · höchstens 14 Tage','$1 images, une toutes les $2 minutes · $3 Mo · 14 jours au plus'],
 ];
