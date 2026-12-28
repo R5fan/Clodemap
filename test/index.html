@@ -389,7 +389,8 @@ maplibregl.addProtocol('eox',(params,ac)=>new Promise((ok,no)=>{const u=params.u
  // steps: 0 Glidar server, 1 EOX, 2 EOX once more, 3 to 8 Glidar server again
  const next=()=>{clearTimeout(tm);if(fin||step>(late?8:2))return false;if(step===2){if(EOXN>=6){tm=setTimeout(next,400);return true}rep=true;EOXN++}
   const own=step===0||step>2,c=new AbortController();cs.push(c);live++;
-  fetch(own?`${SRV}/photo/${m[1]}/${m[3]}/${m[2]}.jpg`:u,{cache:step===2?'reload':'default',signal:c.signal})
+  // SRVF0: the plain fetch, because 503 here must not switch the page to the backup server
+  SRVF0(own?`${SRV}/photo/${m[1]}/${m[3]}/${m[2]}.jpg`:u,{cache:step===2?'reload':'default',signal:c.signal})
    .then(async r=>{if(own&&r.status!==404)PHBAD=0;if(own&&r.status===503)late=1;if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});const data=await r.arrayBuffer();end(ok,{data,cacheControl:r.headers.get('cache-control'),expires:r.headers.get('expires')},c)})
    .catch(e=>{live--;if(fin)return;if(own&&(!e.status||e.status===404)&&++PHBAD>=6){PHBAD=0;PHOFF=Date.now()+120e3}// an older server, another area or no server: leave it alone for 2 minutes
     if((own?step===1:step===2&&!(e.status<500))&&next())return;if(live)return;if(late&&step<9&&!(e.status<500)){clearTimeout(tm);tm=setTimeout(next,1200)}else end(no,e)});
@@ -3386,7 +3387,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228122221';let TERR=0,LIVET=0;
+const BUILD='20261228124309';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
