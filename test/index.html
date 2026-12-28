@@ -61,6 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .sec{font:700 11.5px Overpass,sans-serif;letter-spacing:.04em;color:var(--mute);text-transform:uppercase;margin:10px 0 6px}
 .views{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .views button{border:1px solid var(--line);background:none;border-radius:10px;min-height:40px;font:700 12.5px Overpass,sans-serif;color:var(--ink);cursor:pointer}
+.v2d{position:absolute;top:4px;right:4px;font:800 10px/1 Overpass,sans-serif;font-style:normal;background:#1a6d80;color:#fff;border-radius:4px;padding:3px 4px;pointer-events:none}
 .views button[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border-top:1px solid var(--line)}
 .row small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
@@ -3031,11 +3032,14 @@ function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if
 // ---------- View menu: the background, as pictures ----------
 const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.',
  sat:'Live '+SATNM+' picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.',plain:'A plain background, so gliders, tracks and weather stand out.'};
-function vpRender(){$('views').innerHTML=[['sat','Live Sat'],['relief','Relief'],['photo','Hi-res photo'],['plain','Plain']]// in 3D the live satellite picture lies flat on the terrain and looks wrong, so it is greyed out there
-  .map(([k,t])=>`<button data-v="${k}" aria-pressed="${VIEW===k}"${k==='sat'&&window.D3&&D3.on?' disabled title="Not available in 3D" style="opacity:.4;filter:grayscale(1);cursor:not-allowed"':''}><img src="img/vw_${k}.jpg" alt="" loading="lazy"><span>${t}</span></button>`).join('');$('vdesc').textContent=VWD[VIEW]||'';
+function vpRender(){$('views').innerHTML=[['sat','Live Sat'],['relief','Relief'],['photo','Hi-res photo'],['plain','Plain']]// in 3D the live satellite picture lies flat on the terrain and looks wrong: picking it there switches to 2D (tag on the picture)
+  .map(([k,t])=>`<button data-v="${k}" aria-pressed="${VIEW===k}"${k==='sat'&&window.D3&&D3.on?' title="Switches to 2D" style="position:relative"':''}><img src="img/vw_${k}.jpg" alt="" loading="lazy">${k==='sat'&&window.D3&&D3.on?'<i class="v2d">2D</i>':''}<span>${t}</span></button>`).join('');$('vdesc').textContent=VWD[VIEW]||'';
  $('thm').innerHTML=[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,t])=>`<button data-thm="${k}" aria-pressed="${THEME===k}" title="${k==='auto'?'Follows your device\'s dark mode':''}">${t}</button>`).join('');
  for(const x of document.querySelectorAll('#thm [data-thm]'))x.onclick=()=>{THEME=x.dataset.thm;sv('theme',THEME);themeApply();vpRender()};
- for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{VIEW=b.dataset.v;sv('view_'+SITE,VIEW);viewApply();vpRender();if(RAIL)railDraw()}}
+ for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{const v=b.dataset.v;sv('view_'+SITE,v);
+  // D3.vw = the background that comes back when 3D closes: the live picture when picked here, else what is picked now
+  if(window.D3&&D3.on){if(v==='sat'){D3.vw='sat';$('b3d').onclick().then(()=>{if(RAIL)railDraw()});return}D3.vw=null}
+  VIEW=v;viewApply();vpRender();if(RAIL)railDraw()}}
 // one menu at a time
 const MENUS={lp:'blay',mm:'bmenu',tlp:'btl'};
 let MCARD=false;
@@ -3342,7 +3346,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228120405';let TERR=0,LIVET=0;
+const BUILD='20261228120650';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});

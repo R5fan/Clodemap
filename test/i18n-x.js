@@ -218,6 +218,7 @@ var I18X=[
 ['Satellite estimate (EUMETSAT); not very reliable','Schatting uit satelliet (EUMETSAT); niet erg betrouwbaar','Satellitenschätzung (EUMETSAT); nicht sehr zuverlässig','Estimation satellite (EUMETSAT) ; peu fiable'],
 ['Rain radar only goes back 2 hours','Regenradar gaat maar 2 uur terug','Regenradar reicht nur 2 Stunden zurück','Le radar de pluie ne remonte que 2 heures'],
 ['⚠ Rain radar only goes back 2 hours','⚠ Regenradar gaat maar 2 uur terug','⚠ Regenradar reicht nur 2 Stunden zurück','⚠ Le radar de pluie ne remonte que 2 heures'],
+['Switches to 2D','Schakelt over naar 2D','Wechselt zu 2D','Passe en 2D'],
 ['Live Sat','Live satelliet','Live-Satellit','Satellite en direct'],
 ['Relief','Reliëf','Relief','Relief'],
 ['Photo','Foto','Foto','Photo'],
