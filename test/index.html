@@ -406,7 +406,7 @@ function viewApply(){if(!READY)return;for(const l of ['photo0','photo'])map.setL
 // a new picture every 10 minutes: the new tiles load in a second layer under the old one, which goes when they are in
 let CT=null,SATN=0,SATOK=false;
 async function satInfo(){if(SIM.on&&CT)return;const c=map.getCenter();try{const r=await fetch(`${SRV}/api/sat/info?la=${c.lat.toFixed(3)}&lo=${c.lng.toFixed(3)}`,{cache:'no-store'});const j=r.ok?await r.json():null;
- SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SIM.on){simSlots(true);return}if(SATOK&&j.t!==CT){if(CT)msg('i','New cloud picture '+fmt(Date.parse(j.t)));CT=j.t;satSync()}}catch(e){SATOK=false}}
+ SATOK=!!(j&&j.ok&&j.t);$('ld').classList.toggle('err',!SATOK&&LY.clouds);if(SIM.on){simSlots(true);return}if(SATOK&&j.t!==CT){if(CT)msg('i','New cloud picture '+fmt(Date.parse(j.t)));CT=j.t;satSync();cPump()}}catch(e){SATOK=false}}
 function satWant(){return SATOK&&CT&&(VIEW==='sat'||LY.clouds)?(VIEW==='sat'?'photo':'clouds'):null}
 function satSync(){if(!READY)return;if(SIM.on&&SIM.t)return simSat();const mode=satWant(),key=mode?mode+'|'+CT:null,have=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));
  {const m=have.find(l=>l.metadata&&l.metadata.k===key);if(m){if(have.length===1)map.setPaintProperty(m.id,'raster-opacity',1);const top=have[have.length-1];if(m===top){for(const l of have)if(l!==m)drop(l.id)}else{for(const l of have)if(l!==m&&l!==top)drop(l.id)}return}}
@@ -1198,7 +1198,7 @@ async function d2Draw(){if(!CU2D||(window.D3&&D3.on)||!READY)return;if(!(LY.clou
  if(!D2){D2=new deck.MapboxOverlay({interleaved:true,layers:[]});map.addControl(D2)}// the puffs go under the rain, lightning, tracks and gliders, not over them
  const BELOW=new Set(['rain_a','ltng','bolts','day','trk','lthx','lth','gl']),bid=(map.getStyle().layers.find(l=>BELOW.has(l.id))||{}).id;
  D2.setProps({layers:map.getZoom()<6.5?[]:cLayers(true).map(l=>bid?l.clone({beforeId:bid}):l)})}
-map.on('moveend',()=>{clearTimeout(D2Q);D2Q=setTimeout(d2Draw,200)});setTimeout(d2Draw,4000);setInterval(d2Draw,60e3);
+map.on('moveend',()=>{clearTimeout(D2Q);D2Q=setTimeout(()=>{cPump();d2Draw()},200)});setTimeout(d2Draw,4000);setInterval(d2Draw,60e3);
 // tilt buttons (for phones, where the two-finger tilt is fiddly): hold to keep tilting
 for(const [id,dp] of [['b3u',1],['b3w',-1]]){const b=$(id);let tm=null;const go=()=>{map.setPitch(Math.max(0,Math.min(map.getMaxPitch(),map.getPitch()+dp*2.5)));if(window.D3)D3.fol=null},stop=()=>{clearInterval(tm);tm=null};
  b.addEventListener('pointerdown',e=>{e.preventDefault();go();stop();tm=setInterval(go,40)});for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);b.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -1456,9 +1456,10 @@ function puffAtlas(){if(PUFFA)return PUFFA;const S=128,cv=document.createElement
    g.fillStyle=rg;g.fillRect(ox,oy,S,S);g.restore();PUFFMAP[tn===2?'N'+k:'R'+tn+k]={x:ox,y:oy,width:S,height:S,mask:false}}
   for(const[ox,oy]of RIMS){g.save();g.beginPath();g.rect(ox,oy,S,S);g.clip();g.globalCompositeOperation='destination-in';const cx=ox+S/2,cy=oy+S/2,fg=g.createRadialGradient(cx,cy,S*.36,cx,cy,S*.5);fg.addColorStop(0,'rgba(0,0,0,1)');fg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=fg;g.fillRect(ox,oy,S,S);g.restore()}}PUFFMAP.a0={x:0,y:S,width:512,height:128,anchorY:24,mask:false};PUFFMAP.a1={x:0,y:S*2,width:512,height:128,anchorY:24,mask:false};return PUFFA=cv}
 const CTL=new Map();cLayers.n=0;
-async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=${z}&x=${x}&y=${y}&t=${encodeURIComponent(CT)}`;try{const r=await fetch(u);if(!r.ok){CTL.set(k,{img:null,bad:Date.now()});return}
- const bm=await createImageBitmap(await r.blob()),cv=new OffscreenCanvas(bm.width,bm.height),g=cv.getContext('2d');g.drawImage(bm,0,0);const im=g.getImageData(0,0,bm.width,bm.height),d=im.data;
- const o0=new Uint8ClampedArray(d);for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;if(v<140){d[i+3]=0;continue}const th=Math.max(0,Math.min(1,(v/255-.72)/.26)),b=Math.round(232-120*th);d[i]=b;d[i+1]=b+2;d[i+2]=b+8}g.putImageData(im,0,0);
+// one cloud tile -> samples for the puffs. Runs in a worker (cWork): 25 tiles for every new picture took so much of the page's own
+// time that replay stood still again and again
+function cSample(bm,z,x,y){const cv=new OffscreenCanvas(bm.width,bm.height),g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0);const im=g.getImageData(0,0,bm.width,bm.height),d=im.data;
+ const o0=new Uint8ClampedArray(d);for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;if(v<140){d[i+3]=0;continue}const th=Math.max(0,Math.min(1,(v/255-.72)/.26)),b=Math.round(232-120*th);d[i]=b;d[i+1]=b+2;d[i+2]=b+8}
  // samples for the cloud puffs: every 5 pixels (about 3 km), how much cloud and how bright (thicker cumulus look brighter)
  const n=2**z,lon=t=>t/n*360-180,lat=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/n)))*180/Math.PI,W_=bm.width,pf=[];
  for(let j=1;j<W_;j+=3)for(let i=1;i<W_;i+=3){let a=0,v=0,c=0;for(let q=-1;q<=1;q++)for(let r=-1;r<=1;r++){if(i+r<0||i+r>=W_||j+q<0||j+q>=W_)continue;const o=((j+q)*W_+(i+r))*4;a+=d[o+3];v+=o0[o];c++}a/=c*255;v=v/c/255;if(a>.52&&v>.72){
@@ -1472,26 +1473,54 @@ async function cTile(z,x,y,k){const u=`${SRV}/api/sat/tile?s=merc&mode=clouds&z=
    const emp=(dx,dy)=>{for(let a1=4;a1<=12;a1+=2)for(let b1=-8;b1<=8;b1+=2){const ii=i+dx*a1+dy*b1,jj=j+dy*a1+dx*b1;if(ii<0||ii>=W_||jj<0||jj>=W_)return true;if(o0[(jj*W_+ii)*4+3]>=10)return false}return true};
    const edge=emp(1,0)||emp(-1,0)||emp(0,1)||emp(0,-1);
    const fr=edge?1:nc_/Math.max(1,nn),cu=Math.max(0,Math.min(1,Math.max((v-(nc_?sc_/nc_:v)+.01)/.05,fr<.5&&v>.76?1:fr<.7&&v>.8?.6:0)));const h=Math.sin(i*12.9898+j*78.233+x*3.1+y*7.7)*43758.5453,rn=h-Math.floor(h),r1=(rn*9301.7)%1,r2=(rn*49297.3)%1;/* shifted by numbers of their own: rn also decides which puffs are left out, and the ones left over all shifted the same way, in rows */pf.push({lo:lon(x+(i+(r1-.5)*3.8)/W_),la:lat(y+(j+(r2-.5)*3.8)/W_),a,v,rn,cu,fr,cx:Math.floor((x*W_+i)/14),cy:Math.floor((y*W_+j)/14)})}}
- CTL.set(k,{img:cv.transferToImageBitmap(),b:[lon(x),lat(y+1),lon(x+1),lat(y)],pf});d3Draw(true);d2Draw()}catch(e){CTL.delete(k)}}
-// a 3x3 block of zoom-7 cloud tiles (about 900 km across) around the view, kept while the picture is the same
-function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),T=[];
- // a new cloud picture: keep showing the previous one for each tile until its new one is in (clouds never vanish while loading)
- // but only a picture from about the same time: after a jump in the replay the evening's clouds stood in the morning's sky
- const near_=kk=>Math.abs(Date.parse(kk.split('|')[0])-Date.parse(CT))<=36e5;
- let all=true;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=cx+dx,y=cy+dy,tail='|'+z+'|'+x+'|'+y,k=CT+tail;const h0=CTL.get(k);if(!h0||h0.bad&&Date.now()-h0.bad>8e3){/* a tile that failed is tried again */CTL.set(k,{img:null,busy:1});cTile(z,x,y,k)}let t=CTL.get(k);
-  if(!(t&&t.img)){all=false;const old=[...CTL.entries()].filter(([kk,v])=>kk!==k&&kk.endsWith(tail)&&v.img&&near_(kk)).pop();t=old&&old[1]}if(t&&t.img)T.push(t)}
- for(const k of [...CTL.keys()])if(!k.startsWith(CT+'|')&&(all||!near_(k)))CTL.delete(k);
+ return pf}
+const CPK=['lo','la','a','v','rn','cu','fr','cx','cy'];
+function cWork(b,z,x,y){if(cWork.w===undefined){try{cWork.q=new Map();cWork.n=0;cWork.w=new Worker(URL.createObjectURL(new Blob([cSample.toString()+`
+const K=${JSON.stringify(CPK)};onmessage=async e=>{const m=e.data;try{const p=cSample(await createImageBitmap(m.b),m.z,m.x,m.y),f=new Float64Array(p.length*K.length);let i=0;for(const q of p)for(const k of K)f[i++]=q[k];postMessage({i:m.i,f},[f.buffer])}catch(x){postMessage({i:m.i,err:String(x)})}}`],{type:'text/javascript'})));
+   const fail=()=>{cWork.w=null;for(const o of cWork.q.values())o[1](new Error('worker'));cWork.q.clear()};cWork.w.onerror=fail;
+   cWork.w.onmessage=e=>{const m=e.data,o=cWork.q.get(m.i);cWork.q.delete(m.i);if(!o)return;if(m.err)return o[1](new Error(m.err));const f=m.f,L=[];for(let i=0;i<f.length;i+=9)L.push({lo:f[i],la:f[i+1],a:f[i+2],v:f[i+3],rn:f[i+4],cu:f[i+5],fr:f[i+6],cx:f[i+7],cy:f[i+8]});o[0](L)}}catch(e){cWork.w=null}}
+ const here=async()=>cSample(await createImageBitmap(b),z,x,y);if(!cWork.w)return here();
+ return new Promise((ok,no)=>{const i=++cWork.n;cWork.q.set(i,[ok,no]);cWork.w.postMessage({i,b,z,x,y})}).catch(here)}
+// CTL: picture time|z|x|y -> {img:1,pf} (in), {none:1} (outside the satellite area), {busy:1}, {bad:when,n:times failed}
+async function cTile(t,tail){const k=t+tail,[,z,x,y]=tail.split('|').map(Number),n=(CTL.get(k)||{}).n||0;CTL.set(k,{busy:1,n});cPump.n++;
+ try{const r=await fetch(`${SRV}/api/sat/tile?s=merc&mode=clouds&z=${z}&x=${x}&y=${y}&t=${encodeURIComponent(t)}`);
+  if(r.status===404)CTL.set(k,{none:1});else if(!r.ok)CTL.set(k,{bad:Date.now(),n:n+1});else CTL.set(k,{img:1,pf:await cWork(await r.blob(),z,x,y)})}catch(e){CTL.set(k,{bad:Date.now(),n:n+1})}
+ cPump.n--;cPump();
+ // draw when a whole picture is in, not after every tile: each draw makes all clouds anew
+ if(t===CT||cFull(t)){clearTimeout(cTile.q);cTile.q=setTimeout(()=>{if(D3ON())d3Draw(true);else d2Draw()},cFull(t)?0:400)}}
+// the zoom-7 tiles in use, nearest first: in 3D a 5x5 block (about 1000 km across), in 2D only what is on screen
+function cTails(d2){const z=7,n=2**z,X=lo=>(lo+180)/360*n,Y=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n},c=map.getCenter(),fx=X(c.lng),fy=Y(c.lat),cx=Math.floor(fx),cy=Math.floor(fy),L=[];let b=null;
+ if(d2){const B=map.getBounds(),w=(B.getEast()-B.getWest())*.1,h=(B.getNorth()-B.getSouth())*.1;b=[X(B.getWest()-w),X(B.getEast()+w),Y(B.getNorth()+h),Y(B.getSouth()-h)]}
+ for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)if(!b||x+1>b[0]&&x<b[1]&&y+1>b[2]&&y<b[3])L.push([Math.hypot(x+.5-fx,y+.5-fy),'|'+z+'|'+x+'|'+y]);
+ return L.sort((p,q)=>p[0]-q[0]).map(q=>q[1])}
+// is every tile of the picture of time t in (or does not exist, or failed twice)?
+function cFull(t,L,all){return(L||cTails(!D3ON())).every(q=>{const o=CTL.get(t+q);return!!o&&(!!o.img||!!o.none||!all&&o.n>1&&!!o.bad)})}
+// the picture times wanted: the one of now and, in replay, the next ones, so they are ready when the replay gets there
+function cTimes(){const L=[CT];if(SIM.on&&(CU2D||D3ON())){const a=Date.parse(CT),n=!SIM.play?1:SIM.sp>=200?4:SIM.sp>=60?2:1;for(let i=1;i<=n;i++)if(a+i*600e3<=SIM.hi)L.push(new Date(a+i*600e3).toISOString())}return L}
+// asks for what is missing, six tiles at a time, the picture of now first
+function cPump(){if(!READY||!(LY.clouds&&SATOK&&CT)||!CU2D&&!D3ON()||!D3ON()&&(VIEW==='sat'||map.getZoom()<6.5))return;if(SIM.on&&Date.now()-SIMSCRUB<400){clearTimeout(cPump.q);cPump.q=setTimeout(cPump,450);return}
+ const L=cTails(!D3ON());for(const t of cTimes())for(const q of L){if(cPump.n>=6)return;const o=CTL.get(t+q);if(!o||o.bad&&Date.now()-o.bad>(SIM.on&&o.n<2?1e3:8e3))cTile(t,q)}}
+cPump.n=0;
+// the clouds of the satellite picture around the view, kept while the picture is the same
+function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const c=map.getCenter(),now_=Date.parse(CT),T=[],tm=k=>Date.parse(k.slice(0,k.indexOf('|'))),A=cTails(d2);cPump();
+ // a new cloud picture replaces the old one in one go, once all its tiles are in: until then the newest complete one stays
+ let CS=CT;if(!cFull(CT,A)){const O=[...new Set([...CTL.keys()].map(tm))].filter(t=>t<now_&&now_-t<=18e5).sort((a,b)=>b-a).map(t=>new Date(t).toISOString()).find(t=>cFull(t,A));if(O)CS=O}
+ // no complete one (just opened, or the view moved): per tile the newest there is, but only from about the same time: after a jump in
+ // the replay the evening's clouds stood in the morning's sky
+ const near_=t=>Math.abs(t-now_)<=36e5;
+ for(const q of A){let o=CTL.get(CS+q);if(!(o&&o.img)&&!(o&&o.none)){const old=[...CTL.entries()].filter(([k,v])=>k.endsWith(q)&&v.img&&near_(tm(k))&&tm(k)<=now_).sort((a,b)=>tm(a[0])-tm(b[0])).pop();o=old&&old[1]}if(o&&o.img)T.push(o)}
+ {const W=new Set(cTimes()),old=cFull(CT,A,1)?now_:now_-36e5;for(const [k,v] of CTL){const t=tm(k);if(!v.busy&&!W.has(k.slice(0,k.indexOf('|')))&&(t<old||t>now_))CTL.delete(k)}}
  // rebuilding tens of thousands of puffs every frame made 3D crawl (7 fps): reuse the last result until the camera moves
- // noticeably, a tile or the storm data changes, or 2 s pass in replay
+ // noticeably, a tile or the storm data changes, or 5 minutes pass in replay (at 200x only with a new picture)
  {const Z=map.getZoom(),key=[d2?1:0,T.map(t=>t.id||(t.id=++cLayers.n)).join(','),Math.round(c.lng*40),Math.round(c.lat*40),Math.round(Z*4),
-   /* not the turn or tilt: they change only the order of the puffs, which cResort sees to */STORM.size+'/'+Math.floor((SIM.on?SIM.t:Date.now())/3e5),(typeof RNF!=='undefined'?RNF.length:0),LY.rain?1:0,Math.round(cBase()/100),Math.floor(Date.now()/(SIM.on?2000:60000))].join('|'),m=cLayers.m||(cLayers.m={});
+   /* not the turn or tilt: they change only the order of the puffs, which cResort sees to */STORM.size+'/'+(SIM.on&&SIM.play&&SIM.sp>=100?0:Math.floor((SIM.on?SIM.t:Date.now())/3e5)),(typeof RNF!=='undefined'?RNF.length:0),LY.rain?1:0,Math.round(cBase()/100),SIM.on?0:Math.floor(Date.now()/60000)].join('|'),m=cLayers.m||(cLayers.m={});
   if(m[d2?1:0]&&m[d2?1:0].k===key)return m[d2?1:0].L;
   // while the view moves, keep the clouds as they are unless it has gone a long way; they are brought up to date when it stops
-  const w=[c.lng,c.lat,Z,T.length,CT,LY.rain];if(!d2){const o=m[0]&&m[0].w;if(o&&moving3()&&Math.hypot(w[0]-o[0],w[1]-o[1])<.25*2**Math.max(0,9-Z)&&Math.abs(w[2]-o[2])<.5&&w[3]===o[3]&&w[4]===o[4]&&w[5]===o[5])return m[0].L}
+  const w=[c.lng,c.lat,Z,T.length,CS,LY.rain];if(!d2){const o=m[0]&&m[0].w;if(o&&moving3()&&Math.hypot(w[0]-o[0],w[1]-o[1])<.25*2**Math.max(0,9-Z)&&Math.abs(w[2]-o[2])<.5&&w[3]===o[3]&&w[4]===o[4]&&w[5]===o[5])return m[0].L}
   // a rebuild takes a few tenths of a second: done in one go, the map stood still that long after every bit of zooming. So with clouds
   // already showing it is done in small steps between the frames (cStep), and the old ones stay until the new ones are ready.
   // At once only the first time, and after a jump in time (the evening's clouds must not stay in the morning's sky)
-  const G=cBuild(d2,T,c,L=>({k:key,w,L}));if(!d2&&m[0]&&m[0].L.length&&Math.abs(Date.parse(CT)-Date.parse(m[0].w[4]))<=36e5){if(!cLayers.job){cLayers.job=G;setTimeout(cStep,0,G)}return m[0].L}
+  const G=cBuild(d2,T,c,L=>({k:key,w,L}));if(!d2&&m[0]&&m[0].L.length&&Math.abs(Date.parse(CS)-Date.parse(m[0].w[4]))<=36e5){if(!cLayers.job){cLayers.job=G;setTimeout(cStep,0,G)}return m[0].L}
   if(!d2)cLayers.job=null;let g;do g=G.next();while(!g.done);return(m[d2?1:0]=g.value).L}}
 // one small step of the running rebuild; when it is done the new clouds are shown, and d3Draw starts the next one if the view has changed since
 function cStep(G){if(cLayers.job!==G)return;if(!D3||!D3.on){cLayers.job=null;return}const t=performance.now();let g;try{do g=G.next();while(!g.done&&performance.now()-t<5)}catch(e){cLayers.job=null;d3Err('clouds',e);return}
@@ -2529,7 +2558,7 @@ function simState(){const t=SIM.t,list=[],tr={};
   tr[g.id]=p.slice(bis(p,t-(p.slice(Math.max(0,i-3),i).some(q=>q[4]===3)?30:10)*60e3),i)}
  return {now:t,list,trk:id=>tr[id]}}
 // the pictures of that moment: Meteosat every 10 minutes, lightning every 5 (15 at speed), rain every 15
-function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satAhead()}simSat();ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync();if(wUse())windLoad()}
+function simSlots(force){if(!SIM.t)return;const ct=new Date(Math.floor(SIM.t/600e3)*600e3).toISOString();if(force||ct!==CT){CT=ct;satAhead();cPump();if(!D3ON())d2Draw()}simSat();ltngSync();if(LY.rain&&Math.floor(SIM.t/900e3)!==RAINK)rainSync();if(wUse())windLoad()}
 // replay: the picture of this 10 minutes (A) shows; the next one (B) is already loading, hidden. Until A is complete,
 // whatever was showing before stays.
 function satAdd(key,mode,t,before){const id='sat_'+(++SATN);map.addSource(id,{type:'raster',tiles:[`${SRV}/api/sat/tile?s=merc&mode=${mode}&z={z}&x={x}&y={y}&t=${encodeURIComponent(t)}`],tileSize:512,maxzoom:11,attribution:C.goes?'GOES-East (NOAA) via NASA GIBS, via Glidar':C.him?'Himawari-9 (JMA) via NASA GIBS, via Glidar':'Meteosat-12 © EUMETSAT, via Glidar'});
@@ -2557,14 +2586,15 @@ const SIMA={};
 // while playing, the next pictures are asked for ahead (the server makes them if it has not yet; the browser keeps them),
 // so they are in when the replay gets there
 const AHEAD=new Set();function satAhead(){const mode=satWant();if(!SIM.play||!mode)return;const top=map.getStyle().layers.filter(l=>l.id.startsWith('sat_')).pop();if(!top)return;
- let ids=[];try{const sc=map.style.sourceCaches[top.id];ids=sc.getRenderableIds().map(k=>sc.getTileByID(k).tileID.canonical)}catch(e){return}
- // one tile is enough to have the server make the picture; the other tiles are then quick to cut. Few at a time: making
+ let ids=[];try{const sc=map.style.sourceCaches[top.id];ids=sc.getRenderableIds().map(k=>sc.getTileByID(k).tileID.canonical)}catch(e){return}if(!ids.length)return;
+ // first one tile, which has the server make the picture; then the others, quick to cut, two at a time. Few at a time: making
  // pictures is the server's heaviest work, several at once slow everything down
  const n=SIM.sp>=200?3:SIM.sp>=60?2:1;for(let k=2;k<=n+1;k++){const t=new Date(Math.floor(SIM.t/600e3)*600e3+k*600e3).toISOString(),key=mode+t;if(AHEAD.has(key)||Date.parse(t)>SIM.hi)continue;AHEAD.add(key);
-  for(const c of ids.slice(0,1))fetch(`${SRV}/api/sat/tile?s=merc&mode=${mode}&z=${c.z}&x=${c.x}&y=${c.y}&t=${encodeURIComponent(t)}`).catch(()=>{})}}
+  const get=c=>fetch(`${SRV}/api/sat/tile?s=merc&mode=${mode}&z=${c.z}&x=${c.x}&y=${c.y}&t=${encodeURIComponent(t)}`).then(r=>r.blob()).catch(()=>{});
+  (async()=>{const q=[...ids];await get(q.shift());const run=async()=>{while(q.length&&SIM.on)await get(q.shift())};run();run()})()}}
 let SIMDRAW=0;function simTick(force){const n=performance.now();if(!force&&n-SIMDRAW<90)return;SIMDRAW=n;glDraw();simSlots();if(LY.lth){lthLoad(force);ntLoad(force);if(n-(simTick.l||0)>400){simTick.l=n;lthDraw()}}rpTime();if(SEL&&!$('card').hidden&&n-(simTick.c||0)>500){simTick.c=n;card(SEL,1)}}
 let SIMRAF=0,SIMLAST=0;function simLoop(ts){if(!SIM.play){SIMRAF=0;return}const dt=SIMLAST?Math.min(250,ts-SIMLAST):0;SIMLAST=ts;SIM.t+=dt*SIM.sp;if(SIM.t>=SIM.hi){SIM.t=SIM.hi;SIM.play=false;rpUI()}simTick();SIMRAF=requestAnimationFrame(simLoop)}
-function simPlay(v){SIM.play=v;SIMLAST=0;if(v&&!SIMRAF)SIMRAF=requestAnimationFrame(simLoop);rpUI()}
+function simPlay(v){SIM.play=v;SIMLAST=0;if(v)cPump();if(v&&!SIMRAF)SIMRAF=requestAnimationFrame(simLoop);rpUI()}
 async function simOn(v){if(v===SIM.on)return;SIM.first=v?1:0;if(!v){msgOk('sim');msgOk('rain')}SIM.on=v;fdShow(null);DAYID=null;document.body.classList.toggle('sim',v);SEL=null;$('card').hidden=true;dayDrop();$('rp').hidden=!v;$('brp').setAttribute('aria-expanded',v);$('mode').textContent=v?'Replay':'WebGL test';
  LTD=null;NTD=null;ntShow();lthDraw();
  if(v){await simLoad()}else{simPlay(false);lthLoad(true);ntLoad(true);LTT='-';CT=null;satInfo();ltngSync();if(LY.rain)rainSync();liveFetch();glDraw()}}
@@ -3214,7 +3244,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228004005';let TERR=0,LIVET=0;
+const BUILD='20261228093117';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
