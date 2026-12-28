@@ -378,7 +378,7 @@ var I18X=[
 ['power line(s)','hoogspanningslijn(en)','Stromleitung(en)','ligne(s) électrique(s)'],
 ['Elevation','Hoogte','Höhe','Altitude'],
 ['Position','Positie','Position','Position'],
-['Runway','Baan','Piste','Piste'],
+['Runway','Baan','Piste','Piste'],['Gliding club','Zweefvliegclub','Segelflugverein','Club de vol à voile'],
 ['Radio','Radio','Funk','Radio'],
 ['Hotspot','Hotspot','Hotspot','Point chaud'],
 ['A place where many different flights climbed well, from the logged flights. Not live.','Een plek waar veel verschillende vluchten goed stegen, uit de gelogde vluchten. Niet live.','Ein Ort, an dem viele verschiedene Flüge gut gestiegen sind, aus den erfassten Flügen. Nicht live.','Un endroit où de nombreux vols différents ont bien monté, d’après les vols enregistrés. Pas en direct.'],
