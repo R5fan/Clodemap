@@ -1497,9 +1497,9 @@ function cTails(d2){const z=7,n=2**z,X=lo=>(lo+180)/360*n,Y=la=>{const r=la*Math
 function cFull(t,L,all){return(L||cTails(!D3ON())).every(q=>{const o=CTL.get(t+q);return!!o&&(!!o.img||!!o.none||!all&&o.n>1&&!!o.bad)})}
 // the picture times wanted: the one of now and, in replay, the next ones, so they are ready when the replay gets there
 function cTimes(){const L=[CT];if(SIM.on&&(CU2D||D3ON())){const a=Date.parse(CT),n=!SIM.play?1:SIM.sp>=200?4:SIM.sp>=60?2:1;for(let i=1;i<=n;i++)if(a+i*600e3<=SIM.hi)L.push(new Date(a+i*600e3).toISOString())}return L}
-// asks for what is missing, six tiles at a time, the picture of now first
-function cPump(){if(!READY||!(LY.clouds&&SATOK&&CT)||!CU2D&&!D3ON()||!D3ON()&&(VIEW==='sat'||map.getZoom()<6.5))return;if(SIM.on&&Date.now()-SIMSCRUB<400){clearTimeout(cPump.q);cPump.q=setTimeout(cPump,450);return}
- const L=cTails(!D3ON());for(const t of cTimes())for(const q of L){if(cPump.n>=6)return;const o=CTL.get(t+q);if(!o||o.bad&&Date.now()-o.bad>(SIM.on&&o.n<2?1e3:8e3))cTile(t,q)}}
+// asks for what is missing, the picture of now first (12 tiles at a time), then the next ones (6 at a time)
+function cPump(){if(!READY||!(LY.clouds&&SATOK&&CT)||!CU2D&&!D3ON()||!D3ON()&&(VIEW==='sat'||map.getZoom()<6.5))return;if(SIM.on&&Date.now()-SIMSCRUB<SCRUBMS){clearTimeout(cPump.q);cPump.q=setTimeout(cPump,SCRUBMS+10);return}
+ const L=cTails(!D3ON());for(const t of cTimes())for(const q of L){if(cPump.n>=(t===CT?12:6))return;const o=CTL.get(t+q);if(!o||o.bad&&Date.now()-o.bad>(SIM.on&&o.n<2?1e3:8e3))cTile(t,q)}}
 cPump.n=0;
 // the clouds of the satellite picture around the view, kept while the picture is the same
 function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const c=map.getCenter(),now_=Date.parse(CT),T=[],tm=k=>Date.parse(k.slice(0,k.indexOf('|'))),A=cTails(d2);cPump();
@@ -2566,13 +2566,16 @@ function satAdd(key,mode,t,before){const id='sat_'+(++SATN);map.addSource(id,{ty
 function satOp(id,v){if(Math.abs((map.getPaintProperty(id,'raster-opacity')??0)-v)>.004)map.setPaintProperty(id,'raster-opacity',v)}
 function simSat(){if(!READY)return;const mode=satWant(),L=map.getStyle().layers.filter(l=>l.id.startsWith('sat_'));if(!mode){for(const l of L)drop(l.id);return}
  // while the slider is being dragged: keep what is showing, ask for nothing (each stop would start new pictures on the server)
- if(Date.now()-SIMSCRUB<400){clearTimeout(simSat.q);simSat.q=setTimeout(simSat,450);return}
- const a=Math.floor(SIM.t/600e3)*600e3,b=a+600e3,ta=new Date(a).toISOString(),tb=new Date(b).toISOString(),ka=mode+'|'+ta,kb=mode+'|'+tb,f=(SIM.t-a)/600e3;
+ // Only a picture that was fetched ahead (dayAhead) from about that time shows at once, so the clouds follow the slider
+ const scr=Date.now()-SIMSCRUB<SCRUBMS;let a=Math.floor(SIM.t/600e3)*600e3;if(scr){clearTimeout(simSat.q);const p=dayNear(mode,a);simSat.q=setTimeout(simSat,p?50:SCRUBMS+10);if(!p)return;a=p}
+ const b=a+600e3,ta=new Date(a).toISOString(),tb=new Date(b).toISOString(),ka=mode+'|'+ta,kb=mode+'|'+tb,f=(SIM.t-a)/600e3;
  let A=L.find(l=>l.metadata.k===ka),B=L.find(l=>l.metadata.k===kb);
- const top=firstOver();if(!A)A={id:satAdd(ka,mode,ta,B?B.id:top)};if(!B&&b<=SIM.hi+600e3)B={id:satAdd(kb,mode,tb,top)};
- const fa=satFull(A.id),fb=B&&satFull(B.id);
+ const top=firstOver();if(!A)A={id:satAdd(ka,mode,ta,B?B.id:top)};const fa=satFull(A.id);
+ // the next one only once this one is in: loading both at once made this one twice as slow
+ if(!B&&!scr&&(fa||SIM.play)&&b<=SIM.hi+600e3)B={id:satAdd(kb,mode,tb,top)};
+ const fb=B&&satFull(B.id);
  // paused (or just dragged): nothing else calls this again, so look again shortly until both pictures are in
- if((!fa||(B&&!fb))&&!SIM.play){clearTimeout(simSat.p);simSat.p=setTimeout(()=>{if(SIM.on)simSat()},250)}
+ if((!fa||(B&&!fb))&&!SIM.play){clearTimeout(simSat.p);simSat.p=setTimeout(()=>{if(SIM.on)simSat()},60)}
  // the next picture (B) loads hidden, so the change every 10 minutes is instant (no fading: it looked wrong)
  if(fa){for(const l of L)if(l.id!==A.id&&(!B||l.id!==B.id))drop(l.id);satOp(A.id,1);if(B)satOp(B.id,0)}
  else{// A still loading: keep the last picture that was showing; after 20 s show A anyway
@@ -2581,7 +2584,22 @@ function simSat(){if(!READY)return;const mode=satWant(),L=map.getStyle().layers.
   for(const l of vis.slice(0,-1))drop(l.id);
   // anything else (pictures of moments passed by) goes: never more than the one showing, A and B
   const keep=new Set([A.id,B&&B.id,vis.length?vis[vis.length-1].id:null]);for(const l of L)if(!keep.has(l.id)&&!vis.slice(0,-1).includes(l))drop(l.id)}}
-let SIMSCRUB=0;
+let SIMSCRUB=0;const SCRUBMS=150;// the slider counts as moving until this long after its last step
+// someone reaches for the slider: fetch a picture for every half hour of daylight for the view on screen, nearest first, into the
+// browser's own cache. DAYP: the ones that are in
+let DAYP=new Set(),DAYK='';
+function dayNear(mode,a){if(DAYK!==dayKey(mode))return 0;if(DAYP.has(a))return a;let r=0;for(const t of DAYP)if(Math.abs(t-a)<=20*60e3&&(!r||Math.abs(t-a)<Math.abs(r-a)))r=t;return r}
+function dayTiles(){const z=Math.min(Math.round(map.getZoom()),11),n=2**z,B=map.getBounds(),X=lo=>Math.floor((lo+180)/360*n),Y=la=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)},L=[];
+ for(let y=Y(B.getNorth());y<=Y(B.getSouth());y++)for(let x=X(B.getWest());x<=X(B.getEast());x++)L.push([z,x,y]);return L}
+function dayKey(mode){return mode+SITE+SIM.mid+dayTiles().join('|')}
+async function dayAhead(){const mode=satWant();if(!SIM.on||SIM.play||!mode||D3ON()&&VIEW!=='sat'||RFOLD()||(navigator.connection||{}).saveData)return;const key=dayKey(mode),L=dayTiles();if(key===DAYK||L.length>40)return;DAYK=key;const P=DAYP=new Set(),c=map.getCenter(),T=[];
+ for(let t=Math.ceil(SIM.lo/18e5)*18e5;t<=SIM.hi;t+=18e5)if(sunAzEl(t,c.lat,c.lng)[1]>3)T.push(t);
+ while(T.length){// not while the picture that was asked for is still loading, nor while playing
+  if(DAYP!==P||!SIM.on)return;if(SIM.play||Date.now()-SIMSCRUB<SCRUBMS||!dayIdle()){await new Promise(r=>setTimeout(r,200));continue}
+  T.sort((p,q)=>Math.abs(p-SIM.t)-Math.abs(q-SIM.t));const t=T.shift(),q=[...L];let ok=true;
+  const run=async()=>{while(q.length){const [z,x,y]=q.shift();try{const r=await fetch(`${SRV}/api/sat/tile?s=merc&mode=${mode}&z=${z}&x=${x}&y=${y}&t=${encodeURIComponent(new Date(t).toISOString())}`);await r.blob();if(!r.ok&&r.status!==404)ok=false}catch(e){ok=false}}};
+  await Promise.all([run(),run(),run(),run()]);if(ok)P.add(t)}}
+function dayIdle(){const k=satWant()+'|'+new Date(Math.floor(SIM.t/600e3)*600e3).toISOString(),l=map.getStyle().layers.find(l=>l.id.startsWith('sat_')&&l.metadata.k===k);return !!l&&satFull(l.id)}
 const SIMA={};
 // while playing, the next pictures are asked for ahead (the server makes them if it has not yet; the browser keeps them),
 // so they are in when the replay gets there
@@ -3027,7 +3045,7 @@ $('rpday').onchange=e=>{SIM.day=+e.target.value;SIM.t=0;simPlay(false);simLoad()
 const siteDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:C.tz}).format(new Date());
 
 $('rpsp').onclick=()=>{const L=[1,10,60,200];SIM.sp=L[(L.indexOf(SIM.sp)+1)%L.length];sv('sp',SIM.sp);rpUI()};
-$('rps').oninput=e=>{SIM.t=+e.target.value;SIMSCRUB=Date.now();simTick(true)};
+$('rps').oninput=e=>{SIM.t=+e.target.value;SIMSCRUB=Date.now();simTick(true);dayAhead()};$('rps').onpointerenter=$('rps').onpointerdown=()=>dayAhead();
 $('btl').onclick=()=>tlOpen($('tlp').hidden);
 
 // ---------- large screens: cards and panels can be dragged by their title and resized from the corner (remembered) ----------
@@ -3244,7 +3262,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228093117';let TERR=0,LIVET=0;
+const BUILD='20261228093941';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
