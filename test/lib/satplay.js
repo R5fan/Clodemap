@@ -27,7 +27,7 @@ function preset(p){PRE=p;LONG=0;const n={today:0,yest:1,d3:2,d7:6}[p];if(n==null
 // Colour for today and yesterday comes from the Glidar server when it keeps every picture of the period: it has them ready, EUMETSAT needs over
 // a second for each. Those copies are sharpened and brightened (track server, sat.py), and exist by daylight and for the area only
 let INFO=null,OWN=false;
-async function info(){try{const c=site.home,r=await fetch(`${SRV}/api/sat/info?la=${c[0]}&lo=${c[1]}`,{cache:'no-store',signal:AbortSignal.timeout(4000)}),j=await r.json();INFO=j&&j.ok&&j.area&&j.stored?j:null}catch(e){INFO=null}DAYOK.clear();
+async function info(n=0){try{const c=site.home,r=await fetch(`${SRV}/api/sat/info?la=${c[0]}&lo=${c[1]}`,{cache:'no-store',signal:AbortSignal.timeout(8000)}),j=await r.json();INFO=j&&j.ok&&j.area&&j.stored?j:null}catch(e){if(!n)return info(1);INFO=null}DAYOK.clear();
  // the server's pictures end at the edge of the area: keep the view about there
  if(INFO&&!ALLOPT&&m){const a=INFO.area,y=(a[2]-a[0])*.1,x=(a[3]-a[1])*.1;m.setMaxBounds([[a[1]-x,a[0]-y],[a[3]+x,a[2]+y]])}}
 // does the server have (nearly) all pictures of this UTC day, from the start of the period on (it drops the oldest ones first)? A missing one it would have to make first, which is slow and heavy
