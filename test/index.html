@@ -713,7 +713,7 @@ function demoGl(now){const la0=-23.8647,lo0=17.9967,sp=27,at=(i,t)=>{const inn=i
 function ingest(out,now){out=out.filter(o=>Math.abs(o.la-C.home[0])<22&&Math.abs(o.lo-C.home[1])<28);shadows(out,now);out=rxFilter(out,now);xMerge(out,now);rxDrop(now);if(DEMOT.length)out.push(...demoGl(now));const rn=Date.now();lagUpd(rn);
  for(const o of out){if(JUNK.has(o.id))continue;if(o.dev&&!LD.has(o.id))for(const [k,x] of LD)if(x.dev===o.dev&&now-x.t>LOSTMS)LD.delete(k);lagNote(o,LD.get(o.id),rn);LD.set(o.id,o);if(!o.via&&o.sp>=30){const l=(LH[o.id]||[]).slice(-1)[0];if(!l||o.t-l[0]>1500)hMerge(o.id,[[o.t,o.la,o.lo,o.alt]])}}
  for(const [id,o] of LD)if(JUNK.has(id)||now-o.t>(LOST==='0'?(o.via==='ir'||o.via==='ph'?30:15):PARK.has(id)?PKOFF:180)*60e3||ANONP[id]&&!o.dev)LD.delete(id);
- dedupReg(now);fresher(now);keepSave(now);if(!SIM.on&&SEL&&LD.has(SEL)&&acLost(LD.get(SEL)))selDrop()}
+ dedupReg(now);fresher(now);keepSave(now);if(!SIM.on&&SEL&&LD.has(SEL)&&(acLost(LD.get(SEL))||gndSt(LD.get(SEL))))selDrop()}
 // lost gliders: when OGN stops hearing a glider its last position stays: Remove (OGN's own 15 minutes), 30 min or 3 h on the
 // map; in the traffic list for 3 h unless Remove. Kept across reloads, so a glider lost before closing Glidar is still there
 let LOST=st('lost','180'),KEEPT=0;const lostMin=()=>LOST==='0'?15:+LOST;
@@ -823,7 +823,9 @@ async function rxFetch(){const now=Date.now();if(!rxOn()||RXB||document.hidden||
 setInterval(rxFetch,1000);
 // other aircraft disappear as soon as their signal is lost, whatever the setting for lost gliders, also when selected or a favourite
 const acLost=o=>!isGl(o)&&(SIM.on?SIM.t:Date.now())-o.t>LOSTMS;
-const acOk=o=>(OTHER||isGl(o)||o.id===SEL)&&!acLost(o)&&!(GW!=null&&o.id===OWN&&o.id!==SEL);
+// receivers and test devices on the ground are no aircraft: only what OGN's own database lists as a ground station (category 6, model Ground Station), never by behaviour
+const gndSt=o=>!!o.dev&&NGT.get(o.dev)===6&&!!DDB.m&&DDB.m[DDB.d[o.dev]]==='Ground Station'&&o.via!=='rx'&&o.via!=='ads';
+const acOk=o=>(OTHER||isGl(o)||o.id===SEL)&&!acLost(o)&&!gndSt(o)&&!(GW!=null&&o.id===OWN&&o.id!==SEL);
 // position along a glider's track at time t, on a smooth curve through the reports (Catmull-Rom) rather than straight lines
 // between them, so circling looks like circles; fixes [t,lat,lon,alt]. Past the last report: carries on for up to 6 s.
 function crv(a0,a,b,b1,f){const f2=f*f,f3=f2*f;return .5*((2*a)+(-a0+b)*f+(2*a0-5*a+4*b-b1)*f2+(-a0+3*a-3*b+b1)*f3)}
@@ -3428,7 +3430,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228125121';let TERR=0,LIVET=0;
+const BUILD='20261228125306';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
