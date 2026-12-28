@@ -465,6 +465,7 @@ var I18X=[
 ['Fastest','Snelste','Schnellste','Plus rapide'],
 ['Close','Sluiten','Schließen','Fermer'],
 ['Back','Terug','Zurück','Retour'],
+['Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today. Zoomed in close: sharper photos from Esri.','Sentinel-2 cloudless 2023 van EOX (s2maps.eu), bevat bewerkte Copernicus Sentinel-gegevens. Een wolkenvrije foto, niet van vandaag. Van dichtbij: scherpere foto’s van Esri.','Sentinel-2 cloudless 2023 von EOX (s2maps.eu), enthält veränderte Copernicus-Sentinel-Daten. Ein wolkenfreies Foto, nicht von heute. Ganz nah: schärfere Fotos von Esri.','Sentinel-2 cloudless 2023 par EOX (s2maps.eu), contient des données Copernicus Sentinel modifiées. Une photo sans nuages, pas d’aujourd’hui. De près : des photos plus nettes d’Esri.'],
 ['Hi-res photo','Hoge-resolutiefoto','Hochauflösendes Foto','Photo haute résolution'],
 ['no wind: switch on the Wind layer to include it','geen wind: zet de laag Wind aan om hem mee te rekenen','kein Wind: Ebene Wind einschalten, um ihn einzurechnen','sans vent : activez le calque Vent pour l’inclure'],
 ['with the forecast wind','met de voorspelde wind','mit dem vorhergesagten Wind','avec le vent prévu'],

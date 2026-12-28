@@ -396,6 +396,23 @@ maplibregl.addProtocol('eox',(params,ac)=>new Promise((ok,no)=>{const u=params.u
   step++;if(step<9)tm=setTimeout(next,1200);return true};
  ac.signal.addEventListener('abort',()=>end(no,new DOMException('Aborted','AbortError')));next()}));
 
+// ---------- close-up photo tiles (Esri World Imagery), a trial on /test/ only ----------
+// About 0.3 to 0.5 m per pixel, against 10 m for EOX. Its own layer on top of the EOX photo, from map zoom 13 on (EOX has no more detail there):
+// a tile Esri doesn't have or doesn't send leaves the EOX photo in view. The key is Bert's (ArcGIS Location Platform), meant to be public:
+// it works from glidar.org only and expires within a year. Straight from Esri, never through our own server: their terms forbid keeping copies.
+// Key refused or free amount used up: layer off, tried again after 15 minutes; other failures in a row: 2 minutes.
+const ESRIK='',ESRION=!!ESRIK&&/\/test\//.test(location.pathname);let ESBAD=0,ESOFF=0;
+const esriVis=()=>ESRION&&VIEW==='photo'&&Date.now()>=ESOFF?'visible':'none';
+function esriOff(ms,why){if(Date.now()<ESOFF)return;ESBAD=0;ESOFF=Date.now()+ms;msg('i','Close-up photos (Esri) not available, standard photo shown: '+why);
+ const f=()=>{if(map.getLayer('photo2'))map.setLayoutProperty('photo2','visibility',esriVis())};f();setTimeout(f,ms+50)}
+maplibregl.addProtocol('esri',async(params,ac)=>{let r;
+ try{r=await fetch(`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${params.url.slice(7)}?blankTile=false&token=${ESRIK}`,{signal:ac.signal})}
+ catch(e){if(!ac.signal.aborted&&++ESBAD>=6)esriOff(120e3,'no answer');throw e}
+ if(r.status===404){ESBAD=0;throw Object.assign(new Error('no photo this close'),{status:404})}
+ // refusals can come as HTTP 200 with a JSON text
+ if(!r.ok||!/^image\//.test(r.headers.get('content-type')||'')){const st=r.ok?403:r.status;if([401,402,403,429,498,499].includes(st)){if(++ESBAD>=3)esriOff(900e3,'refused ('+st+')')}else if(++ESBAD>=6)esriOff(120e3,'HTTP '+st);throw Object.assign(new Error('HTTP '+st),{status:st})}
+ ESBAD=0;return{data:await r.arrayBuffer(),cacheControl:r.headers.get('cache-control'),expires:r.headers.get('expires')}});
+
 // ---------- the map ----------
 const map=new maplibregl.Map({container:'map',fadeDuration:0,center:[C.home[1],C.home[0]],zoom:C.z,maxZoom:17,minZoom:3,dragRotate:true,pitchWithRotate:false,attributionControl:{compact:true},
  style:{version:8,glyphs:location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+'fonts/{fontstack}/{range}.pbf',
@@ -406,11 +423,13 @@ const map=new maplibregl.Map({container:'map',fadeDuration:0,center:[C.home[1],C
    // the same photo, coarse only: a few tiles that stay loaded and lie under the sharp ones, so a sharp tile still on its way shows blurred ground and not the sand-coloured background (flickered while panning or turning in 3D)
    photo0:{type:'raster',tiles:['eox://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:7},
    // the same again up to zoom 10, for zoomed-in views only (layer minzoom): a handful of tiles, so the ground is recognisable while the sharp ones come in
-   photo1:{type:'raster',tiles:['eox://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:10}},
+   photo1:{type:'raster',tiles:['eox://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:10},
+   photo2:{type:'raster',tiles:['esri://{z}/{y}/{x}'],tileSize:256,minzoom:14,maxzoom:18,attribution:'Powered by <a href="https://www.esri.com">Esri</a>: Esri, Vantor, Earthstar Geographics, and the GIS User Community'}},
   layers:[{id:'bg',type:'background',paint:{'background-color':C.bg}},
    {id:'photo0',type:'raster',source:'photo0',layout:{visibility:'none'},paint:{'raster-fade-duration':0}},
    {id:'photo1',type:'raster',source:'photo1',minzoom:10.5,layout:{visibility:'none'},paint:{'raster-fade-duration':0}},
    {id:'photo',type:'raster',source:'photo',layout:{visibility:'none'}},
+   {id:'photo2',type:'raster',source:'photo2',minzoom:13,layout:{visibility:'none'}},
    {id:'shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.55,'hillshade-shadow-color':'#5a4630','hillshade-highlight-color':'#fffaf0','hillshade-illumination-direction':315}},
    {id:'water',type:'fill',source:'omt','source-layer':'water',filter:['!=',['get','intermittent'],1],paint:{'fill-color':'#9cc3dd','fill-antialias':true}},
    {id:'rwy',type:'line',source:'omt','source-layer':'aeroway',filter:['==',['get','class'],'runway'],layout:{'line-cap':'butt'},paint:{'line-color':'#8c8576','line-opacity':.9,'line-width':['interpolate',['exponential',2],['zoom'],9,1,12,3,14,10,16,38]}},{id:'twy',type:'line',source:'omt','source-layer':'aeroway',filter:['==',['get','class'],'taxiway'],minzoom:12,paint:{'line-color':'#a39d8c','line-width':['interpolate',['exponential',2],['zoom'],12,.6,16,8]}},{id:'waterx',type:'fill',source:'omt','source-layer':'water',filter:['==',['get','intermittent'],1],paint:{'fill-color':'#efe2b4','fill-opacity':.9,'fill-outline-color':'#d2c08a'}},
@@ -427,7 +446,7 @@ const trkWd=()=>['match',['get','s'],1,2*TWZ,2,2*TWZ,3,2.4*TWZ,1.6*TWZ];
 function twzSet(v){TWZ=TWZOK(v);if(TWZQ)return;TWZQ=requestAnimationFrame(()=>{TWZQ=0;for(const [l,w] of [['trk',trkWd()],['day',1.8*TWZ]])if(map.getLayer(l))map.setPaintProperty(l,'line-width',w);
  if(window.D3&&D3.on&&D3.S){D3.S=D3.S.map(l=>l&&/^rb3/.test(l.id)?l.clone({widthScale:TWZ}):l);d3Anim()}})}
 function trkTheme(dark){if(!map.getLayer('trk'))return;map.setPaintProperty('trk','line-color',['match',['get','s'],1,'#3d8bf0',2,'#0b7285',3,'#e03140','#1d3fa6']);map.setPaintProperty('trk','line-opacity',dark?1:.8);}
-function viewApply(){if(!READY)return;for(const l of ['photo0','photo1','photo'])map.setLayoutProperty(l,'visibility',VIEW==='photo'?'visible':'none');for(const l of ['water','waterx','river','rwy','twy'])if(map.getLayer(l))map.setLayoutProperty(l,'visibility',VIEW==='relief'||VIEW==='plain'?'visible':'none');
+function viewApply(){if(!READY)return;for(const l of ['photo0','photo1','photo'])map.setLayoutProperty(l,'visibility',VIEW==='photo'?'visible':'none');map.setLayoutProperty('photo2','visibility',esriVis());for(const l of ['water','waterx','river','rwy','twy'])if(map.getLayer(l))map.setLayoutProperty(l,'visibility',VIEW==='relief'||VIEW==='plain'?'visible':'none');
  map.setLayoutProperty('shade','visibility',VIEW==='relief'||VIEW==='plain'&&false?'visible':'none');
  map.setPaintProperty('bg','background-color',VIEW==='plain'?'#e7e3d6':C.bg);themeApply();satSync();if(map.getLayer('roads'))mapSync();
  for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.dataset.v===VIEW)}
@@ -3070,7 +3089,7 @@ if(RAIL){$('rail').innerHTML=RKS.map(k=>!k?'<hr>':`<button data-r="${k}" class="
  addEventListener('resize',()=>railPlace());{const ro=new ResizeObserver(()=>railPlace());ro.observe($('rp'));ro.observe($('tl'))}setTimeout(railPlace);railDraw()}
 function apply(k){if(k==='lth'){lthLoad(true);ntLoad(true);lthDraw();ntShow();if(!LY.lth&&$('card').dataset.k==='th')$('card').hidden=true}else if(k==='clouds')satSync();else if(k==='rain'){rainSync();wxVis();if(D3ON())d3Draw(true)}else if(k==='ltng'){LTT='-';ltngSync(true);wxVis()}else if(k==='gliders'){map.setLayoutProperty('gl','visibility',LY.gliders?'visible':'none');map.setLayoutProperty('trk','visibility',LY.gliders?'visible':'none');if(LY.gliders)liveFetch()}else if(k==='tracks')glDraw()}
 // ---------- View menu: the background, as pictures ----------
-const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.',
+const VWD={relief:'Elevation from Mapterhorn, shaded from the north-west.',photo:'Sentinel-2 cloudless 2023 by EOX (s2maps.eu), contains modified Copernicus Sentinel data. A cloud-free photo, not today.'+(ESRION?' Zoomed in close: sharper photos from Esri.':''),
  sat:'Live '+SATNM+' picture, ground included, every 10 minutes. The clouds are in it, so the Clouds layer is off.',plain:'A plain background, so gliders, tracks and weather stand out.'};
 function vpRender(){$('views').innerHTML=[['sat','Live Sat'],['relief','Relief'],['photo','Hi-res photo'],['plain','Plain']]// in 3D the live satellite picture lies flat on the terrain and looks wrong: picking it there switches to 2D (tag on the picture)
   .map(([k,t])=>`<button data-v="${k}" aria-pressed="${VIEW===k}"${k==='sat'&&window.D3&&D3.on?' title="Switches to 2D" style="position:relative"':''}><img src="img/vw_${k}.jpg" alt="" loading="lazy">${k==='sat'&&window.D3&&D3.on?'<i class="v2d">2D</i>':''}<span>${t}</span></button>`).join('');$('vdesc').textContent=VWD[VIEW]||'';
@@ -3104,7 +3123,7 @@ function aboutOpen(){if($('abd'))return;const d=document.createElement('div');d.
  <li>Glider positions: ${L('https://www.glidernet.org','Open Glider Network (OGN)')} and its device database; aircraft types also from ${L('https://www.flarmnet.org','FlarmNet')}. ADS-B from ${L('https://adsb.lol','adsb.lol')}. Shared trackers: Garmin inReach, SPOT and phones, only when their owner shares them.</li>
  <li>Contains ADS-B data from ${L('https://adsb.lol','adsb.lol')}, made available under the ${L('https://opendatacommons.org/licenses/odbl/1-0/','Open Database License (ODbL) 1.0')}. The ADS-B positions in Glidar's tracks may be reused under the same licence.</li>
  <li>Types and registrations of motor aircraft: ${L('https://github.com/Mictronics/aircraft-database','Mictronics aircraft database')}, under the ${L('https://opendatacommons.org/licenses/by/1-0/','Open Data Commons Attribution License')}.</li>
- <li>Map: ${L('https://openfreemap.org','OpenFreeMap')}, ${L('https://openmaptiles.org','OpenMapTiles')}, © ${L('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')}. Elevation and relief: ${L('https://mapterhorn.com','Mapterhorn')}. Photo map: Sentinel-2 cloudless by ${L('https://s2maps.eu','EOX')} (contains modified Copernicus Sentinel data).</li>
+ <li>Map: ${L('https://openfreemap.org','OpenFreeMap')}, ${L('https://openmaptiles.org','OpenMapTiles')}, © ${L('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')}. Elevation and relief: ${L('https://mapterhorn.com','Mapterhorn')}. Photo map: Sentinel-2 cloudless by ${L('https://s2maps.eu','EOX')} (contains modified Copernicus Sentinel data).${ESRION?` Close-up photos: Powered by ${L('https://www.esri.com','Esri')}; Esri, Vantor, Earthstar Geographics, and the GIS User Community.`:''}</li>
  <li>Clouds and lightning: Meteosat and the MTG Lightning Imager © ${L('https://www.eumetsat.int','EUMETSAT')}; Himawari-9 (JMA) and GOES-East (NOAA) via ${L('https://earthdata.nasa.gov/gibs','NASA GIBS')}. Rain: ${L('https://www.rainviewer.com','RainViewer')} and EUMETSAT ${L('https://hsaf.meteoam.it','H SAF')}.</li>
  <li>Wind and cloud base forecast: ${L('https://open-meteo.com','Open-Meteo')} (CC BY 4.0)${C.convek?`; thermal forecast for this area: ${L('https://convek.dev','Convek')}`:''}.</li>
  <li>Airspace and airfields: ${L('https://www.openaip.net','OpenAIP')} (CC BY-NC 4.0). Outlanding fields in Namibia: ${SFON?SFLINK('streckenflug.at')+' (list and aerial photos) and ':''}the XCSoar map data (2022).</li>
@@ -3439,7 +3458,7 @@ function sbRender(){const b=$('sb');if(!b)return;const it=sbItems(),last=LOG.fin
  p_.innerHTML=`<div>${NEWS.length?`<h3>What's new</h3>${NEWS.slice(0,3).map(n=>`<div class="sbr"><span data-notr>${esc(nwT(n.t))}</span><span data-notr>${esc(n.d.slice(8)+'-'+n.d.slice(5,7))}</span></div>`).join('')}<button class="sbc sbnl">Show all</button>`:''}<h3>Connections</h3>${row('OGN live',SIM.on?'paused (replay)':LIVET?`${ageTxt(Date.now()-LIVET)} ago · ${LD.size} aircraft`:'…')}${row('Glidar server',SRVST.ok===false?'not answering':`${SRVST.ver||'…'} ${SRVST.role||''}${SRVST.ms!=null?' · '+SRVST.ms+' ms':''}`,SRVST.ok===false?'e':'')}${SRVST.bk?row('Backup server',SRVST.bkok===false?'not answering':`${SRVST.bkver||'…'} · standing by`,SRVST.bkok===false?'w':''):''}
   <h3>Data</h3>${it.filter(x=>!['OGN','Glidar'].includes(x[0])).map(x=>row(x[0],esc(x[3]),x[1]==='r'?'e':x[1]==='a'?'w':'')).join('')||row('Nothing switched on','')}</div>
   <div><h3>Messages</h3><div class="sblog">${LOG.length?LOG.map(l=>`<div class="${l.lv}"><span>${new Date(l.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})}</span>${esc(l.x)}${l.n>1?' ×'+l.n:''}${l.ok?' <i>· resolved</i>':''}</div>`).join(''):'<div class="n">No messages</div>'}</div>
-  <h3>This device</h3>${row('Frame rate',FPS+' fps')}${row('Map','zoom '+map.getZoom().toFixed(1)+' · '+VIEW)}${row('Cloud tiles',tiles)}${row('Base map tiles',srcStat('omt'))}${row('Terrain tiles',srcStat('dem'))}${VIEW==='photo'?row('Photo tiles',srcStat('photo')):''}${row('Version','WebGL '+BUILD)}
+  <h3>This device</h3>${row('Frame rate',FPS+' fps')}${row('Map','zoom '+map.getZoom().toFixed(1)+' · '+VIEW)}${row('Cloud tiles',tiles)}${row('Base map tiles',srcStat('omt'))}${row('Terrain tiles',srcStat('dem'))}${VIEW==='photo'?row('Photo tiles',srcStat('photo'))+(ESRION?row('Close-up photo tiles (Esri)',Date.now()<ESOFF?'off for now':srcStat('photo2')):''):''}${row('Version','WebGL '+BUILD)}
   <button class="sbc">Copy details</button><div class="sbab" style="margin-top:8px;font-size:11.5px;opacity:.8">Not for navigation · <a href="#" class="sbabl">sources and privacy</a></div></div>`;
  p_.querySelector('.sbabl').onclick=e=>{e.preventDefault();SBOPEN=false;sbRender();aboutOpen()};
  if(p_.querySelector('.sbnl'))p_.querySelector('.sbnl').onclick=()=>{SBOPEN=false;sv('sbopen',false);sbRender();newsOpen()};
