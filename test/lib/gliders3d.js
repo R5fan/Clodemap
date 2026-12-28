@@ -212,7 +212,40 @@ const MAP=[
  [/ASK[- ]?13|K[- ]?13\b|\bK(a|A)?[- ]?[247]\b|capstan|\bT[-.]?21B?\b|kranich|bijave|bergfalke|bocian|SZD[- ]?9|rh.nlerche/i,'ask13'],[/blan[ií]k|\bL[- ]?(13|23)|vivat/i,'blanik'],[/SGS ?2|2-33/i,'ask13',15.5,7.9],[/K(a|A)?[- ]?[68]\b|K(a|A)?[- ]?6|spatz|zugvogel|skylark|1-26|oldtimer|swallow|gobe|grunau|SF[- ]?27|fauconnet/i,'ka8'],
  [/kestrel|LAK[- ]?12|^nimbus|jantar ?2|SZD[- ]?42|ASW[- ]?(12|17)/i,'asg29',20,7],[/speed[- ]?astir/i,'std'],[/mistral/i,'astir',15,6.7],[/astir|G[- ]?102/i,'astir'],[/junior|SZD[- ]?51/i,'astir',15,6.69],[/\bL[- ]?33/i,'astir',14.12,6.62],[/ASK[- ]?23/i,'astir',15,7.05],[/PW[- ]?5/i,'astir',13.4,6.2],[/.?LAK|silent|apis|ASW[- ]?20.*L/i,'std',16.6,6.8],
  [/LS[- ]?\d|ASW|ASK|DG[- ]?\d|cirrus|libelle|pegase|SZD|jantar|hornet|mosquito|PIK|pilatus ?B4|B4\b|VSO|orlik|phoebus|glasfl|304|mini ?nimbus|H[- ]?\d|pirat|cobra|salto|vega|\bfox|acro|elfe|SHK|marabu|club/i,'std']];
-const CACHE=new Map(),MESH={};
+// ---- other aircraft: one plain model per kind, in metres like the gliders (jets at two thirds, drones far over life size, to stay readable) ----
+const GREY=[.62,.66,.7],NAVY=[.16,.27,.45],GLASS=[.12,.19,.28],AMBER=[.93,.6,.12];
+const HALF={plane:5.2,other:5.2,jet:12,heli:5.4,uav:3.2,para:5,hang:5,ball:7};
+function craft(k){const M={P:[],N:[],C:[],I:[]},up=[0,0,1],side=[1,0,0],mir=s=>({...s,p:[-s.p[0],s.p[1],s.p[2]],n:[-s.n[0],s.n[1],s.n[2]]});
+ // a body along y through rings [y, half width, top, bottom], round x0
+ const tube=(S,col,x0=0,n=14)=>grid(M,S.map(([y,w,t,b])=>{const r=[];for(let j=0;j<=n;j++){const q=j/n*2*Math.PI,m=(t+b)/2,h=(t-b)/2;r.push([x0+w*Math.sin(q),y,m+h*Math.cos(q)])}return r}),(i,j)=>typeof col==='function'?col((S[i][0]+S[i+1][0])/2,Math.cos((j+.5)/n*2*Math.PI)):col);
+ // a wing from tip to tip through [x, leading edge y, chord, z]; a fin through [z, leading edge y, chord]
+ const wing=(T,t,col)=>{const A=T.map(([x,y,c,z])=>({p:[x,y,z],c,n:up,t})),W=[...A.slice(1).reverse().map(mir),...A];foil(M,W,i=>typeof col==='function'?col(Math.min(Math.abs(W[i].p[0]),Math.abs(W[i+1].p[0]))):col,.2,1)};
+ const fin=(T,col,x=0)=>foil(M,T.map(([z,y,c])=>({p:[x,y,z],c,n:side,t:.1})),()=>col,0,1);
+ // a flat blade between two points, w wide
+ const bar=(a,b,w,h,col)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d),u=Math.abs(d[2])>.7*l?[1,0,0]:[-d[1]/Math.hypot(d[0],d[1]),d[0]/Math.hypot(d[0],d[1]),0],v=[(d[1]*u[2]-d[2]*u[1])/l,(d[2]*u[0]-d[0]*u[2])/l,(d[0]*u[1]-d[1]*u[0])/l],R=(p,f)=>[[1,1],[1,-1],[-1,-1],[-1,1],[1,1]].map(([x,y])=>p.map((c,i)=>c+f*(u[i]*x*w/2+v[i]*y*h/2)));grid(M,[R(a,0),R(a,1),R(b,1),R(b,0)],()=>col)};
+ if(k==='plane'||k==='other'){
+  tube([[2.75,0,.2,.2],[2.7,.12,.32,.08],[2.45,.42,.5,-.2],[1.6,.52,.62,-.38],[.95,.56,.78,-.42],[.35,.57,1.12,-.42],[-.7,.55,1.1,-.4],[-1.6,.42,.72,-.3],[-3,.24,.5,-.05],[-4.7,.08,.38,.12],[-4.8,0,.25,.25]],(y,c)=>y<.8&&y>-1.5&&c>.35?GLASS:y>1.2?NAVY:WHITE);
+  wing([[0,.95,1.6,-.25],[3.4,.9,1.5,-.05],[4.95,.75,1.25,.06],[5.2,.55,.9,.08]],.13,x=>x>=3.3?NAVY:WHITE);wing([[0,-3.7,.95,.3],[1.55,-3.85,.7,.3],[1.65,-4,.45,.3]],.1,WHITE);fin([[.25,-3.1,1.6],[1.45,-3.95,.75],[1.55,-4.1,.55]],NAVY);
+  bar([-.95,2.62,.2],[.95,2.62,.2],.05,.16,DARK);for(const[x,y]of[[-1.1,.1],[1.1,.1],[0,2]])bar([x,y,-.3],[x,y,-.95],.16,.3,DARK)}
+ else if(k==='jet'){
+  tube([[11,0,-.1,-.1],[10.8,.45,.35,-.55],[10,.95,.9,-1],[8.8,1.3,1.35,-1.25],[7.5,1.4,1.45,-1.35],[-4,1.4,1.45,-1.35],[-8,1,1.4,-.55],[-11.5,.35,1.15,.4],[-12.2,0,.8,.8]],(y,c)=>y>9&&y<10.3&&c>.3?GLASS:y<-5?NAVY:c<-.75?GREY:WHITE,0,18);
+  wing([[0,4.4,6,-.8],[1.4,3.7,5.2,-.8],[4.4,1.6,3.1,-.45],[11.6,-2.9,1.2,.35],[12,-3.4,.7,.42]],.11,x=>x>=11.5?NAVY:GREY);wing([[0,-8.6,2.6,1],[4.2,-11,1.1,1.25]],.1,GREY);fin([[1,-6.6,4.4],[2.2,-8.3,3.1],[5.2,-10.8,1.6]],NAVY);
+  for(const x of[-4.1,4.1]){tube([[3.6,.55,-.95,-2.05],[3.3,.74,-.78,-2.24],[1.6,.74,-.78,-2.24],[-.2,.42,-1.1,-1.9]],GREY,x);tube([[3.45,.52,-.98,-2.02],[3.44,0,-1.5,-1.5]],DARK,x)}}
+ else if(k==='heli'){
+  tube([[3.1,0,-.2,-.2],[2.95,.4,.15,-.55],[2.3,.75,.65,-.85],[1.3,.88,.95,-.95],[-.3,.86,1,-.95],[-1.4,.6,.9,-.6],[-2.3,.26,.65,.05],[-5.8,.13,.6,.3],[-6,0,.45,.45]],(y,c)=>y>.9&&c>-.35?GLASS:y<-1.8?NAVY:AMBER);
+  bar([0,0,.9],[0,0,1.62],.3,.3,DARK);for(const a of[45,135]){const x=5.4*Math.cos(a*Math.PI/180),y=5.4*Math.sin(a*Math.PI/180);bar([-x,-y,1.6],[x,y,1.6],.34,.07,DARK)}
+  fin([[.3,-5.1,.9],[1.6,-5.7,.6]],NAVY);wing([[0,-4.6,.6,.5],[1.1,-4.7,.5,.5]],.12,NAVY);bar([.25,-5.75,-.35],[.25,-5.75,1.25],.05,.18,DARK);
+  for(const x of[-.95,.95]){bar([x,2,-1.5],[x,-1.6,-1.5],.12,.12,DARK);for(const y of[1,-.8])bar([x*.7,y,-.75],[x,y,-1.5],.1,.1,DARK)}}
+ else if(k==='uav'){tube([[.8,0,0,0],[.7,.5,.3,-.3],[-.7,.5,.3,-.3],[-.8,0,0,0]],AMBER);
+  for(const[x,y]of[[1.7,1.7],[-1.7,1.7],[1.7,-1.7],[-1.7,-1.7]]){bar([0,0,.05],[x,y,.05],.24,.2,DARK);bar([x,y,0],[x,y,.42],.3,.3,DARK);bar([x-.95,y-.3,.44],[x+.95,y+.3,.44],.2,.05,GREY)}}
+ else if(k==='para'){const S=[];for(let i=-6;i<=6;i++){const a=i/6*1.05,e=1-Math.pow(Math.abs(i/6),2.4)*.55;S.push({p:[5.6*Math.sin(a),.9*e,5.9*Math.cos(a)-1.2],c:2.2*e,n:[Math.sin(a),0,Math.cos(a)],t:.14})}
+  foil(M,S,i=>i>4&&i<9?AMBER:RED,.2,1);for(const i of[1,4,8,11])bar([S[i].p[0],S[i].p[1]-.6,S[i].p[2]-.05],[S[i].p[0]>0?.2:-.2,0,-1.3],.035,.035,GREY);tube([[.75,0,-1.7,-1.7],[.6,.3,-1.4,-2],[-.4,.36,-1.1,-2],[-.55,0,-1.5,-1.5]],NAVY)}
+ else if(k==='hang'){wing([[0,1.8,2.6,.5],[2.6,.3,2,.62],[4.8,-1.2,.9,.72],[5,-1.5,.5,.72]],.07,x=>x>=2.5?RED:AMBER);tube([[.9,0,-.55,-.55],[.7,.24,-.35,-.8],[-.6,.24,-.35,-.8],[-1.4,0,-.5,-.5]],NAVY);for(const x of[-.7,.7])bar([0,.5,.45],[x,.6,-.9],.05,.05,DARK);bar([-.7,.6,-.9],[.7,.6,-.9],.05,.05,DARK)}
+ else{const R=[],n=20;for(const[r,z]of[[0,8.4],[2.6,8.05],[4.9,6.9],[6.4,5],[7,2.8],[6.6,.7],[5.3,-1.5],[3.4,-3.7],[1.7,-5.2]]){const q=[];for(let j=0;j<=n;j++)q.push([r*Math.cos(j/n*2*Math.PI),r*Math.sin(j/n*2*Math.PI),z]);R.push(q)}grid(M,R,(i,j)=>j%4<2?RED:AMBER);
+  const b=[[1,1],[1,-1],[-1,-1],[-1,1],[1,1]],Q=(w,z)=>b.map(([x,y])=>[x*w,y*w,z]);grid(M,[Q(0,-7),Q(.85,-7),Q(.85,-8.3),Q(0,-8.3)],()=>[.5,.34,.2]);for(const[x,y]of b.slice(1))bar([x*.8,y*.8,-7],[x*1.15,y*1.15,-5.2],.07,.07,DARK)}
+ return mesh(M)}
+const mesh=M=>({attributes:{POSITION:{value:new Float32Array(M.P),size:3},NORMAL:{value:new Float32Array(M.N),size:3},COLOR_0:{value:new Float32Array(M.C),size:3}},indices:new Uint32Array(M.I)});
+const CACHE=new Map(),MESH={},CRAFT={};
 const TOPS=new Map();
 window.GL3D={types:G,
  // the model for a type name: m = mesh key, kx / ky = how much wider / longer than the model, half = half span in metres
@@ -231,5 +264,7 @@ window.GL3D={types:G,
   t={id,r,k:K,d:shape(W.map(q=>[q[0],fat(q[1],m,K)]),W.map(q=>[q[0],Math.max(fat(q[2],m,K),fat(q[1],m,K)+.6)]))+ring([[0,Y(0)],...side])
    +shape([[0,fat(hl[0],hm,Math.max(1.2,K))],[hx,fat(Y(h[3]),hm,Math.max(1.2,K))]],[[0,fat(hl[1],hm,Math.max(1.2,K))],[hx,fat(Y(h[4]),hm,Math.max(1.2,K))]]),c:ring(cs)};
   TOPS.set(id,t);return t},
- mesh(k,lo){const id=k+(lo?'-':'');return MESH[id]||(MESH[id]=build(G[k],lo))}};
+ // the model for another aircraft (plane, jet, heli, uav, para, hang, ball, other), used like of()
+ craft(k){if(!HALF[k])k='other';return CRAFT[k]||(CRAFT[k]={m:'x_'+(k==='other'?'plane':k),kx:1,ky:1,half:HALF[k],known:true})},
+ mesh(k,lo){if(k.startsWith('x_'))return MESH[k]||(MESH[k]=craft(k.slice(2)));const id=k+(lo?'-':'');return MESH[id]||(MESH[id]=build(G[k],lo))}};
 })();
