@@ -1364,8 +1364,9 @@ function rainSheets(RN,cb,cam){const k_=Math.cos(cam[1]*Math.PI/180),H=cb*EXG,D=
 function rainCells(){RNF=[];if(!map.getSource('rain_a'))return RNC=[];const src=map.getSource('rain_a'),u0=(src.tiles&&src.tiles[0]||'').replace(/^rainb:\/\//,'');if(!u0)return RNC=[];
  const z=7,n=2**z,c=map.getCenter(),cx=Math.floor((c.lng+180)/360*n),la=c.lat*Math.PI/180,cy=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n),out=[];
  for(const k of [...RNT.keys()])if(!k.startsWith(u0+'|'))RNT.delete(k);
- for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=cx+dx,y=cy+dy,k=u0+'|'+x+'|'+y;let cells=RNT.get(k);
-  if(cells===undefined){RNT.set(k,null);(async()=>{try{const b=2**z,lon=t=>t/b*360-180,lat=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/b)))*180/Math.PI,W=lon(x),E=lon(x+1),N=lat(y),S=lat(y+1);
+ // as wide as the clouds (cTails, 5x5), since rain decides which grey cloud is drawn as big clouds; close up the outer ones are not asked for
+ const wide=map.getZoom()<9.5;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=cx+dx,y=cy+dy,k=u0+'|'+x+'|'+y;let cells=RNT.get(k);
+  if(cells===undefined&&(wide||Math.max(Math.abs(dx),Math.abs(dy))<2)){RNT.set(k,null);(async()=>{try{const b=2**z,lon=t=>t/b*360-180,lat=t=>Math.atan(Math.sinh(Math.PI*(1-2*t/b)))*180/Math.PI,W=lon(x),E=lon(x+1),N=lat(y),S=lat(y+1);
    const m=(lo,la_)=>[lo*20037508.34/180,Math.log(Math.tan((90+la_)*Math.PI/360))*20037508.34/Math.PI],bb=[...m(W,S),...m(E,N)].map(v=>v.toFixed(1)).join(','),url=u0.replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{bbox-epsg-3857}',bb);
    const im=await createImageBitmap(await(await fetch(url)).blob()),cv=new OffscreenCanvas(64,64),g=cv.getContext('2d');g.drawImage(im,0,0,64,64);const d=g.getImageData(0,0,64,64).data,L=[];
    for(let j=0;j<64;j++)for(let i=0;i<64;i++){const a=d[(j*64+i)*4+3];if(a>60){const q=(j*64+i)*4;L.push({lo:W+(i+.5)/64*(E-W),la:N+(j+.5)/64*(S-N),v:a/255,i:C.rain==='radar'?rainHueK(d[q],d[q+1],d[q+2]):rainSatK(d[q],d[q+1],d[q+2])})}}RNT.set(k,L);if(!rainCells.t)rainCells.t=setTimeout(()=>{rainCells.t=0;d3Draw(true)},1500)}catch(e){RNT.set(k,[])}})()}
@@ -1575,9 +1576,12 @@ function cLayers(d2){if(!(LY.clouds&&SATOK&&CT))return[];const c=map.getCenter()
 // one small step of the running rebuild; when it is done the new clouds are shown, and d3Draw starts the next one if the view has changed since
 function cStep(G){if(cLayers.job!==G)return;if(!D3||!D3.on){cLayers.job=null;return}const t=performance.now();let g;try{do g=G.next();while(!g.done&&performance.now()-t<5)}catch(e){cLayers.job=null;d3Err('clouds',e);return}
  if(!g.done){setTimeout(cStep,10,G);return}cLayers.job=null;cLayers.m[0]=g.value;d3Draw(true)}
-function* cBuild(d2,T,c,done){let yn=0;const SBOLT=(LY.ltng||!d2)?stormNow():[],SRAIN=(map.getSource('rain_a')&&typeof RNC!=='undefined'?RNC:[]),SG=new Map(),OCC=new Set(),CUG=new Set(),AN=[],zb=d2?0:cBase()*EXG,L=[],PF=[],BF=[],SB=[],hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)},k_=Math.cos(c.lat*Math.PI/180),ck=(a,b)=>a*65536+b;/* cells as numbers, quicker than text keys: nine lookups per puff */
- // lightning and rain in 0.2° cells, so each puff only looks at what is near it (checking all of them per puff froze replay)
- for(const b of [...SBOLT.map(b=>({lo:b.lo,la:b.la,k:b.k||0})),...SRAIN]){const kk=ck(Math.floor(b.lo*5),Math.floor(b.la*5));(SG.get(kk)||SG.set(kk,[]).get(kk)).push(b)}
+function* cBuild(d2,T,c,done){let yn=0;const SBOLT=(LY.ltng||!d2)?stormNow():[],SRAIN=(map.getSource('rain_a')&&typeof RNF!=='undefined'?RNF:[]),SG=new Map(),RG=new Map(),OCC=new Set(),CUG=new Set(),AN=[],zb=d2?0:cBase()*EXG,L=[],PF=[],BF=[],SB=[],hh=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)},k_=Math.cos(c.lat*Math.PI/180),ck=(a,b)=>a*65536+b;/* cells as numbers, quicker than text keys: nine lookups per puff */
+ // lightning in 0.2° cells and rain in 0.1° ones (about 11 km), so each puff only looks at what is near it (checking all of them per puff froze replay).
+ // All the rain counts, not just the 500 cells nearest the view (RNC): under rain, grey cloud is drawn as big clouds, elsewhere as a thin veil,
+ // so with those 500 there was a round patch of big clouds around the middle of the view
+ const RX=10*k_;for(const b of SRAIN){const kk=ck(Math.floor(b.lo*RX),Math.floor(b.la*10));(RG.get(kk)||RG.set(kk,[]).get(kk)).push(b)}
+ for(const b of SBOLT.map(b=>({lo:b.lo,la:b.la,k:b.k||0}))){const kk=ck(Math.floor(b.lo*5),Math.floor(b.la*5));(SG.get(kk)||SG.set(kk,[]).get(kk)).push(b)}
  // how many to draw: in 3D by distance from the camera (all of a country like Namibia in view, thinning out far away);
  // in 2D only what is on screen, thinned evenly when zoomed far out
  const cp=d2?null:camPos(),CKM=1.5*map.getCanvas().clientHeight*40075.0167*k_/(512*2**map.getZoom()),bb=d2?map.getBounds():null,bw=bb?(bb.getEast()-bb.getWest())*.1:0,bh=bb?(bb.getNorth()-bb.getSouth())*.1:0;let n2=0;
@@ -1592,7 +1596,8 @@ function* cBuild(d2,T,c,done){let yn=0;const SBOLT=(LY.ltng||!d2)?stormNow():[],
    // a puff about to be left out fades away first instead of popping
    const cut=1-1/(far*far);/* the high veil is the same at every zoom: rebuilt with other blobs it flickered while fading */vl=q.rn>=.852;out=far>1&&q.rn<cut;if(out&&!vl)continue;if(far>1&&!out)fade=Math.min(1,(q.rn-cut)/.05)}
   let st_=0;const gx=Math.floor(q.lo*5),gy=Math.floor(q.la*5);if(SG.size)for(let a=-1;a<=1;a++)for(let b_=-1;b_<=1;b_++){const cell=SG.get(ck(gx+a,gy+b_));if(cell)for(const b of cell){const dd=Math.hypot((b.lo-q.lo)*k_,b.la-q.la)*111;
-   if(b.k!=null){if(dd<18)st_=Math.max(st_,(1-dd/18)*(.5+.5*b.k))}else if(dd<9)st_=Math.max(st_,(1-dd/9)*.7*b.v)}}
+   if(dd<18)st_=Math.max(st_,(1-dd/18)*(.5+.5*b.k))}}
+  if(RG.size){const rx=Math.floor(q.lo*RX),ry=Math.floor(q.la*10);for(let a=-1;a<=1;a++)for(let b_=-1;b_<=1;b_++){const cell=RG.get(ck(rx+a,ry+b_));if(cell)for(const b of cell){const dd=Math.hypot((b.lo-q.lo)*k_,b.la-q.la)*111;if(dd<9)st_=Math.max(st_,(1-dd/9)*.7*b.v)}}}
   if(d2&&!(q.cu>=.5||st_>.2))continue;
   if(q.cu!=null&&q.cu<.28&&st_<.15){if(vl)VL.push({p:[q.lo,q.la,zv+(((q.rn*613.7)%1)-.5)*300*EXG],s:4200*2.6*(.85+.4*((q.rn*613.7)%1))*EXG,a:Math.round(22+30*q.a),ic:'v'});continue}
   if(out)continue;
@@ -1633,7 +1638,7 @@ function* cBuild(d2,T,c,done){let yn=0;const SBOLT=(LY.ltng||!d2)?stormNow():[],
  // rows and columns. All rain in reach counts, fewer and larger with distance like the other clouds (only the 500 cells nearest the
  // view gave a round patch that moved along with the map)
  if(!d2&&map.getSource('rain_a'))for(const r of RNF){if(!(++yn%400))yield;if(r.v<.15||OCC.has(ck(Math.floor(r.lo*20),Math.floor(r.la*20))))continue;
-  const dk=Math.hypot((r.lo-c.lng)*k_,r.la-c.lat)*111;if(dk>450)continue;const far=Math.max(1,Math.pow(Math.hypot(dk,CKM)/50,.55)),cut=1-1/(far*far),rk=hh(r.la*37.7,r.lo*91.3);if(rk<cut)continue;
+  const dk=Math.hypot((r.lo-c.lng)*k_,r.la-c.lat)*111;if(dk>700)continue;const far=Math.max(1,Math.pow(Math.hypot(dk,CKM)/50,.55)),cut=1-1/(far*far),rk=hh(r.la*37.7,r.lo*91.3);if(rk<cut)continue;
   const fade=far>1?Math.min(1,(rk-cut)/.05):1,h1=hh(r.lo*7,r.la*3),h2=hh(r.la*61.1,r.lo*23.9),h3=hh(r.lo*47.3+5,r.la*83.9),h4=hh(r.la*19.7+9,r.lo*71.3),lo=r.lo+(h2-.5)*.08,la=r.la+(h3-.5)*.08*k_,sz=(1900+900*r.v)*far*(.7+.6*h4),n=dk<200?4:2,g=Math.round(165-55*r.v);
   if(dk<250)BF.push({p:[lo,la,zb],s:sz*1.5*EXG,c:g,a:Math.round(200*fade),ic:'p'+(Math.floor(h1*97)%4)});SB.push({p:[lo,la,zb],s:sz*1.5*EXG,ic:'b'+(r.v>.5?4:2),a:Math.round(220*fade)});
   // a few small puffs around it, or it shows as one big smooth ball next to the finer satellite clouds
@@ -3331,7 +3336,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228114118';let TERR=0,LIVET=0;
+const BUILD='20261228115826';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
