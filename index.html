@@ -92,7 +92,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9dcc0;color:var(--in
 .subp>.seg{margin:2px 0 2px}.vthm{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;font:700 13px Overpass,sans-serif;color:var(--mute)}.subp>.seg button{flex:1}.subr .tg{width:42px;height:26px}.subr .tg::after{width:20px;height:20px}.subr .tg[aria-pressed=true]::after{left:19px}.subr span small{display:block}
 .rnote{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin:4px 0;max-width:270px}
 .beta{font:800 9.5px Overpass,sans-serif;background:#c62828;color:#fff;border-radius:5px;padding:1px 4px;vertical-align:2px;letter-spacing:.04em}
-#mm{left:10px;top:calc(64px + var(--rpx,0px) + var(--sat));width:min(340px,calc(100vw - 20px));max-height:calc(100dvh - 120px);overflow:auto}
+#mm{left:10px;top:calc(64px + var(--rpx,0px) + var(--sat));width:min(340px,calc(100vw - 20px));max-height:calc(100dvh - max(120px,102px + var(--rpx,0px) + var(--sat)));overflow:auto}
 #mm .mh{display:flex;align-items:center;gap:8px;margin-bottom:2px}#mm .mh b{flex:1;font:800 18px Overpass,sans-serif}#mm .mh img{width:26px;height:26px;border-radius:6px}#mm .mh button{border:0;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:var(--ink)}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border-top:1px solid var(--line);font-size:14.5px}.mrow small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
 a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;padding:0;color:var(--ink);text-decoration:none;cursor:pointer;font:600 14.5px Overpass,sans-serif;text-align:left}
@@ -158,7 +158,9 @@ a.mrow,button.mrow{width:100%;background:none;border-left:0;border-right:0;borde
 @media(min-width:900px) and (pointer:fine){.panel.fp{resize:both;overflow:auto;min-width:300px;min-height:110px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}#card .hd,#lp h2,#rp .rph{cursor:grab}.panel.drag{cursor:grabbing;user-select:none;opacity:.96}#rp.fp{max-width:none}}
 #btl{position:relative}#tln{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font:800 11px/20px Overpass,sans-serif;font-style:normal;padding:0 5px;box-shadow:0 0 0 2px var(--land)}#tln:empty{display:none}
 #tlp{right:66px;top:calc(10px + var(--sat));width:min(380px,calc(100vw - 80px));max-height:calc(100dvh - 40px);overflow:hidden;padding:8px 10px}
-body.sim #tlp{max-height:calc(100dvh - 170px)}
+body.sim #tlp{max-height:calc(100dvh - max(170px,54px + var(--rpr,0px)))}
+/* replay: the list and the glider card in the top right corner go below the replay panel where the window is too narrow for both (--rpr, rpClear) */
+@media(min-width:701px){body.sim #tlp{top:calc(10px + var(--rpr,0px) + var(--sat))}body.sim #card.split{top:calc(10px + var(--rpr,0px));max-height:calc(100dvh - max(90px,54px + var(--rpr,0px)))}body.sim #card:not(.split):not(.fp){max-height:calc(100dvh - 108px - var(--rpx,0px))}}
 #tlp .hd{display:flex;align-items:center}#tlp .hd b{flex:1;font:800 18px Overpass,sans-serif}#tlp .hd button{border:0;background:none;font:400 28px/1 Overpass,sans-serif;min-width:40px;min-height:40px;border-radius:10px;cursor:pointer;color:var(--ink)}#tlp .hd button:hover{background:#eef1ea}
 .tsub{color:var(--mute);font-size:12.5px;margin:-2px 0 6px}
 .cact{display:flex;gap:8px;margin:6px 0 2px}.cact button{flex:1;min-height:36px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:700 14px Overpass,sans-serif;cursor:pointer}.cact button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -230,7 +232,7 @@ body.sim #brp{display:none}#bfs[hidden]{display:none}
 a.mrow,button.mrow{display:flex}.mrow>span{flex:1}.mbtns{display:flex;gap:6px;flex:none}a.mbtn{display:inline-flex;align-items:center;text-decoration:none}
 #sgp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(44px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:min(460px,calc(100vw - 24px));background:var(--land);color:var(--ink);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.25);padding:8px 12px;font:600 13px Overpass,sans-serif}#sgp[hidden]{display:none}#sgp b{color:#1a73e8}#sgp label{display:flex;align-items:center;gap:6px;flex:1;min-width:220px}#sgp input{flex:1}#sgp button{border:0;border-radius:9px;background:var(--ink);color:var(--land);font:700 13px Overpass,sans-serif;min-height:32px;padding:0 12px;cursor:pointer;margin-left:auto}
 /* the slim layer rail (test-only for now): one icon per layer above the round buttons, its options in a small card beside it */
-body.rail .btn{border-radius:23px}body.rail:not(.rfold) #blay{display:none}#tlay{position:fixed;left:10px;top:calc(64px + var(--sat));width:46px;z-index:5}#tlay.ropen{z-index:12}#tlay.ropen #blay{background:var(--ink);color:var(--land)}
+body.rail .btn{border-radius:23px}body.rail:not(.rfold) #blay{display:none}#tlay{position:fixed;left:10px;top:calc(64px + var(--sat));width:46px;z-index:5}#tlay.ropen,body.rail #lp{z-index:13}#tlay.ropen #blay{background:var(--ink);color:var(--land)}
 #rail{position:absolute;left:0;top:0;width:46px;border-radius:23px;background:var(--land);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center}#rail[hidden]{display:none}
 body.rfold #rail{top:54px}#tlay.ropen #rail{animation:flyin .14s ease-out}#tlay.rrow #rail{width:auto;height:46px;flex-direction:row}body.rfold #tlay.rrow #rail{left:54px;top:0}
 /* the bar stands under the menu: what used to open in that corner moves to the right of it */
@@ -3106,9 +3108,11 @@ function railBody(G,sg,tgl){const g=G.find(x=>x[0]===RK),on=RI[RK][1],ch=(k,v,t,
  for(const b of $('rows').querySelectorAll('[data-rasm]'))b.onclick=()=>{const v=b.dataset.rasm;MAPL.as=v!=='off';sv('mapl',MAPL);if(MAPL.as){ASM=v;sv('asm',ASM);asDraw()}mapSync();lpRows()};
  const cv=$('rows').querySelector('[data-rcov]');if(cv)cv.onclick=()=>{COVON=!COVON;sv('cov',COVON);covShow();lpRows()};
  railDraw();flyPlace()}
-// the card sits beside its icon (above it when the rail lies flat), always fully on screen
-function flyPlace(){const L=$('lp'),b=document.querySelector(`#rail [data-r="${RK}"]`);if(L.hidden||!b)return;const r=$('rail').getBoundingClientRect(),q=b.getBoundingClientRect(),row=$('tlay').classList.contains('rrow');
- L.style.setProperty('--fl',Math.round(row?Math.max(10,Math.min(r.left,innerWidth-326)):r.right+10)+'px');L.style.maxHeight=(row?innerHeight-r.bottom-20:innerHeight-20)+'px';const h=L.offsetHeight;L.style.setProperty('--ft',Math.round(row?r.bottom+10:Math.max(10,Math.min(innerHeight-h-10,q.top+q.height/2-h/2)))+'px')}
+// the card sits beside its icon (below the bar when that lies flat and there is room), always fully on screen: under the replay panel, above the status bar
+function flyPlace(){const L=$('lp'),b=document.querySelector(`#rail [data-r="${RK}"]`);if(L.hidden||!b)return;const r=$('rail').getBoundingClientRect(),q=b.getBoundingClientRect(),row=$('tlay').classList.contains('rrow'),
+  y1=innerHeight-($('sb')?$('sb').offsetHeight:30)-6,side=!row||y1-r.bottom<210&&r.right+336<=innerWidth, // too low a screen to open below the flat bar: beside it
+  x=Math.round(side?r.right+10:Math.max(10,Math.min(r.left,innerWidth-326))),y0=Math.max(rpTop(x,x+316)||10,side?0:r.bottom+10);
+ L.style.setProperty('--fl',x+'px');L.style.maxHeight=Math.round(y1-y0)+'px';const h=L.offsetHeight;L.style.setProperty('--ft',Math.round(!side?y0:Math.max(y0,Math.min(y1-h,q.top+q.height/2-h/2)))+'px')}
 // the layer bar stands at the top left, below the menu and webcam buttons; it lies flat where there is no height for it.
 // Narrow windows and phones (also held sideways): it stays folded behind the layers button (blay) and opens on hover, or on a click
 // or tap, which keeps it open until the next click on the button or anywhere else
@@ -3249,15 +3253,17 @@ const cardDefH=()=>262;
 function sheetDrag(el,key){let drag=false;el.addEventListener('touchstart',e=>{if(!PHONE())return;const r=el.getBoundingClientRect(),t=e.touches[0];if(t&&t.clientY-r.top<=28&&!e.target.closest('button,a,input,select')){drag=true;e.preventDefault()}},{passive:false});el.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});el.addEventListener('touchend',()=>{drag=false});
  el.addEventListener('pointerdown',e=>{if(!PHONE()||e.button>0)return;const r=el.getBoundingClientRect();if(e.clientY-r.top>28||e.target.closest('button,a,input,select'))return;e.preventDefault();el.setPointerCapture(e.pointerId); const y0=e.clientY,h0=r.height;let my=0;const mv=ev=>{my=Math.max(my,Math.abs(ev.clientY-y0));el.style.height=Math.round(Math.max(key==='card'?64:150,Math.min(innerHeight-120,h0+(y0-ev.clientY))))+'px'},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);if(key==='card'&&my<6){const d=cardDefH();el.style.height=(h0>130?64:d)+'px'}sv('sh_'+key,parseInt(el.style.height)||0);};
  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
+// the first free height below the replay panel for something between x0 and x1; 0 when the panel is closed or not in the way
+function rpTop(x0,x1){const R=$('rp');if(R.hidden)return 0;const r=R.getBoundingClientRect();return x0<r.right+8&&x1>r.left-8?Math.round(r.bottom+8):0}
 function floaty(el,handle,key){const put=()=>{if(el.classList.contains('split'))return;const v=st('fp_'+key,null);if(!BIG()||!v){el.classList.toggle('fp',BIG());
   // left the big-screen layout (window made narrow): drop the floating position, or the panel sits half off screen
   if(!BIG()){for(const k of ['left','top','right','bottom','width','height'])el.style[k]='';let h=PHONE()&&(st('sh_'+key,0)||(key==='card'?cardDefH():0));if(h&&key==='card'&&h>=190)h=Math.max(h,cardDefH());if(h)el.style.height=Math.min(h,innerHeight-120)+'px'}return}el.classList.add('fp');
-  const w=Math.min(v.w,innerWidth-20),h=Math.min(v.h,innerHeight-20);Object.assign(el.style,{left:Math.max(0,Math.min(v.l,innerWidth-w))+'px',top:Math.max(0,Math.min(v.t,innerHeight-60))+'px',right:'auto',bottom:'auto',width:w+'px',height:h?h+'px':''})};
+  const w=Math.min(v.w,innerWidth-20),h=Math.min(v.h,innerHeight-20);Object.assign(el.style,{left:Math.max(0,Math.min(v.l,innerWidth-w))+'px',top:Math.max(rpTop(v.l,v.l+w),Math.min(v.t,innerHeight-60))+'px',right:'auto',bottom:'auto',width:w+'px',height:h?h+'px':''})};
  const save=()=>{if(!BIG())return;const r=el.getBoundingClientRect();if(!r.width)return;sv('fp_'+key,{l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:el.style.height?Math.round(r.height):0})};
- put();addEventListener('resize',put);
+ put();addEventListener('resize',put);addEventListener('rpmove',put);
  el.addEventListener('pointerdown',e=>{if(!BIG()||e.button!==0||el.classList.contains('split'))return;const hd=e.target.closest(handle);if(!hd||!el.contains(hd)||e.target.closest('button,a,input,select'))return;e.preventDefault();
   const r=el.getBoundingClientRect(),x0=e.clientX-r.left,y0=e.clientY-r.top;Object.assign(el.style,{left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',width:r.width+'px'});el.classList.add('fp','drag');
-  const mv=ev=>{el.style.left=Math.max(0,Math.min(innerWidth-60,ev.clientX-x0))+'px';el.style.top=Math.max(0,Math.min(innerHeight-40,ev.clientY-y0))+'px'},up=()=>{el.classList.remove('drag');removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);save()};
+  const mv=ev=>{const l=Math.max(0,Math.min(innerWidth-60,ev.clientX-x0));el.style.left=l+'px';el.style.top=Math.max(rpTop(l,l+r.width),Math.min(innerHeight-40,ev.clientY-y0))+'px'},up=()=>{el.classList.remove('drag');removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);save()};
   addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true)});
  // resizing from the corner (CSS): remember it, and redraw what depends on the width
  let rt=0,w0=0;new ResizeObserver(()=>{if(!BIG()||el.hidden)return;const w=el.offsetWidth;if(Math.abs(w-w0)<2)return;w0=w;clearTimeout(rt);rt=setTimeout(()=>{if(el.matches(':active')||el.style.height||el.style.width)save();},150)}).observe(el);
@@ -3265,7 +3271,8 @@ function floaty(el,handle,key){const put=()=>{if(el.classList.contains('split'))
 new ResizeObserver(()=>{const t=$('tlp');if(t.hidden)return;const u=!!t.style.height;t.classList.toggle('short',u&&t.clientHeight<340);t.classList.toggle('tiny',u&&t.clientHeight<250)}).observe($('tlp'));
 floaty($('card'),'.hd','card');floaty($('tlp'),'.hd','tl');sheetDrag($('card'),'card');sheetDrag($('tlp'),'tl');
 // the replay bar sits at the top: what else lives up there moves down by however much taller than the top row it is
-new ResizeObserver(()=>document.body.style.setProperty('--rpx',($('rp').hidden?0:Math.max(0,$('rp').offsetHeight-46))+'px')).observe($('rp'));
+function rpClear(){const R=$('rp'),S=document.body.style;S.setProperty('--rpx',(R.hidden?0:Math.max(0,R.offsetHeight-46))+'px');S.setProperty('--rpr',(innerWidth>700?Math.max(0,rpTop(innerWidth-446,innerWidth)-10):0)+'px');dispatchEvent(new Event('rpmove'));splPlace()}
+new ResizeObserver(rpClear).observe($('rp'));addEventListener('resize',rpClear);
 
 // ---------- start ----------
 let READY=false;
@@ -3458,7 +3465,7 @@ function updIdle(){if(NEWB&&!SIM.on&&!MS.on&&SIMG.mode==='off'&&(document.hidden
 setInterval(()=>{if(!document.hidden)updCheck()},60e3);setTimeout(updCheck,20e3);setInterval(updIdle,30e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)updIdle();else if(Date.now()-(updCheck.v||0)>60e3){updCheck.v=Date.now();updCheck()}});
 (()=>{let u=null;try{u=JSON.parse(sessionStorage.getItem('glu')||'null');sessionStorage.removeItem('glu')}catch(e){}if(!u||Date.now()-u.t>120e3||u.site!==SITE)return;
  map.jumpTo({center:u.c,zoom:u.z,bearing:u.b});UPDP=u.p??null;if(u.sel){const t0=Date.now(),iv=setInterval(()=>{if(cur().list.some(x=>x.id===u.sel)){clearInterval(iv);if($('card').hidden)Promise.resolve(card(u.sel)).then(()=>{if(u.cdo===false)cardClose()})}else if(Date.now()-t0>30e3)clearInterval(iv)},1000)}})();
-const BUILD='20261228143245';let TERR=0,LIVET=0;
+const BUILD='20261229114714';let TERR=0,LIVET=0;
 // map data that fails to load (base map, terrain, photo): counted per source, with the first error, for the status panel and a status warning
 const SERR={};map.on('error',e=>{const id=e&&e.sourceId;if(!id)return;if(id.startsWith('sat_')){TERR++;return}const v=SERR[id]||(SERR[id]={n:0,m:''});v.n++;if(!v.m)v.m=String((e.error&&(e.error.message||e.error.status))||'error').slice(0,90);
  const nm_={omt:'Base map (water, roads)',dem:'Terrain (relief)',photo:'Photo'}[id];if(nm_&&v.n===3)msg('w',nm_+' not loading: '+v.m,'src_'+id)});
