@@ -178,6 +178,8 @@ var I18X=[
 ['Not drawn: class E, and class B over Canada from 12,500 ft up. Use the official chart.','Niet getekend: klasse E, en klasse B boven Canada vanaf 12.500 ft. Gebruik de officiële kaart.','Nicht eingezeichnet: Klasse E sowie Klasse B über Kanada ab 12.500 ft. Nutze die offizielle Karte.','Non dessinées : la classe E, et la classe B au-dessus du Canada à partir de 12 500 ft. Utilisez la carte officielle.'],
 ['New Zealand','Nieuw-Zeeland','Neuseeland','Nouvelle-Zélande'],
 ['Alps','Alpen','Alpen','Alpes'],
+['SE Australia','Zuidoost-Australië','Südostaustralien','Sud-Est de l’Australie'],
+['No airspace for this area yet. Use the official chart.','Nog geen luchtruim voor dit gebied. Gebruik de officiële kaart.','Noch keine Lufträume für dieses Gebiet. Nutze die offizielle Karte.','Pas encore d’espaces aériens pour cette zone. Utilisez la carte officielle.'],
 // ---- buttons, bars
 ['Map: view and layers','Kaart: weergave en lagen','Karte: Ansicht und Ebenen','Carte : vue et calques'],
 ['View and layers','Weergave en lagen','Ansicht und Ebenen','Vue et calques'],
