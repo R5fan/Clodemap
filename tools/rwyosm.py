@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Where the runways really are: the ends of each airfield's main runway from OpenStreetMap, added as rwl to sites/<site>.json (ref.afx or ref.afi).
 
-Usage: rwyosm.py [--fill] <site.json> <home_lat> <home_lon> <dec>
+Usage: rwyosm.py [--fill | --missing] <site.json> <home_lat> <home_lon> <dec>
 --fill (Ontario): what OpenStreetMap lacks keeps the rwl it has (rwyends.py), and a runway of just the right length may lie up to 25 degrees off.
+--missing (the other areas): the same, but only for airfields that have no rwl yet.
 openAIP gives one point per airfield, often the buildings and not the middle of the runway, so a runway drawn around it can lie hundreds of
 metres off. rwl: [lon, lat, lon, lat], in the direction rd (below 180 degrees). A runway must fit the direction (12 degrees) and length that the
 list has; airfields without a match keep none and are drawn around their point. dec: magnetic variation as in runways.py (Namibia: -12.5).
@@ -134,9 +135,9 @@ def runways(la, lo):
 
 def main():
     global TILES
-    fill = "--fill" in sys.argv
-    if fill:
-        sys.argv.remove("--fill")
+    missing = "--missing" in sys.argv
+    fill = missing or "--fill" in sys.argv
+    sys.argv = [a for a in sys.argv if a not in ("--fill", "--missing")]
     site, hla, hlo, dec = sys.argv[1], *map(float, sys.argv[2:5])
     TILES = json.loads(get("https://tiles.openfreemap.org/planet"))["tiles"][0]
     d = json.load(open(site))
@@ -146,6 +147,8 @@ def main():
         list(ex.map(lambda t: tile(*t), {t for p in pos for t in tiles(*p)}))
     n, off, no = 0, [], []
     for o, (la, lo) in zip(A, pos):
+        if missing and "rwl" in o:
+            continue
         old, best = o.pop("rwl", None), None
         for line, h, l, x, y in runways(la, lo):
             dh = abs((h - o["rd"] - dec + 90) % 180 - 90) if o.get("rd") is not None else 0

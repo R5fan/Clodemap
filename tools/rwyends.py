@@ -3,6 +3,8 @@
 
 Usage: rwyends.py <site.json> <home_lat> <home_lon> ourairports_airports.csv ourairports_runways.csv file.geojson [file ...]
 then:  rwyosm.py --fill <site.json> <home_lat> <home_lon> 0        (OpenStreetMap where it has the runway, otherwise the published ends stay)
+Other areas: rwyosm.py --missing <site.json> <lat> <lon> <dec>, then rwyends.py --missing=<dec> <site.json> ... : only airfields without rwl get
+their published ends or their line from PHOTO, directions stay as they are (checked December 2026: no steady error there), and numbers at the wrong ends are turned round.
 Run after runways.py --numbers and before rwyosm.py and clubs.py. Needs pygeomag (pip).
 openAIP's "trueHeading" (checked December 2026 against OpenStreetMap): magnetic in Canada, 9 degrees off around Toronto; in the US true, but often just
 worked out from the runway number, so up to 10 degrees off, and more where the number itself is wrong (Boggy Bottoms: "02/20" lies north-south).
@@ -14,6 +16,13 @@ from collections import defaultdict
 from pygeomag import GeoMag
 
 DOUBLE = {"Boggy Bottoms Airport", "Barnes Farmland Airport", "Hollands International Field", "White Birch Field", "Willard Field", "Sloas Airport"}
+# read off a satellite picture (Namibia area): where it lies, and the magnetic direction where the one in the list is wrong
+PHOTO = {
+    "Kang": ([22.81393, -23.68191, 22.82144, -23.67416], 57),
+    "Knapp Strip": ([22.85203, -27.97227, 22.85118, -27.96363], 17),
+    "Askham": ([20.78339, -26.99169, 20.78995, -26.99628], None),
+    "Witburg Farm Strip": ([22.43473, -27.17681, 22.43533, -27.17322], None),
+}
 off = lambda a, b: (a - b + 90) % 180 - 90
 
 
@@ -30,7 +39,34 @@ def opposite(a, b):
     return all(n) and abs(int(n[0][0]) - int(n[1][0])) == 18
 
 
+def missing(A, P, Q, dec, hla, hlo, K, G):
+    """rwl from published ends for the airfields that have none; o["rd"] + dec is true."""
+    n = turned = 0
+    for o in A:
+        if o["n"] in PHOTO and "rwl" not in o:
+            o["rwl"], d = PHOTO[o["n"]]
+            o["rd"] = d or o["rd"]
+            n += 1
+            continue
+        var = G.calculate(glat=hla - o["y"] / 111.2, glon=hlo + o["x"] / K, alt=0, time=2026.9).d
+        dist = lambda t: math.hypot(t[0] - o["x"], t[1] - o["y"])
+        num = int(o["rn"][:2]) * 10 + var if o.get("rn") else o["rd"] + dec if o.get("rd") is not None else None
+        q = min(Q, key=dist)
+        if "rwl" not in o and num is not None and o.get("rl") and dist(q) < 1.5 and min(A, key=lambda a: math.hypot(a["x"] - q[0], a["y"] - q[1])) is o:
+            E = [e for l, e in q[2] if abs(l - o["rl"]) < 40 and .6 < length(e) / o["rl"] < 1.1 and abs(off(heading(e), num)) < 25]
+            if E:
+                e = min(E, key=lambda e: abs(off(heading(e), num)))
+                o["rwl"] = [round(v, 5) for v in (e if abs((heading(e) - num + 180) % 360 - 180) < 90 else e[2:] + e[:2])]
+                n += 1
+        if "rwl" in o and o.get("rn") and abs((heading(o["rwl"]) - num + 180) % 360 - 180) > 90:
+            o["rn"] = "/".join(reversed(o["rn"].split("/")))
+            turned += 1
+    print(len(A), "airfields,", n, "more runways from published ends,", turned, "numbers turned round,", sum("rwl" not in o and "rd" in o for o in A), "only by direction")
+
+
 def main():
+    dec = next((float(a[10:]) for a in sys.argv if a.startswith("--missing=")), None)
+    sys.argv = [a for a in sys.argv if not a.startswith("--missing=")]
     site, hla, hlo, fa, fr = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4], sys.argv[5]
     K, G, P, Q, W = math.cos(math.radians(hla)) * 111.2, GeoMag(), [], [], defaultdict(list)
     xy = lambda lo, la: ((lo - hlo) * K, -(la - hla) * 111.2)
@@ -44,6 +80,10 @@ def main():
         if r["id"] in W and r["type"] != "closed":
             Q.append((*xy(float(r["longitude_deg"]), float(r["latitude_deg"])), W[r["id"]]))
     d = json.load(open(site))
+    if dec is not None:
+        missing(d["ref"].get("afx") or d["ref"]["afi"], P, Q, dec, hla, hlo, K, G)
+        json.dump(d, open(site, "w"), separators=(",", ":"), ensure_ascii=False)
+        return
     A = d["ref"]["afi"] = [o for o in d["ref"]["afi"] if o["n"] not in DOUBLE]
     P, Q = ([t for t in T if math.hypot(t[0], t[1]) < 600] for T in (P, Q))
     ends = mag = 0
