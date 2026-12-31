@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Where the runways really are: the ends of each airfield's main runway from OpenStreetMap, added as rwl to sites/<site>.json (ref.afx or ref.afi).
 
-Usage: rwyosm.py <site.json> <home_lat> <home_lon> <dec>
+Usage: rwyosm.py [--fill] <site.json> <home_lat> <home_lon> <dec>
+--fill (Ontario): what OpenStreetMap lacks keeps the rwl it has (rwyends.py), and a runway of just the right length may lie up to 25 degrees off.
 openAIP gives one point per airfield, often the buildings and not the middle of the runway, so a runway drawn around it can lie hundreds of
 metres off. rwl: [lon, lat, lon, lat], in the direction rd (below 180 degrees). A runway must fit the direction (12 degrees) and length that the
 list has; airfields without a match keep none and are drawn around their point. dec: magnetic variation as in runways.py (Namibia: -12.5).
@@ -133,6 +134,9 @@ def runways(la, lo):
 
 def main():
     global TILES
+    fill = "--fill" in sys.argv
+    if fill:
+        sys.argv.remove("--fill")
     site, hla, hlo, dec = sys.argv[1], *map(float, sys.argv[2:5])
     TILES = json.loads(get("https://tiles.openfreemap.org/planet"))["tiles"][0]
     d = json.load(open(site))
@@ -142,14 +146,14 @@ def main():
         list(ex.map(lambda t: tile(*t), {t for p in pos for t in tiles(*p)}))
     n, off, no = 0, [], []
     for o, (la, lo) in zip(A, pos):
-        o.pop("rwl", None)
-        best = None
+        old, best = o.pop("rwl", None), None
         for line, h, l, x, y in runways(la, lo):
             dh = abs((h - o["rd"] - dec + 90) % 180 - 90) if o.get("rd") is not None else 0
             dl = abs(math.log(l / o["rl"])) if o.get("rl") else 0
             r = math.hypot(x, y)
             sure = o.get("rl") and o.get("rd") is not None and dh < 6 and dl < .15
-            if l < 250 or dh > 12 or dl > .5 or r > (2500 if sure else 1200):
+            loose = fill and not old and dl < .1 and r < 600
+            if l < 250 or dh > (25 if loose else 12) or dl > .5 or r > (2500 if sure else 1200):
                 continue
             # not the runway of a neighbour
             if r > 300 and any(q is not o and math.hypot((q["x"] - o["x"]) * 1000 - x, (o["y"] - q["y"]) * 1000 - y) < r for q in A):
@@ -158,6 +162,8 @@ def main():
             if best is None or s < best[0]:
                 best = s, h, l, x, y
         if not best:
+            if old:
+                o["rwl"] = old
             no.append(o["n"])
             continue
         s, h, l, x, y = best
